@@ -9,6 +9,7 @@
 - Read Clip start instead of Clip end for the start handle when trimming a clip in VoiceOver [#5918](https://github.com/Automattic/pocket-casts-ios/pull/5918)
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
 - Fail the download instead of saving a web page as the episode when a podcast host returns a sign-in or error page in place of the audio [#5927](https://github.com/Automattic/pocket-casts-ios/pull/5927)
+- Fix a large empty gap under the category filter on the Discover screen [#4862](https://github.com/Automattic/pocket-casts-ios/pull/4862)
 
 8.27
 -----
