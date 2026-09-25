@@ -131,6 +131,7 @@ class PodcastChapterParser {
                 }
             } catch {
                 FileLog.shared.addMessage("Encountered crash while trying to parse chapters \(error)")
+                completion([])
             }
         }
     }
