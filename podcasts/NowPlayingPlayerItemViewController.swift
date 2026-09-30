@@ -751,6 +751,11 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         showVideo(rotatesToLandscape: false)
     }
 
+    /// Opens the video when the phone is turned to landscape.
+    func showFullScreenVideo() {
+        showVideo(rotatesToLandscape: true)
+    }
+
     private func showVideo(rotatesToLandscape: Bool) {
         guard PlaybackManager.shared.currentEpisode != nil, presentedViewController == nil else { return }
 
