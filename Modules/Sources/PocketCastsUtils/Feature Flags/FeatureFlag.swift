@@ -489,7 +489,7 @@ public enum FeatureFlag: String, CaseIterable {
         case .efficientUpNextSaves:
             true
         case .largeScreenPodcastDetails:
-            false
+            true
         }
     }
 
