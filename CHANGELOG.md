@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix a crash that could happen on iOS 26 when changing the text size while Stats is open [#5778](https://github.com/Automattic/pocket-casts-ios/pull/5778)
 - Fix the chevrons on the Import Podcasts rows pointing the wrong way in right-to-left languages [#5775](https://github.com/Automattic/pocket-casts-ios/pull/5775)
 - Fix VoiceOver reading image file names when selecting bookmarks: each selection button now reads the bookmark title and whether it's selected [#5777](https://github.com/Automattic/pocket-casts-ios/pull/5777)
