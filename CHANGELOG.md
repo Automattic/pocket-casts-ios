@@ -100,6 +100,7 @@
 - Open large smart playlists faster: their episodes no longer wait for a count of the archived ones [#5724](https://github.com/Automattic/pocket-casts-ios/pull/5724)
 - Fix playlist empty state shrinking [#5732](https://github.com/Automattic/pocket-casts-ios/pull/5732)
 - Load the episode counts and artwork on the Playlists tab sooner in large libraries [#5725](https://github.com/Automattic/pocket-casts-ios/pull/5725)
+- Fix a crash that could happen with Voice Boost on when playback stopped or moved to another episode [#5639](https://github.com/Automattic/pocket-casts-ios/pull/5639)
 
 8.25
 -----
