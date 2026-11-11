@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix new episodes found by a refresh playing the regular file instead of their HLS stream [#5633](https://github.com/Automattic/pocket-casts-ios/pull/5633)
 - Make a large Up Next queue much faster to restore and sync [#5813](https://github.com/Automattic/pocket-casts-ios/pull/5813)
 - Fix the bookmark edit sheet sometimes opening twice when adding a bookmark from the player [#5835](https://github.com/Automattic/pocket-casts-ios/pull/5835)
 - Fix a crash that could happen when playback of a streamed episode ended while the network connection was changing [#5811](https://github.com/Automattic/pocket-casts-ios/pull/5811)
