@@ -71,6 +71,7 @@
 8.26.1
 -----
 - Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
+- Fix the smart playlist option overflowing the New playlist sheet at the largest text sizes, and let the sheet scroll so Create playlist can be reached with the keyboard open [#5734](https://github.com/Automattic/pocket-casts-ios/pull/5734)
 
 8.26
 -----
