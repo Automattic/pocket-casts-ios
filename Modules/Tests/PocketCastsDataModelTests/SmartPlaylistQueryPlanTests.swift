@@ -121,6 +121,23 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
     }
 
+    func testCountsOfPlaylistsWithEpisodesThatArentDownloadedDontUseTheDownloadStatusIndex() throws {
+        let notDownloaded = EpisodeFilter.makeDefault()
+        notDownloaded.filterDownloaded = false
+
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: notDownloaded, limit: 1000)).contains("episode_episodeStatus"))
+        for clause in [PlaylistQueryBuilder.SelectClause.allEpisodeCount, .episodeCount] {
+            let plan = try plan(PlaylistQueryBuilder.query(clause: clause, for: notDownloaded))
+            XCTAssertFalse(plan.contains("episode_episodeStatus"), plan)
+        }
+    }
+
+    func testCountsOfDownloadedPlaylistsKeepTheDownloadStatusIndex() throws {
+        let downloaded = EpisodeFilter.makeDefault()
+        downloaded.filterNotDownloaded = false
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .allEpisodeCount, for: downloaded)).contains("episode_episodeStatus"))
+    }
+
     func testFirstDistinctEpisodesReadTheTableForInProgressAndStarred() throws {
         let starred = EpisodeFilter.makeDefault()
         starred.filterStarred = true
