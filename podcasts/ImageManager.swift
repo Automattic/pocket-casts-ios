@@ -80,8 +80,16 @@ class ImageManager {
         return cache
     }()
 
-    // keys of missing images currently being fetched by `fetchMissingImage`
-    private let missingImageFetches = Mutex<Set<String>>([])
+    // missing images being fetched by `fetchMissingImage`, and when recent fetches failed
+    private struct MissingImageFetches {
+        var inFlight = Set<String>()
+        var failedAt = [String: Date]()
+    }
+
+    private let missingImageFetches = Mutex(MissingImageFetches())
+
+    /// How long to wait before fetching a missing image again after a failed attempt
+    private static let missingImageRetryInterval: TimeInterval = 5.minutes
 
     // user episode image cache
     private var userEpisodeCache = ImageManager.makeCache(name: "userEpisodeImageCache")
@@ -282,10 +290,20 @@ class ImageManager {
     /// so screens that could only show a placeholder (like CarPlay) can reload.
     private func fetchMissingImage(url: URL, options: KingfisherOptionsInfo) {
         let key = url.cacheKey
-        guard missingImageFetches.withLock({ $0.insert(key).inserted }) else { return }
+        let shouldFetch = missingImageFetches.withLock { fetches in
+            // Skip images that failed recently (404 or offline), so frequent reloads don't keep requesting them
+            if let failedAt = fetches.failedAt[key], Date().timeIntervalSince(failedAt) < Self.missingImageRetryInterval {
+                return false
+            }
+            return fetches.inFlight.insert(key).inserted
+        }
+        guard shouldFetch else { return }
 
-        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { _, _, completed in
-            self.missingImageFetches.withLock { _ = $0.remove(key) }
+        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { _, failed, completed in
+            self.missingImageFetches.withLock { fetches in
+                fetches.inFlight.remove(key)
+                fetches.failedAt[key] = failed.isEmpty ? nil : Date()
+            }
 
             if !completed.isEmpty {
                 NotificationCenter.postOnMainThread(notification: .artworkDownloaded)
