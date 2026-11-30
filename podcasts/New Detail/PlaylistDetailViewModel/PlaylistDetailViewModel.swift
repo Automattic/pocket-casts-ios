@@ -96,11 +96,21 @@ class PlaylistDetailViewModel: ObservableObject {
 
         // Capture the newly updated episodes on the main thread before entering the async task
         let currentEpisodes = self.episodes
+        let listedCount = listedEpisodesCount(currentEpisodes)
 
         artworkLoadingTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let count = await self.playlistMetadataLoader.loadCount(for: self.playlist)
+                var shownCount = listedCount
+                if shownCount == nil {
+                    shownCount = await self.playlistMetadataLoader.cachedCount(for: self.playlist.uuid)
+                }
+                let count: Int
+                if let shownCount {
+                    count = shownCount
+                } else {
+                    count = await self.playlistMetadataLoader.loadCount(for: self.playlist)
+                }
                 if self.isSearching {
                     await MainActor.run {
                         self.playlistEpisodesCount = count
@@ -115,6 +125,13 @@ class PlaylistDetailViewModel: ObservableObject {
                         self.images = images
                         self.playlistEpisodesCount = count
                         block?()
+                    }
+                }
+                if listedCount == nil, shownCount != nil {
+                    let loadedCount = await self.playlistMetadataLoader.loadCount(for: self.playlist)
+                    guard !Task.isCancelled else { return }
+                    await MainActor.run {
+                        self.playlistEpisodesCount = loadedCount
                     }
                 }
             } catch {
@@ -299,6 +316,13 @@ class PlaylistDetailViewModel: ObservableObject {
                 return lhsIndex < rhsIndex
             }
         }
+    }
+
+    /// The count of a smart playlist whose list holds all of its episodes: the list is cut at `maxFilterItems`, and the
+    /// count counts each episode UUID once.
+    private func listedEpisodesCount(_ episodes: [ListEpisode]) -> Int? {
+        guard !isManualPlaylist, !isSearching, episodes.count < Constants.Limits.maxFilterItems else { return nil }
+        return Set(episodes.map(\.episode.uuid)).count
     }
 
     private func firstDistinctPodcasts(from episodes: [ListEpisode], limit: Int) -> [ListEpisode] {
