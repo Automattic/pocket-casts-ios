@@ -187,7 +187,7 @@ class EpisodeDataManager {
         dbQueue.read { db in
             do {
                 let automatic = query(.automatic)
-                let scan = query(.scan)
+                let scan = FeatureFlag.boundedPlaylistDateWalk.enabled ? query(.scan) : automatic
                 guard scan != automatic, try walksPublishedDateIndex(query: automatic, db: db) else {
                     episodes = try loadEpisodes(query: automatic, db: db)
                     return

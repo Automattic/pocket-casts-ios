@@ -1,6 +1,7 @@
 import GRDB
 import XCTest
 @testable import PocketCastsDataModel
+@testable import PocketCastsUtils
 
 final class FindPlaylistEpisodesTests: DataManagerTestCase {
     func testTrunkQueryWalksThePublishedDateIndex() throws {
@@ -65,6 +66,24 @@ final class FindPlaylistEpisodesTests: DataManagerTestCase {
             let playlist = makeLibrary(dataManager: dataManager, unarchived: 15, sort: .oldestToNewest, podcasts: 4)
 
             assertSameEpisodes(dataManager: dataManager, playlist: playlist, clause: .firstDistinctEpisodes, limit: 2, expectedCount: 2)
+        }
+    }
+
+    func testRunsSQLitesPlanWhenTheFlagIsOff() throws {
+        try FeatureFlagOverrideStore().override(FeatureFlag.boundedPlaylistDateWalk, withValue: false)
+        defer { FeatureFlagOverrideStore().resetOverrides() }
+
+        try runWithDataManager { dataManager in
+            let playlist = makeLibrary(dataManager: dataManager, unarchived: 15, sort: .oldestToNewest)
+            var dateOrders: [PlaylistQueryBuilder.DateOrder] = []
+            let episodes = dataManager.findPlaylistEpisodes(limit: 10, boundedRows: 1) { dateOrder in
+                dateOrders.append(dateOrder)
+                return PlaylistQueryBuilder.query(clause: .episode, for: playlist, limit: 10, dateOrder: dateOrder)
+            }
+
+            let expected = dataManager.findPlaylistEpisodesWhere(query: PlaylistQueryBuilder.query(clause: .episode, for: playlist, limit: 10), arguments: nil)
+            XCTAssertEqual(dateOrders, [.automatic])
+            XCTAssertEqual(episodes.map(\.uuid), expected.map(\.uuid))
         }
     }
 
