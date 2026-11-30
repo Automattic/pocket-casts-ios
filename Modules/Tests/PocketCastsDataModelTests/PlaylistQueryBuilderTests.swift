@@ -202,6 +202,55 @@ final class PlaylistQueryBuilderTests: XCTestCase {
         XCTAssertFalse(query.contains("WITH playlist AS"))
     }
 
+    func testScanDateOrderSortsWithoutThePublishedDateIndex() {
+        let filter = EpisodeFilter()
+        filter.filterUnplayed = true
+        filter.sortType = PlaylistSort.oldestToNewest.rawValue
+
+        for clause in [PlaylistQueryBuilder.SelectClause.episode, .firstDistinctEpisodes] {
+            let query = PlaylistQueryBuilder.query(clause: clause, for: filter, limit: 10, dateOrder: .scan)
+
+            XCTAssertTrue(query.contains("ORDER BY +episode.publishedDate ASC"), query)
+            XCTAssertNoThrow(try SQLiteValidator.validate(sql: query))
+        }
+    }
+
+    func testBoundedDateOrderReadsTheStartOfTheIndexInTheSortDirection() {
+        let filter = EpisodeFilter()
+        filter.filterUnplayed = true
+
+        filter.sortType = PlaylistSort.newestToOldest.rawValue
+        let newest = PlaylistQueryBuilder.query(clause: .episode, for: filter, limit: 10, dateOrder: .bounded(rows: 500, includesUndated: true))
+        XCTAssertTrue(newest.contains("AND episode.publishedDate >= (SELECT publishedDate FROM SJEpisode ORDER BY publishedDate DESC LIMIT 1 OFFSET 500)"), newest)
+        XCTAssertFalse(newest.contains("IS NULL"), newest)
+        XCTAssertNoThrow(try SQLiteValidator.validate(sql: newest))
+
+        filter.sortType = PlaylistSort.oldestToNewest.rawValue
+        let oldest = PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: filter, limit: 4, dateOrder: .bounded(rows: 500, includesUndated: false))
+        XCTAssertTrue(oldest.contains("AND episode.publishedDate <= (SELECT publishedDate FROM SJEpisode ORDER BY publishedDate ASC LIMIT 1 OFFSET 500)"), oldest)
+        XCTAssertNoThrow(try SQLiteValidator.validate(sql: oldest))
+
+        let undated = PlaylistQueryBuilder.query(clause: .episode, for: filter, limit: 10, dateOrder: .bounded(rows: 500, includesUndated: true))
+        XCTAssertTrue(undated.contains("OR episode.publishedDate IS NULL)"), undated)
+        XCTAssertNoThrow(try SQLiteValidator.validate(sql: undated))
+    }
+
+    func testDateOrderDoesNotChangeOtherQueries() {
+        let smart = EpisodeFilter()
+        smart.filterUnplayed = true
+        smart.sortType = PlaylistSort.shortestToLongest.rawValue
+        let manual = EpisodeFilter()
+        manual.manual = true
+        manual.uuid = "manual"
+
+        for filter in [smart, manual] {
+            let automatic = PlaylistQueryBuilder.query(clause: .episode, for: filter, limit: 10)
+            for dateOrder in [PlaylistQueryBuilder.DateOrder.scan, .bounded(rows: 500, includesUndated: true)] {
+                XCTAssertEqual(PlaylistQueryBuilder.query(clause: .episode, for: filter, limit: 10, dateOrder: dateOrder), automatic)
+            }
+        }
+    }
+
     func testManualPodcastQuery() {
         let filter = EpisodeFilter()
         filter.manual = true

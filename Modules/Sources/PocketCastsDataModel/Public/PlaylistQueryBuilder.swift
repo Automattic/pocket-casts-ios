@@ -12,6 +12,17 @@ public class PlaylistQueryBuilder {
         case firstDistinctEpisodes
     }
 
+    /// How a smart playlist query reads episodes sorted by release date.
+    public enum DateOrder: Equatable {
+        /// SQLite picks the plan.
+        case automatic
+        /// Reads only the first `rows` entries of `episode_pub_date` in the sort direction, and the episodes without a
+        /// release date if `includesUndated` (they come first when sorting oldest to newest).
+        case bounded(rows: Int, includesUndated: Bool)
+        /// Scans the table and sorts the matches.
+        case scan
+    }
+
     private enum QueryResult {
         case value(String, Bool)
 
@@ -37,7 +48,8 @@ public class PlaylistQueryBuilder {
         searchTerm: String? = nil,
         limit: Int = 0,
         shouldShowArchived: Bool = false,
-        sortType: PlaylistSort? = nil
+        sortType: PlaylistSort? = nil,
+        dateOrder: DateOrder = .automatic
     ) -> String {
 
         let sortType = sortType?.rawValue ?? playlist.sortType
@@ -241,7 +253,8 @@ public class PlaylistQueryBuilder {
                     limit: limit,
                     values: stringifiedValues,
                     addedUuid: addedUuid.boolValue,
-                    matchesFewEpisodes: matchesFewEpisodes(playlist)
+                    matchesFewEpisodes: matchesFewEpisodes(playlist),
+                    dateOrder: dateOrder
                 )
             }
             if clause == .episodeCount || clause == .allEpisodeCount {
@@ -253,7 +266,7 @@ public class PlaylistQueryBuilder {
             }
 
             let select = select(clause: clause)
-            queryString = "\(select) WHERE episode.archived = 0 \(stringifiedValues)"
+            queryString = "\(select) WHERE episode.archived = 0 \(add(dateBoundFor: dateOrder, sortType: sortType))\(stringifiedValues)"
             queryString += ")"
             if addedUuid.boolValue {
                 queryString += ")"
@@ -268,7 +281,8 @@ public class PlaylistQueryBuilder {
             queryString += " OR UPPER(podcast.title) LIKE '%\(safeSearchTerm)%'  ESCAPE '\\')"
         }
         if let sort = add(sortFor: sortType), clause != .episodeCount, clause != .allEpisodeCount {
-            queryString += " \(sort) "
+            let scans = !playlist.manual && dateOrder == .scan
+            queryString += " \(scans ? sort.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate") : sort) "
         }
         if limit > 0 { queryString += " LIMIT \(limit)" }
         return queryString
@@ -284,14 +298,15 @@ public class PlaylistQueryBuilder {
         limit: Int,
         values: String,
         addedUuid: Bool,
-        matchesFewEpisodes: Bool
+        matchesFewEpisodes: Bool,
+        dateOrder: DateOrder
     ) -> String {
         let sortClause = add(sortFor: sortType) ?? ""
         var sortClauseStripped = sortClause.replacingOccurrences(of: "ORDER BY", with: "")
         sortClauseStripped = sortClauseStripped.replacingOccurrences(of: "episode.", with: "")
 
         var limitedSortClause = sortClause
-        if matchesFewEpisodes, FeatureFlag.efficientPlaylistQueries.enabled {
+        if dateOrder == .scan || (matchesFewEpisodes && FeatureFlag.efficientPlaylistQueries.enabled) {
             limitedSortClause = sortClause.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate")
         }
 
@@ -306,7 +321,7 @@ public class PlaylistQueryBuilder {
                 FROM \(DataManager.episodeTableName) episode
                 LEFT JOIN \(DataManager.podcastTableName) podcast
                   ON episode.podcast_id = podcast.id
-                WHERE episode.archived = 0 \(values)\(addedUuid ? ")" : ")")
+                WHERE episode.archived = 0 \(add(dateBoundFor: dateOrder, sortType: sortType))\(values)\(addedUuid ? ")" : ")")
                 \(limitedSortClause)
                 LIMIT \(episodeLimit)
             )
@@ -665,6 +680,22 @@ public class PlaylistQueryBuilder {
             return "ORDER BY episode.duration DESC, episode.addedDate DESC"
         case .dragAndDrop:
             return "ORDER BY p.pos ASC" // Only for manual playlist
+        }
+    }
+
+    private static func add(dateBoundFor dateOrder: DateOrder, sortType: Int32) -> String {
+        guard case .bounded(let rows, let includesUndated) = dateOrder, let sort = PlaylistSort(rawValue: sortType) else {
+            return ""
+        }
+        let table = DataManager.episodeTableName
+        switch sort {
+        case .newestToOldest:
+            return "AND episode.publishedDate >= (SELECT publishedDate FROM \(table) ORDER BY publishedDate DESC LIMIT 1 OFFSET \(rows)) "
+        case .oldestToNewest:
+            let bound = "episode.publishedDate <= (SELECT publishedDate FROM \(table) ORDER BY publishedDate ASC LIMIT 1 OFFSET \(rows))"
+            return includesUndated ? "AND (\(bound) OR episode.publishedDate IS NULL) " : "AND \(bound) "
+        case .shortestToLongest, .longestToShortest, .dragAndDrop:
+            return ""
         }
     }
 

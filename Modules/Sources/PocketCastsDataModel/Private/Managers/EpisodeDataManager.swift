@@ -180,6 +180,43 @@ class EpisodeDataManager {
         loadMultiple(query: query, values: arguments, dbQueue: dbQueue)
     }
 
+    /// Loads a smart playlist's episodes, reading at most `boundedRows` entries of `episode_pub_date` before falling
+    /// back to a table scan.
+    func findPlaylistEpisodes(limit: Int, boundedRows: Int = boundedDateWalkRows, query: (PlaylistQueryBuilder.DateOrder) -> String, dbQueue: GRDBQueue) -> [Episode] {
+        var episodes = [Episode]()
+        dbQueue.read { db in
+            do {
+                let automatic = query(.automatic)
+                let scan = query(.scan)
+                guard scan != automatic, try walksPublishedDateIndex(query: automatic, db: db) else {
+                    episodes = try loadEpisodes(query: automatic, db: db)
+                    return
+                }
+                if limit > 0 {
+                    let includesUndated = try db.executeQuery("SELECT 1 FROM \(DataManager.episodeTableName) WHERE publishedDate IS NULL LIMIT 1", values: nil).next()
+                    episodes = try loadEpisodes(query: query(.bounded(rows: boundedRows, includesUndated: includesUndated)), db: db)
+                    if episodes.count >= limit { return }
+                }
+                episodes = try loadEpisodes(query: scan, db: db)
+            } catch {
+                FileLog.shared.addMessage("EpisodeDataManager.findPlaylistEpisodes error: \(error)")
+            }
+        }
+        return episodes
+    }
+
+    static let boundedDateWalkRows = 20_000
+
+    private func walksPublishedDateIndex(query: String, db: PCDatabase) throws -> Bool {
+        let plan = try db.executeQuery("EXPLAIN QUERY PLAN \(query)", values: nil)
+        while plan.next() {
+            if plan.string(forColumn: "detail")?.hasPrefix("SCAN episode USING INDEX episode_pub_date") == true {
+                return true
+            }
+        }
+        return false
+    }
+
     func unsyncedEpisodes(limit: Int, dbQueue: GRDBQueue) -> [Episode] {
         loadMultiple(query: Self.unsyncedEpisodesQuery(limit: limit), values: nil, dbQueue: dbQueue)
     }
@@ -328,18 +365,23 @@ class EpisodeDataManager {
         var episodes = [Episode]()
         dbQueue.read { db in
             do {
-                let resultSet = try db.executeQuery(query, values: values)
-
-                while resultSet.next() {
-                    if let episode = self.createEpisodeFrom(resultSet: resultSet) {
-                        episodes.append(episode)
-                    }
-                }
+                episodes = try loadEpisodes(query: query, values: values, db: db)
             } catch {
                 FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
             }
         }
 
+        return episodes
+    }
+
+    private func loadEpisodes(query: String, values: [Any]? = nil, db: PCDatabase) throws -> [Episode] {
+        var episodes = [Episode]()
+        let resultSet = try db.executeQuery(query, values: values)
+        while resultSet.next() {
+            if let episode = createEpisodeFrom(resultSet: resultSet) {
+                episodes.append(episode)
+            }
+        }
         return episodes
     }
 
