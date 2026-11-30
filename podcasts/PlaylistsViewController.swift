@@ -222,6 +222,13 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
                 return
             }
 
+            if isFirstLoad {
+                let countedTogether = DataManager.shared.playlistsCountedTogether(newData.map(\.playlist))
+                Task { [playlistMetadataLoader] in
+                    await playlistMetadataLoader.loadCounts(for: countedTogether)
+                }
+            }
+
             DispatchQueue.main.async {
                 self.newFilterButton.isHidden = false
                 self.loadingIndicator.stopAnimating()

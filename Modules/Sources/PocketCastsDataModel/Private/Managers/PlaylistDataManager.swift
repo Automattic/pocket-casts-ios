@@ -38,6 +38,81 @@ class PlaylistDataManager {
         return count
     }
 
+    func allPlaylistEpisodeCounts(for playlists: [EpisodeFilter], episodeUuidsToAdd: [String: String], dbQueue: GRDBQueue) -> [String: Int] {
+        let queries = playlists.map { playlist in
+            let episodeUuidToAdd = episodeUuidsToAdd[playlist.uuid]
+            return (
+                uuid: playlist.uuid,
+                count: PlaylistQueryBuilder.query(clause: .allEpisodeCount, for: playlist, episodeUuidToAdd: episodeUuidToAdd),
+                condition: playlist.manual ? nil : PlaylistQueryBuilder.smartPlaylistCondition(for: playlist, episodeUuidToAdd: episodeUuidToAdd)
+            )
+        }
+        var counts: [String: Int] = [:]
+        dbQueue.read { db in
+            do {
+                var scans: [(uuid: String, count: String, condition: String)] = []
+                for query in queries {
+                    if let condition = query.condition, try readsEveryEpisode(condition: condition, db: db) {
+                        scans.append((query.uuid, query.count, condition))
+                    } else {
+                        counts[query.uuid] = try count(query: query.count, db: db)
+                    }
+                }
+                if scans.count > 1, try !hasEpisodesSavedTwice(db: db) {
+                    let resultSet = try db.executeQuery(PlaylistQueryBuilder.episodeCountsQuery(conditions: scans.map(\.condition)), values: nil)
+                    if resultSet.next() {
+                        for (index, scan) in scans.enumerated() {
+                            counts[scan.uuid] = resultSet.long(forColumnIndex: Int32(index))
+                        }
+                    }
+                } else {
+                    for scan in scans {
+                        counts[scan.uuid] = try count(query: scan.count, db: db)
+                    }
+                }
+            } catch {
+                FileLog.shared.addMessage("PlaylistDataManager.allPlaylistEpisodeCounts error: \(error)")
+            }
+        }
+        return counts
+    }
+
+    func playlistsCountedTogether(_ playlists: [EpisodeFilter], dbQueue: GRDBQueue) -> [EpisodeFilter] {
+        let smartPlaylists = playlists.filter { !$0.manual }
+        let conditions = smartPlaylists.map { PlaylistQueryBuilder.smartPlaylistCondition(for: $0) }
+        var together: [EpisodeFilter] = []
+        dbQueue.read { db in
+            do {
+                for (playlist, condition) in zip(smartPlaylists, conditions) where try readsEveryEpisode(condition: condition, db: db) {
+                    together.append(playlist)
+                }
+            } catch {
+                FileLog.shared.addMessage("PlaylistDataManager.playlistsCountedTogether error: \(error)")
+            }
+        }
+        return together.count > 1 ? together : []
+    }
+
+    private func count(query: String, db: any PCDatabase) throws -> Int {
+        let resultSet = try db.executeQuery(query, values: nil)
+        return resultSet.next() ? resultSet.long(forColumnIndex: 0) : 0
+    }
+
+    private func readsEveryEpisode(condition: String, db: any PCDatabase) throws -> Bool {
+        let query = "EXPLAIN QUERY PLAN SELECT COUNT(*) FROM \(DataManager.episodeTableName) episode WHERE episode.archived = 0 AND \(condition)"
+        let resultSet = try db.executeQuery(query, values: nil)
+        while resultSet.next() {
+            if resultSet.string(forColumn: "detail") == "SCAN episode" {
+                return true
+            }
+        }
+        return false
+    }
+
+    private func hasEpisodesSavedTwice(db: any PCDatabase) throws -> Bool {
+        try db.executeQuery("SELECT 1 FROM \(DataManager.episodeTableName) GROUP BY uuid HAVING COUNT(*) > 1 LIMIT 1", values: nil).next()
+    }
+
     func playlistContainsPodcast(podcastUuid: String, includeDeleted: Bool = false, dbQueue: GRDBQueue) -> Bool {
         var exists = false
         dbQueue.read { db in

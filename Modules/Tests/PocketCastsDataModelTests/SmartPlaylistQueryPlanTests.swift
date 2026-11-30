@@ -92,6 +92,71 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         XCTAssertEqual(dataManager.allPlaylistEpisodeCount(for: downloaded, episodeUuidToAdd: nil), rows)
     }
 
+    // MARK: - Counting several playlists
+
+    func testCountsOfSeveralPlaylistsMatchEachCountWhenAnEpisodeIsSavedTwice() throws {
+        assertCountsOfSeveralPlaylistsMatchEachCount()
+    }
+
+    func testCountsOfSeveralPlaylistsMatchEachCountWhenNoEpisodeIsSavedTwice() throws {
+        removeEpisodesSavedTwice()
+        assertCountsOfSeveralPlaylistsMatchEachCount()
+    }
+
+    func testCountsOfSeveralPlaylistsIncludeManualPlaylists() throws {
+        let manual = EpisodeFilter.makeDefault()
+        manual.manual = true
+        dataManager.save(playlist: manual)
+        XCTAssertTrue(dataManager.add(episodes: [episodes[1], episodes[2]], to: manual))
+        let playlists = [manual, inProgress(), EpisodeFilter.makeDefault()]
+
+        let counts = dataManager.allPlaylistEpisodeCounts(for: playlists)
+
+        XCTAssertEqual(counts[manual.uuid], 2)
+        for playlist in playlists {
+            XCTAssertEqual(counts[playlist.uuid], dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: nil))
+        }
+    }
+
+    func testPlaylistsCountedTogetherAreTheSmartPlaylistsCountedByReadingEveryEpisode() throws {
+        let manual = EpisodeFilter.makeDefault()
+        manual.manual = true
+        let twoPodcasts = EpisodeFilter.makeDefault()
+        twoPodcasts.filterAllPodcasts = false
+        twoPodcasts.podcastUuids = "\(podcasts[0].uuid),\(podcasts[2].uuid)"
+        let recent = inProgress()
+        recent.filterHours = 24 * 31
+        let starred = EpisodeFilter.makeDefault()
+        starred.filterStarred = true
+
+        let together = dataManager.playlistsCountedTogether([manual, inProgress(), twoPodcasts, recent, starred])
+
+        XCTAssertEqual(together.count, 2)
+        XCTAssertTrue(together.contains { $0 === starred })
+        XCTAssertFalse(together.contains { $0 === manual || $0 === twoPodcasts || $0 === recent })
+        XCTAssertEqual(dataManager.playlistsCountedTogether([manual, starred, twoPodcasts]).count, 0)
+    }
+
+    func testEachConditionCountsTheEpisodesOfItsPlaylist() throws {
+        removeEpisodesSavedTwice()
+        let added = episodes[9].uuid
+        for (name, playlist) in smartPlaylists() {
+            for episodeUuidToAdd in [nil, added] {
+                let condition = PlaylistQueryBuilder.smartPlaylistCondition(for: playlist, episodeUuidToAdd: episodeUuidToAdd)
+                XCTAssertEqual(
+                    dataManager.count(query: PlaylistQueryBuilder.episodeCountsQuery(conditions: [condition]), values: nil),
+                    dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: episodeUuidToAdd),
+                    name
+                )
+            }
+        }
+    }
+
+    func testCountingSeveralConditionsReadsTheEpisodesOnce() throws {
+        let conditions = smartPlaylists().map { PlaylistQueryBuilder.smartPlaylistCondition(for: $0.1) }
+        XCTAssertEqual(try plan(PlaylistQueryBuilder.episodeCountsQuery(conditions: conditions)), "SCAN episode")
+    }
+
     // MARK: - Query plans
 
     func testCountsNeitherWalkTheUuidIndexNorSortTheEpisodes() throws {
@@ -142,6 +207,26 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
     }
 
     // MARK: - Helpers
+
+    private func assertCountsOfSeveralPlaylistsMatchEachCount(file: StaticString = #filePath, line: UInt = #line) {
+        let playlists = smartPlaylists()
+        let added = episodes[9].uuid
+        let episodeUuidsToAdd = [playlists[1].1.uuid: added, playlists[5].1.uuid: added]
+
+        let counts = dataManager.allPlaylistEpisodeCounts(for: playlists.map(\.1), episodeUuidsToAdd: episodeUuidsToAdd)
+
+        XCTAssertEqual(counts.count, playlists.count, file: file, line: line)
+        for (name, playlist) in playlists {
+            let count = dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: episodeUuidsToAdd[playlist.uuid])
+            XCTAssertEqual(counts[playlist.uuid], count, name, file: file, line: line)
+        }
+    }
+
+    private func removeEpisodesSavedTwice() {
+        let query = "DELETE FROM SJEpisode WHERE id IN (SELECT MAX(id) FROM SJEpisode GROUP BY uuid HAVING COUNT(*) > 1)"
+        try? dataManager.dbQueue.dbPool.write { db in try db.execute(sql: query) }
+        XCTAssertEqual(dataManager.count(query: "SELECT COUNT(*) FROM (SELECT uuid FROM SJEpisode GROUP BY uuid HAVING COUNT(*) > 1)", values: nil), 0)
+    }
 
     private func counts(for playlist: EpisodeFilter, flag: Bool) throws -> [Int] {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)

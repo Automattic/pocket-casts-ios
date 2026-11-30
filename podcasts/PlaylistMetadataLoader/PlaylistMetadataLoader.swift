@@ -149,30 +149,59 @@ actor PlaylistMetadataLoader {
 
         // Start new fetch task
         let task = Task {
-            guard let newCount = await getEpisodesCount(for: playlist) else {
-                return cache.counts[playlistID]?.count ?? 0
-            }
-
-            countTasks[playlistID] = nil
-
-            // Check if the count actually changed
-            if let cached = cache.counts[playlistID], cached.count == newCount {
-                // Update to valid state if it was stale
-                if cached.isStale {
-                    cache.counts[playlistID] = .valid(count: newCount)
-                }
-                return newCount
-            }
-
-            cache.counts[playlistID] = .valid(count: newCount)
-
-            // Publish the update for subscribers
-            updatesSubject.send(.count(playlistID: playlistID, count: newCount))
-
-            return newCount
+            didLoadCount(await getEpisodesCount(for: playlist), for: playlistID)
         }
         countTasks[playlistID] = task
         return await task.value
+    }
+
+    /// Starts loading the counts of the smart playlists in `playlists` together, as `DataManager.allPlaylistEpisodeCounts`
+    /// does. `loadCount(for:)` returns these counts once they load.
+    func loadCounts(for playlists: [EpisodeFilter]) {
+        let smartPlaylists = playlists.filter { !$0.manual && countTasks[$0.uuid] == nil }
+        guard smartPlaylists.count > 1 else { return }
+
+        let dataManager = self.dataManager
+        let counts = Task {
+            await read {
+                dataManager.allPlaylistEpisodeCounts(
+                    for: smartPlaylists,
+                    episodeUuidsToAdd: smartPlaylists.reduce(into: [:]) { $0[$1.uuid] = $1.episodeUuidToAddToQueries() }
+                )
+            }
+        }
+        for playlist in smartPlaylists {
+            countTasks[playlist.uuid] = Task {
+                if let count = await counts.value?[playlist.uuid] {
+                    return didLoadCount(count, for: playlist.uuid)
+                }
+                return didLoadCount(await getEpisodesCount(for: playlist), for: playlist.uuid)
+            }
+        }
+    }
+
+    private func didLoadCount(_ newCount: Int?, for playlistID: String) -> Int {
+        guard let newCount else {
+            return cache.counts[playlistID]?.count ?? 0
+        }
+
+        countTasks[playlistID] = nil
+
+        // Check if the count actually changed
+        if let cached = cache.counts[playlistID], cached.count == newCount {
+            // Update to valid state if it was stale
+            if cached.isStale {
+                cache.counts[playlistID] = .valid(count: newCount)
+            }
+            return newCount
+        }
+
+        cache.counts[playlistID] = .valid(count: newCount)
+
+        // Publish the update for subscribers
+        updatesSubject.send(.count(playlistID: playlistID, count: newCount))
+
+        return newCount
     }
 
     func loadImages(for playlist: EpisodeFilter) async -> [PlaylistArtworkView.ImageItem] {

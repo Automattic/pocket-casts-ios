@@ -993,6 +993,18 @@ public class DataManager {
         playlistManager.playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: includingArchivedEpisodes, dbQueue: dbQueue)
     }
 
+    /// The episode count of each playlist by playlist UUID, as `allPlaylistEpisodeCount(for:episodeUuidToAdd:)` returns it. The smart
+    /// playlists that SQLite would count by reading every episode are counted together, in one read.
+    public func allPlaylistEpisodeCounts(for playlists: [EpisodeFilter], episodeUuidsToAdd: [String: String] = [:]) -> [String: Int] {
+        playlistManager.allPlaylistEpisodeCounts(for: playlists, episodeUuidsToAdd: episodeUuidsToAdd, dbQueue: dbQueue)
+    }
+
+    /// The smart playlists among `playlists` that `allPlaylistEpisodeCounts(for:episodeUuidsToAdd:)` counts together: those
+    /// SQLite would count by reading every episode, when there are at least two of them.
+    public func playlistsCountedTogether(_ playlists: [EpisodeFilter]) -> [EpisodeFilter] {
+        playlistManager.playlistsCountedTogether(playlists, dbQueue: dbQueue)
+    }
+
     public func playlistEpisodes(for playlist: EpisodeFilter, limit: Int? = nil, sortType: PlaylistSort? = nil) -> [Episode] {
         let limit = limit ?? EpisodeDataManager.Constants.Limits.maxPlaylistItems
         let query = PlaylistQueryBuilder.query(

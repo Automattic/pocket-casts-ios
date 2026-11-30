@@ -371,15 +371,25 @@ public class PlaylistQueryBuilder {
             """
     }
 
-    private static func smartPlaylistEpisodesCount(
-        shouldShowArchived: Bool,
-        allEpisodesCount: Bool,
-        values: String
-    ) -> String {
-        let archivedEquality = "AND episode.archived = \(shouldShowArchived ? 1 : 0)"
-        let archivedOptional = shouldShowArchived ? "" : "AND episode.archived = 0"
-        let whereArchived = allEpisodesCount ? archivedOptional : archivedEquality
+    /// The rules of a smart playlist as a condition on `episode`, for a query that reads the unarchived episodes. An
+    /// episode meets it when `query(clause: .allEpisodeCount, ...)` counts it.
+    static func smartPlaylistCondition(for playlist: EpisodeFilter, episodeUuidToAdd: String? = nil) -> String {
+        var values = [add(episodeUuidToAdd: episodeUuidToAdd), add(smartRulesFor: playlist)].map(\.value).joined(separator: " ")
+        removeEmptyFilterGroups(from: &values)
+        let filter = countFilter(values: values)
+        if filter.isEmpty {
+            return "1"
+        }
+        return filter.hasPrefix("AND ") ? String(filter.dropFirst(4)) : filter
+    }
 
+    /// Counts the unarchived episodes that meet each condition, in one read of the episode table.
+    static func episodeCountsQuery(conditions: [String]) -> String {
+        let counts = conditions.map { "COUNT(CASE WHEN \($0) THEN 1 END)" }.joined(separator: ", ")
+        return "SELECT \(counts) FROM \(DataManager.episodeTableName) episode WHERE episode.archived = 0"
+    }
+
+    private static func countFilter(values: String) -> String {
         var trimmedValues = values.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmedValues.hasSuffix(",") {
             trimmedValues.removeLast()
@@ -392,7 +402,19 @@ public class PlaylistQueryBuilder {
 
         // Clean up any empty filter groups that may have been created
         removeEmptyFilterGroups(from: &trimmedValues)
+        return trimmedValues
+    }
 
+    private static func smartPlaylistEpisodesCount(
+        shouldShowArchived: Bool,
+        allEpisodesCount: Bool,
+        values: String
+    ) -> String {
+        let archivedEquality = "AND episode.archived = \(shouldShowArchived ? 1 : 0)"
+        let archivedOptional = shouldShowArchived ? "" : "AND episode.archived = 0"
+        let whereArchived = allEpisodesCount ? archivedOptional : archivedEquality
+
+        let trimmedValues = countFilter(values: values)
         let whereTail = trimmedValues.isEmpty ? "" : " \(trimmedValues)"
 
         let filtered = """
