@@ -80,6 +80,10 @@ class ImageManager {
         return cache
     }()
 
+    // keys of missing images currently being fetched by `fetchMissingImage`
+    private var missingImageFetches = Set<String>()
+    private let missingImageFetchesLock = NSLock()
+
     // user episode image cache
     private var userEpisodeCache = ImageManager.makeCache(name: "userEpisodeImageCache")
 
@@ -253,8 +257,7 @@ class ImageManager {
 
         if !cache.diskStorage.isCached(forKey: key) {
             if fetchIfMissing {
-                let prefetcher = ImagePrefetcher(resources: [url], options: options)
-                prefetcher.start()
+                fetchMissingImage(url: url, key: key, options: options)
             }
 
             return nil
@@ -274,6 +277,26 @@ class ImageManager {
         }
 
         return nil
+    }
+
+    /// Downloads an image that isn't cached yet, and posts `artworkDownloaded` once it's stored
+    /// so screens that could only show a placeholder (like CarPlay) can reload.
+    private func fetchMissingImage(url: URL, key: String, options: KingfisherOptionsInfo) {
+        let isAlreadyFetching = missingImageFetchesLock.withLock {
+            !missingImageFetches.insert(key).inserted
+        }
+        guard !isAlreadyFetching else { return }
+
+        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { [weak self] skipped, _, completed in
+            self?.missingImageFetchesLock.withLock {
+                _ = self?.missingImageFetches.remove(key)
+            }
+
+            if !completed.isEmpty || !skipped.isEmpty {
+                NotificationCenter.postOnMainThread(notification: .artworkDownloaded)
+            }
+        })
+        prefetcher.start()
     }
 
     func image(for episode: BaseEpisode, size: PodcastThumbnailSize) async -> UIImage? {
