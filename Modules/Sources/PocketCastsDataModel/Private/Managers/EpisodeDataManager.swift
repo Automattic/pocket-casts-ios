@@ -180,9 +180,9 @@ class EpisodeDataManager {
         loadMultiple(query: query, values: arguments, dbQueue: dbQueue)
     }
 
-    /// Loads a smart playlist's episodes, reading at most `boundedRows` entries of `episode_pub_date` before falling
-    /// back to a table scan.
-    func findPlaylistEpisodes(limit: Int, boundedRows: Int = boundedDateWalkRows, query: (PlaylistQueryBuilder.DateOrder) -> String, dbQueue: GRDBQueue) -> [Episode] {
+    /// Loads a smart playlist's episodes, reading at most `boundedRows` entries of `episode_pub_date` (by default
+    /// `boundedDateWalkRows(pageCount:limit:)`) before falling back to a table scan.
+    func findPlaylistEpisodes(limit: Int, boundedRows: Int? = nil, query: (PlaylistQueryBuilder.DateOrder) -> String, dbQueue: GRDBQueue) -> [Episode] {
         var episodes = [Episode]()
         dbQueue.read { db in
             do {
@@ -194,7 +194,8 @@ class EpisodeDataManager {
                 }
                 if limit > 0 {
                     let includesUndated = try db.executeQuery("SELECT 1 FROM \(DataManager.episodeTableName) WHERE publishedDate IS NULL LIMIT 1", values: nil).next()
-                    episodes = try loadEpisodes(query: query(.bounded(rows: boundedRows, includesUndated: includesUndated)), db: db)
+                    let rows = try boundedRows ?? Self.boundedDateWalkRows(pageCount: pageCount(db: db), limit: limit)
+                    episodes = try loadEpisodes(query: query(.bounded(rows: rows, includesUndated: includesUndated)), db: db)
                     if episodes.count >= limit { return }
                 }
                 episodes = try loadEpisodes(query: scan, db: db)
@@ -205,7 +206,16 @@ class EpisodeDataManager {
         return episodes
     }
 
-    static let boundedDateWalkRows = 20_000
+    /// Reading an episode through the index costs about a page, so this keeps the walk to a fraction of a table scan,
+    /// while leaving room to find `limit` episodes when most episodes match.
+    static func boundedDateWalkRows(pageCount: Int, limit: Int) -> Int {
+        max(pageCount / 8, 4 * limit)
+    }
+
+    private func pageCount(db: PCDatabase) throws -> Int {
+        let resultSet = try db.executeQuery("PRAGMA page_count", values: nil)
+        return resultSet.next() ? resultSet.long(forColumnIndex: 0) : 0
+    }
 
     private func walksPublishedDateIndex(query: String, db: PCDatabase) throws -> Bool {
         let plan = try db.executeQuery("EXPLAIN QUERY PLAN \(query)", values: nil)
