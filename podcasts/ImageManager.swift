@@ -81,8 +81,7 @@ class ImageManager {
     }()
 
     // keys of missing images currently being fetched by `fetchMissingImage`
-    private var missingImageFetches = Set<String>()
-    private let missingImageFetchesLock = NSLock()
+    private let missingImageFetches = Mutex<Set<String>>([])
 
     // user episode image cache
     private var userEpisodeCache = ImageManager.makeCache(name: "userEpisodeImageCache")
@@ -257,7 +256,7 @@ class ImageManager {
 
         if !cache.diskStorage.isCached(forKey: key) {
             if fetchIfMissing {
-                fetchMissingImage(url: url, key: key, options: options)
+                fetchMissingImage(url: url, options: options)
             }
 
             return nil
@@ -281,18 +280,14 @@ class ImageManager {
 
     /// Downloads an image that isn't cached yet, and posts `artworkDownloaded` once it's stored
     /// so screens that could only show a placeholder (like CarPlay) can reload.
-    private func fetchMissingImage(url: URL, key: String, options: KingfisherOptionsInfo) {
-        let isAlreadyFetching = missingImageFetchesLock.withLock {
-            !missingImageFetches.insert(key).inserted
-        }
-        guard !isAlreadyFetching else { return }
+    private func fetchMissingImage(url: URL, options: KingfisherOptionsInfo) {
+        let key = url.cacheKey
+        guard missingImageFetches.withLock({ $0.insert(key).inserted }) else { return }
 
-        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { [weak self] skipped, _, completed in
-            self?.missingImageFetchesLock.withLock {
-                _ = self?.missingImageFetches.remove(key)
-            }
+        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { _, _, completed in
+            self.missingImageFetches.withLock { _ = $0.remove(key) }
 
-            if !completed.isEmpty || !skipped.isEmpty {
+            if !completed.isEmpty {
                 NotificationCenter.postOnMainThread(notification: .artworkDownloaded)
             }
         })
