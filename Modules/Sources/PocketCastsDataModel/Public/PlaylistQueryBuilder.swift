@@ -231,7 +231,7 @@ public class PlaylistQueryBuilder {
             var queryValues = [QueryResult]()
             let addedUuid = add(episodeUuidToAdd: episodeUuidToAdd)
             queryValues.append(addedUuid)
-            queryValues.append(add(smartRulesFor: playlist))
+            queryValues.append(add(smartRulesFor: playlist, counting: clause == .episodeCount || clause == .allEpisodeCount))
             var stringifiedValues = queryValues.map({$0.value}).joined(separator: " ")
             PlaylistQueryBuilder.removeEmptyFilterGroups(from: &stringifiedValues)
 
@@ -673,7 +673,7 @@ public class PlaylistQueryBuilder {
         return excludesUnplayed || playlist.filterStarred
     }
 
-    private static func add(smartRulesFor playlist: EpisodeFilter) -> QueryResult {
+    private static func add(smartRulesFor playlist: EpisodeFilter, counting: Bool = false) -> QueryResult {
         var queryString = ""
         var haveStartedWhere = false
 
@@ -691,6 +691,7 @@ public class PlaylistQueryBuilder {
 
         buildDownloadStatusQuery(
             playlist: playlist,
+            readsEveryEpisode: counting,
             queryString: &queryString,
             haveStartedWhere: &haveStartedWhere
         )
@@ -754,25 +755,28 @@ public class PlaylistQueryBuilder {
         }
     }
 
+    /// With `readsEveryEpisode`, a rule that includes episodes that aren't downloaded doesn't use `episode_episodeStatus`.
     private static func buildDownloadStatusQuery(
         playlist: EpisodeFilter,
+        readsEveryEpisode: Bool = false,
         queryString: inout String,
         haveStartedWhere: inout Bool
     ) {
         if playlist.filtersByDownloadStatus {
             if haveStartedWhere { queryString += "AND " }
             queryString += "("
+            let status = readsEveryEpisode && playlist.filterNotDownloaded ? "+episode.episodeStatus" : "episode.episodeStatus"
             if playlist.filterDownloaded {
-                queryString += "episode.episodeStatus = \(DownloadStatus.downloaded.rawValue) "
+                queryString += "\(status) = \(DownloadStatus.downloaded.rawValue) "
             }
             if playlist.filterDownloading {
                 if playlist.filterDownloaded { queryString += "OR " }
 
-                queryString += "episode.episodeStatus = \(DownloadStatus.queued.rawValue) OR episode.episodeStatus = \(DownloadStatus.downloading.rawValue) "
+                queryString += "\(status) = \(DownloadStatus.queued.rawValue) OR \(status) = \(DownloadStatus.downloading.rawValue) "
             }
             if playlist.filterNotDownloaded {
                 if playlist.filterDownloaded || playlist.filterDownloading { queryString += "OR " }
-                queryString += "episode.episodeStatus = \(DownloadStatus.notDownloaded.rawValue) OR episode.episodeStatus = \(DownloadStatus.downloadFailed.rawValue) OR episode.episodeStatus = \(DownloadStatus.waitingForWifi.rawValue) "
+                queryString += "\(status) = \(DownloadStatus.notDownloaded.rawValue) OR \(status) = \(DownloadStatus.downloadFailed.rawValue) OR \(status) = \(DownloadStatus.waitingForWifi.rawValue) "
             }
             queryString += ") "
             haveStartedWhere = true
