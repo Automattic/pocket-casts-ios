@@ -127,7 +127,7 @@ public enum ServerConstants {
             platform: platformName
         )
 
-        static var platformName: String {
+        public static var platformName: String {
             #if os(watchOS)
             return "watchOS"
             #elseif os(tvOS)
@@ -142,6 +142,12 @@ public enum ServerConstants {
                 return "Pocket Casts (\(platform))"
             }
             return "Pocket Casts/\(version) (\(platform))"
+        }
+
+        /// The private User-Agent sent to Pocket Casts servers,
+        /// for example `Pocket Casts/iOS/8.25`, `Pocket Casts/watchOS/8.25` or `Pocket Casts/tvOS/8.25`.
+        public static func privateUserAgent(version: String, platform: String = platformName) -> String {
+            "Pocket Casts/\(platform)/\(version)"
         }
 
         static let customStorageUsed = "SJCustomStorageUsed"

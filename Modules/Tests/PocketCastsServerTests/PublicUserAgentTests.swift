@@ -12,6 +12,11 @@ struct PublicUserAgentTests {
         #expect(ServerConstants.Values.publicUserAgent(version: "", platform: "iOS") == "Pocket Casts (iOS)")
     }
 
+    @Test func privateUserAgentIncludesPlatformAndVersion() {
+        #expect(ServerConstants.Values.privateUserAgent(version: "8.25", platform: "iOS") == "Pocket Casts/iOS/8.25")
+        #expect(ServerConstants.Values.privateUserAgent(version: "8.25", platform: "tvOS") == "Pocket Casts/tvOS/8.25")
+    }
+
     @Test func appUserAgentUsesBundleVersionAndCurrentPlatform() {
         let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
         #expect(ServerConstants.Values.appUserAgent == ServerConstants.Values.publicUserAgent(version: version, platform: ServerConstants.Values.platformName))
