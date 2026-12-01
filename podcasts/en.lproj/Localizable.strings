@@ -6514,6 +6514,12 @@
 /* tv starred episodes empty subtitle */
 "tv_starred_empty_subtitle" = "Star episodes to keep them handy, and they'll show up here";
 
+/* tv files empty title — shown on the Files screen when the user has no uploaded files */
+"tv_files_empty_title" = "No files";
+
+/* tv files empty subtitle — shown on the Files screen when the user has no uploaded files */
+"tv_files_empty_subtitle" = "Files you upload to Pocket Casts from your phone or the web will show up here";
+
 /* tv listening history empty title */
 "tv_history_empty_title" = "No listening history";
 

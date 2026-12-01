@@ -26,6 +26,7 @@ struct ProfileMenuView: View {
 
     enum ProfileDestination: Hashable, Identifiable {
         case starred
+        case files
         case history
         var id: Self { self }
     }
@@ -89,6 +90,12 @@ struct ProfileMenuView: View {
                 onProfileSelected(.starred)
             } label: {
                 Text(L10n.tvProfileMenuStarredEpisodes)
+                    .frame(minWidth: 400)
+            }
+            Button {
+                onProfileSelected(.files)
+            } label: {
+                Text(L10n.files)
                     .frame(minWidth: 400)
             }
             Button {
