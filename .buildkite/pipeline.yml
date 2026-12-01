@@ -86,24 +86,17 @@ steps:
         command: ruby fastlane/test/helpers_test.rb
         agents:
           queue: default
-        plugins:
+        plugins: &ruby_docker
           - docker#v5.13.0:
               image: "$DOCKER_RUBY_IMAGE"
               propagate-environment: true
               mount-buildkite-agent: true
 
       - label: ":lock: Secret Scan Tests"
-        command: |
-          apt-get update -qq && apt-get install -y -qq zip unzip > /dev/null
-          .buildkite/commands/install-trufflehog.sh /usr/local/bin
-          make secret_scan_test
+        command: .buildkite/commands/secret-scan-tests.sh
         agents:
           queue: default
-        plugins:
-          - docker#v5.13.0:
-              image: "$DOCKER_RUBY_IMAGE"
-              propagate-environment: true
-              mount-buildkite-agent: true
+        plugins: *ruby_docker
 
       - label: ":sleuth_or_spy: Lint Localized Strings Format"
         command: lint_localized_strings_format
