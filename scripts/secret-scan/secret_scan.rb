@@ -26,7 +26,7 @@ module SecretScan
   end
 
   def mach_o?(path)
-    MACH_O_MAGICS.include?(File.binread(path, 4).to_s.b)
+    MACH_O_MAGICS.include?(File.binread(path, 4))
   end
 
   # TruffleHog misreads Mach-O files as brotli and drops them, so scan their strings instead.
