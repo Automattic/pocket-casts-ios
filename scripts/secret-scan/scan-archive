@@ -1,7 +1,6 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Scans a release .xcarchive.zip for credentials and fails on any not in the baseline.
 # Exit codes: 0 nothing new, 1 unapproved findings, 2 the scan could not run.
 
 require 'optparse'
