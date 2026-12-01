@@ -64,6 +64,15 @@ module SecretScan
     end
   end
 
+  # Returns the findings in a built .app, with paths starting at the bundle, e.g. `podcasts.app/podcasts.debug.dylib`.
+  def scan_app(app, trufflehog:)
+    Dir.mktmpdir('secret-scan') do |work|
+      scan_tree(app, work, trufflehog: trufflehog).each do |finding|
+        finding.path = File.join(File.basename(app), finding.path)
+      end
+    end
+  end
+
   def scan_tree(root, work, trufflehog:)
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)

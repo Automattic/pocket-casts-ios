@@ -44,6 +44,30 @@ class ScanArchiveTest < Minitest::Test
     end
   end
 
+  def test_token_in_built_app_fails_the_scan
+    skip_without_trufflehog
+    Dir.mktmpdir do |dir|
+      output, status = scan(fake_app(dir, 'demo.app'), baseline: write(dir, 'baseline.yml', '[]'))
+
+      assert_equal 1, status.exitstatus, output
+      assert_includes output, "UNAPPROVED  ZendeskShapedToken  #{SecretScan.digest(FAKE_TOKEN)}  demo.app/demo"
+      refute_includes output, FAKE_TOKEN
+    end
+  end
+
+  def test_every_input_is_scanned
+    skip_without_trufflehog
+    Dir.mktmpdir do |dir|
+      clean = File.join(dir, 'clean.app')
+      FileUtils.mkdir_p(clean)
+
+      output, status = scan(clean, fake_app(dir, 'clip.app'), baseline: write(dir, 'baseline.yml', '[]'))
+
+      assert_equal 1, status.exitstatus, output
+      assert_includes output, 'clip.app/clip'
+    end
+  end
+
   def test_files_trufflehog_could_not_read_fail_the_scan
     Dir.mktmpdir do |dir|
       trufflehog = write(dir, 'trufflehog', <<~SH)
@@ -70,12 +94,16 @@ class ScanArchiveTest < Minitest::Test
 
   private
 
+  def fake_app(dir, name)
+    app = File.join(dir, name)
+    write_binary(File.join(app, File.basename(name, '.app')))
+    app
+  end
+
   def fake_archive(dir, binary_path: 'Products/Applications/demo.app/demo')
     root = File.join(dir, 'build')
-    binary = File.join(root, 'demo.xcarchive', binary_path)
-    FileUtils.mkdir_p(File.dirname(binary))
+    write_binary(File.join(root, 'demo.xcarchive', binary_path))
     FileUtils.mkdir_p(File.join(root, 'demo.xcarchive', 'Products'))
-    File.binwrite(binary, "#{MACH_O_HEADER}#{"\0" * 64}https://example.zendesk.com/api/v2\0#{FAKE_TOKEN}\0")
     archive = File.join(dir, 'demo.xcarchive.zip')
     _, stderr, status = Open3.capture3('zip', '-qr', archive, 'demo.xcarchive', chdir: root)
     raise stderr unless status.success?
@@ -83,8 +111,13 @@ class ScanArchiveTest < Minitest::Test
     archive
   end
 
-  def scan(archive, baseline:, trufflehog: 'trufflehog')
-    Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, archive)
+  def write_binary(path)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, "#{MACH_O_HEADER}#{"\0" * 64}https://example.zendesk.com/api/v2\0#{FAKE_TOKEN}\0")
+  end
+
+  def scan(*inputs, baseline:, trufflehog: 'trufflehog')
+    Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs)
   end
 
   def skip_without_trufflehog

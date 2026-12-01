@@ -13,17 +13,23 @@ options = {
 }
 
 parser = OptionParser.new do |opts|
-  opts.banner = 'Usage: scan-archive [options] ARCHIVE.xcarchive.zip'
+  opts.banner = 'Usage: scan-archive [options] ARCHIVE.xcarchive.zip|APP.app...'
   opts.on('--baseline PATH', 'Approved findings') { |value| options[:baseline] = value }
   opts.on('--trufflehog PATH', 'TruffleHog executable') { |value| options[:trufflehog] = value }
 end
 
 begin
   parser.parse!
-  archive = ARGV.fetch(0) { raise OptionParser::MissingArgument, 'ARCHIVE.xcarchive.zip' }
+  raise OptionParser::MissingArgument, 'ARCHIVE.xcarchive.zip|APP.app' if ARGV.empty?
 
   baseline = SecretScan.load_baseline(options[:baseline])
-  findings = SecretScan.scan_archive(archive, trufflehog: options[:trufflehog])
+  findings = ARGV.flat_map do |input|
+    if File.directory?(input)
+      SecretScan.scan_app(input, trufflehog: options[:trufflehog])
+    else
+      SecretScan.scan_archive(input, trufflehog: options[:trufflehog])
+    end
+  end
 rescue StandardError => e
   warn "secret-scan: #{e.message}"
   exit 2
