@@ -214,7 +214,9 @@ platform :ios do
 
   # Run the unit tests
   #
-  lane :test do
+  # @param trufflehog [String] TruffleHog executable to scan the built apps for credentials with, once the tests pass.
+  #
+  lane :test do |trufflehog: nil|
     run_tests(
       scheme: SCHEME,
       devices: ['iPhone 18 Pro'],
@@ -222,6 +224,15 @@ platform :ios do
       # Workaround: on Xcode 27, post-test simulator diagnostics collection can hang until its 600 s timeout.
       # Drop once a newer Xcode no longer does.
       xcargs: '-collect-test-diagnostics never'
+    )
+    next if trufflehog.nil?
+
+    products = File.join(lane_context[SharedValues::SCAN_DERIVED_DATA_PATH], 'Build', 'Products', 'Debug-iphonesimulator')
+    sh(
+      'ruby', File.join(PROJECT_ROOT_FOLDER, 'scripts', 'secret-scan', 'scan-archive'),
+      '--trufflehog', trufflehog,
+      File.join(products, 'podcasts.app'),
+      File.join(products, 'Pocket Casts App Clip.app')
     )
   end
 
