@@ -2,7 +2,6 @@
 
 set -euo pipefail
 
-# Usage: install-trufflehog.sh INSTALL_DIR
 INSTALL_DIR="${1:?Usage: install-trufflehog.sh INSTALL_DIR}"
 VERSION=3.99.7
 
