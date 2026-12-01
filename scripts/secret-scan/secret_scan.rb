@@ -11,6 +11,7 @@ require 'yaml'
 module SecretScan
   MACH_O_MAGICS = ["\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE"].map(&:b).freeze
   PRINTABLE_RUN = /[\x20-\x7e]{8,}/n
+  DETECTORS = File.join(__dir__, 'detectors.yml')
 
   Finding = Struct.new(:detector, :digest, :path, keyword_init: true) do
     def to_s
@@ -50,18 +51,18 @@ module SecretScan
   end
 
   # Returns the findings under the archive's Products/ tree, the part that ships.
-  def scan_archive(archive_zip, detectors:, trufflehog: 'trufflehog')
+  def scan_archive(archive_zip, trufflehog:)
     Dir.mktmpdir('secret-scan') do |work|
       extracted = File.join(work, 'archive')
       run!('unzip', '-q', archive_zip, '-d', extracted)
       products = Dir.glob(File.join(extracted, '*.xcarchive', 'Products')).first
       raise ArgumentError, "No *.xcarchive/Products in #{archive_zip}" unless products
 
-      scan_tree(products, work, detectors: detectors, trufflehog: trufflehog)
+      scan_tree(products, work, trufflehog: trufflehog)
     end
   end
 
-  def scan_tree(root, work, detectors:, trufflehog:)
+  def scan_tree(root, work, trufflehog:)
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)
     sources = {}
@@ -79,7 +80,7 @@ module SecretScan
     exclude = File.join(work, 'exclude-binaries.txt')
     File.write(exclude, binaries.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
 
-    results = run_trufflehog(trufflehog, [root, dumps_dir], detectors: detectors, exclude: exclude)
+    results = run_trufflehog(trufflehog, [root, dumps_dir], exclude: exclude)
     results.map do |result|
       file = result.dig('SourceMetadata', 'Data', 'Filesystem', 'file')
       origin = sources.fetch(file, file)
@@ -95,10 +96,10 @@ module SecretScan
     result['DetectorName'] == 'CustomRegex' ? result.dig('ExtraData', 'name') : result['DetectorName']
   end
 
-  def run_trufflehog(trufflehog, paths, detectors:, exclude:)
+  def run_trufflehog(trufflehog, paths, exclude:)
     command = [
       trufflehog, 'filesystem', *paths,
-      '--config', detectors,
+      '--config', DETECTORS,
       '--exclude-paths', exclude,
       '--no-verification', '--no-update', '--json', '--fail-on-scan-errors'
     ]

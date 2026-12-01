@@ -9,14 +9,12 @@ require_relative 'secret_scan'
 
 here = __dir__
 options = {
-  detectors: File.join(here, 'detectors.yml'),
   baseline: File.join(here, 'baseline.yml'),
   trufflehog: 'trufflehog'
 }
 
 parser = OptionParser.new do |opts|
   opts.banner = 'Usage: scan-archive [options] ARCHIVE.xcarchive.zip'
-  opts.on('--detectors PATH', 'TruffleHog custom detectors config') { |value| options[:detectors] = value }
   opts.on('--baseline PATH', 'Approved findings') { |value| options[:baseline] = value }
   opts.on('--trufflehog PATH', 'TruffleHog executable') { |value| options[:trufflehog] = value }
 end
@@ -26,7 +24,7 @@ begin
   archive = ARGV.fetch(0) { raise OptionParser::MissingArgument, 'ARCHIVE.xcarchive.zip' }
 
   baseline = SecretScan.load_baseline(options[:baseline])
-  findings = SecretScan.scan_archive(archive, detectors: options[:detectors], trufflehog: options[:trufflehog])
+  findings = SecretScan.scan_archive(archive, trufflehog: options[:trufflehog])
 rescue StandardError => e
   warn "secret-scan: #{e.message}"
   exit 2
