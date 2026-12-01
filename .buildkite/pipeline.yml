@@ -7,6 +7,12 @@ env:
   IMAGE_ID: $IMAGE_ID
 
 steps:
+  - label: ":lock: Validate Release Secret Scan"
+    command: .buildkite/commands/validate-release-secret-scan.sh
+    agents:
+      queue: mac
+    plugins: [$CI_TOOLKIT]
+
   - label: Build and Test
     command: .buildkite/commands/build.sh
     agents:
