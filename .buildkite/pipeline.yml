@@ -94,6 +94,13 @@ steps:
 
       - label: ":lock: Secret Scan Tests"
         command: .buildkite/commands/secret-scan-tests.sh
+        if_changed:
+          - scripts/secret-scan/**
+          - .buildkite/commands/{secret-scan-tests,install-trufflehog}.sh
+          - Makefile
+          - .ruby-version
+          - .buildkite/pipeline.yml
+          - .buildkite/shared-pipeline-vars
         agents:
           queue: default
         plugins: *ruby_docker
