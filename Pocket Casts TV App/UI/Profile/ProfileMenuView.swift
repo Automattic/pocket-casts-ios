@@ -92,11 +92,13 @@ struct ProfileMenuView: View {
                 Text(L10n.tvProfileMenuStarredEpisodes)
                     .frame(minWidth: 400)
             }
-            Button {
-                onProfileSelected(.files)
-            } label: {
-                Text(L10n.files)
-                    .frame(minWidth: 400)
+            if coordinator.userState.isPlusUser {
+                Button {
+                    onProfileSelected(.files)
+                } label: {
+                    Text(L10n.files)
+                        .frame(minWidth: 400)
+                }
             }
             Button {
                 onProfileSelected(.history)
