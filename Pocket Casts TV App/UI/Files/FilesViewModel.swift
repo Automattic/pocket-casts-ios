@@ -14,6 +14,7 @@ class FilesViewModel {
 
     private(set) var state: State = .loading
     private(set) var episodes: [EpisodeRowViewModel] = []
+    private(set) var sortOrder: UploadedSort = UploadedSort(rawValue: Settings.userEpisodeSortBy) ?? .newestToOldest
 
     private let dataManager: DataManager
     private let apiHandler: ApiServerHandler
@@ -33,6 +34,15 @@ class FilesViewModel {
         }
     }
 
+    /// Persists the sort order to the same setting the iOS Files screen uses, then reloads the list.
+    func setSortOrder(_ order: UploadedSort) {
+        guard order != sortOrder else { return }
+        Settings.userEpisodeSortBy = order.rawValue
+        sortOrder = order
+        Analytics.track(.uploadedFilesSortByChanged, properties: ["sort_order": order])
+        fetchLocalData()
+    }
+
     /// Asks the server for the latest list of uploaded files. `RetrieveCustomFilesTask`
     /// saves them locally and then posts `userEpisodesRefreshed` (or
     /// `userEpisodesRefreshFailed`), which the observers below turn into a re-read
@@ -42,8 +52,8 @@ class FilesViewModel {
     }
 
     private func fetchLocalData() {
-        Task.detached { [dataManager] in
-            let episodes = self.loadEpisodeViewModels(using: dataManager)
+        Task.detached { [dataManager, sortOrder] in
+            let episodes = self.loadEpisodeViewModels(using: dataManager, sortedBy: sortOrder)
             await MainActor.run { [weak self] in
                 guard let self else { return }
                 self.episodes = episodes
@@ -52,9 +62,8 @@ class FilesViewModel {
         }
     }
 
-    nonisolated private func loadEpisodeViewModels(using dataManager: DataManager) -> [EpisodeRowViewModel] {
-        let sortBy = UploadedSort(rawValue: Settings.userEpisodeSortBy) ?? .newestToOldest
-        return dataManager.allUserEpisodes(sortedBy: sortBy).map { episode in
+    nonisolated private func loadEpisodeViewModels(using dataManager: DataManager, sortedBy sortOrder: UploadedSort) -> [EpisodeRowViewModel] {
+        dataManager.allUserEpisodes(sortedBy: sortOrder).map { episode in
             EpisodeRowViewModel(episode: episode, podcast: nil, source: .files)
         }
     }

@@ -1,4 +1,5 @@
 import SwiftUI
+import PocketCastsDataModel
 
 struct FilesView: View {
 
@@ -29,16 +30,47 @@ struct FilesView: View {
             Section {
                 ForEach(model.episodes) { episode in
                     EpisodeRowWithActions(model: episode, focus: $rowFocus)
-                        .frame(width: 1160)
                         .prefersDefaultFocus(episode.id == model.episodes.first?.id, in: rowNamespace)
+                        .frame(width: 1160)
                 }
             } header: {
-                Text(L10n.files)
-                    .font(.title2)
-                    .foregroundStyle(Color.pcTextPrimary)
+                HStack(alignment: .center, spacing: 8) {
+                    Text(L10n.files)
+                        .font(.title2)
+                        .foregroundStyle(Color.pcTextPrimary)
+                    Spacer()
+                    sortMenu
+                }
+                .frame(width: 1160)
+                .padding(.vertical)
+                // Lets an "up" press from anywhere on the first row reach the
+                // right-aligned sort button.
+                .focusSection()
             }
             .focusScope(rowNamespace)
         }
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            Section(L10n.sortBy) {
+                ForEach(UploadedSort.allCases, id: \.self) { order in
+                    Button {
+                        model.setSortOrder(order)
+                    } label: {
+                        if model.sortOrder == order {
+                            Label(order.description, systemImage: "checkmark")
+                        } else {
+                            Text(order.description)
+                        }
+                    }
+                }
+            }
+        } label: {
+            Image(systemName: "arrow.up.arrow.down")
+                .accessibilityLabel(L10n.sortBy)
+        }
+        .buttonStyle(MoreButtonStyle())
     }
 
     private var emptyView: some View {
