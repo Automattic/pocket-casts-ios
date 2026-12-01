@@ -9,6 +9,7 @@
 - Leave podcast artwork out of iCloud and device backups, since it can be downloaded again. For large libraries this makes the app's backup hundreds of MB smaller [#5631](https://github.com/Automattic/pocket-casts-ios/pull/5631)
 - Fix bookmark titles breaking mid-word and the episode title and date shrinking to a few letters at the largest text sizes. The play button now sits under the text [#5735](https://github.com/Automattic/pocket-casts-ios/pull/5735)
 - Fix the Apple Watch staying locked as Plus only after buying Plus on the iPhone, or keeping the previous account's Plus after switching accounts [#5516](https://github.com/Automattic/pocket-casts-ios/pull/5516)
+- Fix the app icon badge showing a stale count after a background refresh: the badge is now updated once the refresh has finished instead of before it starts [#4996](https://github.com/Automattic/pocket-casts-ios/pull/4996)
 
 8.26
 -----
