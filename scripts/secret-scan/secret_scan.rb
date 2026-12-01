@@ -66,19 +66,17 @@ module SecretScan
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)
     sources = {}
-    binaries = []
 
     Dir.glob(File.join(root, '**', '*'), File::FNM_DOTMATCH).sort.each do |path|
       next unless File.file?(path) && !File.symlink?(path) && mach_o?(path)
 
-      dump = File.join(dumps_dir, format('%05d.txt', binaries.size))
+      dump = File.join(dumps_dir, format('%05d.txt', sources.size))
       dump_strings(path, dump)
       sources[dump] = path
-      binaries << path
     end
 
     exclude = File.join(work, 'exclude-binaries.txt')
-    File.write(exclude, binaries.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
+    File.write(exclude, sources.values.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
 
     results = run_trufflehog(trufflehog, [root, dumps_dir], exclude: exclude)
     results.map do |result|
