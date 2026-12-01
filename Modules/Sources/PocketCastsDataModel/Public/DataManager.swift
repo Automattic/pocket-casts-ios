@@ -535,15 +535,6 @@ public class DataManager {
         episodeManager.findPlaylistEpisodesWhere(query: query, arguments: arguments, dbQueue: dbQueue)
     }
 
-    /// Loads a playlist's episodes with the query that `query` builds for a `DateOrder`. `limit` is the query's `LIMIT`.
-    public func findPlaylistEpisodes(limit: Int, query: (PlaylistQueryBuilder.DateOrder) -> String) -> [Episode] {
-        episodeManager.findPlaylistEpisodes(limit: limit, query: query, dbQueue: dbQueue)
-    }
-
-    func findPlaylistEpisodes(limit: Int, boundedRows: Int, query: (PlaylistQueryBuilder.DateOrder) -> String) -> [Episode] {
-        episodeManager.findPlaylistEpisodes(limit: limit, boundedRows: boundedRows, query: query, dbQueue: dbQueue)
-    }
-
     public func findEpisodesAndPodcastsWhere(customWhere: String, listenedTo: Bool) -> [Episode] {
         episodeManager.findEpisodesAndPodcastsWhere(customWhere: customWhere, listenedTo: listenedTo, dbQueue: dbQueue)
     }
@@ -1004,16 +995,14 @@ public class DataManager {
 
     public func playlistEpisodes(for playlist: EpisodeFilter, limit: Int? = nil, sortType: PlaylistSort? = nil) -> [Episode] {
         let limit = limit ?? EpisodeDataManager.Constants.Limits.maxPlaylistItems
-        return findPlaylistEpisodes(limit: limit) { dateOrder in
-            PlaylistQueryBuilder.query(
-                clause: .episode,
-                for: playlist,
-                episodeUuidToAdd: nil,
-                limit: limit,
-                sortType: sortType,
-                dateOrder: dateOrder
-            )
-        }
+        let query = PlaylistQueryBuilder.query(
+            clause: .episode,
+            for: playlist,
+            episodeUuidToAdd: nil,
+            limit: limit,
+            sortType: sortType
+        )
+        return episodeManager.findPlaylistEpisodesWhere(query: query, arguments: nil, dbQueue: dbQueue)
     }
 
     public func deleteDeletedPlaylists() {

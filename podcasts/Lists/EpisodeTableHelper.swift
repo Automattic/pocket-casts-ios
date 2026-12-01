@@ -9,8 +9,8 @@ struct EpisodeTableHelper {
         return loadedEpisodes.map { ListEpisode(episode: $0, tintColor: tintColor) }
     }
 
-    static func loadPlaylistEpisodes(tintColor: UIColor = AppTheme.appTintColor, limit: Int, query: (PlaylistQueryBuilder.DateOrder) -> String) -> [ListEpisode] {
-        let loadedEpisodes = DataManager.shared.findPlaylistEpisodes(limit: limit, query: query)
+    static func loadPlaylistEpisodes(tintColor: UIColor = AppTheme.appTintColor, query: String, arguments: [Any]? = nil) -> [ListEpisode] {
+        let loadedEpisodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: arguments)
         return loadedEpisodes.map { ListEpisode(episode: $0, tintColor: tintColor) }
     }
 

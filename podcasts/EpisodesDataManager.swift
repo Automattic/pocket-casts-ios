@@ -166,9 +166,8 @@ class EpisodesDataManager {
         shouldShowArchived: Bool = false,
         search: String? = nil
     ) -> [ListEpisode] {
-        EpisodeTableHelper.loadPlaylistEpisodes(limit: limit) { dateOrder in
-            PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), searchTerm: search, limit: limit, shouldShowArchived: shouldShowArchived, dateOrder: dateOrder)
-        }
+        let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), searchTerm: search, limit: limit, shouldShowArchived: shouldShowArchived)
+        return EpisodeTableHelper.loadPlaylistEpisodes(query: query)
     }
 
     func playlistFirstDistinctEpisodes(
@@ -177,9 +176,8 @@ class EpisodesDataManager {
         shouldShowArchived: Bool = false,
         search: String? = nil
     ) -> [ListEpisode] {
-        EpisodeTableHelper.loadPlaylistEpisodes(limit: limit) { dateOrder in
-            PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), searchTerm: search, limit: limit, shouldShowArchived: shouldShowArchived, dateOrder: dateOrder)
-        }
+        let query = PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), searchTerm: search, limit: limit, shouldShowArchived: shouldShowArchived)
+        return EpisodeTableHelper.loadPlaylistEpisodes(query: query)
     }
 
     // MARK: - Downloads

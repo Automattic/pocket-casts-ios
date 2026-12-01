@@ -180,53 +180,6 @@ class EpisodeDataManager {
         loadMultiple(query: query, values: arguments, dbQueue: dbQueue)
     }
 
-    /// Loads a smart playlist's episodes, reading at most `boundedRows` entries of `episode_pub_date` (by default
-    /// `boundedDateWalkRows(pageCount:limit:)`) before falling back to a table scan.
-    func findPlaylistEpisodes(limit: Int, boundedRows: Int? = nil, query: (PlaylistQueryBuilder.DateOrder) -> String, dbQueue: GRDBQueue) -> [Episode] {
-        var episodes = [Episode]()
-        dbQueue.read { db in
-            do {
-                let automatic = query(.automatic)
-                let scan = FeatureFlag.boundedPlaylistDateWalk.enabled ? query(.scan) : automatic
-                guard scan != automatic, try walksPublishedDateIndex(query: automatic, db: db) else {
-                    episodes = try loadEpisodes(query: automatic, db: db)
-                    return
-                }
-                if limit > 0 {
-                    let includesUndated = try db.executeQuery("SELECT 1 FROM \(DataManager.episodeTableName) WHERE publishedDate IS NULL LIMIT 1", values: nil).next()
-                    let rows = try boundedRows ?? Self.boundedDateWalkRows(pageCount: pageCount(db: db), limit: limit)
-                    episodes = try loadEpisodes(query: query(.bounded(rows: rows, includesUndated: includesUndated)), db: db)
-                    if episodes.count >= limit { return }
-                }
-                episodes = try loadEpisodes(query: scan, db: db)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.findPlaylistEpisodes error: \(error)")
-            }
-        }
-        return episodes
-    }
-
-    /// Reading an episode through the index costs about a page, so this keeps the walk to a fraction of a table scan,
-    /// while leaving room to find `limit` episodes when most episodes match.
-    static func boundedDateWalkRows(pageCount: Int, limit: Int) -> Int {
-        max(pageCount / 8, 4 * limit)
-    }
-
-    private func pageCount(db: PCDatabase) throws -> Int {
-        let resultSet = try db.executeQuery("PRAGMA page_count", values: nil)
-        return resultSet.next() ? resultSet.long(forColumnIndex: 0) : 0
-    }
-
-    private func walksPublishedDateIndex(query: String, db: PCDatabase) throws -> Bool {
-        let plan = try db.executeQuery("EXPLAIN QUERY PLAN \(query)", values: nil)
-        while plan.next() {
-            if plan.string(forColumn: "detail")?.hasPrefix("SCAN episode USING INDEX episode_pub_date") == true {
-                return true
-            }
-        }
-        return false
-    }
-
     func unsyncedEpisodes(limit: Int, dbQueue: GRDBQueue) -> [Episode] {
         loadMultiple(query: Self.unsyncedEpisodesQuery(limit: limit), values: nil, dbQueue: dbQueue)
     }
@@ -375,23 +328,18 @@ class EpisodeDataManager {
         var episodes = [Episode]()
         dbQueue.read { db in
             do {
-                episodes = try loadEpisodes(query: query, values: values, db: db)
+                let resultSet = try db.executeQuery(query, values: values)
+
+                while resultSet.next() {
+                    if let episode = self.createEpisodeFrom(resultSet: resultSet) {
+                        episodes.append(episode)
+                    }
+                }
             } catch {
                 FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
             }
         }
 
-        return episodes
-    }
-
-    private func loadEpisodes(query: String, values: [Any]? = nil, db: PCDatabase) throws -> [Episode] {
-        var episodes = [Episode]()
-        let resultSet = try db.executeQuery(query, values: values)
-        while resultSet.next() {
-            if let episode = createEpisodeFrom(resultSet: resultSet) {
-                episodes.append(episode)
-            }
-        }
         return episodes
     }
 

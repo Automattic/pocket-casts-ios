@@ -141,6 +141,24 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: recentInProgress, limit: 4)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
     }
 
+    func testEpisodesSortedOldestFirstReadTheTableInsteadOfTheReleaseDateIndex() throws {
+        let unplayed = EpisodeFilter.makeDefault()
+        unplayed.filterPartiallyPlayed = false
+        unplayed.filterFinished = false
+
+        for clause in [PlaylistQueryBuilder.SelectClause.episode, .firstDistinctEpisodes] {
+            unplayed.sortType = PlaylistSort.oldestToNewest.rawValue
+            try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: false)
+            XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: clause, for: unplayed, limit: 50)).contains("SCAN episode USING INDEX episode_pub_date"))
+
+            try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
+            XCTAssertFalse(try plan(PlaylistQueryBuilder.query(clause: clause, for: unplayed, limit: 50)).contains("USING INDEX episode_pub_date"))
+
+            unplayed.sortType = PlaylistSort.newestToOldest.rawValue
+            XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: clause, for: unplayed, limit: 50)).contains("SCAN episode USING INDEX episode_pub_date"))
+        }
+    }
+
     // MARK: - Helpers
 
     private func counts(for playlist: EpisodeFilter, flag: Bool) throws -> [Int] {
