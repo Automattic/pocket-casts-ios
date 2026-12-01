@@ -24,13 +24,18 @@ steps:
       - slack: "#build-and-ship"
 
   - label: ":lock: Release Secret Scan (${RELEASE_PLATFORM})"
+    key: release_secret_scan
     depends_on: release_build
     command: .buildkite/commands/release-secret-scan.sh "${RELEASE_VERSION}" "${RELEASE_PLATFORM}"
-    soft_fail: true
+    priority: 1
     plugins: [$CI_TOOLKIT]
+    notify:
+      - slack: "#build-and-ship"
 
   - label: ":testflight: Release Upload (${RELEASE_PLATFORM})"
-    depends_on: release_build
+    depends_on:
+      - release_build
+      - release_secret_scan
     command: .buildkite/commands/release-upload.sh "${RELEASE_VERSION}" "${BETA_RELEASE}" "${RELEASE_PLATFORM}" "${NOTIFY_SLACK}" "${CREATE_GITHUB_RELEASE}"
     priority: 1
     plugins: [$CI_TOOLKIT]
