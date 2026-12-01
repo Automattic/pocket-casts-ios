@@ -1,0 +1,49 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Scans a release .xcarchive.zip for credentials and fails on any not in the baseline.
+# Exit codes: 0 nothing new, 1 unapproved findings, 2 the scan could not run.
+
+require 'optparse'
+require_relative 'secret_scan'
+
+here = __dir__
+options = {
+  detectors: File.join(here, 'detectors.yml'),
+  baseline: File.join(here, 'baseline.yml'),
+  trufflehog: 'trufflehog'
+}
+
+parser = OptionParser.new do |opts|
+  opts.banner = 'Usage: scan-archive [options] ARCHIVE.xcarchive.zip'
+  opts.on('--detectors PATH', 'TruffleHog custom detectors config') { |value| options[:detectors] = value }
+  opts.on('--baseline PATH', 'Approved findings') { |value| options[:baseline] = value }
+  opts.on('--trufflehog PATH', 'TruffleHog executable') { |value| options[:trufflehog] = value }
+end
+
+begin
+  parser.parse!
+  archive = ARGV.fetch(0) { raise OptionParser::MissingArgument, 'ARCHIVE.xcarchive.zip' }
+
+  baseline = SecretScan.load_baseline(options[:baseline])
+  findings = SecretScan.scan_archive(archive, detectors: options[:detectors], trufflehog: options[:trufflehog])
+rescue StandardError => e
+  warn "secret-scan: #{e.message}"
+  exit 2
+end
+
+approved, unapproved = findings.partition { |finding| SecretScan.approved?(finding, baseline) }
+
+puts "#{approved.size} approved finding(s), #{unapproved.size} not in the baseline."
+approved.each { |finding| puts "  approved    #{finding}" }
+unapproved.each { |finding| puts "  UNAPPROVED  #{finding}" }
+
+if unapproved.any?
+  puts <<~HINT
+
+    Each unapproved finding is a credential-shaped value in what ships to users.
+    If it is meant to ship, check what it grants and add its detector, digest and a reason to #{File.basename(options[:baseline])}.
+    Otherwise, keep it out of the build.
+  HINT
+  exit 1
+end

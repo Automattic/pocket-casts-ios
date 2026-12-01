@@ -1,0 +1,8 @@
+# TruffleHog custom detectors, on top of its built-in ones.
+# https://docs.trufflesecurity.com/custom-detectors
+detectors:
+  - name: ZendeskShapedToken
+    keywords:
+      - zendesk
+    regex:
+      token: '\b([A-Za-z0-9]{40})\b'
