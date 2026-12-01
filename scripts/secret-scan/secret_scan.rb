@@ -54,7 +54,9 @@ module SecretScan
   def scan_archive(archive_zip, trufflehog:)
     Dir.mktmpdir('secret-scan') do |work|
       extracted = File.join(work, 'archive')
-      run!('unzip', '-q', archive_zip, '-d', extracted)
+      _, stderr, status = Open3.capture3('unzip', '-q', archive_zip, '-d', extracted)
+      raise "unzip failed: #{stderr}" unless status.success?
+
       products = Dir.glob(File.join(extracted, '*.xcarchive', 'Products')).first
       raise ArgumentError, "No *.xcarchive/Products in #{archive_zip}" unless products
 
@@ -122,10 +124,5 @@ module SecretScan
     rescue JSON::ParserError
       nil
     end.uniq
-  end
-
-  def run!(*command)
-    _, stderr, status = Open3.capture3(*command)
-    raise "#{command.first} failed: #{stderr}" unless status.success?
   end
 end
