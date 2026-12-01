@@ -356,6 +356,7 @@ public class MainServerHandler {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.addPrivateUserAgent()
 
         FileLog.shared.console("Update Podcast API start request \(url.absoluteString)")
 
@@ -409,6 +410,7 @@ public class MainServerHandler {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.cachePolicy = .reloadIgnoringLocalCacheData
+        request.addPrivateUserAgent()
 
         let response = try await URLSession.shared.data(for: request)
         return response.1 as? HTTPURLResponse
