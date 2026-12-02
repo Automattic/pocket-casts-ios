@@ -542,7 +542,6 @@
 		BD83DE0E2068BBEB00012C06 /* MiniPlayerViewController+Positioning.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD83DE0D2068BBEB00012C06 /* MiniPlayerViewController+Positioning.swift */; };
 		BD85E3A41E6670DF001B17C1 /* skip.json in Resources */ = {isa = PBXBuildFile; fileRef = BD85E3A31E6670DF001B17C1 /* skip.json */; };
 		BD85E3A61E667475001B17C1 /* SkipButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD85E3A51E667475001B17C1 /* SkipButton.swift */; };
-		BD8678A71C1954F600CC728B /* ThreeDeeTouch.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD8678A61C1954F600CC728B /* ThreeDeeTouch.xcassets */; };
 		BD86D94B217EB5060010FA1B /* PlaylistSelectionViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD86D949217EB5060010FA1B /* PlaylistSelectionViewController.swift */; };
 		BD86D94C217EB5060010FA1B /* PlaylistSelectionViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BD86D94A217EB5060010FA1B /* PlaylistSelectionViewController.xib */; };
 		BD86D94F217EB81C0010FA1B /* FilterDownloadCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD86D94D217EB81C0010FA1B /* FilterDownloadCell.swift */; };
@@ -629,7 +628,6 @@
 		BDBE35DE211D735E00C334B8 /* PlayerCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = BDBE35DC211D735E00C334B8 /* PlayerCell.xib */; };
 		BDC063D1246A626E00208446 /* DownloadManager+SessionManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC063D0246A626E00208446 /* DownloadManager+SessionManagement.swift */; };
 		BDC063D2246A66B900208446 /* DownloadManager+SessionManagement.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC063D0246A626E00208446 /* DownloadManager+SessionManagement.swift */; };
-		BDC3028B1C7ABAD300FC2026 /* iPadImages.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BDC3028A1C7ABAD300FC2026 /* iPadImages.xcassets */; };
 		BDC692811BA7A91F0023B9F2 /* Discovery.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BDC692801BA7A91F0023B9F2 /* Discovery.xcassets */; };
 		BDC86830238251B0004C998F /* NowPlayingPlayerItemViewController+UpNextPan.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDC8682F238251B0004C998F /* NowPlayingPlayerItemViewController+UpNextPan.swift */; };
 		BDCA84F21C1FB7260022ED4D /* DownloadSettingsViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCA84F01C1FB7260022ED4D /* DownloadSettingsViewController.swift */; };
@@ -1841,7 +1839,6 @@
 		BD83DE0D2068BBEB00012C06 /* MiniPlayerViewController+Positioning.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "MiniPlayerViewController+Positioning.swift"; sourceTree = "<group>"; };
 		BD85E3A31E6670DF001B17C1 /* skip.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = skip.json; sourceTree = "<group>"; };
 		BD85E3A51E667475001B17C1 /* SkipButton.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = SkipButton.swift; sourceTree = "<group>"; };
-		BD8678A61C1954F600CC728B /* ThreeDeeTouch.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = ThreeDeeTouch.xcassets; sourceTree = "<group>"; };
 		BD86D949217EB5060010FA1B /* PlaylistSelectionViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaylistSelectionViewController.swift; sourceTree = "<group>"; };
 		BD86D94A217EB5060010FA1B /* PlaylistSelectionViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlaylistSelectionViewController.xib; sourceTree = "<group>"; };
 		BD86D94D217EB81C0010FA1B /* FilterDownloadCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterDownloadCell.swift; sourceTree = "<group>"; };
@@ -1933,7 +1930,6 @@
 		BDBE35DB211D735E00C334B8 /* PlayerCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCell.swift; sourceTree = "<group>"; };
 		BDBE35DC211D735E00C334B8 /* PlayerCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlayerCell.xib; sourceTree = "<group>"; };
 		BDC063D0246A626E00208446 /* DownloadManager+SessionManagement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "DownloadManager+SessionManagement.swift"; sourceTree = "<group>"; };
-		BDC3028A1C7ABAD300FC2026 /* iPadImages.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = iPadImages.xcassets; sourceTree = "<group>"; };
 		BDC692801BA7A91F0023B9F2 /* Discovery.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Discovery.xcassets; sourceTree = "<group>"; };
 		BDC8682F238251B0004C998F /* NowPlayingPlayerItemViewController+UpNextPan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "NowPlayingPlayerItemViewController+UpNextPan.swift"; sourceTree = "<group>"; };
 		BDCA84F01C1FB7260022ED4D /* DownloadSettingsViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = DownloadSettingsViewController.swift; sourceTree = "<group>"; };
@@ -4137,7 +4133,6 @@
 				BDD6297A200EDB1700168DF7 /* Episodes.xcassets */,
 				BDE43412231759060045D0CB /* Files.xcassets */,
 				4053CE042150B3D5001C92B1 /* Filter.xcassets */,
-				BDC3028A1C7ABAD300FC2026 /* iPadImages.xcassets */,
 				10A4F7522C515D720084D783 /* KidsProfile.xcassets */,
 				BD5AE6801FE0CF950009B8A1 /* ListImages.xcassets */,
 				BD8E76C71B9EA709000E20C7 /* NoArtwork.xcassets */,
@@ -4153,7 +4148,6 @@
 				BDA25D291EDEA2DC00979FE8 /* Sonos.xcassets */,
 				40E1B4D0225C2A4F006C96CE /* Subscription.xcassets */,
 				BD4F25741F70F17B00B8857E /* TabBar.xcassets */,
-				BD8678A61C1954F600CC728B /* ThreeDeeTouch.xcassets */,
 				404BB865230F7FF5006FE8A9 /* WhatsNew.xcassets */,
 				F5FF611F2BD076BA00190711 /* Sharing.xcassets */,
 				FFFCD23E2C7768F900A345ED /* Referrals.xcassets */,
@@ -5150,7 +5144,6 @@
 				405553D8244AD7A70048FE7A /* WatchSettingsViewController.xib in Resources */,
 				C7B3C61D291AD0EA00054145 /* Onboarding.xcassets in Resources */,
 				4011B9442164641800661A7D /* EditFilterNameCell.xib in Resources */,
-				BDC3028B1C7ABAD300FC2026 /* iPadImages.xcassets in Resources */,
 				BDE43413231759060045D0CB /* Files.xcassets in Resources */,
 				40FFCDA822FA756300395CA5 /* Appearance.xcassets in Resources */,
 				BDCA84F31C1FB7260022ED4D /* DownloadSettingsViewController.xib in Resources */,
@@ -5236,7 +5229,6 @@
 				BD42E31B1B940AFF000EA14F /* DiscoverPodcastTableCell.xib in Resources */,
 				4007B05C230E392E008DDCF5 /* aboutWhatsNew.json in Resources */,
 				40251CEB22BB0F6E00551C51 /* CancelledAcknowledgeViewController.xib in Resources */,
-				BD8678A71C1954F600CC728B /* ThreeDeeTouch.xcassets in Resources */,
 				BD00CB2C24BD20CD00A10257 /* TimeStepperCell.xib in Resources */,
 				BD86D950217EB81C0010FA1B /* FilterDownloadCell.xib in Resources */,
 				4041FE9A218A872B0089D4A1 /* SiriShortcutDisclosureCell.xib in Resources */,
