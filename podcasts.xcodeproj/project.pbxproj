@@ -199,7 +199,6 @@
 		408C088E23155B34008C9667 /* WhatsNewHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408C088D23155B34008C9667 /* WhatsNewHelper.swift */; };
 		4090975025235DFA00CED68C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4090974F25235DFA00CED68C /* WidgetKit.framework */; };
 		4090975B25235DFC00CED68C /* WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4090974E25235DFA00CED68C /* WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		40930E4D22D6EFCC00B9313C /* player_play_white_button.json in Resources */ = {isa = PBXBuildFile; fileRef = 40930E4C22D6EFCC00B9313C /* player_play_white_button.json */; };
 		409C7917220D33E500386495 /* AddCustomViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409C7915220D33E500386495 /* AddCustomViewController.swift */; };
 		409C7918220D33E500386495 /* AddCustomViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 409C7916220D33E500386495 /* AddCustomViewController.xib */; };
 		409C7929222369C800386495 /* UserEpisodeDetailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409C7927222369C800386495 /* UserEpisodeDetailViewController.swift */; };
@@ -594,7 +593,6 @@
 		BDAA3CF02122754700649F81 /* PlayerChapterCell.xib in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CEE2122754700649F81 /* PlayerChapterCell.xib */; };
 		BDAA3CF92122A2DA00649F81 /* player_play_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CF42122A2D900649F81 /* player_play_button.json */; };
 		BDAA3CFC2122A2DA00649F81 /* sleep_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CF72122A2DA00649F81 /* sleep_button.json */; };
-		BDAA3CFD2122A2DA00649F81 /* effects_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CF82122A2DA00649F81 /* effects_button.json */; };
 		BDADFA062574AB1800BB6FF4 /* AutoAddToUpNextViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDADFA042574AB1800BB6FF4 /* AutoAddToUpNextViewController.swift */; };
 		BDADFA072574AB1800BB6FF4 /* AutoAddToUpNextViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BDADFA052574AB1800BB6FF4 /* AutoAddToUpNextViewController.xib */; };
 		BDADFF9B2431AA48006497B9 /* EpisodeDateHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD583AF321AE5F9E0048D78D /* EpisodeDateHelper.swift */; };
@@ -909,7 +907,6 @@
 		F5F509682CEBF7DB007D6E39 /* TimeSliderLayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF9DDD81B8AD29C00E77B35 /* TimeSliderLayer.swift */; };
 		F5F509772CEBF9E3007D6E39 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 460C375526D831E3008B3609 /* Localizable.strings */; };
 		F5F509782CEBFA71007D6E39 /* NowPlayingPlayerItemViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BDFB53C62362A2570001806E /* NowPlayingPlayerItemViewController.xib */; };
-		F5F5097B2CEBFDDA007D6E39 /* effects_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CF82122A2DA00649F81 /* effects_button.json */; };
 		F5F5097C2CEBFDDE007D6E39 /* player_play_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BDAA3CF42122A2D900649F81 /* player_play_button.json */; };
 		F5F5097D2CEBFDE2007D6E39 /* skip_button.json in Resources */ = {isa = PBXBuildFile; fileRef = BD43BDE52122AD0600E63165 /* skip_button.json */; };
 		F5F5097E2CEBFDE6007D6E39 /* skip.json in Resources */ = {isa = PBXBuildFile; fileRef = BD85E3A31E6670DF001B17C1 /* skip.json */; };
@@ -1451,7 +1448,6 @@
 		408C088D23155B34008C9667 /* WhatsNewHelper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WhatsNewHelper.swift; sourceTree = "<group>"; };
 		4090974E25235DFA00CED68C /* WidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		4090974F25235DFA00CED68C /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
-		40930E4C22D6EFCC00B9313C /* player_play_white_button.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = player_play_white_button.json; sourceTree = "<group>"; };
 		409C7915220D33E500386495 /* AddCustomViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = AddCustomViewController.swift; path = podcasts/AddCustomViewController.swift; sourceTree = SOURCE_ROOT; };
 		409C7916220D33E500386495 /* AddCustomViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; name = AddCustomViewController.xib; path = podcasts/AddCustomViewController.xib; sourceTree = SOURCE_ROOT; };
 		409C7927222369C800386495 /* UserEpisodeDetailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserEpisodeDetailViewController.swift; sourceTree = "<group>"; };
@@ -1877,7 +1873,6 @@
 		BDAA3CEE2122754700649F81 /* PlayerChapterCell.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlayerChapterCell.xib; sourceTree = "<group>"; };
 		BDAA3CF42122A2D900649F81 /* player_play_button.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = player_play_button.json; sourceTree = "<group>"; };
 		BDAA3CF72122A2DA00649F81 /* sleep_button.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = sleep_button.json; sourceTree = "<group>"; };
-		BDAA3CF82122A2DA00649F81 /* effects_button.json */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.json; path = effects_button.json; sourceTree = "<group>"; };
 		BDADFA042574AB1800BB6FF4 /* AutoAddToUpNextViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AutoAddToUpNextViewController.swift; sourceTree = "<group>"; };
 		BDADFA052574AB1800BB6FF4 /* AutoAddToUpNextViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = AutoAddToUpNextViewController.xib; sourceTree = "<group>"; };
 		BDB165DD20806F86007B57CD /* DownloadManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DownloadManager.swift; sourceTree = "<group>"; };
@@ -3803,13 +3798,11 @@
 				FFB74B0D2E993A8C00F16857 /* end_of_year_2025_intro.json */,
 				F50D723B2E29F17800764D9B /* heart-eyes.json */,
 				F50D723D2E29F17F00764D9B /* pensive.json */,
-				BDAA3CF82122A2DA00649F81 /* effects_button.json */,
 				BDAA3CF42122A2D900649F81 /* player_play_button.json */,
 				BD43BDE52122AD0600E63165 /* skip_button.json */,
 				BDAA3CF72122A2DA00649F81 /* sleep_button.json */,
 				BD85E3A31E6670DF001B17C1 /* skip.json */,
 				BDA75071213681F300AD859C /* nowplaying.json */,
-				40930E4C22D6EFCC00B9313C /* player_play_white_button.json */,
 			);
 			name = Animations;
 			sourceTree = "<group>";
@@ -5209,7 +5202,6 @@
 				403946ED2285898400F55162 /* CustomStorageColorCell.xib in Resources */,
 				BDE292E523680D6100A4EEAE /* EffectsViewController.xib in Resources */,
 				40FFCDB722FBA9C600395CA5 /* IconSelectorCell.xib in Resources */,
-				40930E4D22D6EFCC00B9313C /* player_play_white_button.json in Resources */,
 				BD14E794214642B80082FD5F /* VideoViewController.xib in Resources */,
 				4067563224D7B163003684FC /* CategorySponsoredCell.xib in Resources */,
 				4041FE90218A7DA60089D4A1 /* SiriShortcutEnabledCell.xib in Resources */,
@@ -5226,7 +5218,6 @@
 				409C7930222397BA00386495 /* UserEpisodeActionCell.xib in Resources */,
 				404D74AE24809BC9009DF761 /* SupporterGratitudeViewController.xib in Resources */,
 				BD1EBD6F1CB7770B004F83D6 /* AppearanceViewController.xib in Resources */,
-				BDAA3CFD2122A2DA00649F81 /* effects_button.json in Resources */,
 				40484F0222F26911007DBD55 /* ChangeEmailViewController.xib in Resources */,
 				4006E31823AC935700174DEB /* DescriptiveCollectionCell.xib in Resources */,
 				BD1BA41B1D07F366001383F0 /* pc.aiff in Resources */,
@@ -5288,7 +5279,6 @@
 				F553A1622CECF985006581A1 /* SleepTimerViewController.xib in Resources */,
 				F553A1652CECF99D006581A1 /* EffectsViewController.xib in Resources */,
 				FFEE59C42EB37F4300D4B145 /* playback2025_listening_time.json in Resources */,
-				F5F5097B2CEBFDDA007D6E39 /* effects_button.json in Resources */,
 				F5F5097E2CEBFDE6007D6E39 /* skip.json in Resources */,
 				F5C1FA212D1283F5007CFDF2 /* AppIcon.xcassets in Resources */,
 				F5F5097D2CEBFDE2007D6E39 /* skip_button.json in Resources */,

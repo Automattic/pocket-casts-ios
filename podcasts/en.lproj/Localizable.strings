@@ -22,9 +22,6 @@
 /* Accessibility label for the button that removes an item from the Recent searches list. '%1$@' is a placeholder for the search term, or the podcast or episode title. */
 "accessibility_remove_recent_search" = "Remove %1$@ from recent searches";
 
-/* An accessibility label to direct the user tap to get access to filter details. */
-"accessibility_hide_filter_details" = "Tap to hide filter details";
-
 /* Accessibility hint to inform the user how to star (favorite) for an episode. */
 "accessibility_hint_star" = "Double tap to star episode";
 
@@ -58,9 +55,6 @@
 /* Accessibility text listing the current value for the playback speed. '%1$@' is a placeholder for the playback speed. */
 "accessibility_player_effects_playback_speed" = "Playback speed %1$@ times";
 
-/* Accessibility hint to inform the user which filter color flag is being used. '%1$@' is a placeholder for the filter color number. */
-"accessibility_playlist_color" = "Playlist color %1$@";
-
 /* A common string used throughout the app. An accessibility label to inform the user that the selected item is locked behind Pocket Casts Plus subscription. */
 "accessibility_plus_only" = "Locked, Plus Feature";
 
@@ -72,12 +66,6 @@
 
 /* A common string used throughout the app. Accessibility hint to inform the user that this control will select the episode. */
 "accessibility_select_episode" = "Select Episode";
-
-/* An accessibility label to direct the user tap to get access to filter details. */
-"accessibility_show_filter_details" = "Tap to show filter details";
-
-/* An accessibility hint to prompt the user to tap to open their account details or sign in. */
-"accessibility_sign_in" = "Tap to view or setup account";
 
 /* A common string used throughout the app. An accessibility label to direct the user to sort and option menus. */
 "accessibility_sort_and_options" = "Sort and Options";
@@ -91,17 +79,8 @@
 /* Prompt to allow the user to update the email associated to their account. */
 "account_change_email" = "Change Email";
 
-/* Nudge to inform the user that they are nearly done with the account set up steps. */
-"account_completion_nudge" = "Almost There!";
-
-/* Message portion of the nudge to inform the user that they are nearly done with the account set up steps. */
-"account_completion_nudge_msg" = "Finalize your payment to finish upgrading your account.";
-
 /* Title informing the user that their account has been successfully created */
 "account_created" = "Account Created";
-
-/* Title for the final screen in the account creation flow. */
-"account_creation_complete" = "Complete Account";
 
 /* Prompt to allow the user to delete their account. */
 "account_delete_account" = "Delete Account";
@@ -139,9 +118,6 @@
 /* Error message for when the account registration request has failed. */
 "account_registration_failed" = "Registration failed, please try again later";
 
-/* Prompt to allow the user to choose their account time when setting up their account. */
-"account_select_type" = "Select Account Type";
-
 /* Prompt to allow the user to sign out of their account. */
 "account_sign_out" = "Sign Out";
 
@@ -162,15 +138,6 @@
 
 /* Title for the account screen for the user's Pocket Casts Account. 'Pocket Casts' refers to the app name and is treated as a proper noun so it shouldn't be localized. */
 "account_title" = "Pocket Casts Account";
-
-/* Title informing the user that their account has been successfully upgraded to Pocket Casts Plus */
-"account_upgraded" = "Account Upgraded";
-
-/* Welcome message presented after a user has signed up for Pocket Casts */
-"account_welcome" = "Welcome to Pocket Casts!";
-
-/* Welcome message presented after a user has signed up for Pocket Casts Plus */
-"account_welcome_plus" = "Welcome to Pocket Casts Plus!";
 
 /* Title of an alert that informs the user that they have been signed out of their account */
 "account_signed_out_alert_title" = "You've been signed out.";
@@ -319,12 +286,6 @@
 /* Title for the dialog box that presents the available options for how many episodes for auto download from a filter. */
 "auto_download_first" = "Auto Download First";
 
-/* Subtitle for the auto download setting. This is displayed when the option is turned off. */
-"auto_download_off_subtitle" = "Enable to auto download episodes in this filter";
-
-/* Subtitle for the auto download setting. This is displayed when the option is turned on. '%1$@' is a placeholder for the number of episodes, this will be more than one. */
-"auto_download_on_plural_format" = "The first %1$@ episodes in this filter will be automatically downloaded";
-
 /* Provides hint text to auto download the a the first of a configurable amount of episodes. Accompanied by a label indicating how many episodes will be auto downloaded. */
 "auto_download_prompt_first" = "First";
 
@@ -435,30 +396,6 @@
 
 /* Prompt to open the create account options. */
 "create_account" = "Create Account";
-
-/* Error title shown when Pocket Casts can't connect to the App Store to retrieve in app purchase details */
-"create_account_app_store_error_title" = "Unable to contact App Store";
-
-/* Error message shown when Pocket Casts can't connect to the App Store to retrieve in app purchase details */
-"create_account_app_store_error_message" = "Pocket Casts is having trouble connecting to the App Store. Please check your connection and try again.";
-
-/* Price shown for the free tier. "Free" in this case meaning the cost is free */
-"create_account_free_price" = "Free";
-
-/* Account type shown on the select account page. Regular as in the normal or default option */
-"create_account_free_account_type" = "Regular";
-
-/* Shown under the create account type to indicate what you get with a free Pocket Casts account */
-"create_account_free_details" = "Almost everything";
-
-/* Shown under the create account type to indicate what you get in Pocket Casts Plus */
-"create_account_plus_details" = "Everything unlocked";
-
-/* Button title to find out more about Pocket Casts Plus. Note that "Pocket Casts Plus" shouldn't be translated as it's a product name */
-"create_account_find_out_more_plus" = "Find out more about Pocket Casts Plus";
-
-/* Title for the screen where a user starts creating a filter */
-"create_filter" = "Create Filter";
 
 /* An indicator that the current episode is a user generated episode */
 "custom_episode" = "Custom Episode";
@@ -634,9 +571,6 @@
 /* Informational title when the search succeeds but returns no results. */
 "discover_no_podcasts_found_msg" = "Try more general or different keywords.";
 
-/* Display title for calling out a podcast network on the discover tab. '%1$@' is a placeholder for the podcast's network title. */
-"discover_podcast_network" = "%1$@ Network";
-
 /* Title used for promotional purposes to highlight podcasts that are popular worldwide. */
 "discover_popular" = "Popular";
 
@@ -763,12 +697,6 @@
 /* Region name used in the Discover Section for a generic global setting instead of a specific region. */
 "discover_region_worldwide" = "Worldwide";
 
-/* Error message when a user performs a search using a search term that's too short. */
-"discover_search_error_msg" = "Please enter at least 2 characters.";
-
-/* Error title when a user performs a search using a search term that's too short. */
-"discover_search_error_title" = "Length Challenged";
-
 /* Informational title informing the users that the search has failed. */
 "discover_search_failed" = "Search Failed";
 
@@ -787,12 +715,6 @@
 /* Title used for promotional purposes to highlight trending podcasts. */
 "discover_trending" = "Trending";
 
-/* Title used when displaying all podcasts from a search. */
-"discover_all_podcasts" = "All Podcasts";
-
-/* Title used when displaying all episodes from a search. */
-"discover_all_episodes" = "All Episodes";
-
 /* Title of the Discover pill that opens the full list of podcast categories. */
 "discover_all_categories" = "All Categories";
 
@@ -807,9 +729,6 @@
 
 /* A common string used throughout the app. Prompt to download all of the selected item(s). */
 "download_all" = "Download All";
-
-/* A common string used throughout the app. Prompt to warn the user that continuing with the download will consume data. Used in tandem with a notice that the user is not on WiFi. */
-"download_data_warning" = "Downloading will use data.";
 
 /* A common string used throughout the app. Prompt to warn the user that continuing with the download will consume data. Used in tandem with a notice that the user is not on WiFi. The word Settings will be linked to an internal URL which redirects the user to the correct Settings. The %@ is the placeholder for the URL */
 "download_data_warning_with_settings_link" = "This download will use mobile data. You can turn off this warning in [Settings](%@).";
@@ -883,9 +802,6 @@
 /* A common string used throughout the app. Display configurable options related to a number of episodes. '%1$@' is a placeholder for the number of episodes, the value will be more than one. */
 "episode_count_plural_format" = "%1$@ episodes";
 
-/* Message shown when you have no episodes in an episode filter */
-"episode_filter_no_episodes_msg" = "Either it's time to celebrate completing this list, or edit your filter settings to get some more.";
-
 /* Title shown when you have no episodes in an episode filter */
 "episode_filter_no_episodes_title" = "No Episodes";
 
@@ -921,15 +837,6 @@
 
 /* Title for the section that provides information on how to export podcasts from Pocket Casts */
 "export_podcasts_title" = "EXPORT";
-
-/* Option to continue with a Third-Party Mail app when the default Apple mail app isn't available. */
-"feedback_continue_with_mail" = "Open Default Mail App";
-
-/* Error message for when the user has a mail app configured that's not the default mail app. */
-"feedback_mail_not_configured_msg" = "To send a debug attachment, the Apple Mail app has to be configured on your phone. What would you like to do?";
-
-/* Error title for when the user has a mail app configured that's not the default mail app. */
-"feedback_mail_not_configured_title" = "Mail Not Configured";
 
 /* Title for the file upload settings screen. This is used when a user is uploading a new file. */
 "file_upload_add_file" = "Add File";
@@ -985,47 +892,17 @@
 /* Title for the screen that details how to add a file to Pocket Casts. */
 "files_how_to_title" = "How to save a file";
 
-/* Subtitle informing the user that new podcasts will be automatically added to this filter. */
-"filter_auto_add_subtitle" = "New podcasts you subscribe to will be automatically added";
-
-/* Subtitle informing the user that new podcasts will be automatically added to this filter. */
-"filter_auto_add_subtitle_new" = "New podcasts you follow to will be automatically added";
-
-/* Title for the filter option that indicates all podcasts will be included. */
-"filter_chips_all_podcasts" = "All Your Podcasts";
-
 /* Title for the filter option that that opens the episode duration options. */
 "filter_chips_duration" = "Duration";
 
 /* Filter option to select podcasts that will be included in the filter. */
 "filter_choose_podcasts" = "Choose Podcasts";
 
-/* Used on the screen to create a new filter. Provides a prompt to continue refining the filter selections. */
-"filter_create_add_more" = "Add more criteria to finish refining your filter.";
-
-/* Used on the screen to create a new filter. The section header for the list of options to use with the filter. */
-"filter_create_filter_by" = "FILTER BY";
-
-/* Used on the screen to create a new filter. Provides instructions on how to set up a new filter. */
-"filter_create_instructions" = "Select your filter criteria using these buttons to create an up to date smart playlist of episodes.";
-
 /* Used on the screen to create a new filter. Title for the state where their selection doesn't include any content. */
 "filter_create_no_episodes" = "No Matching Episodes";
 
-/* Used on the screen to create a new filter. The description about why the list of filtered episodes is empty. */
-"filter_create_no_episodes_description_explanation" = "The criteria you selected doesn’t match any current episodes in your subscriptions";
-
-/* Used on the screen to create a new filter. The description about why the list of filtered episodes is empty. */
-"filter_create_no_episodes_description_explanation_new" = "The criteria you selected doesn’t match any current episodes in your podcasts";
-
-/* Used on the screen to create a new filter. The prompt about what they can do in order to make sure their filter returns results. */
-"filter_create_no_episodes_description_prompt" = "Choose different criteria, or save this filter if you think it will match episodes in the future.";
-
 /* Used on the screen to create a new playlist. The description about why the list of filtered episodes is empty. The \n represent a new line */
 "playlist_create_no_episodes_description" = "None of the episodes in your podcasts match these rules.\n\nTry adjusting the rules, or save this playlist for future episodes that might fit.";
-
-/* Used on the screen to create a new filter. The section that shows a preview of what podcast episodes will be included in the filter. */
-"filter_create_preview" = "PREVIEW";
 
 /* Used on the screen to create a new playlist. The %@ represent the placeholder for the playlist name. */
 "playlist_preview_title" = "Preview %@";
@@ -1033,38 +910,11 @@
 /* Button title used to create a new smart playlist */
 "playlist_preview_create_smart_playlist" = "Create smart playlist";
 
-/* Used on the screen to create a new filter. Title for the toggle to include all podcasts in the filter. */
-"filter_create_podcasts_all_podcasts" = "All Podcasts";
-
-/* Used on the screen to create a new filter. Title for the button to save the filter. */
-"filter_create_save" = "Save Filter";
-
-/* Title for the screen where a user can set the initial details for a new filter. */
-"filter_details" = "Filter Details";
-
-/* Hint text above the sections for the user to select the filter color and icon. */
-"filter_details_color_icon" = "COLOUR & ICON";
-
-/* Accessibility hint text for color selection on filters. */
-"filter_details_color_selection" = "Colour Selector";
-
-/* Accessibility hint text for icon selection on filters. */
-"filter_details_icon_selection" = "Icon Selector";
-
-/* Hint text above the dialog box to enter the filter's name. */
-"filter_details_name" = "NAME";
-
 /* Title for filter options related to Download Status. */
 "filter_download_status" = "Download Status";
 
 /* Title for filter sections that relate to episode status. */
 "filter_episode_status" = "Episode Status";
-
-/* Subtitle informing the user that new podcasts will not be automatically added to this filter. */
-"filter_manual_add_subtitle" = "New podcasts you subscribe to will not be automatically added";
-
-/* Subtitle informing the user that new podcasts will not be automatically added to this filter. */
-"filter_manual_add_subtitle_new" = "New podcasts you follow to will not be automatically added";
 
 /* Title for filter options related to media type settings. */
 "filter_media_type" = "Media Type";
@@ -1089,9 +939,6 @@
 
 /* Error title for when the user attempts to set a filter where the minimal duration is higher than the max duration. Meant to be a fun/funny message. */
 "filter_option_episode_duration_error_title" = "Yes, But No";
-
-/* Menu prompt to open the Filter options. Also used for the title of the filter options screen. */
-"filter_options" = "Filter Options";
 
 /* Menu prompt to open the Playlist options. Also used for the title of the playlist options screen. */
 "playlist_options" = "Playlist Options";
@@ -1134,12 +981,6 @@
 
 /* The title for the auto generated 'New Release' filter. */
 "filters_default_new_releases" = "New Releases";
-
-/* The title shown in a Tip View when the user hasn't yet added a filter */
-"filters_tip_view_title" = "Organize your episodes";
-
-/* The description shown in a Tip View when the user hasn't yet added a filter */
-"filters_tip_view_description" = "Create smart filters to organize your episodes. Filter by duration, release date, media type, and more.";
 
 /* Funny confirmation message accompanying several descriptive dialogs */
 "funny_conf_msg" = "It really matches your eyes ✨";
@@ -1483,32 +1324,17 @@
 /* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the user is only canceling a singular subscription. '%1$@' is a placeholder for the last date that the current subscription will remain active. */
 "paid_podcast_cancel_msg_singular" = "Supporter status will remain active until %1$@. After that you won't be able to play this podcast anymore.";
 
-/* A generic error indicating that the app failed to load information about the paid feed. */
-"paid_podcast_generic_error" = "Unable to load info";
-
-/* Prompt to open settings to adjust settings for a paid feed. */
-"paid_podcast_manage" = "Manage";
-
 /* Informational label informing the user when to expect the next episode. '%1$@' is a placeholder for the next upcoming release date. */
 "paid_podcast_next_episode_format" = "Next episode %1$@";
 
 /* Informational label informing the user when the latest episode was released. '%1$@' is a placeholder for the latest release date. */
 "paid_podcast_release_frequency_format" = "Released %1$@";
 
-/* Prompt to get the user to sign in to see updates. This acts as the details message for a section. '\n' is the new line character to cause a line wrap. */
-"paid_podcast_signin_prompt_msg" = "SIGN IN FOR\nUPDATES";
-
-/* Prompt to get the user to sign in to see updates. This acts as the title for a section. */
-"paid_podcast_signin_prompt_title" = "Sign in for new episodes";
-
 /* Format used to indicate the subscription for the paid podcast has ended. '%1$@' is a placeholder for the date that the subscription ended on. */
 "paid_podcast_subscription_ended" = "ENDED: %1$@";
 
 /* Format used to indicate the subscription for the paid podcast will end on the specified date. '%1$@' is a placeholder for the date that the subscription will end. */
 "paid_podcast_subscription_ends" = "ENDS: %1$@";
-
-/* A label used to inform the user that the selected podcast feed is for paid supporters only. */
-"paid_podcast_supporter_only_msg" = "Supporter-only feed";
 
 /* Prompt to get the user to sign in after selecting to support a podcast while signed out. '%1$@' is a placeholder for the name of the podcast the user has subscribed to. */
 "paid_podcast_supporter_signin_prompt" =  "Thanks for signing up as a %1$@ supporter. To access your special content, you’ll need to sign in.";
@@ -1606,9 +1432,6 @@
 /* Information label that includes the current chapter and total chapter count example '1 of 3'. '%1$@' is a placeholder for the current chapter. '%2$@' is a placeholder for the total chapters. */
 "player_chapter_count" = "%1$@ of %2$@";
 
-/* Accessibility label for the player control that rewinds the current playback position by a customizable time. */
-"player_decrement_time" = "Decrement time";
-
 /* Detail text explaining that trim silence feature. */
 "player_effects_trim_silence_details" = "Reduces the length of an episode by trimming silence in conversations.";
 
@@ -1621,32 +1444,17 @@
 /* Generic error used when playback fails while streaming. Asks the user to verify their internet connection. */
 "player_error_internet_connection" = "Check your Internet connection and try again.";
 
-/* Accessibility label for the player control that fast-forwards the current playback position by a customizable time. */
-"player_increment_time" = "Increment time";
-
 /* Confirmation prompt for marking an episode as played. */
 "player_mark_as_played_confirmation" = "Mark this episode as played?";
 
 /* Message body shown in the confirmation prompt for marking an episode as played. */
 "player_mark_as_played_confirmation_message" = "It'll move out of Up Next and into your history.";
 
-/* Warning that comes along with selecting to play all. Informs the user that their queue will be cleared. */
-"player_options_play_all_message" = "This will clear your current Up Next queue.";
-
-/* Prompt to play a single episode from a multi-select screen. */
-"player_options_play_episode_singular" = "Play 1 Episode";
-
-/* Prompt to play a multiple episodes from a multi-select screen. '%1$@' is a placeholder for the number of episodes; the value will be more than one. */
-"player_options_play_episodes_plural" = "Play %1$@ Episodes";
-
 /* Section header for organizing which options will show in the player vs in the menu. */
 "player_options_shortcut_on_player" = "SHORTCUT ON PLAYER";
 
 /* Accessibility label for the Route selector control. Opens the Apple menu for selecting the playback device such as headphones or a Bluetooth speaker. */
 "player_route_selection" = "Route Selector";
-
-/* Header for the share menu where the user selects to share the podcast, episode, or episode at the current position */
-"player_share_header" = "SHARE LINK TO";
 
 /* Error title when there is a download error. */
 "player_user_episode_download_error" = "Download Error";
@@ -1717,9 +1525,6 @@
 /* The available cloud storage limit available to Pocket Casts Plus Subscribers. '%1$@' is a placeholder for the available storage. */
 "plus_cloud_storage_limit_format" = "%1$@ GB Cloud Storage";
 
-/* Account detail message informing the user that they have been granted 50% discount. */
-"plus_discount_yearly_membership" = "50%% off your first year";
-
 /* Error message informing the user that they have already signed up for plus with this account. */
 "plus_error_already_registered" = "You already have a Pocket Casts Plus account";
 
@@ -1738,71 +1543,17 @@
 /* Account detail message informing the user that they have been granted a lifetime membership, don't translate "Pocket Casts Champion" */
 "plus_champion" = "Pocket Casts Champion";
 
-/* Message displayed when the user taps "Pocket Casts Champion" button */
-"plus_champion_message" = "Thanks for being with Pocket Casts from the start. You're a real champion!";
-
 /* Pocket Casts Plus marketing page, description of generated transcriptsg */
 "plus_marketing_generated_transcripts" = "Generated Transcripts";
 
 /* Pocket Casts Plus marketing page, description of removing banner ads */
 "plus_marketing_no_banner_ads" = "No Banner Ads";
 
-/* Pocket Casts Plus marketing page, description of the Cloud Storage feature */
-"plus_marketing_updated_cloud_storage_description" = "Upload your files to cloud storage and have it available everywhere";
-
-/* Pocket Casts Plus marketing page, description of the Desktop Apps feature */
-"plus_marketing_updated_desktop_apps_description" = "Listen in more places with our Windows, macOS and Web apps";
-
-/* Pocket Casts Plus marketing page, title of the Desktop and web apps feature */
-"plus_marketing_desktop_apps_title" = "Desktop & web apps";
-
 /* Pocket Casts Plus marketing page, learn more button. Note that Pocket Casts is a proper noun and shouldn't be translated */
 "plus_marketing_learn_more_button" = "Learn more about Pocket Casts Plus";
 
-/* Pocket Casts Plus marketing page, the main description of Pocket Casts Plus */
-"plus_marketing_main_description" = "Get personal, and get distributed, all at once. Upload your personal audio files to our cloud servers, access your account via our web player, and make the app yours.";
-
-/* Pocket Casts Plus marketing page, title of the Themes & Icons feature */
-"plus_marketing_themes_icons_title" = "Themes & Icons";
-
-/* Pocket Casts Plus marketing page, title of the Apple Watch & Wear OS apps feature */
-"plus_marketing_watch_playback_title" = "Apple Watch & Wear OS apps";
-
-/* Pocket Casts Plus marketing page, title of the Folders and Bookmarks feature */
-"plus_marketing_folders_and_bookmarks_title" = "Folders & Bookmarks";
-
-/* Pocket Casts Plus marketing page, title of the Bookmarks feature */
-"plus_marketing_bookmarks_title" = "Bookmarks";
-
-/* Pocket Casts Plus marketing page, title of the Folders feature */
-"plus_marketing_folders_title" = "Folders";
-
-/* Pocket Casts Plus marketing page, description of the Folders feature */
-"plus_marketing_folders_description" = "Create folders to organise your podcast collection.";
-
-/* Pocket Casts Plus marketing page, description of the Folders feature */
-"plus_marketing_updated_folders_description" = "Organise your podcasts in folders, and keep them in sync across all your devices.";
-
-/* Pocket Casts Plus marketing page, title of the hide ads feature */
-"plus_marketing_hide_ads_title" = "Hide Ads";
-
-/* Pocket Casts Plus marketing page, description of the hide ads feature */
-"plus_marketing_hide_ads_description" = "Ad-free experience which gives you more of what you love and less of what you don't";
-
-/* Pocket Casts Plus marketing page, description of the Up Next Shuffle feature */
-"plus_marketing_up_next_shuffle" = "Up Next Shuffle";
-
 /* Informational message informing the user that their recurring payments for Plus have been canceled. */
 "plus_payment_canceled" = "Payment Cancelled";
-
-/* Label that goes along with the yearly subscription used to indicate that the yearly plan is the best overall value. */
-"plus_payment_frequency_best_value" = "Best Value";
-
-/* Informational label that's below the monthly price of Pocket Casts Plus. This label sits below a localized price. */
-"plus_per_month" = "per month";
-
-/* The price of Pocket Casts Plus per month. '%1$@' is a localized monthly price. */
-"plus_price_per_month" = "%1$@ / monthly";
 
 /* Error message informing the user the promotion code has expired */
 "plus_promotion_expired" = "Promotion Expired or Invalid";
@@ -1813,17 +1564,11 @@
 /* Error message informing the user the promotion code has already been used */
 "plus_promotion_used" = "Code already used";
 
-/* Title for the screen to allow the user to choose between a monthly or yearly subscription. */
-"plus_select_payment_frequency" = "Select Payment Frequency";
-
 /* Message informing the user that their Pocket Casts Plus subscription is managed by Apple's system and needs to be managed there. */
 "plus_subscription_apple" = "Your subscription is managed by the Apple App Store";
 
 /* Message informing the user where to manage their Pocket Casts Plus subscription managed by Apple. */
 "plus_subscription_apple_details" = "To cancel your subscription, you’ll need to cancel via Settings.";
-
-/* Message informing the user when their Pocket Casts Plus subscription will expire. %1$@ is a placeholder for the expiration date. */
-"plus_subscription_expiration" = "PLUS EXPIRES IN %1$@";
 
 "subscription_expires_in" = "Expires in %1$@";
 
@@ -1839,17 +1584,8 @@
 /* Message informing the user where to manage their Pocket Casts Plus subscription managed by Web. */
 "plus_subscription_web_details" = "To cancel your subscription, you’ll need to cancel via Pocketcasts.com.";
 
-/* Feature of Pocket Casts plus, Themes and icons. Themes for changing the way the app looks, icons to change the icon shown on your home screen */
-"plus_feature_themes_icons" = "Extra themes & icons";
-
 /* Message about our gratitude when an user subscribe to Plus */
 "plus_feature_gratitude" = "The undying gratitude of everyone here at Pocket Casts";
-
-/* Message about the exclusive content from Slumber Studios. Please don't translate "Slumber Studios". */
-"plus_feature_slumber" = "1 year of exclusive content from Slumber Studios";
-
-/* Message about the exclusive content from Slumber Studios. This is used with our Paywall Experiment. Please don't translate "Slumber Studios". */
-"plus_feature_slumber_new" = "Dream with Slumber Studios content";
 
 /* Message about the exclusive content from Libro.fm. Don't translate Libro.fm */
 "plus_feature_librofm" = "Free audiobook from Libro.fm";
@@ -1863,20 +1599,11 @@
 /* Label of a button prompting the user to start free trial */
 "plus_start_my_free_trial" = "Start my free trial";
 
-/* Sublabel of a button informing the trial duration and the price after. Eg.: "Try 1 month, then $99.99 per year" */
-"plus_start_trial_duration_price" = "Try %1$@, then %2$@";
-
 /* Description of the Patron plan. Do not translate "Patron". */
 "patron_description" = "Become a Pocket Casts Patron and help us continue to deliver the best podcasting experience available.";
 
 /* Name of the Patron plan. Do not translate "Patron". */
 "patron" = "Patron";
-
-/* Description of a Patron feature that gives user everything in Plus. */
-"patron_feature_everything_in_plus" = "Everything in Plus";
-
-/* Description of a Patron feature that gives user early access to new features. */
-"patron_feature_early_access" = "Early access to features";
 
 /* Description of a Patron feature that gives user a badge on their profile image. */
 "patron_feature_profile_badge" = "Supporters profile badge";
@@ -2052,9 +1779,6 @@
 /* Format used to show the Season number of a podcast. '%1$@' is a placeholder for the Season number. */
 "podcast_season_format" = "Season %1$@";
 
-/* Prompt to allow the user to share the currently selected episode. */
-"podcast_share_episode" = "Share Link to Episode";
-
 /* Error message used when there are no available apps that can accept the podcast file. */
 "podcast_share_episode_error_msg" = "You don't have any apps installed that will accept this file";
 
@@ -2111,9 +1835,6 @@
 
 /* Indicates that the updates to the podcast will end on the specified date. '%1$@' is a placeholder for date that the updates will end. */
 "podcast_updates_ends" = "Updates ends: %1$@";
-
-/* Confirmation option to upload the selected file. Used in tandem with a notice that the user is not on WiFi. */
-"podcast_upload_confirmation" = "Upload Now";
 
 /* Indicates that a file is being uploaded and includes the completed percentage. '%1$@' is a placeholder for a localized percentage that has been uploaded so far. */
 "podcast_uploading" = "Uploading... %1$@";
@@ -2292,9 +2013,6 @@
 
 /* Hint text in the pull to refresh custom control. Provides a notice that files are being synced with the server. */
 "refresh_control_refreshing_files" = "REFRESHING FILES";
-
-/* Hint text in the pull to refresh custom control. Provides a prompt to release the control to trigger the refresh. */
-"refresh_control_release_to_refresh" = "RELEASE TO REFRESH";
 
 /* Hint text in the pull to refresh custom control. Informs the user that the sync has failed. ':(' is meant as sad face ASCII art. */
 "refresh_control_sync_failed" = "SYNC FAILED :(";
@@ -2518,15 +2236,6 @@
 /* A common string used throughout the app. Refers to the Auto Download settings menu */
 "settings_auto_download" = "Auto Download";
 
-/* Label indicating the number of selected filters. '%1$@' is a placeholder for the number of filters selected. */
-"settings_auto_downloads_filters_selected_format" = "%1$@ filters selected";
-
-/* Label indicating the number of selected filters. This is the singular form for an accompanying plural option. */
-"settings_auto_downloads_filters_selected_singular" = "1 filter selected";
-
-/* Label indicating no filters have been selected. */
-"settings_auto_downloads_no_filters_selected" = "No Filters Selected";
-
 /* Label indicating the number of selected playlists. '%1$@' is a placeholder for the number of playlists selected. */
 "settings_auto_downloads_playlists_selected_format" = "%1$@ Playlists Selected";
 
@@ -2545,9 +2254,6 @@
 /* Label indicating the number of selected podcasts. This is the singular form for an accompanying plural option. */
 "settings_auto_downloads_podcasts_selected_singular" = "1 Podcast Selected";
 
-/* Subtitle explaining the toggle to auto download the top episodes of a filter. */
-"settings_auto_downloads_subtitle_filters" = "Download the top episodes in a filter.";
-
 /* Subtitle explaining the toggle to auto download the top episodes of a playlist. */
 "settings_auto_downloads_subtitle_playlists" = "Download the top episodes in a playlist.";
 
@@ -2556,9 +2262,6 @@
 
 /* Subtitle explaining the toggle to auto download items in the Up Next Queue. */
 "settings_auto_downloads_subtitle_up_next" = "Download episodes added to Up Next.";
-
-/* Section Header for selecting the options for setting the app badge based on the user's filters. */
-"settings_badge_filter_header" = "EPISODE FILTER COUNT";
 
 /* Section Header for selecting the options for setting the app badge based on the user's smart playlists. */
 "settings_badge_smart_playlist_header" = "SMART PLAYLIST EPISODE COUNT";
@@ -2740,12 +2443,6 @@
 /* Subtitle explaining the toggle to show a dot on Profile when there are unread What's New messages. */
 "settings_general_whats_new_unread_dot_subtitle" = "Show an unread dot on Profile when there are new What's New messages.";
 
-/* Setting toggle to change the behavior of the skip button on external devices. */
-"settings_general_remote_skips_chapters" = "Remote Skips Chapters";
-
-/* Subtitle explaining the toggle to change the behavior of the skip button on external devices. */
-"settings_general_remote_skips_chapters_subtitle" = "When enabled and an episode has chapters, pressing the skip button in your car or headphones will skip to the next chapter.";
-
 /* Prompt to ask the user if they'd like to remove the grouping from all podcasts. */
 "settings_general_remove_groups_apply_all" = "Would you like to change all your existing podcasts to be not be grouped as well?";
 
@@ -2797,15 +2494,6 @@
 /* A common string used throughout the app. Refers to the Help & Feedback settings menu */
 "settings_help" = "Help & Feedback";
 
-/* Title for the screen that manages the importing and exporting of podcasts. */
-"settings_import_export" = "Import / Export";
-
-/* Informs the user that the current podcast is included in one filter. '%1$@' is a placeholder for the number of filters this podcast is included in. */
-"settings_in_filters_plural_format" = "Included In %1$@ Filters";
-
-/* Informs the user that the current podcast is included in one filter. This is the singular form of an accompanying plural string. */
-"settings_in_filters_singular" = "Included In 1 Filter";
-
 /* Informs the user that the current podcast is included in more Smart Playlists. '%1$@' is a placeholder for the number of filters this podcast is included in. */
 "settings_in_smart_playlists_plural_format" = "Included In %1$@ Smart Playlists";
 
@@ -2818,17 +2506,11 @@
 /* A message accompanying the settings for inactive episodes explaining what is considered an inactive episode. */
 "settings_inactive_episodes_msg" = "Inactive episodes are episodes you haven't played or downloaded in the time you specify above. Downloads are removed when the episode is archived.";
 
-/* Informs the user that the current podcast isn't included in any filters. */
-"settings_not_in_filters" = "Not Included In Any Filters";
-
 /* Informs the user that the current podcast isn't included in any playlists. */
 "settings_not_in_smart_playlists" = "Not Included In Any Smart Playlists";
 
 /* A common string used throughout the app. Refers to the Notifications settings menu. */
 "settings_notifications" = "Notifications";
-
-/* App badge choice to have the badge reflect the filter count */
-"settings_notifications_filter_count" = "Filter count";
 
 /* App badge choice to have the badge reflect the smart playlist count */
 "settings_notifications_smart_playlist_count" = "Smart Playlist count";
@@ -2836,20 +2518,11 @@
 /* Subtitle explaining what notifications to expect when you enable notifications. */
 "settings_notifications_subtitle" = "Notifies you when a new episode is available. Also useful for improving the reliability of auto downloads.";
 
-/* A common string used throughout the app. Refers to the Import/Export OPML settings menu */
-"settings_opml" = "Import/Export OPML";
-
 /* Provides a prompt for the user to configure the playback speed options. */
 "settings_play_speed" = "Play Speed";
 
-/* Informational label breaking down the pricing structure for Pocket Casts Plus. '%1$@' is a placeholder for the localized price if paid per month, '%2$@' is a placeholder for the localized price if paid per year */
-"settings_plus_pricing_format" = "%1$@ per month / %2$@ per year";
-
 /* Title for the options to configure the queue position when a podcast is set to be auto added to the up next queue. */
 "settings_queue_position" = "Position in Queue";
-
-/* Prompt to select a filter */
-"settings_select_filter_singular" = "Select Filter";
 
 /* Prompt to select a playlist */
 "settings_select_playlist_singular" = "Select Playlist";
@@ -2862,9 +2535,6 @@
 
 /* Prompt to select smart playlists */
 "settings_select_smart_playlists_plural" = "Select Smart Playlists";
-
-/* Option for the filter Siri Shortcut. This sets the app to open the filter when the shortcut is triggered. */
-"settings_shortcuts_filter_open_filter" = "Open Filter";
 
 /* Option for the filter Siri Shortcut. This sets the app to open the playlist when the shortcut is triggered. */
 "settings_shortcuts_filter_open_playlist" = "Open Playlist";
@@ -2889,9 +2559,6 @@
 
 /* Section header for the enabled Siri shortcuts. */
 "settings_siri_shortcuts_enabled" = "Enabled shortcuts";
-
-/* Option to create a Siri Shortcut to a specific filter. */
-"settings_siri_shortcuts_specific_filter" = "Shortcut to a specific filter";
 
 /* Option to create a Siri Shortcut to a specific playlist. */
 "settings_siri_shortcuts_specific_playlist" = "Shortcut to a specific playlist";
@@ -2974,26 +2641,17 @@
 /* Prompt for the option format to select the number of episodes to auto downloads for the Apple Watch app. '%1$@' is a placeholder for the number of items to download */
 "settings_watch_episode_number_option_format" = "Top %1$@";
 
-/* Label displayed right next the button to opt-in/out for Analytics tracking */
-"settings_collect_information" = "Collect information";
-
 /* Label displayed next to the toggle to opt-in/out for First-Party Analytics tracking */
 "settings_first_party_analytics" = "First-party analytics";
 
 /* Section header for analytics in privacy settings */
 "settings_analytics" = "Analytics";
 
-/* Label displayed next to the toggle to opt-in/out for First-Party Analytics tracking */
-"settings_third_party_analytics" = "Third-party analytics";
-
 /* Additional information about how the information collected is and how it's used */
 "settings_collect_information_additional_information" = "Allowing us to collect analytics helps us build a better app. We understand if you would prefer not to share this information.";
 
 /* Label displayed below the toggle to opt-in/out for First-Party Analytics tracking */
 "settings_allow_collection_first_party" = "Allow us to collect analytics.";
-
-/* Label displayed below the toggle to opt-in/out for Third-Party Analytics tracking */
-"settings_allow_collection_third_party" = "Allow us to use trusted third-party services to collect anonymous data.";
 
 /* Label for an input that takes the user to the privacy policy */
 "settings_read_privacy_policy" = "Read privacy policy";
@@ -3142,9 +2800,6 @@
 /* Title for the add photo and name step */
 "share_profile_add_photo_and_name" = "Add photo and name";
 
-/* Title for the edit photo and name screen */
-"share_profile_edit_photo_and_name" = "Edit photo and name";
-
 /* Choose photo from library */
 "share_profile_choose_photo" = "Choose Photo";
 
@@ -3231,9 +2886,6 @@
 
 /* Prompt for the user to sign into their account or create an account */
 "sign_in_prompt" = "Sign in or create account";
-
-/* Message shown below the sign in prompt to give users more details about what it does */
-"sign_in_message" = "Save your podcast subscriptions in the cloud and sync your progress with other devices.";
 
 /* Button text to go to the forgot password page */
 "sign_in_forgot_password" = "I forgot my password";
@@ -3361,9 +3013,6 @@
 /* Prompt to connect to a Sonos speaker. 'Sonos' refers the the speaker manufacturer. */
 "sonos_connect_prompt" = "Connect To Sonos";
 
-/* Notice indicating that the app is attempting to make a connection to a Sonos device. 'Sonos' refers the the speaker manufacturer. */
-"sonos_connecting" = "CONNECTING...";
-
 /* Notice indicating that the app failed to make a connection to a Sonos device because the accounts weren't successfully linked. 'Sonos' refers the the speaker manufacturer. */
 "sonos_connection_failed_account_link" = "Unable to link Pocket Casts account at this time. Please try again later.";
 
@@ -3487,12 +3136,6 @@
 /* Title on the Supporter Contributions screen, shown when the account has no supporter contributions. */
 "supporter_contributions_empty_title" = "No supporter contributions";
 
-/* Subtitle to prompt the user to review their supports contribution details for more information. */
-"supporter_contributions_subtitle" = "Check contributions for details";
-
-/* Informational message informing the user that their recurring payments for supporter contributions have been canceled. */
-"supporter_payment_canceled" = "Supporter: Cancelled";
-
 /* Notice the sync failed due to an account error. */
 "sync_account_error" = "Check your username and password.";
 
@@ -3543,9 +3186,6 @@
 
 /* Theme name for the Light Contrast theme. */
 "theme_light_contrast" = "Light Contrast";
-
-/* Theme name for the Radioactivity theme. */
-"theme_radioactivity" = "Radioactivity";
 
 /* Theme name for the Rosé theme. */
 "theme_rose" = "Rosé";
@@ -3624,9 +3264,6 @@
 
 /* Prompt in the Apple Watch App to open episode details. */
 "watch_episode_details" = "Episode Details";
-
-/* Prompt in the Apple Watch app to return to the Main Menu */
-"watch_main_menu" = "Main Menu";
 
 /* Label in the Apple Watch app informing the user that they don't have any episodes in their selected list. */
 "watch_no_episodes" = "No Episodes";
@@ -3812,9 +3449,6 @@
 /* Text for a button where you learn more about a feature */
 "learn_more" = "Learn More";
 
-/* Heading for things that require Pocket Casts Plus to work. Please note that "Pocket Casts Plus" should not be translated because it's a product name */
-"plus_required_feature" = "This feature requires Pocket Casts Plus";
-
 /* About page text to ask the user to rate our app in the App Store */
 "about_rate_us" = "Rate Us";
 
@@ -3977,29 +3611,8 @@
 /* A button title for the empty folder state which will open the Add Podcasts screen */
 "folder_empty_button_title" = "Add podcasts";
 
-/* Upsell dialog title label when a free trial is active, %1$@ refers to the duration of the trial (1 month) */
-"free_trial_title_label" = "Try Plus with %1$@ free";
-
-/* Upsell dialog free trial detail label that informs the user that they no payment is needed, and can cancel at anytime */
-"free_trial_detail_label" = "No Payment Now – Cancel Anytime";
-
 /* Upsell dialog confirmation button title when a free trial is active */
 "free_trial_start_button" = "Start Free Trial";
-
-/* Free trial terms where %1$@ refers to the trial duration (30 days) and %2$@ is the price after the trial ($0.99 / month) */
-"free_trial_pricing_terms" = "%1$@ free then %2$@";
-
-/* Free trial duration with the word free emphasized, %1$@ is the localize trial duration (1 month) */
-"free_trial_duration_free" = "%1$@ FREE";
-
-/* Pricing terms explaining how much will be charged after a free trial ends, %1$@ is the price ($0.99 / month) */
-"pricing_terms_after_trial" = "then %1$@";
-
-/* Free trial duration with the word free trial emphasized, %1$@ is the localized trial duration (1 month) */
-"free_trial_duration_free_trial" = "%1$@ FREE TRIAL";
-
-/* Title for a button that allows the user to subscrbe with a free trial */
-"free_trial_start_and_subscribe_button" = "Start Free Trial & Subscribe";
 
 /* Pricing terms explaining that the user will be charged after their free trial ends, %1$@ is the free trial duration (1 month), %2$@ is the start date of payments */
 "pricing_terms_after_trial_long" = "Recurring payments will begin after your %1$@ free trial (%2$@)";
@@ -4033,12 +3646,6 @@
 
 /* Payment failed error message */
 "plus_purchase_failed" = "It looks like there was a problem processing your payment. Please try again.";
-
-/* The title of the purchase promo */
-"plus_purchase_promo_title" = "Become a Plus member and unlock all Pocket Casts features";
-
-/* The title of the purchase promo for Patron. Do not translate Patron. */
-"patron_purchase_promo_title" = "Become a Patron member and unlock all Pocket Casts features";
 
 /* The purchase agreement terms, the %1$@, %2$@ are intended to be "Privacy Policy" and "Terms of Use" */
 "purchase_terms" = "By continuing, you agree to our %1$@ and %2$@";
@@ -4336,9 +3943,6 @@
 /* Label that informs the user they have a free account */
 "account_details_free_account" = "Free Account";
 
-/* Label that shows the user how much time they have listened to podcasts for, %1$@ is the localized formatted time, ie: 2 hours */
-"account_details_listened_for" = "Listened for %1$@";
-
 /* Marketing text that promotes the plus feature to the user */
 "account_details_plus_title" = "Take your podcasting experience to the next level with exclusive access to features and customisation options.";
 
@@ -4381,12 +3985,6 @@
 /* Title of a view explaining the import feature */
 "import_subtitle" = "Coming from another app? Import your podcasts and get listening. You can always do this later in settings.";
 
-/* Title of the login marketing view */
-"login_title" = "Discover your next favorite podcast";
-
-/* Subtitle of the login marketing view */
-"login_subtitle" = "Create an account to sync your listening experience across all your devices.";
-
 /* Title of the login view */
 "login_landing_title" = "Create your Pocket Casts account";
 
@@ -4395,12 +3993,6 @@
 
 /* Label of a button on the login landing view that lets the user sign up for an account using their email address */
 "login_landing_sign_up_with_email" = "Sign up with email";
-
-/* Subtitle of the plus marketing view */
-"plus_marketing_subtitle" = "Get access to exclusive features and customisation options";
-
-/* Title of the button that informs the user they can unlock all the features in plus */
-"plus_button_title_unlock_all" = "Unlock All Features";
 
 /* Title of a view that informs the user what will happen if they cancel their subscription */
 "cancel_confirm_title" = "Things you should know before you cancel";
@@ -4423,9 +4015,6 @@
 /* Title of a list item that informs the user uploaded files will be removed if they cancel */
 "cancel_confirm_item_uploads" = "All files uploaded to your Pocket Casts account will be deleted, but downloads on your mobile devices will remain.";
 
-/* Title of a list item that informs the user they will no longer be able to access plus on the web if they cancel */
-"cancel_confirm_item_web_player" =  "You will no longer be able to access Pocket Casts using your web browser, or desktop computer.";
-
 /* Title of a list item that informs the user will continue access listening history and podcasts */
 "cancel_confirm_item_history" = "Your podcasts and listening history will continue to be accessible. ";
 
@@ -4447,9 +4036,6 @@
 /* Label describing the recent searches */
 "search_recent" = "Recent searches";
 
-/* Button label prompting the user to renew their subscription */
-"renew_subscription" = "Renew your Subscription";
-
 /* Button label that changes the users chosen app icon */
 "change_app_icon" = "Change App Icon";
 
@@ -4470,18 +4056,6 @@
 
 /* The string for the act of Copy (from Copy & Paste) */
 "copy" = "Copy";
-
-/* Title of an alert shown to the user */
-"support_watch_help_title" = "Looking for Watch app help?";
-
-/* Description of an alert shown to the user */
-"support_watch_help_message" = "If you're having issues with the Pocket Casts Watch app we can send your wearable logs to better assist you. In order to do so, please open Pocket Casts on your Watch.";
-
-/* Button that the user can press if they opened the Watch app */
-"support_watch_help_opened_app" = "I've opened the Watch app";
-
-/* Button that the user can press if they want to request help without the Apple Watch logs */
-"support_watch_help_send_without_log" = "Send without Watch logs";
 
 /* Title of a tab in the player that shows the episode description (show notes). */
 "player_show_notes_title" = "Details";
@@ -4518,18 +4092,6 @@
 
 /* An action that the user want to postpone and maybe do later */
 "maybe_later" = "Maybe later";
-
-/* Bookmarks feature announcement title */
-"announcement_bookmarks_title" = "Bookmarks are here!";
-
-/* Bookmarks feature announcement description */
-"announcement_bookmarks_description" = "You can now save timestamps of episodes from the actions menu in the player or with a headphones action.";
-
-/* Bookmarks feature announcement title */
-"announcement_bookmarks_title_beta" = "Join us in the beta testing for bookmarks!";
-
-/* Button label for a feature that the user can enable */
-"try_it_now" = "Try It Now";
 
 /* Label for a settings menu that allows the user to customize headphone action. */
 "settings_headphone_controls" = "Headphone Controls";
@@ -4578,9 +4140,6 @@
 
 /* Section title shown while the transcript passage for a bookmark is still being fetched */
 "bookmark_transcript_adding" = "Adding transcript...";
-
-/* Label above the section showing the transcript text captured around the bookmarked moment */
-"bookmark_transcript_captured" = "Transcript captured";
 
 /* The title of a view where the user picks which part of the transcript the bookmark captured */
 "bookmark_edit_transcript_title" = "Edit transcript";
@@ -4675,15 +4234,6 @@
 /* Label for the Add button on the episode detail page. Opens a bottom sheet with options to add to Up Next or playlist. */
 "episode_detail_add" = "Add";
 
-/* Title of the Episode description */
-"episode_description_title" = "Episode Description";
-
-/* A message informing the user a feature is locked. %1$@ is the name of the tier (Plus or Patron) */
-"bookmarks_locked_message" = "Unlock this feature and many more with Pocket Casts %1$@ and save timestamps of your favorite episodes.";
-
-/* A message informing the user a feature is locked while in early access. %1$@ and %2$@ are the names of the tier (Plus or Patron) */
-"bookmarks_early_access_locked_message" = "Unlock this feature and many more with Pocket Casts %1$@ and save timestamps of your favorite episodes. Available for %2$@ subscribers soon.";
-
 /* A button title that prompts the user to upgrade their plan. %1$@ is the name of the tier (Plus or Patron) */
 "upgrade_to_plan" = "Upgrade to %1$@";
 
@@ -4704,9 +4254,6 @@
 
 /* Title displayed when an user want to rate a podcast. %1$@ is the podcast title. */
 "rating_title" = "Rate %1$@";
-
-/* Confirmation message that a user rating for a podcast was submitted */
-"rating_submitted" = "Your rating was submitted!";
 
 /* Thank you message that a user rating for a podcast was submitted */
 "rating_thank_you" = "Thank you for rating!";
@@ -4810,9 +4357,6 @@
 /* Message explaining why the sleep timer was restarted after the user shook the device */
 "device_shake_sleep_timer" = "Sleep timer restarted due to device shake";
 
-/* Displayed when doing a heavy task the user has to wait */
-"hang_on" = "Hang on!";
-
 /* Message displayed when doing heavy database operations */
 "database_migration" = "We're moving a few bits and bytes so the app runs faster...";
 
@@ -4875,12 +4419,6 @@
 
 /* A message shown when sharing an image representation of a podcast or episode to social media platforms */
 "share_description" = "Choose a format and a platform to share to";
-
-/* A title used when sharing artwork and link to a podcast episode */
-"share_episode_title" = "Share episode";
-
-/* A title used when sharing artwork and link to a podcast */
-"share_podcast_title" = "Share podcast";
 
 /* A title shown for a share option which copies a link to a podcast or episode */
 "share_copy_link" = "Copy link";
@@ -5009,14 +4547,8 @@
 /* Clips - Button title to show in What's New screen announcing the Clips feature */
 "clips_whats_new_button_title" = "Got it";
 
-/* Clips - A label used for Voice Over to indicate the start time of a clip. The time will be read as a localized version of "20 minutes 30 seconds" after this label */
-"clips_start_time_accessibility_label" = "Clip start";
-
 /* Clips - A label used for Voice Over to indicate the end time of a clip. The time will be read as a localized version of "20 minutes 30 seconds" after this label */
 "clips_end_time_accessibility_label" = "Clip end";
-
-/* A Voice Over label for element which represents the Pocket Casts Logo */
-"pocket_casts_logo" = "Pocket Casts logo";
 
 /* A Voice Over label used to identify a shareable media. This represents different image and video sizes such as "large, medium, small" as well as the "audio" format */
 "clips_shareable_media_a11y_label" = "Shareable media options";
@@ -5033,12 +4565,6 @@
 /* Referrals - Share Guest Pass button title*/
 "referrals_share_guest_pass" = "Share Guest Pass";
 
-/* Referrals - Share Guest Pass no more passes title*/
-"referrals_share_no_guest_pass_title" = "You've shared all yours guest passes!";
-
-/* Referrals - Share Guest Pass no more passes message*/
-"referrals_share_no_guest_pass_message" = "Thanks for sharing Pocket Casts! We'll let you know when you have more passes to give.";
-
 /* Referrals - Claim Guest Pass screen title. `%1$@' is a placeholder for the offer duration on the Plus subscription*/
 "referrals_claim_guest_pass_title" = "Claim your %1$@ Guest Pass";
 
@@ -5048,14 +4574,8 @@
 /* Referrals - Claim Guest Pass action button title*/
 "referrals_claim_guest_pass_action" = "Activate my pass";
 
-/* Referrals - Claim Guest Pass banner title. `%1$@' is a placeholder for the duration of free period offered on the Plus subscription*/
-"referrals_claim_guest_pass_banner_title" = "Claim your %1$@ Guest Pass to Plus";
-
 /* Referrals - Claim Guest Pass banner message.*/
 "referrals_claim_guest_pass_banner_detail" = "Unlock the full listening experience";
-
-/* Referrals - Share Pass message. `%1$@' is a placeholder for the duration of free period offered on the Plus subscription*/
-"referrals_share_pass_message" = "Hey! Use the link below to claim your %1$@ guest pass for Pocket Casts Plus and enjoy podcasts across all your devices!";
 
 /* Referrals - Share Pass subject title for sharing to email. `%1$@' is a placeholder for the duration of free period offered on the Plus subscription*/
 "referrals_share_pass_subject" = "%1$@ Guest Pass for Pocket Casts Plus!";
@@ -5245,9 +4765,6 @@
 
 /* Toast message that appears if the survey submission goes wrong */
 "cancel_subscription_survey_toast_fail" = "Sorry, something went wrong.";
-
-/* For yealry plans, we show the weekly price. %1$@ is the price. For example: $0.70/week */
-"iap_product_weekly_pricing_format" = "%1$@/week";
 
 /* For yealry plans, we show the monthly price. %1$@ is the price. For example: $3.33/month */
 "iap_product_monthly_pricing_format" = "%1$@/month";
@@ -5583,9 +5100,6 @@
 /* Notifications permissions screen body text*/
 "notifications_permissions_body" = "Notifications are the best way to keep track of new episodes, get recommendations of new shows and tips about Pocket Casts.";
 
-/* Notifications permissions screen action button text*/
-"notifications_permissions_action" = "Allow Notifications";
-
 /* Notifications permissions screen action button text to save preferences for notifications and Newsletter */
 "notifications_permissions_save_preferences" = "Save Preferences";
 
@@ -5717,9 +5231,6 @@
 /* Subtitle for the auto download setting. This is displayed when the option is turned off. */
 "playlists_auto_download_off_subtitle" = "Enable to auto download episodes in this playlist";
 
-/* Subtitle for the auto download setting. This is displayed when the option is turned on. '%1$@' is a placeholder for the number of episodes, this will be more than one. */
-"playlists_auto_download_on_plural_format" = "The first %1$@ episodes in this playlist will be automatically downloaded";
-
 /* A common string used throughout the app. Often refers to the Smart Playlist. */
 "smart_playlist" = "Smart playlist";
 
@@ -5785,9 +5296,6 @@
 
 /* Smart Playlist preview: description that appears when initially there are no rules set */
 "playlist_smart_preview_description" = "Set up smart rules to automatically add episodes to your smart playlist.";
-
-/* Smart Playlist preview: title for the enabled rules section */
-"playlist_smart_preview_enabled_rules" = "Enabled rules";
 
 /* Smart Playlist preview: title for the available rules section */
 "playlist_smart_preview_more_rules" = "More rules";
@@ -5875,21 +5383,6 @@
 
 /* Toast message displayed in case something goes wrong with the manual creation */
 "playlist_manual_create_error_message" = "Sorry, something went wrong while creating your playlist.";
-
-/* Picker option showed when tapping Play all */
-"playlist_play_all_option_save_queue" = "Save current queue";
-
-/* Picker title showed when tapping Play all */
-"playlist_play_all_picker_title" = "Save your Up Next queue?";
-
-/* Picker message showed when tapping Play all */
-"playlist_play_all_picker_message" = "Your current Up Next will be replaced when you play this playlist. Save it first to keep it.";
-
-/* Picker title showed when tapping replace after showing the first Play all picker */
-"playlist_play_all_replace_picker_title" = "Replace current Up Next?";
-
-/* Picker message showed when tapping replace after showing the first Play all picker */
-"playlist_play_all_replace_picker_message" = "This will clear your current Up Next queue and start playing this playlist.";
 
 /* Toast message displayed when the current Up Next is saved */
 "playlist_play_all_up_next_saved" = "Up Next saved as playlist";
@@ -6060,7 +5553,6 @@
 "search_results_empty_message" = "Try a new search, or by adding a podcast feed URL";
 
 /// Search results screen: action for sending feedback when no results found
-"search_results_empty_action" = "Send Us Feedback";
 
 /// Search results screen: action for doing full search on term. %1$@ argument is the term being searched. Ex: "View all results for "cautionary" "
 "search_results_view_all" = "View all results for \"%1$@\"";
@@ -6151,47 +5643,17 @@
 /* tv sign in title */
 "tv_sign_in_title" = "Log in to Pocket Casts";
 
-/* tv sign in subtitle */
-"tv_sign_in_subtitle" = "Open your camera and point to this QR code";
-
-/* tv sign enter code. '%1$@' is the visible (white, underlined) pair URL, '%2$@' is the full URL to navigate to. */
-"tv_sign_in_enter_code_in_url" = "or enter this code in [%1$@](%2$@)";
-
-/* tv sign enter code */
-"tv_sign_in_enter_code" = "or enter the following code";
-
-/* tv sign enter code go url.  %1$@ is the visible url and %2$@ the full url to enter the code*/
-"tv_sign_in_enter_code_go_url" = "going to [%1$@](%2$@)";
-
 /* tv log in error title shown when the app fails to fetch the QR log in code */
 "tv_log_in_qr_code_error_title" = "Couldn't get your log in code";
 
 /* tv create account title */
 "tv_create_account_title" = "Create your free account";
 
-/* tv create account subtitle */
-"tv_create_account_subtitle" = "Scan this code to get started on your phone, it only takes a minute.";
-
-/* tv create account screen subtitle telling the viewer to point their phone camera at the QR code */
-"tv_create_account_qr_instruction" = "Open the camera and point to this QR code.";
-
-/* tv create account enter code */
-"tv_create_account_come_back" = "Once you’ve created your account, come back and sign in";
-
 /* tv create account modal title */
 "tv_create_account_modal_title" = "Your podcasts deserve a home";
 
 /* tv create account modal subtitle */
 "tv_create_account_modal_subtitle" = "Create a free account to follow podcasts, build your Up Next, and pick up right where you left off, on any device.";
-
-/* tv create account modal step - scan the QR code */
-"tv_create_account_modal_step_scan" = "Scan the QR code";
-
-/* tv create account modal step - create your account */
-"tv_create_account_modal_step_create" = "Create your account";
-
-/* tv create account modal step - the TV logs you in automatically */
-"tv_create_account_modal_step_log_in" = "The TV will log you in";
 
 /* tv signing in title */
 "tv_signing_in_title_new" = "Good to see you";
@@ -6229,9 +5691,6 @@
 /* tv podcast more info schedule label */
 "tv_podcast_detail_schedule" = "Schedule";
 
-/* tv podcast more info about section title */
-"tv_podcast_detail_about" = "About";
-
 /* tv podcast more info next episode label */
 "tv_podcast_detail_next_episode" = "Next episode";
 
@@ -6267,12 +5726,6 @@
 
 /* tv podcast detail empty state subtitle shown when a podcast has no episodes */
 "tv_podcast_detail_no_episodes_subtitle" = "Episodes from this podcast will show up here.";
-
-/* tv episode action to view episode info */
-"tv_episode_info" = "Episode info";
-
-/* tv playlist detail episode count. '%1$@' is a placeholder for the number of episodes. */
-"tv_playlist_detail_episode_count" = "%1$@ episodes";
 
 /* tv playlist detail play all button title */
 "tv_playlist_detail_play_all" = "Play all episodes";
@@ -6310,9 +5763,6 @@
 /* tv home recommended for you title */
 "tv_home_recommended_for_you_title" = "You'll probably want these";
 
-/* tv home recently played section title */
-"tv_home_recently_played" = "Recently played";
-
 /* tv home new releases section title */
 "tv_home_new_releases" = "New releases";
 
@@ -6327,18 +5777,6 @@
 
 /* tv player trim silence section title */
 "tv_player_trim_silence" = "Trim silence";
-
-/* tv player trim silence off option */
-"tv_player_trim_silence_off" = "Off";
-
-/* tv player trim silence mild option */
-"tv_player_trim_silence_mild" = "Mild";
-
-/* tv player trim silence medium option */
-"tv_player_trim_silence_medium" = "Medium";
-
-/* tv player trim silence mad max option */
-"tv_player_trim_silence_mad_max" = "Mad Max";
 
 /* tv player toast shown when playback speed changes. %1$@ is the speed value like 1.5x */
 "tv_player_playback_speed_set" = "Playback speed set to %1$@";
@@ -6394,9 +5832,6 @@
 /* tv listening history empty subtitle */
 "tv_history_empty_subtitle" = "Episodes you play will show up here";
 
-/* tv User Profile actions title */
-"tv_user_profile_actions" = "User settings";
-
 /* tv Profile button — VoiceOver label for the image-only profile button shown in the top bar of the main tab view */
 "tv_profile_button_accessibility_label" = "Profile";
 
@@ -6442,9 +5877,6 @@
 /* tv search in-progress indicator label */
 "tv_search_searching" = "Searching...";
 
-/* tv search initial placeholder shown before any query is entered */
-"tv_search_type_something" = "Type something...";
-
 /* tv search error label. '%1$@' is a placeholder for a localized error description. */
 "tv_search_failed" = "Search failed: %1$@";
 
@@ -6468,12 +5900,6 @@
 
 /* tv home recommendations for listeners of podcast title. Ex: Loved by listeners of The Daily */
 "tv_home_recommend_user_podcast_section_title" = "Loved by listeners of %1$@";
-
-/* tv home Trending section title */
-"tv_home_trending_section_title" = "What everyone's on this week";
-
-/* tv home Featured section title */
-"tv_home_featured_section_title" = "Featured on Pocket Casts";
 
 /* tv home Browse Categories section title */
 "tv_home_browse_categories_section_title" = "Browse categories";
@@ -6501,9 +5927,6 @@
 
 /* Discover - Button title on a featured podcast card that opens the podcast. */
 "tv_discover_featured_go_to_podcast" = "Go to podcast";
-
-/* Discover - Button title on a discover episode that makes it play. */
-"tv_discover_play_episode" = "Play episode";
 
 /* tv home Video section title */
 "tv_home_video_section_title" = "Made for TV";
@@ -6581,9 +6004,6 @@
 
 /* Text of the placeholder used in the manual playlist detail screen when all episodes are archived. '%1$@' represents the number of archived episodes */
 "tv_playlist_manual_archived_episodes_placeholder" = "All %1$@ episodes of this playlist have been archived.";
-
-/* tv Discover row failed to load title*/
-"tv_discover_row_failed_to_load_title" = "Failed to load";
 
 /* tv settings - instruction to scan the QR code or open the URL on a phone to read the Privacy Policy */
 "tv_settings_privacy_policy_qr_message" = "Scan the QR code below, or open the URL on your phone to access the Privacy Policy.";
