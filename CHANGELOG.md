@@ -1,5 +1,6 @@
 8.27
 -----
+- Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix a crash that could happen when seeking while playing a downloaded episode with an effect such as Trim Silence turned on [#5745](https://github.com/Automattic/pocket-casts-ios/pull/5745)
 - Fix the back button covering the Name your folder title at the largest text sizes on iPhone Duo [#5672](https://github.com/Automattic/pocket-casts-ios/pull/5672)
 - Fix the layout control covering the Layout label in the Podcasts options menu at the largest text sizes on narrow screens [#5671](https://github.com/Automattic/pocket-casts-ios/pull/5671)
