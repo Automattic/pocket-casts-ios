@@ -61,7 +61,7 @@ private struct ImportSourceRowContent: View {
 
             Spacer()
 
-            Image(systemName: "chevron.right")
+            Image(systemName: "chevron.forward")
                 .frame(minHeight: 14)
                 .font(style: .subheadline, weight: .medium, maxSizeCategory: .extraExtraExtraLarge)
                 .foregroundColor(AppTheme.color(for: .primaryIcon02, theme: theme))
