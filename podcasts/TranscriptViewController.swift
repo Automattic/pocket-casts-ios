@@ -70,7 +70,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     #endif
 
     private var transcriptViewTopConstraint: NSLayoutConstraint?
-    private var topGradientTopConstraint: NSLayoutConstraint?
+    private var transcriptViewBelowBannerConstraint: NSLayoutConstraint?
     private var topGradientHeightConstraint: NSLayoutConstraint?
     private var bannerLabelLeadingConstraint: NSLayoutConstraint?
     private var bannerLabelTrailingConstraint: NSLayoutConstraint?
@@ -182,14 +182,13 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let topMargin = showFromEpisode ? 8.0 : 0.0
 
         if FeatureFlag.generatedTranscripts.enabled, value {
-            // A tab has no row of buttons above the banner.
-            let bannerTop = isPlayerTab ? -44.0 : 0.0
-            transcriptViewTopConstraint?.constant = 104.0 + topMargin + bannerTop
-            topGradientTopConstraint?.constant = 104.0 + topMargin + bannerTop
+            transcriptViewTopConstraint?.isActive = false
+            transcriptViewBelowBannerConstraint?.isActive = true
             topGradientHeightConstraint?.constant = 50.0
         } else {
+            transcriptViewBelowBannerConstraint?.isActive = false
             transcriptViewTopConstraint?.constant = 0.0 + topMargin
-            topGradientTopConstraint?.constant = 0.0 + topMargin
+            transcriptViewTopConstraint?.isActive = true
             topGradientHeightConstraint?.constant = Sizes.topGradientHeight
         }
         updateTextMargins()
@@ -261,13 +260,11 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
 
         view.addSubview(topGradient)
         topGradient.translatesAutoresizingMaskIntoConstraints = false
-        let topGradientTopConstraint = topGradient.topAnchor.constraint(equalTo: view.topAnchor)
         let topGradientHeightConstraint = topGradient.heightAnchor.constraint(equalToConstant: Sizes.topGradientHeight)
-        self.topGradientTopConstraint = topGradientTopConstraint
         self.topGradientHeightConstraint = topGradientHeightConstraint
         NSLayoutConstraint.activate(
             [
-                topGradientTopConstraint,
+                topGradient.topAnchor.constraint(equalTo: transcriptView.topAnchor),
                 topGradient.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 topGradient.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 topGradientHeightConstraint
@@ -347,6 +344,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             view.addSubview(bannerView)
             bannerView.translatesAutoresizingMaskIntoConstraints = false
             bannerView.isHidden = true
+            transcriptViewBelowBannerConstraint = transcriptView.topAnchor.constraint(equalTo: bannerView.bottomAnchor)
+            let bannerHeightConstraint = bannerView.heightAnchor.constraint(equalToConstant: Sizes.topGradientHeight)
+            bannerHeightConstraint.priority = .defaultLow
             NSLayoutConstraint.activate(
                 [
                     isPlayerTab
@@ -354,7 +354,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
                         : bannerView.topAnchor.constraint(equalTo: stackView.bottomAnchor),
                     bannerView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                     bannerView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                    bannerView.heightAnchor.constraint(equalToConstant: Sizes.topGradientHeight)
+                    bannerHeightConstraint,
+                    bannerView.heightAnchor.constraint(greaterThanOrEqualToConstant: Sizes.topGradientHeight),
+                    bannerView.bottomAnchor.constraint(greaterThanOrEqualTo: bannerLabel.bottomAnchor)
                 ]
             )
         }
@@ -430,7 +432,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
         label.text = L10n.generatedTranscriptsBanner
-        label.numberOfLines = 2
+        label.numberOfLines = 0
         label.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraExtraLarge)
         label.textColor = showFromEpisode ? ThemeColor.primaryText01() : .white.withAlphaComponent(0.5)
         label.backgroundColor = .clear
