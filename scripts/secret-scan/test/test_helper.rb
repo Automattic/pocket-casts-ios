@@ -12,6 +12,10 @@ module SecretScanFixtures
   # Shaped like a Zendesk API token; not a real one.
   FAKE_TOKEN = 'FakeZendeskTokenForSecretScanTests0000AB'
 
+  def scan(*inputs, baseline:, trufflehog: 'trufflehog', chdir: Dir.pwd)
+    Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs, chdir: chdir)
+  end
+
   def write(dir, name, content)
     path = File.join(dir, name)
     File.binwrite(path, content)
