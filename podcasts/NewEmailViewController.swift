@@ -242,7 +242,9 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
             passwordField.becomeFirstResponder()
         } else {
             textField.resignFirstResponder()
-            startRegister(emailField.text ?? "", password: passwordField.text ?? "")
+            if nextButton.isEnabled {
+                startRegister(emailField.text ?? "", password: passwordField.text ?? "")
+            }
         }
         return true
     }
@@ -293,7 +295,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
 
     private func validPassword() -> Bool {
         if let password = passwordField.text {
-            return password.count >= 3
+            return password.count >= 6
         }
         return false
     }
