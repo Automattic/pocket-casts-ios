@@ -11,6 +11,7 @@ extension PlaylistDetailViewController: UITableViewDataSource {
         tableView.register(DummyEmptyCell.self, forCellReuseIdentifier: DummyEmptyCell.reuseIdentifier)
         tableView.register(PlaylistHeaderViewCell.self, forCellReuseIdentifier: PlaylistHeaderViewCell.reuseIdentifier)
         tableView.register(PlaylistArchiveViewCell.self, forCellReuseIdentifier: PlaylistArchiveViewCell.reuseIdentifier)
+        tableView.register(PlaylistLoadingCell.self, forCellReuseIdentifier: PlaylistLoadingCell.reuseIdentifier)
     }
 
     func registerLongPress() {
@@ -92,7 +93,9 @@ extension PlaylistDetailViewController: UITableViewDataSource {
                 return UITableViewCell()
             }
 
-            if itemAtRow is NoSearchResultsPlaceholder {
+            if itemAtRow is PlaylistLoadingPlaceholder {
+                return tableView.dequeueReusableCell(withIdentifier: PlaylistLoadingCell.reuseIdentifier, for: indexPath)
+            } else if itemAtRow is NoSearchResultsPlaceholder {
                 return configuredEmptyCell(
                     for: tableView,
                     at: indexPath,
@@ -308,4 +311,28 @@ fileprivate class DummyEmptyCell: ThemeableCell {
     override func setSelected(_ selected: Bool, animated: Bool) {}
     override func setHighlighted(_ highlighted: Bool, animated: Bool) {}
     override func setEditing(_ editing: Bool, animated: Bool) {}
+}
+
+fileprivate class PlaylistLoadingCell: ThemeableCell {
+    static let reuseIdentifier = "PlaylistLoadingCell"
+
+    override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
+        super.init(style: style, reuseIdentifier: reuseIdentifier)
+        selectionStyle = .none
+        backgroundColor = .clear
+        contentConfiguration = UIHostingConfiguration {
+            ProgressView()
+                .tint(Color(uiColor: ThemeColor.primaryIcon01()))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 32)
+        }
+        .background(.clear)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func setSelected(_ selected: Bool, animated: Bool) {}
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {}
 }

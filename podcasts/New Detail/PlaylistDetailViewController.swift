@@ -170,7 +170,9 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
         setupNavigation()
         setupRefreshControl()
 
-        if viewModel.firstTimeLoading {
+        if viewModel.hasCachedHeader {
+            tableView.isHidden = false
+        } else if viewModel.firstTimeLoading {
             loadingIndicator.startAnimating()
         }
 
