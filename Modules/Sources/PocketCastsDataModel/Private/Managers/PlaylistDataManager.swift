@@ -407,8 +407,8 @@ class PlaylistDataManager {
 
                 // Insert each episode, avoiding duplicates for this playlist
                 for episode in episodes {
-                    // Ensure uniqueness within this playlist
-                    try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid = ?", values: [playlist.uuid, episode.uuid])
+                    let existing = try db.executeQuery("SELECT 1 FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid = ? LIMIT 1", values: [playlist.uuid, episode.uuid])
+                    if existing.next() { continue }
 
                     nextPosition += 1
                     let insertColumns = [
