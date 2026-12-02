@@ -270,15 +270,6 @@ public enum FeatureFlag: String, CaseIterable {
     /// Show the Played Podcasts option in the Podcasts tab, which hides podcasts with nothing left to listen to
     case hidePlayedPodcasts
 
-    /// Update the podcast cache from the rows each write changes, instead of reloading every podcast after each write
-    case reloadOnlySavedPodcast
-
-    /// On a first sign-in, sync Up Next after the full sync imports the podcasts, instead of downloading each Up Next podcast first
-    case syncUpNextAfterFullSync
-
-    /// Save the episodes a podcast update finds missing in transactions of up to 100, instead of one by one
-    case saveMissingEpisodesInOneTransaction
-
     /// Give a new episode the ID after the largest one in the table instead of a random ID
     case sequentialEpisodeIds
 
@@ -289,11 +280,21 @@ public enum FeatureFlag: String, CaseIterable {
     /// In a full sync, save a playlist the server sent no episodes for (every smart playlist, and any empty manual one) without querying its local episodes
     case skipEmptyPlaylistQueriesInFullSync
 
-    /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork two queries at a time
+    /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
     case efficientPlaylistQueries
 
     /// When a podcast is followed, send a HEAD request for its newest episode to update the episode's file type and size
     case newPodcastMetadataRequest
+
+    /// Round the introductory offer discount percentage shown on the upgrade screens to the nearest multiple of 5%
+    case roundDiscountPercent
+
+    /// Round the introductory offer discount percentage between 40 and 60 percent to be 50
+    case roundDiscountToFifty
+
+    /// Update the app icon badge after a background refresh finishes, rather than before it starts,
+    /// and wait for the badge write to land before signalling the background task as complete
+    case updateBadgeAfterBackgroundRefresh
 
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
@@ -483,12 +484,6 @@ public enum FeatureFlag: String, CaseIterable {
             BuildEnvironment.current == .debug
         case .hidePlayedPodcasts:
             true
-        case .reloadOnlySavedPodcast:
-            true
-        case .syncUpNextAfterFullSync:
-            true
-        case .saveMissingEpisodesInOneTransaction:
-            true
         case .sequentialEpisodeIds:
             true
         case .fullSyncEpisodeStateInParallel:
@@ -499,6 +494,12 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .newPodcastMetadataRequest:
             false
+        case .roundDiscountPercent:
+            true
+        case .roundDiscountToFifty:
+            true
+        case .updateBadgeAfterBackgroundRefresh:
+            true
         }
     }
 
