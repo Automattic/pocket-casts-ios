@@ -81,8 +81,6 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         return queue
     }()
 
-    private let gridRefreshState = GridRefreshState()
-
     var recentlyPlayedSortingTip: UIViewController?
 
     var searchController: PCSearchBarController!
@@ -127,11 +125,8 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         super.viewDidAppear(animated)
 
         updateInsets()
-        gridRefreshState.isVisible = true
+        refreshGridItems()
         addEventObservers()
-        if gridRefreshState.needsRefresh(for: GridRefreshState.Inputs()) {
-            refreshGridItems()
-        }
         updateNavigationButtons()
 
         Analytics.track(.podcastsListShown, properties: [
@@ -175,39 +170,27 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         super.viewDidDisappear(animated)
         bannerTask?.cancel()
         navigationController?.navigationBar.shadowImage = nil
-        gridRefreshState.isVisible = false
         removeAllCustomObservers()
-        addGridDataObservers()
+        refreshQueue.cancelAllOperations()
         if isEditingOrder {
             setEditingOrder(false)
         }
     }
 
-    private func addGridDataObservers() {
-        addCustomObserver(ServerNotifications.podcastsRefreshed, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.podcastAdded, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.podcastDeleted, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.opmlImportCompleted, selector: #selector(gridDataDidChange))
-        addCustomObserver(ServerNotifications.syncCompleted, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.playbackTrackChanged, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.playbackEnded, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.episodeArchiveStatusChanged, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.episodePlayStatusChanged, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.folderChanged, selector: #selector(gridDataDidChange))
-        addCustomObserver(Constants.Notifications.folderDeleted, selector: #selector(gridDataDidChange))
-    }
-
-    @objc private func gridDataDidChange() {
-        if gridRefreshState.isVisible {
-            refreshGridItems()
-        } else {
-            gridRefreshState.markStale()
-        }
-    }
-
     private func addEventObservers() {
-        addGridDataObservers()
+        addCustomObserver(ServerNotifications.podcastsRefreshed, selector: #selector(refreshGridItems))
         addCustomObserver(ServerNotifications.subscriptionStatusChanged, selector: #selector(subscriptionStatusDidChange))
+        addCustomObserver(Constants.Notifications.podcastAdded, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.podcastDeleted, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.opmlImportCompleted, selector: #selector(refreshGridItems))
+        addCustomObserver(ServerNotifications.syncCompleted, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.playbackTrackChanged, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.playbackEnded, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.episodeArchiveStatusChanged, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.episodePlayStatusChanged, selector: #selector(refreshGridItems))
+
+        addCustomObserver(Constants.Notifications.folderChanged, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.folderDeleted, selector: #selector(refreshGridItems))
 
         addCustomObserver(Constants.Notifications.tappedOnSelectedTab, selector: #selector(checkForScrollTap(_:)))
         addCustomObserver(Constants.Notifications.searchRequested, selector: #selector(searchRequested))
@@ -401,12 +384,9 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     }
 
     @objc func refreshGridItems() {
-        guard gridRefreshState.enqueue() else { return }
-
+        refreshQueue.cancelAllOperations()
         refreshQueue.addOperation { [weak self] in
             guard let strongSelf = self else { return }
-
-            strongSelf.gridRefreshState.begin(inputs: GridRefreshState.Inputs())
 
             let oldData = strongSelf.gridItems
             let hiddenPodcastUuids = Settings.hiddenPodcastUuids()
@@ -635,51 +615,5 @@ extension PodcastListViewController {
 extension PodcastListViewController: AnalyticsSourceProvider {
     var analyticsSource: AnalyticsSource {
         .podcastsList
-    }
-}
-
-private final class GridRefreshState {
-    struct Inputs: Equatable {
-        let sortOrder = Settings.homeFolderSortOrder
-        let badgeType = Settings.podcastBadgeType
-        let libraryType = Settings.libraryType
-        let hidesPlayedPodcasts = Settings.hidePlayedPodcasts
-        let theme = Theme.shared.activeTheme
-        let hasSubscription = SubscriptionHelper.hasActiveSubscription()
-    }
-
-    private let lock = NSLock()
-    private var visible = false
-    private var stale = true
-    private var queued = false
-    private var lastInputs: Inputs?
-
-    var isVisible: Bool {
-        get { lock.withLock { visible } }
-        set { lock.withLock { visible = newValue } }
-    }
-
-    func markStale() {
-        lock.withLock { stale = true }
-    }
-
-    func needsRefresh(for inputs: Inputs) -> Bool {
-        lock.withLock { stale || lastInputs != inputs }
-    }
-
-    func enqueue() -> Bool {
-        lock.withLock {
-            if queued { return false }
-            queued = true
-            return true
-        }
-    }
-
-    func begin(inputs: Inputs) {
-        lock.withLock {
-            queued = false
-            stale = false
-            lastInputs = inputs
-        }
     }
 }
