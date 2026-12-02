@@ -292,6 +292,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Round the introductory offer discount percentage between 40 and 60 percent to be 50
     case roundDiscountToFifty
 
+    /// Update the app icon badge after a background refresh finishes, rather than before it starts,
+    /// and wait for the badge write to land before signalling the background task as complete
+    case updateBadgeAfterBackgroundRefresh
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -493,6 +497,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .roundDiscountPercent:
             true
         case .roundDiscountToFifty:
+            true
+        case .updateBadgeAfterBackgroundRefresh:
             true
         }
     }
