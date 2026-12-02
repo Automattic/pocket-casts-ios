@@ -151,11 +151,6 @@ actor PlaylistMetadataLoader {
         }
     }
 
-    /// Checks if a playlist's cached count is stale
-    func isStale(playlistID: String) -> Bool {
-        return cache.counts[playlistID]?.isStale ?? false
-    }
-
     func loadCount(for playlist: EpisodeFilter) async -> Int {
         let playlistID = playlist.uuid
 

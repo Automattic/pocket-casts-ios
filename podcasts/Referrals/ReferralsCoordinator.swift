@@ -37,14 +37,6 @@ class ReferralsCoordinator {
         NotificationCenter.default.post(name: .referralURLChanged, object: nil)
     }
 
-    func startClaimFlow(from viewController: UIViewController) {
-        var referralURL: URL?
-        if let storedReferralURL = Settings.referralURL {
-            referralURL = URL(string: storedReferralURL)
-        }
-        startClaimFlow(from: viewController, referralURL: referralURL)
-    }
-
     func startClaimFlow(from viewController: UIViewController, referralURL: URL? = nil, onComplete: (() -> ())? = nil) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }

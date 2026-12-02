@@ -90,14 +90,4 @@ extension PodcastViewController {
             multiSelectAllBarButton.title = MultiSelectHelper.shouldSelectAll(onCount: selectedEpisodes.count, totalCount: episodesInTable) ? L10n.selectAll : L10n.deselectAll
         }
     }
-
-    func selectAllAbove(indexPath: IndexPath) {
-        guard indexPath.section == PodcastViewController.allEpisodesSection else { return }
-        episodesTable.selectAllFrom(fromIndexPath: IndexPath(row: 0, section: PodcastViewController.allEpisodesSection), toIndexPath: indexPath)
-    }
-
-    func selectAllBelow(indexPath: IndexPath) {
-        guard indexPath.section == PodcastViewController.allEpisodesSection else { return }
-        episodesTable.selectAllBelow(fromIndexPath: indexPath)
-    }
 }

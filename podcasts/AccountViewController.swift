@@ -161,10 +161,6 @@ class AccountViewController: UIViewController, ChangeEmailDelegate {
         ServerSettings.syncSettings()
     }
 
-    @IBAction func learnMoreTapped(_ sender: Any) {
-        NavigationManager.shared.navigateTo(NavigationManager.showPlusMarketingPageKey, data: nil)
-    }
-
     @objc func themeDidChange() {
         updateDisplayedData() // in case the expiry text color neds updating
     }
