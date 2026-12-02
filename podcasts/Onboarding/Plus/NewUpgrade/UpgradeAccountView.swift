@@ -223,5 +223,5 @@ struct UpgradeAccountView: View {
 }
 
 #Preview {
-    UpgradeAccountView(model: UpgradeAccountViewModel(flowSource: PlusLandingViewModel.Source.upsell)).setupDefaultEnvironment()
+    UpgradeAccountView(model: UpgradeAccountViewModel(flowSource: UpgradeAccountViewModel.FlowSource.upsell)).setupDefaultEnvironment()
 }
