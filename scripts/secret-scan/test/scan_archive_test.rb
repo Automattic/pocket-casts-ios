@@ -70,12 +70,7 @@ class ScanArchiveTest < Minitest::Test
 
   def test_files_trufflehog_could_not_read_fail_the_scan
     Dir.mktmpdir do |dir|
-      trufflehog = write(dir, 'trufflehog', <<~SH)
-        #!/bin/sh
-        echo '{"level":"error","msg":"error reading chunk","error":"brotli: CL_SPACE"}' >&2
-        exit 0
-      SH
-      File.chmod(0o755, trufflehog)
+      trufflehog = stub_trufflehog(dir, %q(echo '{"level":"error","msg":"error reading chunk","error":"brotli: CL_SPACE"}' >&2))
 
       output, status = scan(fake_archive(dir), baseline: write(dir, 'baseline.yml', '[]'), trufflehog: trufflehog)
 
@@ -93,28 +88,6 @@ class ScanArchiveTest < Minitest::Test
   end
 
   private
-
-  def fake_app(dir, name)
-    app = File.join(dir, name)
-    write_binary(File.join(app, File.basename(name, '.app')))
-    app
-  end
-
-  def fake_archive(dir, binary_path: 'Products/Applications/demo.app/demo')
-    root = File.join(dir, 'build')
-    write_binary(File.join(root, 'demo.xcarchive', binary_path))
-    FileUtils.mkdir_p(File.join(root, 'demo.xcarchive', 'Products'))
-    archive = File.join(dir, 'demo.xcarchive.zip')
-    _, stderr, status = Open3.capture3('zip', '-qr', archive, 'demo.xcarchive', chdir: root)
-    raise stderr unless status.success?
-
-    archive
-  end
-
-  def write_binary(path)
-    FileUtils.mkdir_p(File.dirname(path))
-    File.binwrite(path, "#{MACH_O_HEADER}#{"\0" * 64}https://example.zendesk.com/api/v2\0#{FAKE_TOKEN}\0")
-  end
 
   def scan(*inputs, baseline:, trufflehog: 'trufflehog')
     Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs)
