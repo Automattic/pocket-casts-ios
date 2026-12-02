@@ -10,6 +10,9 @@ struct MultiSelectRow<Content: View>: View {
     /// Whether the select button should appear in its selected state
     let selected: Bool
 
+    /// The spoken label of the select button
+    let selectButtonLabel: String
+
     /// The row content to wrap
     let content: () -> Content
 
@@ -37,6 +40,8 @@ struct MultiSelectRow<Content: View>: View {
                     } customize: { config in
                         config.label.applyButtonEffect(isPressed: config.isPressed)
                     }
+                    .accessibilityLabel(selectButtonLabel)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityTransition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
@@ -66,7 +71,7 @@ struct MultiSelectRow<Content: View>: View {
         ZStack {
             Circle().fill(style.tint)
 
-            Image("discover_tick")
+            Image(decorative: "discover_tick")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(height: checkSize)
@@ -104,7 +109,7 @@ struct MultiSelectRow_Previews: PreviewProvider {
                     }
                 }.buttonStyle(.borderedProminent)
 
-                MultiSelectRow(showSelectButton: visible, selected: selected) {
+                MultiSelectRow(showSelectButton: visible, selected: selected, selectButtonLabel: "Hello World") {
                     HStack {
                         Text("Hello World")
                     }
