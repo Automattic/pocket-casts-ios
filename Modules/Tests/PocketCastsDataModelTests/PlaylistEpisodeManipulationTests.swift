@@ -27,6 +27,24 @@ final class PlaylistEpisodeManipulationTests: DataManagerTestCase {
         }
     }
 
+    func testAddingEpisodesAlreadyInPlaylistKeepsTheirPosition() throws {
+        try runWithDataManager { dataManager in
+            let playlist = makeManualPlaylist(uuid: "pl-add", name: "Manual")
+            dataManager.save(playlist: playlist)
+
+            let e1 = makeEpisode(uuid: "a1")
+            let e2 = makeEpisode(uuid: "a2")
+            let e3 = makeEpisode(uuid: "a3")
+            let e4 = makeEpisode(uuid: "a4")
+            XCTAssertTrue(dataManager.add(episodes: [e1], to: playlist), "should add episodes")
+            XCTAssertTrue(dataManager.add(episodes: [e2, e3], to: playlist), "should add episodes")
+
+            XCTAssertTrue(dataManager.add(episodes: [e1, e4, e4], to: playlist), "should add episodes")
+
+            try assertPlaylistOrder(dataManager: dataManager, playlistUuid: playlist.uuid, expected: ["a1", "a2", "a3", "a4"])
+        }
+    }
+
     func testMoveEpisodeMarksPlaylistDirty() throws {
         try runWithDataManager { dataManager in
             let playlist = makeManualPlaylist(uuid: "pl-move", name: "Manual")
