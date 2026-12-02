@@ -79,6 +79,17 @@ class ScanArchiveTest < Minitest::Test
     end
   end
 
+  def test_output_that_is_not_a_json_result_fails_the_scan
+    Dir.mktmpdir do |dir|
+      trufflehog = stub_trufflehog(dir, "echo 'Found unverified result'")
+
+      output, status = scan(fake_archive(dir), baseline: write(dir, 'baseline.yml', '[]'), trufflehog: trufflehog)
+
+      assert_equal 2, status.exitstatus, output
+      assert_includes output, 'not a JSON result'
+    end
+  end
+
   def test_unreadable_archive_exits_with_two
     Dir.mktmpdir do |dir|
       output, status = scan(write(dir, 'broken.xcarchive.zip', 'not a zip'), baseline: write(dir, 'baseline.yml', '[]'))
