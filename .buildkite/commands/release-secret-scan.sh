@@ -19,9 +19,4 @@ checkout_release_branch "$RELEASE_VERSION"
 echo "--- :arrow_down: Downloading the archive"
 buildkite-agent artifact download "$ARCHIVE_ZIP_PATH" . --step release_build
 
-echo "--- :pig_nose: Installing TruffleHog"
-TRUFFLEHOG_DIR="$(mktemp -d)"
-"$(dirname "${BASH_SOURCE[0]}")/install-trufflehog.sh" "$TRUFFLEHOG_DIR"
-
-echo "--- :lock: Scanning the archive for credentials"
-ruby scripts/secret-scan/scan --trufflehog "$TRUFFLEHOG_DIR/trufflehog" "$ARCHIVE_ZIP_PATH"
+"$(dirname "${BASH_SOURCE[0]}")/secret-scan.sh" "$ARCHIVE_ZIP_PATH"
