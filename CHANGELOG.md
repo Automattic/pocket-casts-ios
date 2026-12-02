@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix Up Next keeping an episode you finished on another device after you pause it and refresh [#5770](https://github.com/Automattic/pocket-casts-ios/pull/5770)
 - Fix the Profile rows missing their left padding on iPhone Duo [#5759](https://github.com/Automattic/pocket-casts-ios/pull/5759)
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix the mini player keeping the old title of a playing file after you rename it [#5763](https://github.com/Automattic/pocket-casts-ios/pull/5763)
