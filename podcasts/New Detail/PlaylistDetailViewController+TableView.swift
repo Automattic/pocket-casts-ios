@@ -288,8 +288,11 @@ private extension PlaylistDetailViewController {
         viewModel.dataSource[safe: index]?.model
     }
 
-    var searchHeaderSection: PlaylistDetailViewModel.Section {
-        viewModel.isManualPlaylist ? .archive : .episodes
+    var searchHeaderSection: PlaylistDetailViewModel.Section? {
+        if viewModel.firstTimeLoading {
+            return nil
+        }
+        return viewModel.isManualPlaylist ? .archive : .episodes
     }
 }
 

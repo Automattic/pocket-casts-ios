@@ -24,10 +24,6 @@ struct PlaylistHeaderView: View {
         }
     }
 
-    private var isPlayAllSecondary: Bool {
-        viewModel.isSearching || viewModel.firstTimeLoading
-    }
-
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             VStack(spacing: 0) {
@@ -69,19 +65,18 @@ struct PlaylistHeaderView: View {
                     }
                     actionButton(
                         type: .playAll,
-                        color: isPlayAllSecondary ? theme.primaryText01 : theme.primaryUi02,
+                        color: viewModel.isSearching ? theme.primaryText01 : theme.primaryUi02,
                         image: Image("filter_play"),
                         title: L10n.playlistsPlayAll,
-                        background: isPlayAllSecondary ? .clear : theme.primaryText01,
-                        stroke: isPlayAllSecondary ? theme.primaryUi05 : nil) { type in
+                        background: viewModel.isSearching ? .clear : theme.primaryText01,
+                        stroke: viewModel.isSearching ? theme.primaryUi05 : nil) { type in
                             viewModel.onButtonTapped(type)
                     }
                     Spacer()
                 }
                 .padding(.bottom, 10.0)
-                .disabled(viewModel.firstTimeLoading)
-                .opacity(viewModel.firstTimeLoading ? 0.3 : 1)
-                .animation(.easeInOut(duration: 0.2), value: isPlayAllSecondary)
+                .opacity(viewModel.firstTimeLoading ? 0 : 1)
+                .animation(.easeInOut(duration: 0.2), value: viewModel.isSearching)
 
                 Spacer()
             }
