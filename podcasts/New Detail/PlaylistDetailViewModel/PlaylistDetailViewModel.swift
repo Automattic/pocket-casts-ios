@@ -57,6 +57,7 @@ class PlaylistDetailViewModel: ObservableObject {
     private(set) var playlist: EpisodeFilter
     @Published private(set) var isSearching = false
     private(set) var firstTimeLoading = true
+    private(set) var hasCachedHeader = false
     private(set) var archivedEpisodesCount: Int = 0
 
     private var searchTerm: String = ""
@@ -86,7 +87,18 @@ class PlaylistDetailViewModel: ObservableObject {
         self.episodesDataManager = episodesDataManager
         self.onChange = onChange
         self.onButtonTapped = onButtonTapped
+        applyCachedHeader()
         self.dataSource = makeSections(episodes: [])
+    }
+
+    private func applyCachedHeader() {
+        guard FeatureFlag.playlistDataCacheBeforeQuery.enabled,
+              let metadata = playlistMetadataLoader.cachedMetadata(for: playlist.uuid),
+              metadata.episodeCount > 0 else { return }
+        hasCachedHeader = true
+        playlistName = playlist.playlistName
+        playlistEpisodesCount = metadata.episodeCount
+        images = metadata.images
     }
 
     func update(data: DataSourceValue, then block: (() -> Void)? = nil) {
@@ -251,7 +263,9 @@ class PlaylistDetailViewModel: ObservableObject {
 
         let episodeElements: [ListItem]
         if episodes.isEmpty {
-            if isSearching {
+            if hasCachedHeader, firstTimeLoading {
+                episodeElements = [PlaylistLoadingPlaceholder()]
+            } else if isSearching {
                 episodeElements = [NoSearchResultsPlaceholder()]
             } else if isManualPlaylist, !shouldShowArchived {
                 episodeElements = [
@@ -367,5 +381,15 @@ extension PlaylistDetailViewModel {
             // Avoid animation as long we use the current diffable framework
             self?.onChange(changeSetTuple.1, false, changeSetTuple.0)
         }
+    }
+}
+
+class PlaylistLoadingPlaceholder: ListItem {
+    override var differenceIdentifier: String {
+        "playlistLoading"
+    }
+
+    override func handleIsEqual(_ otherItem: ListItem) -> Bool {
+        otherItem is PlaylistLoadingPlaceholder
     }
 }
