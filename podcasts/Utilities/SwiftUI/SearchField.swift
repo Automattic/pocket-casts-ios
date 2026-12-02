@@ -51,13 +51,12 @@ struct SearchField: View {
         // We use 2 stacks here to have the cancel button appear outside the background
         HStack {
             HStack(spacing: SearchFieldConstants.horizontalPadding) {
-                Image(iconImageName)
+                Image(decorative: iconImageName)
                     .renderingMode(.template)
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(theme.icon)
-                    .accessibilityHidden(true)
 
                 let prompt = Text(placeholder).foregroundColor(theme.placeholder)
 
