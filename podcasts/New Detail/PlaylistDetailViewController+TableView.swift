@@ -325,7 +325,7 @@ fileprivate class PlaylistLoadingCell: ThemeableCell {
         backgroundColor = .clear
         contentConfiguration = UIHostingConfiguration {
             ProgressView()
-                .tint(Color(uiColor: AppTheme.loadingActivityColor))
+                .tint(Color(uiColor: ThemeColor.primaryText02()))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 32)
         }
