@@ -8,6 +8,7 @@
 - Fix the Notifications settings showing New Episodes and other switches as On after notification permission is denied [#5766](https://github.com/Automattic/pocket-casts-ios/pull/5766)
 - Fix a crash that could happen when seeking while playing a downloaded episode with an effect such as Trim Silence turned on [#5745](https://github.com/Automattic/pocket-casts-ios/pull/5745)
 - Fix the back button covering the Name your folder title at the largest text sizes on iPhone Duo [#5672](https://github.com/Automattic/pocket-casts-ios/pull/5672)
+- Fix choosing Add Bookmark in Headphone Controls on a free account not showing the Plus upsell [#5718](https://github.com/Automattic/pocket-casts-ios/pull/5718)
 - Fix the layout control covering the Layout label in the Podcasts options menu at the largest text sizes on narrow screens [#5671](https://github.com/Automattic/pocket-casts-ios/pull/5671)
 - Fix Starred showing a blank screen while offline instead of your starred episodes [#5719](https://github.com/Automattic/pocket-casts-ios/pull/5719)
 - Fix the Discover Show all list showing a blank screen while offline instead of an error with Try Again [#5762](https://github.com/Automattic/pocket-casts-ios/pull/5762)
