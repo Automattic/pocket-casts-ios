@@ -42,8 +42,7 @@ class StatsViewController: UIViewController, UITableViewDelegate, UITableViewDat
         didSet {
             statsTable.register(UINib(nibName: "StatsCell", bundle: nil), forCellReuseIdentifier: statsCellId)
             statsTable.register(UINib(nibName: "StatsTopCell", bundle: nil), forCellReuseIdentifier: statsHeaderCellId)
-            statsTable.register(ThemeableCell.self, forCellReuseIdentifier: heatmapCellId)
-            statsTable.allowsSelection = false
+            statsTable.register(HeatmapCell.self, forCellReuseIdentifier: heatmapCellId)
             statsTable.contentInset = UIEdgeInsets(top: -35, left: 0, bottom: Constants.Values.miniPlayerOffset, right: 0)
         }
     }
@@ -276,4 +275,9 @@ class StatsViewController: UIViewController, UITableViewDelegate, UITableViewDat
             requestReview(delay: 1)
         }
     }
+}
+
+private class HeatmapCell: ThemeableCell {
+    override func setSelected(_ selected: Bool, animated: Bool) {}
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {}
 }
