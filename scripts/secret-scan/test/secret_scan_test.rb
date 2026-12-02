@@ -40,6 +40,23 @@ class SecretScanTest < Minitest::Test
     end
   end
 
+  def test_baseline_digests_must_be_hex_strings
+    Dir.mktmpdir do |dir|
+      baseline = write(dir, 'baseline.yml', "- detector: X\n  digest: 1234567890123456\n  reason: Parses as an Integer.\n")
+
+      error = assert_raises(ArgumentError) { SecretScan.load_baseline(baseline) }
+      assert_match(/must be 16 hex characters/, error.message)
+    end
+  end
+
+  def test_quoted_all_digit_digest_loads
+    Dir.mktmpdir do |dir|
+      baseline = write(dir, 'baseline.yml', "- detector: X\n  digest: '1234567890123456'\n  reason: Quoted.\n")
+
+      assert_equal Set[%w[X 1234567890123456]], SecretScan.load_baseline(baseline)
+    end
+  end
+
   def test_finding_is_approved_only_on_matching_detector_and_digest
     baseline = Set[%w[ZendeskShapedToken abc]]
 
