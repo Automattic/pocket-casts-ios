@@ -293,7 +293,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
 
     private func validPassword() -> Bool {
         if let password = passwordField.text {
-            return password.count >= 3
+            return password.count >= 6
         }
         return false
     }
