@@ -22,7 +22,7 @@ struct BookmarkRow<Style: BookmarksStyle>: View {
 
     var body: some View {
         let selected = listViewModel.isSelected(bookmark)
-        MultiSelectRow(showSelectButton: listViewModel.isMultiSelecting, selected: selected) {
+        MultiSelectRow(showSelectButton: listViewModel.isMultiSelecting, selected: selected, selectButtonLabel: bookmark.title) {
             HStack(spacing: RowConstants.spacing) {
                 imageView
                 detailsView
@@ -116,7 +116,9 @@ struct BookmarkRow<Style: BookmarksStyle>: View {
         let isLoading = listViewModel.loadingBookmarkUuid == bookmark.uuid
         let isMultiSelecting = listViewModel.isMultiSelecting
 
-        return PlayButton(title: TimeFormatter.shared.playTimeFormat(time: bookmark.time), isLoading: isLoading, isCollapsed: isMultiSelecting, style: style).buttonize {
+        let time = TimeFormatter.shared.playTimeFormat(time: bookmark.time)
+
+        return PlayButton(title: time, isLoading: isLoading, isCollapsed: isMultiSelecting, style: style).buttonize {
             listViewModel.bookmarkPlayTapped(bookmark)
         } customize: { config in
             config.label
@@ -124,6 +126,8 @@ struct BookmarkRow<Style: BookmarksStyle>: View {
                 .applyButtonEffect(isPressed: config.isPressed)
         }
         .disabled(isMultiSelecting || isLoading)
+        .accessibilityLabel(L10n.play)
+        .accessibilityValue(time)
     }
 
     // MARK: - Play Button View
@@ -139,7 +143,7 @@ struct BookmarkRow<Style: BookmarksStyle>: View {
                     .font(style: .subheadline, weight: .medium)
                     .fixedSize()
 
-                Image("bookmarks-icon-play")
+                Image(decorative: "bookmarks-icon-play")
                     .renderingMode(.template)
                     .opacity(isCollapsed || isLoading ? 0 : 1)
                     .overlay {
