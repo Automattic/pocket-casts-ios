@@ -320,7 +320,12 @@ class NavigationManager {
         case NavigationManager.profileRowHelpKey:
             mainController?.navigateToProfile(row: .help, animated: animated)
         case NavigationManager.profileRowEndOfYearKey:
-            mainController?.navigateToProfile(row: .playback2026Banner, animated: animated)
+            // A deep link can arrive out of season, or for a user the Profile banner isn't shown to,
+            // so check the same rule the banner uses before opening the stories.
+            Task { @MainActor [weak self] in
+                let canShowPlayback = await Playback2026.checkEligibility()
+                self?.mainController?.navigateToProfile(row: canShowPlayback ? .playback2026Banner : nil, animated: animated)
+            }
         default:
             break
         }
