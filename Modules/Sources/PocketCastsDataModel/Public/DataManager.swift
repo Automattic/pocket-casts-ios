@@ -661,6 +661,12 @@ public class DataManager {
         }
     }
 
+    public func recordPlaybackPosition(_ position: Double, episode: BaseEpisode, updateSyncFlag: Bool) {
+        let storedPosition = findBaseEpisode(uuid: episode.uuid)?.playedUpTo
+        let hasMoved = storedPosition?.rounded(.down) != position.rounded(.down)
+        saveEpisode(playedUpTo: position, episode: episode, updateSyncFlag: updateSyncFlag && hasMoved)
+    }
+
     public func saveEpisode(playingStatus: PlayingStatus, episode: BaseEpisode, updateSyncFlag: Bool) {
         if let episode = episode as? Episode {
             episodeManager.saveEpisode(playingStatus: playingStatus, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
