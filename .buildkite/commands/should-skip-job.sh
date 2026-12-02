@@ -22,10 +22,11 @@ if [[ ! "${BUILDKITE_PULL_REQUEST:-}" =~ ^[0-9]+$ ]]; then
 fi
 [[ "${BUILDKITE_SOURCE:-}" == webhook ]] || run_job
 
-# Preserve the existing documentation/tooling exclusions for app builds.
+# Documentation and release metadata. The builds and tests run Fastlane through Bundler,
+# so only its store listings and its own tests can be skipped.
 SKIP_PATTERNS=(
-  '*.md' '*.po' '*.pot' 'podcasts/Resources/release_notes.txt' '.gitignore' 'config/Version.xcconfig'
-  'fastlane/*' 'Gemfile' 'Gemfile.lock' 'docs/*'
+  '*.md' '*.po' '*.pot' 'podcasts/Resources/release_notes.txt' '.gitignore' 'config/Version.xcconfig' 'docs/*'
+  'fastlane/metadata/*' 'fastlane/metadata-tvos/*' 'fastlane/screenshots-tvos/*' 'fastlane/test/*'
 )
 REQUIRED_PATTERNS=()
 case "$job" in
