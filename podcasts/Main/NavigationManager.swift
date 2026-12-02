@@ -322,7 +322,7 @@ class NavigationManager {
         case NavigationManager.profileRowEndOfYearKey:
             mainController?.navigateToProfile(row: .playback2026Banner, animated: animated)
         default:
-            break
+            mainController?.navigateToProfile(row: nil, animated: animated)
         }
     }
 

@@ -1,5 +1,6 @@
 import Combine
 import Foundation
+import os
 import PocketCastsDataModel
 import PocketCastsUtils
 
@@ -100,7 +101,14 @@ actor PlaylistMetadataLoader {
         }
     }
 
-    private var cache = Cache()
+    private var cache = Cache() {
+        didSet {
+            let cache = cache
+            cacheSnapshot.withLockUnchecked { $0 = cache }
+        }
+    }
+
+    nonisolated private let cacheSnapshot = OSAllocatedUnfairLock(uncheckedState: Cache())
 
     private var countTasks: [String: Task<Int, Never>] = [:]
     private var imagesTasks: [String: Task<[PlaylistArtworkView.ImageItem], Never>] = [:]
@@ -132,6 +140,15 @@ actor PlaylistMetadataLoader {
 
     func cachedImages(for playlistID: String) -> [PlaylistArtworkView.ImageItem]? {
         return cache.images[playlistID]
+    }
+
+    nonisolated func cachedMetadata(for playlistID: String) -> (episodeCount: Int, images: [PlaylistArtworkView.ImageItem])? {
+        cacheSnapshot.withLockUnchecked { cache in
+            guard let count = cache.counts[playlistID]?.count, let images = cache.images[playlistID] else {
+                return nil
+            }
+            return (count, images)
+        }
     }
 
     /// Checks if a playlist's cached count is stale
