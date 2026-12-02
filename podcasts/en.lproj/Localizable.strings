@@ -3481,6 +3481,12 @@
 /* Menu option to open details on available podcast supporter contribution options. */
 "supporter_contributions" = "Supporter Contributions";
 
+/* Message on the Supporter Contributions screen, shown when the account has no supporter contributions. */
+"supporter_contributions_empty_message" = "Podcasts you support with a paid contribution will show up here.";
+
+/* Title on the Supporter Contributions screen, shown when the account has no supporter contributions. */
+"supporter_contributions_empty_title" = "No supporter contributions";
+
 /* Subtitle to prompt the user to review their supports contribution details for more information. */
 "supporter_contributions_subtitle" = "Check contributions for details";
 
