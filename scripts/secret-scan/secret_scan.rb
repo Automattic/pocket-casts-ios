@@ -53,6 +53,8 @@ module SecretScan
 
   # Returns the findings in a built .app, with paths starting at the bundle, e.g. `podcasts.app/podcasts.debug.dylib`.
   def scan_app(app, trufflehog:)
+    # TruffleHog cleans the paths it walks, so a leading `./` would stop the binary exclusions matching.
+    app = File.expand_path(app)
     Dir.mktmpdir('secret-scan') do |work|
       scan_tree(app, work, trufflehog: trufflehog).each do |finding|
         finding.path = File.join(File.basename(app), finding.path)

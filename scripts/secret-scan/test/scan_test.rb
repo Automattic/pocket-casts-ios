@@ -65,6 +65,22 @@ class ScanTest < Minitest::Test
     end
   end
 
+  def test_app_path_spelling_does_not_change_the_findings
+    skip_without_trufflehog
+    Dir.mktmpdir do |dir|
+      fake_app(dir, 'demo.app')
+      baseline = write(dir, 'baseline.yml', '[]')
+
+      ['./demo.app', 'demo.app/'].each do |input|
+        output, status = scan(input, baseline: baseline, chdir: dir)
+
+        assert_equal 1, status.exitstatus, output
+        assert_includes output, '1 not in the baseline'
+        assert_match(%r{  demo\.app/demo$}, output)
+      end
+    end
+  end
+
   def test_every_input_is_scanned
     skip_without_trufflehog
     Dir.mktmpdir do |dir|
@@ -123,8 +139,8 @@ class ScanTest < Minitest::Test
 
   private
 
-  def scan(*inputs, baseline:, trufflehog: 'trufflehog')
-    Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs)
+  def scan(*inputs, baseline:, trufflehog: 'trufflehog', chdir: Dir.pwd)
+    Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs, chdir: chdir)
   end
 
   def skip_without_trufflehog
