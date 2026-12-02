@@ -1,6 +1,7 @@
 8.27
 -----
 - Fix the transcript's auto-generated notice being cut off at the largest text sizes [#5776](https://github.com/Automattic/pocket-casts-ios/pull/5776)
+- Fix the chevrons on the Import Podcasts rows pointing the wrong way in right-to-left languages [#5775](https://github.com/Automattic/pocket-casts-ios/pull/5775)
 - Fix VoiceOver reading image file names when selecting bookmarks: each selection button now reads the bookmark title and whether it's selected [#5777](https://github.com/Automattic/pocket-casts-ios/pull/5777)
 - Fix the Profile rows missing their left padding on iPhone Duo [#5759](https://github.com/Automattic/pocket-casts-ios/pull/5759)
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
