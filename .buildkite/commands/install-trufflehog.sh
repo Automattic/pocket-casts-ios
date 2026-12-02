@@ -3,6 +3,7 @@
 set -euo pipefail
 
 INSTALL_DIR="${1:?Usage: install-trufflehog.sh INSTALL_DIR}"
+# When bumping, check whether `scripts/secret-scan/secret_scan.rb` still needs its Mach-O strings pre-pass.
 VERSION=3.99.7
 
 case "$(uname -s)-$(uname -m)" in
