@@ -13,7 +13,7 @@ options = {
 }
 
 parser = OptionParser.new do |opts|
-  opts.banner = 'Usage: scan-archive [options] ARCHIVE.xcarchive.zip|APP.app...'
+  opts.banner = 'Usage: scan [options] ARCHIVE.xcarchive.zip|APP.app...'
   opts.on('--baseline PATH', 'Approved findings') { |value| options[:baseline] = value }
   opts.on('--trufflehog PATH', 'TruffleHog executable') { |value| options[:trufflehog] = value }
 end

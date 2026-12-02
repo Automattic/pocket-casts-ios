@@ -102,7 +102,7 @@ install_dependencies: ## Install dependencies to run this project
 update_proto: ## Generates the protobuffer Swift files
 	./scripts/update_proto.sh $(API_PATH)
 
-secret_scan_test: ## Run the tests for the release archive secret scan
+secret_scan_test: ## Run the tests for the shipped-credentials secret scan
 	ruby -e 'ARGV.each { |test| require_relative test }' scripts/secret-scan/test/*_test.rb
 
 external_contributor: ## Generates an empty ApiCredentials.swift so the app builds

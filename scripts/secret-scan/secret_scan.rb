@@ -7,7 +7,7 @@ require 'open3'
 require 'tmpdir'
 require_relative 'baseline'
 
-# Finds credentials in what an .xcarchive ships, reporting each by digest so its value never reaches the log.
+# Finds credentials in what an .xcarchive or a built .app ships, reporting each by digest so its value never reaches the log.
 module SecretScan
   MACH_O_MAGICS = ["\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE"].map(&:b).freeze
   PRINTABLE_RUN = /[\x20-\x7e]{8,}/n

@@ -24,4 +24,4 @@ TRUFFLEHOG_DIR="$(mktemp -d)"
 "$(dirname "${BASH_SOURCE[0]}")/install-trufflehog.sh" "$TRUFFLEHOG_DIR"
 
 echo "--- :lock: Scanning the archive for credentials"
-ruby scripts/secret-scan/scan-archive --trufflehog "$TRUFFLEHOG_DIR/trufflehog" "$ARCHIVE_ZIP_PATH"
+ruby scripts/secret-scan/scan --trufflehog "$TRUFFLEHOG_DIR/trufflehog" "$ARCHIVE_ZIP_PATH"

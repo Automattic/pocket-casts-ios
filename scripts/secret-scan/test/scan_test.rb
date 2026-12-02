@@ -2,8 +2,8 @@
 
 require_relative 'test_helper'
 
-# Runs `scan-archive` end to end on synthetic archives.
-class ScanArchiveTest < Minitest::Test
+# Runs `scan` end to end on synthetic archives and apps.
+class ScanTest < Minitest::Test
   include SecretScanFixtures
 
   def test_token_in_shipped_binary_fails_the_scan
