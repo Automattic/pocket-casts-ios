@@ -29,7 +29,7 @@ module SecretScan
     MACH_O_MAGICS.include?(File.binread(path, 4))
   end
 
-  # TruffleHog misreads Mach-O files as brotli and drops them, so scan their strings instead.
+  # TruffleHog (seen on 3.99.7) misreads Mach-O files as brotli and drops them, so scan their strings instead.
   # Xcode's `strings` stops before `__LINKEDIT`, hence the in-process regex.
   def dump_strings(binary, destination)
     File.open(destination, 'w') do |file|
