@@ -17,4 +17,32 @@ module SecretScanFixtures
     File.binwrite(path, content)
     path
   end
+
+  def stub_trufflehog(dir, command)
+    trufflehog = write(dir, 'trufflehog', "#!/bin/sh\n#{command}\nexit 0\n")
+    File.chmod(0o755, trufflehog)
+    trufflehog
+  end
+
+  def fake_app(dir, name)
+    app = File.join(dir, name)
+    write_binary(File.join(app, File.basename(name, '.app')))
+    app
+  end
+
+  def fake_archive(dir, binary_path: 'Products/Applications/demo.app/demo')
+    root = File.join(dir, 'build')
+    write_binary(File.join(root, 'demo.xcarchive', binary_path))
+    FileUtils.mkdir_p(File.join(root, 'demo.xcarchive', 'Products'))
+    archive = File.join(dir, 'demo.xcarchive.zip')
+    _, stderr, status = Open3.capture3('zip', '-qr', archive, 'demo.xcarchive', chdir: root)
+    raise stderr unless status.success?
+
+    archive
+  end
+
+  def write_binary(path)
+    FileUtils.mkdir_p(File.dirname(path))
+    File.binwrite(path, "#{MACH_O_HEADER}#{"\0" * 64}https://example.zendesk.com/api/v2\0#{FAKE_TOKEN}\0")
+  end
 end
