@@ -5,7 +5,7 @@ require 'fileutils'
 require 'json'
 require 'open3'
 require 'tmpdir'
-require 'yaml'
+require_relative 'baseline'
 
 # Finds credentials in what an .xcarchive ships, reporting each by digest so its value never reaches the log.
 module SecretScan
@@ -35,19 +35,6 @@ module SecretScan
     File.open(destination, 'w') do |file|
       File.binread(binary).scan(PRINTABLE_RUN) { |run| file.puts(run) }
     end
-  end
-
-  def load_baseline(path)
-    entries = YAML.safe_load_file(path) || []
-    entries.each do |entry|
-      missing = %w[detector digest reason].select { |key| entry[key].to_s.strip.empty? }
-      raise ArgumentError, "Baseline entry #{entry.inspect} is missing #{missing.join(', ')}" unless missing.empty?
-    end
-    entries.to_set { |entry| [entry['detector'], entry['digest']] }
-  end
-
-  def approved?(finding, baseline)
-    baseline.include?([finding.detector, finding.digest])
   end
 
   # Returns the findings under the archive's Products/ tree, the part that ships.
