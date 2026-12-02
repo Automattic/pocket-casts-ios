@@ -44,6 +44,16 @@ class ScanTest < Minitest::Test
     end
   end
 
+  def test_token_in_ipa_fails_the_scan
+    skip_without_trufflehog
+    Dir.mktmpdir do |dir|
+      output, status = scan(fake_ipa(dir), baseline: write(dir, 'baseline.yml', '[]'))
+
+      assert_equal 1, status.exitstatus, output
+      assert_includes output, "UNAPPROVED  ZendeskShapedToken  #{SecretScan.digest(FAKE_TOKEN)}  demo.app/demo"
+    end
+  end
+
   def test_token_in_built_app_fails_the_scan
     skip_without_trufflehog
     Dir.mktmpdir do |dir|

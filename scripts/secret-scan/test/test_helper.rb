@@ -34,11 +34,20 @@ module SecretScanFixtures
     root = File.join(dir, 'build')
     write_binary(File.join(root, 'demo.xcarchive', binary_path))
     FileUtils.mkdir_p(File.join(root, 'demo.xcarchive', 'Products'))
-    archive = File.join(dir, 'demo.xcarchive.zip')
-    _, stderr, status = Open3.capture3('zip', '-qr', archive, 'demo.xcarchive', chdir: root)
+    zip(root, 'demo.xcarchive', File.join(dir, 'demo.xcarchive.zip'))
+  end
+
+  def fake_ipa(dir)
+    root = File.join(dir, 'ipa')
+    write_binary(File.join(root, 'Payload', 'demo.app', 'demo'))
+    zip(root, 'Payload', File.join(dir, 'demo.ipa'))
+  end
+
+  def zip(root, entry, destination)
+    _, stderr, status = Open3.capture3('zip', '-qr', destination, entry, chdir: root)
     raise stderr unless status.success?
 
-    archive
+    destination
   end
 
   def write_binary(path)

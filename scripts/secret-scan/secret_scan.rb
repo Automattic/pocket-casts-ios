@@ -7,7 +7,7 @@ require 'open3'
 require 'tmpdir'
 require_relative 'baseline'
 
-# Finds credentials in what an .xcarchive or a built .app ships, reporting each by digest so its value never reaches the log.
+# Finds credentials in what an .xcarchive, an .ipa or a built .app ships, reporting each by digest so its value never reaches the log.
 module SecretScan
   MACH_O_MAGICS = ["\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE"].map(&:b).freeze
   PRINTABLE_RUN = /[\x20-\x7e]{8,}/n
@@ -37,17 +37,17 @@ module SecretScan
     end
   end
 
-  # Returns the findings under the archive's Products/ tree, the part that ships.
+  # Returns the findings in the part of an .xcarchive.zip or .ipa that ships: Products/ or Payload/.
   def scan_archive(archive_zip, trufflehog:)
     Dir.mktmpdir('secret-scan') do |work|
       extracted = File.join(work, 'archive')
       _, stderr, status = Open3.capture3('unzip', '-q', archive_zip, '-d', extracted)
       raise "unzip failed: #{stderr}" unless status.success?
 
-      products = Dir.glob(File.join(extracted, '*.xcarchive', 'Products')).first
-      raise ArgumentError, "No *.xcarchive/Products in #{archive_zip}" unless products
+      shipped = Dir.glob([File.join(extracted, '*.xcarchive', 'Products'), File.join(extracted, 'Payload')]).first
+      raise ArgumentError, "No *.xcarchive/Products or Payload in #{archive_zip}" unless shipped
 
-      scan_tree(products, work, trufflehog: trufflehog)
+      scan_tree(shipped, work, trufflehog: trufflehog)
     end
   end
 
