@@ -20,6 +20,7 @@
 - Fix a blank Supporter Contributions screen when you have no contributions, by showing a message instead [#5760](https://github.com/Automattic/pocket-casts-ios/pull/5760)
 - Fix Create Account turning on with a password shorter than the 6 characters it asks for [#5761](https://github.com/Automattic/pocket-casts-ios/pull/5761)
 - Fix the app icon badge showing a stale count after a background refresh: the badge is now updated once the refresh has finished instead of before it starts [#4996](https://github.com/Automattic/pocket-casts-ios/pull/4996)
+- Fix the smart playlist option overflowing the New playlist sheet at the largest text sizes, and let the sheet scroll so Create playlist can be reached with the keyboard open [#5734](https://github.com/Automattic/pocket-casts-ios/pull/5734)
 
 8.26
 -----

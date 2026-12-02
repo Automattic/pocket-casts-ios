@@ -27,6 +27,8 @@ class NewPlaylistViewController: PCViewController {
         }
     }
 
+    private static let maximumContentSizeCategory: UIContentSizeCategory = .accessibilityExtraLarge
+
     private let creationType: CreationType
     private let analyticsSource: String?
 
@@ -47,7 +49,7 @@ class NewPlaylistViewController: PCViewController {
             playlistNameTextField.clearsOnBeginEditing = false
             playlistNameTextField.clearButtonMode = .whileEditing
             playlistNameTextField.layoutMargins = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8)
-            playlistNameTextField.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
+            playlistNameTextField.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline, maxSizeCategory: Self.maximumContentSizeCategory)
             playlistNameTextField.adjustsFontForContentSizeCategory = true
             playlistNameTextField.tintColor = AppTheme.colorForStyle(.primaryField03)
 
@@ -75,7 +77,7 @@ class NewPlaylistViewController: PCViewController {
             saveButton.backgroundColor = AppTheme.colorForStyle(.primaryInteractive01)
             saveButton.setTitle(L10n.playlistCreationCreatePlaylistButton, for: .normal)
             saveButton.tintColor = ThemeColor.primaryInteractive02()
-            saveButton.titleLabel?.font = .font(ofSize: 18.0, weight: .semibold, scalingWith: .headline)
+            saveButton.titleLabel?.font = .font(ofSize: 18.0, weight: .semibold, scalingWith: .headline, maxSizeCategory: Self.maximumContentSizeCategory)
             saveButton.layer.cornerRadius = 12
             saveButton.titleLabel?.adjustsFontForContentSizeCategory = true
             saveButton.titleLabel?.numberOfLines = 0
@@ -97,8 +99,10 @@ class NewPlaylistViewController: PCViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        view.maximumContentSizeCategory = Self.maximumContentSizeCategory
         setupNavBar()
         if creationType == .default {
+            navigationController?.navigationBar.maximumContentSizeCategory = Self.maximumContentSizeCategory
             addCloseButton()
         }
         setupContent()
@@ -129,7 +133,7 @@ class NewPlaylistViewController: PCViewController {
 
         title = L10n.playlistsDefaultNewPlaylist
 
-        largeTitleFont = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2)
+        largeTitleFont = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, maxSizeCategory: Self.maximumContentSizeCategory)
 
         navigationController?.navigationBar.prefersLargeTitles = true
         navigationItem.largeTitleDisplayMode = .always
@@ -162,29 +166,41 @@ class NewPlaylistViewController: PCViewController {
 
         view.backgroundColor = AppTheme.viewBackgroundColor
 
+        let scrollView = UIScrollView()
+        scrollView.translatesAutoresizingMaskIntoConstraints = false
+        scrollView.keyboardDismissMode = .interactive
+        view.addSubview(scrollView)
+
         textFieldBorderView = ThemeableSelectionView()
-        view.addSubview(textFieldBorderView)
+        scrollView.addSubview(textFieldBorderView)
 
         playlistNameTextField = ThemeableTextField()
-        view.addSubview(playlistNameTextField)
+        scrollView.addSubview(playlistNameTextField)
 
         saveButton = UIButton(type: .custom)
-        view.addSubview(saveButton)
+        scrollView.addSubview(saveButton)
 
         var constraints = [
+            scrollView.topAnchor.constraint(equalTo: view.topAnchor),
+            scrollView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            scrollView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
+            scrollView.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            scrollView.contentLayoutGuide.widthAnchor.constraint(equalTo: scrollView.frameLayoutGuide.widthAnchor),
+
             textFieldBorderView.topAnchor.constraint(equalTo: playlistNameTextField.topAnchor, constant: -8.0),
             textFieldBorderView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16.0),
             textFieldBorderView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16.0),
             textFieldBorderView.bottomAnchor.constraint(equalTo: playlistNameTextField.bottomAnchor, constant: 8),
             textFieldBorderView.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
 
-            playlistNameTextField.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 16),
+            playlistNameTextField.topAnchor.constraint(equalTo: scrollView.contentLayoutGuide.topAnchor, constant: 16),
             playlistNameTextField.leadingAnchor.constraint(equalTo: textFieldBorderView.leadingAnchor, constant: 16.0),
             playlistNameTextField.trailingAnchor.constraint(equalTo: textFieldBorderView.trailingAnchor, constant: -16.0),
 
             saveButton.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 16),
             saveButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-            saveButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 56)
+            saveButton.heightAnchor.constraint(greaterThanOrEqualToConstant: 56),
+            saveButton.bottomAnchor.constraint(equalTo: scrollView.contentLayoutGuide.bottomAnchor, constant: -16)
         ]
 
         if creationType == .default {
@@ -196,7 +212,7 @@ class NewPlaylistViewController: PCViewController {
             self.addChild(themedVC)
             let creationView = themedVC.view!
             creationView.translatesAutoresizingMaskIntoConstraints = false
-            view.insertSubview(creationView, belowSubview: saveButton)
+            scrollView.insertSubview(creationView, belowSubview: saveButton)
             themedVC.didMove(toParent: self)
             self.creationView = creationView
 
