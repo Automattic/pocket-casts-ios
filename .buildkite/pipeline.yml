@@ -8,9 +8,12 @@ env:
 
 steps:
   - label: Build and Test
+    key: build_and_test
     command: .buildkite/commands/build.sh
     agents:
       queue: mac
+    artifact_paths:
+      - artifacts/pocket-casts-debug-apps.zip
     plugins:
       - $CI_TOOLKIT
       - ${TEST_COLLECTOR}:
@@ -106,6 +109,13 @@ steps:
         agents:
           queue: mac
         plugins: [$CI_TOOLKIT]
+
+  - label: ":lock: Secret Scan"
+    depends_on: build_and_test
+    command: .buildkite/commands/debug-secret-scan.sh
+    agents:
+      queue: default
+    plugins: *ruby_docker
 
   - input: Deploy Prototype Build
     prompt: Share a Prototype Build via Firebase App Distribution?
