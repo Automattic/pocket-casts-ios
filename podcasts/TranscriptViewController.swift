@@ -433,7 +433,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         label.translatesAutoresizingMaskIntoConstraints = false
         label.text = L10n.generatedTranscriptsBanner
         label.numberOfLines = 0
-        label.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraExtraLarge)
+        label.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraLarge)
         label.textColor = showFromEpisode ? ThemeColor.primaryText01() : .white.withAlphaComponent(0.5)
         label.backgroundColor = .clear
         return label
@@ -864,7 +864,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         cancelButton.setAttributedTitle(NSAttributedString(string: L10n.cancel, attributes: attributes), for: .normal)
         playButton.updateSize()
 
-        bannerLabel.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraExtraLarge)
+        bannerLabel.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraLarge)
     }
 
     override public func viewDidLayoutSubviews() {
