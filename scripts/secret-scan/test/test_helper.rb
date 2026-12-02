@@ -7,7 +7,7 @@ require_relative '../secret_scan'
 
 # Paths and data shared by the secret scan tests.
 module SecretScanFixtures
-  SCAN = File.expand_path('../scan-archive', __dir__)
+  SCAN = File.expand_path('../scan', __dir__)
   MACH_O_HEADER = "\xCF\xFA\xED\xFE\x0C\x00\x00\x01".b
   # Shaped like a Zendesk API token; not a real one.
   FAKE_TOKEN = 'FakeZendeskTokenForSecretScanTests0000AB'
