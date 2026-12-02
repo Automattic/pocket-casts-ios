@@ -45,6 +45,12 @@ class DiscoverPeekViewController: UIViewController, UICollectionViewDelegate {
     // setting it to 0 = off
     var maxCellWidth = 200 as CGFloat
 
+    var isLoading = false {
+        didSet {
+            collectionView.backgroundView = isLoading ? ContentUnavailableConfiguration.loading().makeContentView() : nil
+        }
+    }
+
     private var currentScrollOffset: CGPoint!
     private var scrollThreshold = 40 as CGFloat
 

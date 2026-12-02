@@ -35,20 +35,25 @@ struct HorizontalCollectionListRowView: View {
         let pairs = model.list
         VStack(spacing: 8) {
             header
-            GeometryReader { geometry in
-                ScrollView([.horizontal]) {
-                    LazyHStack(alignment: .top, spacing: 0) {
-                        poster
-                            .id(0)
-                        list(pairs: pairs, width: geometry.size.width)
-                        Spacer()
-                            .frame(width: 24)
+            if model.isLoading {
+                LoadingView()
+                    .frame(maxHeight: .infinity)
+            } else {
+                GeometryReader { geometry in
+                    ScrollView([.horizontal]) {
+                        LazyHStack(alignment: .top, spacing: 0) {
+                            poster
+                                .id(0)
+                            list(pairs: pairs, width: geometry.size.width)
+                            Spacer()
+                                .frame(width: 24)
+                        }
+                        .scrollTargetLayout()
                     }
-                    .scrollTargetLayout()
+                    .scrollIndicators(.hidden)
+                    .scrollTargetBehavior(.viewAligned)
+                    .scrollPosition(id: $currentPage, anchor: .leading)
                 }
-                .scrollIndicators(.hidden)
-                .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $currentPage, anchor: .leading)
             }
             DiscoveryPageIndicatorView(numberOfItems: pairs.count + 1, currentPage: $currentPage)
             Rectangle()

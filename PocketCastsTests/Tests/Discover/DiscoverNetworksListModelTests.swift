@@ -52,6 +52,23 @@ final class DiscoverNetworksListModelTests: XCTestCase {
         XCTAssertTrue(model.visibleNetworks.isEmpty)
     }
 
+    func testIsLoadingUntilTheNetworksArrive() {
+        serverHandler.holdsRequests = true
+
+        populate()
+        XCTAssertTrue(model.isLoading)
+
+        serverHandler.heldCompletion?(collection(networkCount: 2))
+        drainMainQueue()
+        XCTAssertFalse(model.isLoading)
+    }
+
+    func testStopsLoadingWhenTheRequestFails() {
+        populate()
+
+        XCTAssertFalse(model.isLoading)
+    }
+
     func testTheLayoutCanAskForADifferentNumber() {
         serverHandler.collection = collection(networkCount: 14)
 
@@ -127,8 +144,15 @@ final class DiscoverNetworksListModelTests: XCTestCase {
 
 private final class StubDiscoverServerHandler: DiscoverServerHandling {
     var collection: PodcastCollection?
+    var holdsRequests = false
+    private(set) var heldCompletion: ((PodcastCollection?) -> Void)?
 
     func discoverPodcastCollection(source: String, authenticated: Bool?, completion: @escaping (PodcastCollection?) -> Void) {
+        guard !holdsRequests else {
+            heldCompletion = completion
+            return
+        }
+
         completion(collection)
     }
 
