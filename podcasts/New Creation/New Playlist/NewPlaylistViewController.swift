@@ -27,6 +27,8 @@ class NewPlaylistViewController: PCViewController {
         }
     }
 
+    private static let maximumContentSizeCategory: UIContentSizeCategory = .accessibilityExtraLarge
+
     private let creationType: CreationType
     private let analyticsSource: String?
 
@@ -47,7 +49,7 @@ class NewPlaylistViewController: PCViewController {
             playlistNameTextField.clearsOnBeginEditing = false
             playlistNameTextField.clearButtonMode = .whileEditing
             playlistNameTextField.layoutMargins = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 8)
-            playlistNameTextField.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
+            playlistNameTextField.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline, maxSizeCategory: Self.maximumContentSizeCategory)
             playlistNameTextField.adjustsFontForContentSizeCategory = true
             playlistNameTextField.tintColor = AppTheme.colorForStyle(.primaryField03)
 
@@ -75,7 +77,7 @@ class NewPlaylistViewController: PCViewController {
             saveButton.backgroundColor = AppTheme.colorForStyle(.primaryInteractive01)
             saveButton.setTitle(L10n.playlistCreationCreatePlaylistButton, for: .normal)
             saveButton.tintColor = ThemeColor.primaryInteractive02()
-            saveButton.titleLabel?.font = .font(ofSize: 18.0, weight: .semibold, scalingWith: .headline)
+            saveButton.titleLabel?.font = .font(ofSize: 18.0, weight: .semibold, scalingWith: .headline, maxSizeCategory: Self.maximumContentSizeCategory)
             saveButton.layer.cornerRadius = 12
             saveButton.titleLabel?.adjustsFontForContentSizeCategory = true
             saveButton.titleLabel?.numberOfLines = 0
@@ -97,8 +99,10 @@ class NewPlaylistViewController: PCViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
 
+        view.maximumContentSizeCategory = Self.maximumContentSizeCategory
         setupNavBar()
         if creationType == .default {
+            navigationController?.navigationBar.maximumContentSizeCategory = Self.maximumContentSizeCategory
             addCloseButton()
         }
         setupContent()
@@ -129,7 +133,7 @@ class NewPlaylistViewController: PCViewController {
 
         title = L10n.playlistsDefaultNewPlaylist
 
-        largeTitleFont = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2)
+        largeTitleFont = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, maxSizeCategory: Self.maximumContentSizeCategory)
 
         navigationController?.navigationBar.prefersLargeTitles = true
         navigationItem.largeTitleDisplayMode = .always
