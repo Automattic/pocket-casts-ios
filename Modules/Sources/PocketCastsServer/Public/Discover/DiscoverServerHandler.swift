@@ -191,6 +191,7 @@ public class DiscoverServerHandler: DiscoverServerHandling {
         let url = ServerHelper.asUrl(path)
         var request = URLRequest(url: url)
         request.addLocalizationHeaders()
+        request.addPrivateUserAgent()
 
         if let cachedResponse = cachedResponse(for: path) {
             completion(cachedResponse.data, cachedResponse.response, nil, true)

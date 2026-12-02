@@ -81,7 +81,7 @@ class DiscoverVideoEpisodeModel {
     }
 
     private func thumbnail(url: URL, at time: CMTime = .zero) async throws -> UIImage {
-        let asset = AVURLAsset(url: url)
+        let asset = episodeAsset(url: url)
         let generator = AVAssetImageGenerator(asset: asset)
         generator.appliesPreferredTrackTransform = true
         generator.requestedTimeToleranceBefore = CMTime(seconds: 1, preferredTimescale: 600)
@@ -92,7 +92,12 @@ class DiscoverVideoEpisodeModel {
     }
 
     private func thumbnailFromBestFrame(url: URL) async throws -> UIImage {
-        try await BestFrameSelector.bestFrame(from: AVURLAsset(url: url), endPercentage: 0.1)
+        try await BestFrameSelector.bestFrame(from: episodeAsset(url: url), endPercentage: 0.1)
+    }
+
+    /// Loads the episode's video with the public Pocket Casts User-Agent, so podcast hosts see the app and platform.
+    private func episodeAsset(url: URL) -> AVURLAsset {
+        AVURLAsset(url: url, options: [AVURLAssetHTTPUserAgentKey: ServerConstants.Values.appUserAgent])
     }
 
     var podcast: DiscoverPodcast? {
@@ -102,7 +107,7 @@ class DiscoverVideoEpisodeModel {
     private var isFadePausing: Bool { fadeTimer != nil }
 
     private func setupPlayer(for videoUrl: URL) {
-        player = AVPlayer(url: videoUrl)
+        player = AVPlayer(playerItem: AVPlayerItem(asset: episodeAsset(url: videoUrl)))
 
         let interval = CMTime(seconds: 0.5, preferredTimescale: 600)
 

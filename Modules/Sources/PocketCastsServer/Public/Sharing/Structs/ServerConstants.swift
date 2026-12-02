@@ -119,7 +119,37 @@ public enum ServerConstants {
         static let syncingV2TokenKey = "SJSyncV2Token"
         static let refreshTokenKey = "SJRefreshToken"
         static let appleAuthUserIDKey = "SJAppleAuthUserID"
-        public static let appUserAgent = "Pocket Casts"
+        /// The public User-Agent sent to podcast hosts when requesting episode files,
+        /// for example `Pocket Casts/8.25 (iOS)`.
+        /// The private Pocket Casts API uses `ServerSyncDelegate.privateUserAgent()` instead.
+        public static let appUserAgent = publicUserAgent(
+            version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+            platform: platformName
+        )
+
+        public static var platformName: String {
+            #if os(watchOS)
+            return "watchOS"
+            #elseif os(tvOS)
+            return "tvOS"
+            #else
+            return "iOS"
+            #endif
+        }
+
+        static func publicUserAgent(version: String?, platform: String) -> String {
+            guard let version, !version.isEmpty else {
+                return "Pocket Casts (\(platform))"
+            }
+            return "Pocket Casts/\(version) (\(platform))"
+        }
+
+        /// The private User-Agent sent to Pocket Casts servers,
+        /// for example `Pocket Casts/iOS/8.25`, `Pocket Casts/watchOS/8.25` or `Pocket Casts/tvOS/8.25`.
+        public static func privateUserAgent(version: String, platform: String = platformName) -> String {
+            "Pocket Casts/\(platform)/\(version)"
+        }
+
         static let customStorageUsed = "SJCustomStorageUsed"
         static let customStorageNumFiles = "SJCustomStorageNumFiles"
         static let customStorageUserLimit = "SJCustomStorageUserLimit"

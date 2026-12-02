@@ -19,6 +19,7 @@ public struct JSONDecodableURLTask<Response: Decodable> {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.cachePolicy = cachePolicy
+        request.addPrivateUserAgent()
 
         return try await perform(request: request)
     }
@@ -32,6 +33,7 @@ public struct JSONDecodableURLTask<Response: Decodable> {
         request.setValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         request.cachePolicy = cachePolicy
+        request.addPrivateUserAgent()
         return try await perform(request: request)
     }
 

@@ -99,7 +99,7 @@ extension WatchSyncManager: ServerSyncDelegate {
     }
 
     func privateUserAgent() -> String {
-        "Pocket Casts/watchOS/" + Settings.appVersion()
+        ServerConstants.Values.privateUserAgent(version: Settings.appVersion())
     }
 
     func autoDownloadLatestEpisodes(uuids: [String]) {}
