@@ -242,7 +242,9 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
             passwordField.becomeFirstResponder()
         } else {
             textField.resignFirstResponder()
-            startRegister(emailField.text ?? "", password: passwordField.text ?? "")
+            if nextButton.isEnabled {
+                startRegister(emailField.text ?? "", password: passwordField.text ?? "")
+            }
         }
         return true
     }
