@@ -36,6 +36,7 @@
 - Fix VoiceOver reading image file names when selecting bookmarks: each selection button now reads the bookmark title and whether it's selected [#5777](https://github.com/Automattic/pocket-casts-ios/pull/5777)
 - Show a large library faster when the Podcasts tab is sorted by episode release date or recently played [#5769](https://github.com/Automattic/pocket-casts-ios/pull/5769)
 - Show a loading spinner in Discover's lists while they load, instead of a title above a blank space [#0000](https://github.com/Automattic/pocket-casts-ios/pull/0000)
+- Show a loading spinner in Discover's lists while they load, instead of a title above a blank space [#5779](https://github.com/Automattic/pocket-casts-ios/pull/5779)
 - Fix the Profile rows missing their left padding on iPhone Duo [#5759](https://github.com/Automattic/pocket-casts-ios/pull/5759)
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix the mini player keeping the old title of a playing file after you rename it [#5763](https://github.com/Automattic/pocket-casts-ios/pull/5763)
