@@ -104,9 +104,11 @@ module SecretScan
     # A file TruffleHog can't read is logged and skipped, even with --fail-on-scan-errors.
     raise "TruffleHog could not scan everything (exit #{status.exitstatus}):\n#{errors.join("\n")}" unless status.success? && errors.empty?
 
-    stdout.each_line.filter_map do |line|
+    stdout.each_line.map do |line|
       parsed = JSON.parse(line)
-      parsed if parsed.key?('Raw')
+      raise JSON::ParserError unless parsed.is_a?(Hash) && parsed['Raw'].is_a?(String)
+
+      parsed
     rescue JSON::ParserError
       raise 'TruffleHog printed a line that is not a JSON result; its output format may have changed'
     end

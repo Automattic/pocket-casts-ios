@@ -100,6 +100,19 @@ class ScanTest < Minitest::Test
     end
   end
 
+  def test_json_without_a_raw_value_fails_the_scan
+    ['{"level":"error","msg":"boom"}', '{"Raw":null}', '[]'].each do |json|
+      Dir.mktmpdir do |dir|
+        trufflehog = stub_trufflehog(dir, "echo '#{json}'")
+
+        output, status = scan(fake_archive(dir), baseline: write(dir, 'baseline.yml', '[]'), trufflehog: trufflehog)
+
+        assert_equal 2, status.exitstatus, output
+        assert_includes output, 'not a JSON result'
+      end
+    end
+  end
+
   def test_unreadable_archive_exits_with_two
     Dir.mktmpdir do |dir|
       output, status = scan(write(dir, 'broken.xcarchive.zip', 'not a zip'), baseline: write(dir, 'baseline.yml', '[]'))
