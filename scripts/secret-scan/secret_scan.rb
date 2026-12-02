@@ -121,7 +121,7 @@ module SecretScan
       parsed = JSON.parse(line)
       parsed if parsed.key?('Raw')
     rescue JSON::ParserError
-      nil
+      raise 'TruffleHog printed a line that is not a JSON result; its output format may have changed'
     end
   end
 
