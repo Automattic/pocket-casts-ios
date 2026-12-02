@@ -14,10 +14,19 @@ class PodcastHeaderListViewController: PCViewController, UITableViewDataSource, 
     private static let cellId = "DiscoverCell"
     private static let featuredCellId = "FeaturedTableViewCell"
     private var source: URL?
+    private var sourcePath: String?
     private var isAuthenticated: Bool
+
+    private enum ContentState {
+        case content
+        case loading
+        case noNetwork
+        case noResults
+    }
 
     init(podcasts: [DiscoverPodcast], source: String?, isAuthenticated: Bool = false) {
         self.podcasts = podcasts
+        self.sourcePath = source
         if let source {
             self.source = URL(string: source)
         }
@@ -51,12 +60,55 @@ class PodcastHeaderListViewController: PCViewController, UITableViewDataSource, 
         insetAdjuster.setupInsetAdjustmentsForMiniPlayer(scrollView: chartsTable)
 
         chartsTable.updateContentInset(multiSelectEnabled: false)
+
+        if podcasts.isEmpty {
+            loadPodcasts()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
         chartsTable.reloadData()
+    }
+
+    private func loadPodcasts() {
+        guard let sourcePath else {
+            applyContentState(.noResults)
+            return
+        }
+
+        applyContentState(.loading)
+
+        DiscoverServerHandler.shared.discoverPodcastList(source: sourcePath, authenticated: isAuthenticated) { [weak self] podcastList in
+            DispatchQueue.main.async {
+                guard let self else { return }
+
+                guard let loadedPodcasts = podcastList?.podcasts else {
+                    self.applyContentState(.noNetwork)
+                    return
+                }
+
+                self.podcasts = loadedPodcasts
+                self.chartsTable.reloadData()
+                self.applyContentState(loadedPodcasts.isEmpty ? .noResults : .content)
+            }
+        }
+    }
+
+    private func applyContentState(_ state: ContentState) {
+        switch state {
+        case .content:
+            contentUnavailableConfiguration = nil
+        case .loading:
+            contentUnavailableConfiguration = ContentUnavailableConfiguration.loading()
+        case .noNetwork:
+            contentUnavailableConfiguration = ContentUnavailableConfiguration.noNetwork { [weak self] in
+                self?.loadPodcasts()
+            }
+        case .noResults:
+            contentUnavailableConfiguration = ContentUnavailableConfiguration.noResults()
+        }
     }
 
     @objc private func handleShare(_ sender: UIBarButtonItem) {
