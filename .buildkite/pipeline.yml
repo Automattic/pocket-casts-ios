@@ -34,6 +34,16 @@ steps:
           - artifacts/*.ipa
           - artifacts/*.app.dSYM.zip
 
+      - label: ":test_tube: Validate tvOS secret scan gate (DO NOT MERGE)"
+        depends_on: build_tvos_app_store
+        command: .buildkite/commands/validate-tvos-secret-scan-gate.sh
+        agents:
+          queue: mac
+        plugins: [$CI_TOOLKIT]
+        artifact_paths:
+          - clean.log
+          - tampered.log
+
       - input: "Upload tvOS to TestFlight"
         prompt: "Upload the tvOS build to TestFlight?"
         key: upload_tvos_testflight_input
