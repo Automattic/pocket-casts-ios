@@ -132,7 +132,8 @@ extension PlusLandingViewModel {
     static func make(in navigationController: UINavigationController? = nil, from source: Source, viewSource: PlusUpgradeViewSource, config: PlusLandingViewModel.Config? = nil, customTitle: String? = nil) -> UIViewController {
         let viewModel = PlusLandingViewModel(source: source, viewSource: viewSource, config: config)
 
-        let view = Self.view(with: viewModel, viewSource: viewSource)
+        let view = UpgradeLandingView(viewModel: viewModel)
+            .setupDefaultEnvironment(theme: Theme(previewTheme: .light))
         let controller = PlusHostingViewController(rootView: view)
 
         controller.viewModel = viewModel
@@ -145,30 +146,5 @@ extension PlusLandingViewModel {
         viewModel.customTitle = customTitle
 
         return (navigationController == nil) ? navController : controller
-    }
-
-    @ViewBuilder
-    private static func view(with viewModel: PlusLandingViewModel, viewSource: PlusUpgradeViewSource) -> some View {
-        if FeatureFlag.upgradeExperiment.enabled, !SubscriptionHelper.hasActiveSubscription(), viewSource.isEligibleForExperiment() {
-            let variant = ABTestProvider.shared.variation(for: .pocketcastsPaywallUpgradeIOSABTest)
-            let customTreatment = variant.getCustomTreatment()
-
-            switch customTreatment {
-            case .featuresTreatment:
-                PlusPaywallContainer(viewModel: viewModel, type: .features)
-            case .reviewsTreatment:
-                PlusPaywallContainer(viewModel: viewModel, type: .reviews)
-            default:
-                defaultPaywall(with: viewModel)
-            }
-        } else {
-            defaultPaywall(with: viewModel, headline: viewSource.paywallHeadline())
-        }
-    }
-
-    @ViewBuilder
-    private static func defaultPaywall(with viewModel: PlusLandingViewModel, headline: String? = nil) -> some View {
-            UpgradeLandingView(viewModel: viewModel)
-                .setupDefaultEnvironment(theme: Theme(previewTheme: .light))
     }
 }

@@ -448,15 +448,6 @@ enum PlusUpgradeViewSource: String {
     /// deferred/pending transaction). Keeps `source` defined and distinct from a real `unknown`.
     case unattributed
 
-    func isEligibleForExperiment() -> Bool {
-        switch self {
-        case .profile, .onboarding:
-            return true
-        default:
-            return false
-        }
-    }
-
     func paywallHeadline() -> String {
         switch self {
         case .folders:
