@@ -213,16 +213,8 @@ public enum FeatureFlag: String, CaseIterable {
     /// A new "Troubleshooting" screen for detecting orphaned episodes and more.
     case troubleshooting
 
-    /// Enable Smart Bookmarks
-    case smartBookmarks
-
     /// Use best frame when capturing a thumbnail for video cells
     case captureBestFrame
-
-    /// Introduce Smart Bookmarks with a tip in the player and a "New" badge on the Add Bookmark row.
-    ///
-    /// The promo runs for 8.19, 8.20 and 8.21 only. Remove this flag and `SmartBookmarksPromo` when 8.22 is cut.
-    case smartBookmarksPromo
 
     /// Tell the server that no podcast wants new episode pushes while the "New Episodes"
     /// notification group is off, instead of relying on the named settings sync
@@ -441,11 +433,7 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .troubleshooting:
             true
-        case .smartBookmarks:
-            true
         case .captureBestFrame:
-            true
-        case .smartBookmarksPromo:
             true
         case .newEpisodeNotificationsPushOptOut:
             true
