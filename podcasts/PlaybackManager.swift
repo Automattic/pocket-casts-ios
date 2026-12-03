@@ -710,7 +710,8 @@ class PlaybackManager: ServerPlaybackDelegate {
         queue.add(episode: episode, fireNotification: true, partOfBulkAdd: false, toTop: toTop)
     }
 
-    func removeIfPlayingOrQueued(episode: BaseEpisode?, fireNotification: Bool, saveCurrentEpisode: Bool = true, userInitiated: Bool = false) {
+    /// - Parameter fromSync: `true` when the episode is being removed because of a change from the server, such as another device archiving it.
+    func removeIfPlayingOrQueued(episode: BaseEpisode?, fireNotification: Bool, saveCurrentEpisode: Bool = true, userInitiated: Bool = false, fromSync: Bool = false) {
         if userInitiated, let episode {
             AnalyticsEpisodeHelper.shared.episodeRemovedFromUpNext(episode: episode)
         }
@@ -719,7 +720,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             if queue.upNextCount() > 0 {
                 playNextEpisode(autoPlay: isPlaying)
             } else {
-                endPlayback(saveCurrentEpisode: saveCurrentEpisode)
+                endPlayback(saveCurrentEpisode: saveCurrentEpisode, fromSync: fromSync)
             }
 
             return
@@ -947,7 +948,8 @@ class PlaybackManager: ServerPlaybackDelegate {
         return nil
     }
 
-    func endPlayback(saveCurrentEpisode: Bool = true) {
+    /// - Parameter fromSync: `true` when a change from the server ended playback, not the user. Up Next is then not replaced on the server, see `PlaybackQueue.removeAllEpisodes(fromSync:)`.
+    func endPlayback(saveCurrentEpisode: Bool = true, fromSync: Bool = false) {
         cancelUpdateTimer()
         cancelSleepTimer()
         chapterManager.clearChapterInfo()
@@ -956,7 +958,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             recordPlaybackPosition(sendToServerImmediately: false, fireNotifications: true)
         }
 
-        queue.removeAllEpisodes()
+        queue.removeAllEpisodes(fromSync: fromSync)
         cleanupCurrentPlayer(permanent: true)
         clearNowPlayingInfo()
 
