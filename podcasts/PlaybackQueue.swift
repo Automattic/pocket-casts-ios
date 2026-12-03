@@ -266,15 +266,23 @@ class PlaybackQueue: NSObject {
         pushNewCurrentlyPlaying(episode: episode)
     }
 
-    func removeAllEpisodes() {
+    /// - Parameter fromSync: `true` when a change from the server emptied the queue, not the user. The episodes are then sent
+    ///   as removes. A replace with an empty list would also delete the episodes other devices have queued since this
+    ///   device last received Up Next.
+    func removeAllEpisodes(fromSync: Bool = false) {
         DataManager.shared.snapshotUpNext()
 
         FileLog.shared.addMessage("PlaybackQueue: removeAllEpisodes called, clearing list")
 
+        let removedUuids = fromSync ? DataManager.shared.allUpNextPlaylistEpisodes().map(\.episodeUuid) : []
         DataManager.shared.deleteAllUpNextEpisodes()
 
         topEpisode = nil
-        saveReplaceIfRequired()
+        if fromSync {
+            saveRemovesIfRequired(episodeUuids: removedUuids)
+        } else {
+            saveReplaceIfRequired()
+        }
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.upNextQueueChanged)
     }
@@ -445,6 +453,20 @@ class PlaybackQueue: NSObject {
         DataManager.shared.saveReplace(episodeList: episodeUuids)
 
         SyncManager.syncReason = .replace
+
+        startSyncTimer()
+    }
+
+    private func saveRemovesIfRequired(episodeUuids: [String]) {
+        if !SyncManager.isUserLoggedIn() { return }
+
+        FileLog.shared.addMessage("PlaybackQueue: Saving removes for \(episodeUuids.count) episodes instead of a replace, the queue was emptied by a sync")
+
+        for uuid in episodeUuids {
+            DataManager.shared.saveUpNextRemove(episodeUuid: uuid)
+        }
+
+        SyncManager.syncReason = .remove
 
         startSyncTimer()
     }

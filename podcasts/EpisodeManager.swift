@@ -124,7 +124,7 @@ class EpisodeManager: NSObject {
 
         // if the episode is currently playing then we should probably kill that
         // we always fire the episode removed notification here. It's a bit dodgy but the boolean applies to the episode meta data update
-        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, saveCurrentEpisode: false)
+        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, saveCurrentEpisode: false, fromSync: true)
         DataManager.shared.saveEpisode(playingStatus: .completed, episode: episode, updateSyncFlag: false)
 
         if episode.shouldArchiveOnCompletion(), !episode.archived {
@@ -184,7 +184,7 @@ class EpisodeManager: NSObject {
 
     class func archiveEpisodeExternal(_ episode: Episode) {
         DownloadManager.shared.removeFromQueue(episodeUuid: episode.uuid, fireNotification: false, userInitiated: false)
-        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, saveCurrentEpisode: false)
+        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, saveCurrentEpisode: false, fromSync: true)
 
         DataManager.shared.saveEpisode(archived: true, episode: episode, updateSyncFlag: false)
         if let latestEpisode = DataManager.shared.findEpisode(uuid: episode.uuid) {
