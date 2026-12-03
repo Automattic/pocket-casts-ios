@@ -74,6 +74,11 @@ class ThemeableCell: UITableViewCell, ReusableTableCell {
     }
 }
 
+class ThemeableCellWithoutSelection: ThemeableCell {
+    override func setSelected(_ selected: Bool, animated: Bool) {}
+    override func setHighlighted(_ highlighted: Bool, animated: Bool) {}
+}
+
 extension UITableViewCell {
     func updateAccessoryLayoutMargins() {
         insetsLayoutMarginsFromSafeArea = false
