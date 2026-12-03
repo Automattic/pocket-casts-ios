@@ -24,6 +24,7 @@
 - Fix a blank Supporter Contributions screen when you have no contributions, by showing a message instead [#5760](https://github.com/Automattic/pocket-casts-ios/pull/5760)
 - Fix Create Account turning on with a password shorter than the 6 characters it asks for [#5761](https://github.com/Automattic/pocket-casts-ios/pull/5761)
 - Fix the app icon badge showing a stale count after a background refresh: the badge is now updated once the refresh has finished instead of before it starts [#4996](https://github.com/Automattic/pocket-casts-ios/pull/4996)
+- Fix a healthy episode stopping with "The episode might be corrupted" when the audio engine fails to start. It now keeps playing, without Trim Silence [#5792](https://github.com/Automattic/pocket-casts-ios/pull/5792)
 
 8.26
 -----
