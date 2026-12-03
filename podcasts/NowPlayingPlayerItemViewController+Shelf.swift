@@ -558,16 +558,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
         SharingModal.showModal(episode: episode, from: analyticsSource, in: self)
     }
-
-    private func shareEpisode(source: UIView, episode: Episode, fromTime: TimeInterval) {
-        guard let _ = source.superview else { return }
-
-        if fromTime == 0 {
-            SharingModal.show(option: .episode(episode), from: analyticsSource, in: self)
-        } else {
-            SharingModal.show(option: .currentPosition(episode, fromTime), from: analyticsSource, in: self)
-        }
-    }
     #endif
 
     // MARK: - Private Helpers

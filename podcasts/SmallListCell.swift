@@ -86,31 +86,6 @@ class SmallListCell: ThemeableCollectionCell {
         }
     }
 
-    func populateFrom(_ info: DiscoverPodcast) {
-        discoverPodcast = info
-        podcastImage.accessibilityLabel = discoverPodcast?.title?.localized
-        subscribeButton.setFollowAccessibilityLabels(podcastTitle: info.title?.localized)
-        if let headerUuid = info.uuid {
-            if let _ = DataManager.shared.findPodcast(uuid: headerUuid) {
-                subscribeButton.currentlyOn = true
-            } else {
-                subscribeButton.currentlyOn = false
-            }
-            subscribeButton.shouldAnimate = true
-
-            if let title = discoverPodcast?.title?.localized {
-                setTitle(title, for: info)
-            }
-            if let author = discoverPodcast?.author {
-                podcastAuthor.text = author
-            }
-
-            if let uuid = discoverPodcast?.uuid {
-                podcastImage.setPodcast(uuid: uuid, size: .grid)
-            }
-        }
-    }
-
     private func setTitle(_ title: String, for discoverPodcast: DiscoverPodcast) {
         let isExplicit = discoverPodcast.isExplicit ?? false
         if isExplicit {

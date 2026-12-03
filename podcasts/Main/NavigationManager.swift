@@ -98,7 +98,6 @@ class NavigationManager {
     static let shared = NavigationManager()
 
     private weak var mainController: NavigationProtocol?
-    var dimmingView: UIView?
     var miniPlayer: MiniPlayerViewController?
 
     private var lastNavKey = ""
