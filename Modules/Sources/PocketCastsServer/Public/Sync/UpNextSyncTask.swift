@@ -223,19 +223,18 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
         let episodePlayingBeforeChanges = ServerConfig.shared.playbackDelegate?.currentEpisode
         var uuids = [String]()
+        var newEpisodes = [String: PlaylistEpisode]()
         if !modifiedList.isEmpty {
             for (index, episodeInfo) in modifiedList.enumerated() {
                 uuids.append(episodeInfo.uuid)
 
                 // if the episode exists in the queue already
-                // move it to a new position if it's not already there
+                // it's moved to its new position when the order is saved
                 if let existingEpisode = DataManager.shared.findPlaylistEpisode(uuid: episodeInfo.uuid) {
                     FileLog.shared.addMessage("UpNextSyncTask: Found episode \(episodeInfo.uuid) in the queue already at position \(existingEpisode.episodePosition)")
 
                     if existingEpisode.episodePosition != Int32(index) {
                         FileLog.shared.addMessage("UpNextSyncTask: Moving existing episode \(episodeInfo.uuid) from \(existingEpisode.episodePosition) to \(index)")
-                        existingEpisode.episodePosition = Int32(index)
-                        DataManager.shared.save(playlistEpisode: existingEpisode)
                     }
                 } else {
                     FileLog.shared.addMessage("UpNextSyncTask: Incoming episode not found \(episodeInfo.uuid) in the devices queue.")
@@ -256,7 +255,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         // we already have this episode, so all good save the Up Next item
                         newEpisode.podcastUuid = localEpisode.parentIdentifier()
                         newEpisode.title = localEpisode.displayableTitle()
-                        DataManager.shared.save(playlistEpisode: newEpisode)
+                        newEpisodes[episodeInfo.uuid] = newEpisode
                     }
                     // 2. If the episode is a custom episode..
                     else if episodeInfo.podcast == DataConstants.userEpisodeFakePodcastId {
@@ -265,7 +264,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         // handle this here by adding it to our Up Next
                         newEpisode.podcastUuid = DataConstants.userEpisodeFakePodcastId
                         newEpisode.title = episodeInfo.title
-                        DataManager.shared.save(playlistEpisode: newEpisode)
+                        newEpisodes[episodeInfo.uuid] = newEpisode
                     }
                     // 3. The episode is not in the local database, and is not custom so it will attempt to retrieve the episode from
                     // the server. And will only add the episode if that succeeds.
@@ -295,6 +294,8 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                 }
             }
         }
+
+        saveQueueOrder(uuids, newEpisodes: newEpisodes)
 
         FileLog.shared.addMessage("UpNextSyncTask: All done adding remote episodes to the queue")
 
@@ -384,6 +385,23 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             // there was something playing but it should no longer be playing
             ServerConfig.shared.playbackDelegate?.playingEpisodeChangedExternally()
         }
+    }
+
+    private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: PlaylistEpisode]) {
+        var queued = Dictionary(DataManager.shared.allUpNextPlaylistEpisodes().map { ($0.episodeUuid, $0) }, uniquingKeysWith: { first, _ in first })
+        var newEpisodes = newEpisodes
+        var ordered = [PlaylistEpisode]()
+        for uuid in uuids {
+            let newEpisode = newEpisodes.removeValue(forKey: uuid)
+            guard let episode = queued.removeValue(forKey: uuid) ?? newEpisode else { continue }
+
+            episode.episodePosition = Int32(ordered.count)
+            ordered.append(episode)
+        }
+
+        guard !ordered.isEmpty else { return }
+
+        DataManager.shared.save(playlistEpisodes: ordered)
     }
 
     private func addPlayingEpisode(list: [Api_UpNextResponse.EpisodeResponse]) -> [Api_UpNextResponse.EpisodeResponse] {
