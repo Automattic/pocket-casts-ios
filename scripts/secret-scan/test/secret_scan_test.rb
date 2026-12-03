@@ -10,6 +10,18 @@ class SecretScanTest < Minitest::Test
     assert_equal '2cf24dba5fb0a30e', SecretScan.digest('hello')
   end
 
+  def test_secrets_sharing_an_id_get_different_digests
+    first = { 'Raw' => 'client-id', 'RawV2' => 'client-id:secret-one' }
+    second = { 'Raw' => 'client-id', 'RawV2' => 'client-id:secret-two' }
+
+    refute_equal SecretScan.digest(SecretScan.secret(first)), SecretScan.digest(SecretScan.secret(second))
+  end
+
+  def test_single_part_secret_is_fingerprinted_by_raw
+    assert_equal 'AIzaKey', SecretScan.secret({ 'Raw' => 'AIzaKey', 'RawV2' => '' })
+    assert_equal 'AIzaKey', SecretScan.secret({ 'Raw' => 'AIzaKey' })
+  end
+
   def test_mach_o_files_are_recognised_by_magic
     Dir.mktmpdir do |dir|
       binary = write(dir, 'app', "#{MACH_O_HEADER}rest")

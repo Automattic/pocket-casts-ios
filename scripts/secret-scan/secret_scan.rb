@@ -84,10 +84,16 @@ module SecretScan
       origin = sources.fetch(file, file)
       Finding.new(
         detector: detector_name(result),
-        digest: digest(result.fetch('Raw')),
+        digest: digest(secret(result)),
         path: origin.delete_prefix("#{root}/")
       )
     end.uniq
+  end
+
+  # `Raw` holds only one part of a multi-part credential, such as an OAuth client ID without its secret.
+  def secret(result)
+    raw_v2 = result['RawV2']
+    raw_v2.is_a?(String) && !raw_v2.empty? ? raw_v2 : result.fetch('Raw')
   end
 
   def detector_name(result)
