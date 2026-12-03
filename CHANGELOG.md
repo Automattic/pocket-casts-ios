@@ -1,12 +1,19 @@
 8.27
 -----
-- Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
+- Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
+- Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
+- Fix the empty Podcasts tab running almost to the screen edges on iPhone Duo [#5791](https://github.com/Automattic/pocket-casts-ios/pull/5791)
+- Fix square corners on square and tall images in What's New messages. They're now rounded like wide ones [#5780](https://github.com/Automattic/pocket-casts-ios/pull/5780)
+- Fix a crash that could happen on iOS 26 when changing the text size while Stats is open [#5778](https://github.com/Automattic/pocket-casts-ios/pull/5778)
+- Fix the chevrons on the Import Podcasts rows pointing the wrong way in right-to-left languages [#5775](https://github.com/Automattic/pocket-casts-ios/pull/5775)
+- Fix VoiceOver reading image file names when selecting bookmarks: each selection button now reads the bookmark title and whether it's selected [#5777](https://github.com/Automattic/pocket-casts-ios/pull/5777)
 - Fix the Profile rows missing their left padding on iPhone Duo [#5759](https://github.com/Automattic/pocket-casts-ios/pull/5759)
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix the mini player keeping the old title of a playing file after you rename it [#5763](https://github.com/Automattic/pocket-casts-ios/pull/5763)
 - Fix the Notifications settings showing New Episodes and other switches as On after notification permission is denied [#5766](https://github.com/Automattic/pocket-casts-ios/pull/5766)
 - Fix a crash that could happen when seeking while playing a downloaded episode with an effect such as Trim Silence turned on [#5745](https://github.com/Automattic/pocket-casts-ios/pull/5745)
 - Fix the back button covering the Name your folder title at the largest text sizes on iPhone Duo [#5672](https://github.com/Automattic/pocket-casts-ios/pull/5672)
+- Fix choosing Add Bookmark in Headphone Controls on a free account not showing the Plus upsell [#5718](https://github.com/Automattic/pocket-casts-ios/pull/5718)
 - Fix the layout control covering the Layout label in the Podcasts options menu at the largest text sizes on narrow screens [#5671](https://github.com/Automattic/pocket-casts-ios/pull/5671)
 - Fix Starred showing a blank screen while offline instead of your starred episodes [#5719](https://github.com/Automattic/pocket-casts-ios/pull/5719)
 - Fix the Discover Show all list showing a blank screen while offline instead of an error with Try Again [#5762](https://github.com/Automattic/pocket-casts-ios/pull/5762)
@@ -20,6 +27,13 @@
 - Fix a blank Supporter Contributions screen when you have no contributions, by showing a message instead [#5760](https://github.com/Automattic/pocket-casts-ios/pull/5760)
 - Fix Create Account turning on with a password shorter than the 6 characters it asks for [#5761](https://github.com/Automattic/pocket-casts-ios/pull/5761)
 - Fix the app icon badge showing a stale count after a background refresh: the badge is now updated once the refresh has finished instead of before it starts [#4996](https://github.com/Automattic/pocket-casts-ios/pull/4996)
+- Fix the transcript's auto-generated notice being cut off at the largest text sizes [#5776](https://github.com/Automattic/pocket-casts-ios/pull/5776)
+- Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
+- Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
+
+8.26.1
+-----
+- Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
 
 8.26
 -----
