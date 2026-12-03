@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix the smart playlist rules at the largest text sizes: values are no longer cut off, and the Create smart playlist button scrolls with the rules so more of them fit on screen [#5814](https://github.com/Automattic/pocket-casts-ios/pull/5814)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix swiping down to dismiss the player from the Chapters tab sometimes jumping playback to a chapter [#5790](https://github.com/Automattic/pocket-casts-ios/pull/5790)
 - Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
