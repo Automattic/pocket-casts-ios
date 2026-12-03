@@ -324,7 +324,11 @@ class NavigationManager {
             // so check the same rule the banner uses before opening the stories.
             Task { @MainActor [weak self] in
                 let canShowPlayback = await Playback2026.checkEligibility()
-                self?.mainController?.navigateToProfile(row: canShowPlayback ? .playback2026Banner : nil, animated: animated)
+                if canShowPlayback {
+                    self?.mainController?.navigateToProfile(row: .playback2026Banner, animated: animated)
+                } else {
+                    Toast.show(L10n.playbackNotAvailable)
+                }
             }
         default:
             break
