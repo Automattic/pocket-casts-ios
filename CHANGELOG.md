@@ -1,6 +1,9 @@
 8.27
 -----
 
+8.26.1
+-----
+- Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
 
 8.26
 -----
