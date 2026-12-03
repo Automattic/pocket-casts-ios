@@ -17,17 +17,11 @@ public enum FeatureFlag: String, CaseIterable {
     /// Show the modal about the partnership with Slumber Studios
     case slumber
 
-    /// Enable the new flow for Account upgrade prompt where it start IAP flow directly from account cell
-    case newAccountUpgradePromptFlow
-
     /// Enable the AVExportSession parallel download of any playing episode
     case streamAndCachePlayingEpisode
 
     /// Enables the Kids banner
     case kidsProfile
-
-    /// Enable the new Upgrade Experiments
-    case upgradeExperiment
 
     /// Run a vacuum process on the database in order to optimize data fetch
     case runVacuumOnVersionUpdate
@@ -320,13 +314,9 @@ public enum FeatureFlag: String, CaseIterable {
             false
         case .slumber:
             false
-        case .newAccountUpgradePromptFlow:
-            false
         case .streamAndCachePlayingEpisode:
             true
         case .kidsProfile:
-            false
-        case .upgradeExperiment:
             false
         case .runVacuumOnVersionUpdate:
             false
@@ -507,8 +497,6 @@ public enum FeatureFlag: String, CaseIterable {
     /// This should match a Firebase Remote Config Parameter name (key)
     public var remoteKey: String? {
         switch self {
-        case .newAccountUpgradePromptFlow:
-            "new_account_upgrade_prompt_flow"
         case .endOfYear2025:
             "end_of_year_2025"
         case .encourageAccountCreation:
