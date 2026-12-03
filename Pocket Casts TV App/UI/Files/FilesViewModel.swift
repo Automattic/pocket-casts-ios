@@ -19,6 +19,9 @@ class FilesViewModel {
     private let dataManager: DataManager
     private let apiHandler: ApiServerHandler
     private var cancellables: Set<AnyCancellable> = []
+    /// While a server refresh is in flight, an empty local list keeps the spinner
+    /// instead of flashing the empty state before the files arrive.
+    private var isRefreshing = false
 
     init(dataManager: DataManager = DataManager.shared, apiHandler: ApiServerHandler = .shared) {
         self.dataManager = dataManager
@@ -26,12 +29,14 @@ class FilesViewModel {
         observeFileChanges()
     }
 
+    /// Shows the files stored locally straight away, then refreshes them from the
+    /// server when signed in.
     func load() {
         if SyncManager.isUserLoggedIn() {
+            isRefreshing = true
             refreshFromServer()
-        } else {
-            fetchLocalData()
         }
+        fetchLocalData()
     }
 
     /// Persists the sort order to the same setting the iOS Files screen uses, then reloads the list.
@@ -57,7 +62,11 @@ class FilesViewModel {
             await MainActor.run { [weak self] in
                 guard let self else { return }
                 self.episodes = episodes
-                self.state = episodes.isEmpty ? .empty : .ready
+                if !episodes.isEmpty {
+                    self.state = .ready
+                } else {
+                    self.state = self.isRefreshing ? .loading : .empty
+                }
             }
         }
     }
@@ -69,13 +78,23 @@ class FilesViewModel {
     }
 
     private func observeFileChanges() {
-        let names: [Notification.Name] = [
+        let refreshNames: [Notification.Name] = [
             ServerNotifications.userEpisodesRefreshed,
-            ServerNotifications.userEpisodesRefreshFailed,
+            ServerNotifications.userEpisodesRefreshFailed
+        ]
+        Publishers.MergeMany(refreshNames.map { NotificationCenter.default.publisher(for: $0) })
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.isRefreshing = false
+                self?.fetchLocalData()
+            }
+            .store(in: &cancellables)
+
+        let changeNames: [Notification.Name] = [
             Constants.Notifications.userEpisodeDeleted,
             Constants.Notifications.userEpisodeUpdated
         ]
-        Publishers.MergeMany(names.map { NotificationCenter.default.publisher(for: $0) })
+        Publishers.MergeMany(changeNames.map { NotificationCenter.default.publisher(for: $0) })
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.fetchLocalData()
