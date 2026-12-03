@@ -5,7 +5,25 @@ import PocketCastsUtils
 import SJUtils
 import UIKit
 
+/// The part of `AVAudioEngine` that `EffectsPlayer` needs to start playback, so tests can stand in an engine that fails to start.
+protocol AudioEngineStarting {
+    var isRunning: Bool { get }
+
+    func prepare()
+    func start() throws
+}
+
+extension AVAudioEngine: AudioEngineStarting {}
+
 class EffectsPlayer: PlaybackProtocol, Hashable {
+    enum EngineStartError: LocalizedError {
+        case notRunning
+
+        var errorDescription: String? {
+            "AVAudioEngine reported not running"
+        }
+    }
+
     private var engine: AVAudioEngine?
     private var player: AVAudioPlayerNode?
 
@@ -165,18 +183,13 @@ class EffectsPlayer: PlaybackProtocol, Hashable {
                 return
             }
             do {
-                strongSelf.engine?.prepare()
-                try strongSelf.engine?.start()
+                guard let engine = strongSelf.engine else { throw EngineStartError.notRunning }
+                try Self.start(engine)
             } catch {
                 strongSelf.playerLock.unlock()
-                PlaybackManager.shared.playbackDidFail(error: .fileCorrupted(logMessage: error.localizedDescription))
-                return
-            }
-            // there seem to be cases where the above call succeeds but the engine isn't actually started. Handle that here
-            if !(strongSelf.engine?.isRunning ?? false) {
-                strongSelf.playerLock.unlock()
-                FileLog.shared.addMessage("EffectsPlayer: engine reported not running, calling playbackDidFail")
-                PlaybackManager.shared.playbackDidFail(error: .fileCorrupted(logMessage: "AVAudioEngine reported not running"))
+                // The file opened and its read and play threads started, so an engine that won't start says nothing about the file.
+                // Hand the episode to the default player instead of stopping with the corrupted file message.
+                PlaybackManager.shared.playbackDidFail(error: .fileCorrupted(logMessage: error.localizedDescription), fallbackToDefaultPlayer: true)
                 return
             }
 
@@ -353,6 +366,32 @@ class EffectsPlayer: PlaybackProtocol, Hashable {
     }
 
     // MARK: - Helper methods
+
+    /// Starts the engine, trying again when an attempt throws or leaves the engine stopped.
+    /// Throws what the last attempt failed with.
+    static func start(_ engine: AudioEngineStarting, attempts: Int = 2) throws {
+        var lastError: Error = EngineStartError.notRunning
+
+        for attempt in 1 ... max(attempts, 1) {
+            do {
+                engine.prepare()
+                try engine.start()
+
+                // there seem to be cases where the above call succeeds but the engine isn't actually started. Handle that here
+                guard engine.isRunning else { throw EngineStartError.notRunning }
+
+                if attempt > 1 {
+                    FileLog.shared.addMessage("EffectsPlayer: engine started on attempt \(attempt)")
+                }
+                return
+            } catch {
+                lastError = error
+                FileLog.shared.addMessage("EffectsPlayer: engine failed to start, attempt \(attempt) of \(attempts): \(error.localizedDescription)")
+            }
+        }
+
+        throw lastError
+    }
 
     private func startReadAndPlayThreads() throws {
         // just in case there are any running
