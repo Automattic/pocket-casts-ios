@@ -57,7 +57,6 @@ protocol PodcastActionsDelegate: AnyObject {
     func refreshArtwork()
 
     var podcastRatingViewModel: PodcastRatingViewModel { get }
-    var ratingView: UIView { get }
 
     func showBookmarks()
     func showEpisodes()
@@ -118,10 +117,6 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
 
     private var podcastInfo: PodcastInfo?
     var loadingPodcastInfo = false
-    lazy var isoFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        return formatter
-    }()
 
     @IBOutlet var episodesTableTopConstraint: NSLayoutConstraint!
 
@@ -224,17 +219,6 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     private var podcastFeedViewModel: PodcastFeedViewModel?
     private var refreshController: PodcastFeedRefreshController?
     private var podcastFeedReloadTooltip: UIViewController?
-
-    lazy var ratingView: UIView = {
-        let view = StarRatingView(viewModel: podcastRatingViewModel,
-                                  onRate: { [weak self] in
-            self?.podcastRatingViewModel.update(podcast: self?.podcast, ignoringCache: true)
-        })
-            .padding(.top, 10)
-            .themedUIView
-        view.backgroundColor = .clear
-        return view
-    }()
 
     init(podcast: Podcast) {
         self.podcast = podcast

@@ -11,7 +11,6 @@ struct DiscoverCategoryCell: View {
 
     enum Layout {
         static let imageSize = CGFloat(156)
-        static let rotationEffect = CGFloat(15)
         static let cardHeight = CGFloat(258)
         static let iconSize = CGFloat(48)
     }

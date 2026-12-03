@@ -303,7 +303,15 @@ class PodcastDataManager {
         var counts = [String: Int32]()
         dbQueue.read { db in
             do {
-                let query = "SELECT p.uuid as uuid, count(e.id) as count FROM \(DataManager.episodeTableName) e, \(DataManager.podcastTableName) p WHERE e.podcast_id = p.id AND playingStatus <> \(PlayingStatus.completed.rawValue) AND archived = 0 GROUP BY p.uuid"
+                let query = """
+                SELECT p.uuid AS uuid, c.count AS count
+                FROM (
+                    SELECT podcast_id, count(*) AS count FROM \(DataManager.episodeTableName) NOT INDEXED
+                    WHERE playingStatus <> \(PlayingStatus.completed.rawValue) AND archived = 0
+                    GROUP BY podcast_id
+                ) c
+                JOIN \(DataManager.podcastTableName) p ON p.id = c.podcast_id
+                """
                 let rs = try db.executeQuery(query, values: nil)
 
                 while rs.next() {

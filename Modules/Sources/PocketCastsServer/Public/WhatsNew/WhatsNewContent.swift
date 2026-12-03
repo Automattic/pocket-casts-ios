@@ -140,6 +140,7 @@ public struct WhatsNewAction: Decodable, Hashable {
         case openSettings
         case openUpNext
         case openUpsell
+        case openPlayback
 
         /// Opens an absolute HTTPS URL, which can be anywhere on the web.
         case openLink(URL)
@@ -157,6 +158,7 @@ public struct WhatsNewAction: Decodable, Hashable {
             case .openSettings: "open_settings"
             case .openUpNext: "open_up_next"
             case .openUpsell: "open_upsell"
+            case .openPlayback: "open_playback"
             case .openLink: "open_link"
             }
         }
@@ -186,6 +188,8 @@ public struct WhatsNewAction: Decodable, Hashable {
             kind = .openUpNext
         case "open_upsell":
             kind = .openUpsell
+        case "open_playback":
+            kind = .openPlayback
         case "open_link":
             let arguments = try container.nestedContainer(keyedBy: ArgumentsCodingKeys.self, forKey: .arguments)
             let string = try arguments.decode(String.self, forKey: .url)

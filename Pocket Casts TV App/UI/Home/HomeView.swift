@@ -9,10 +9,6 @@ struct HomeView: View {
 
     @Bindable var model: HomeViewModel
 
-    enum Layout {
-        static let gridSize = CGFloat(250)
-    }
-
     enum Section: String {
         case homeNowPlaying
         case homeUpNext

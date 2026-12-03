@@ -138,7 +138,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
 
     enum TableRow { case goToPodcast, lastSupporterPodcast, cancelSubscription, bundlePodcast }
     private enum TableSection { case bundlePodcasts, manageSubscription }
-    var tableData: [[TableRow]] = [[]]
 
     private func tableSections() -> [TableSection] {
         var sections = [TableSection]()

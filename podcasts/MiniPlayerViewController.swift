@@ -1021,6 +1021,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
 
         updateColors()
         updateArtwork(for: episode, forceReload: true)
+        updateTitle(for: episode)
     }
 
     func showUpNext(from source: UpNextViewSource) {
