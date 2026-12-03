@@ -4025,9 +4025,6 @@
 /* Description of a discount offer on a subscription, %1$@ is the localized discount percentage (50%), %2$@ is the localized offer duration (1 year) */
 "discount_offer_description" = "%1$@ off for %2$@";
 
-/* Subscription pricing format, %1$@ is the price, %2$@ is the subscription period */
-"subscription_frequency_pricing_format" = "%1$@ per %2$@";
-
 /* Monthly pricing format, %1$@ is the price */
 "plus_monthly_frequency_pricing_format" = "%1$@ per month";
 
@@ -4399,17 +4396,11 @@
 /* Label of a button on the login landing view that lets the user sign up for an account using their email address */
 "login_landing_sign_up_with_email" = "Sign up with email";
 
-/* Title of the plus marketing view */
-"plus_marketing_title" = "Everything you love about Pocket Casts, plus more";
-
 /* Subtitle of the plus marketing view */
 "plus_marketing_subtitle" = "Get access to exclusive features and customisation options";
 
 /* Title of the button that informs the user they can unlock all the features in plus */
 "plus_button_title_unlock_all" = "Unlock All Features";
-
-/* Title of a label informing the user they can cancel their subscription at any time */
-"plus_cancel_terms" = "Can be canceled at any time";
 
 /* Title of a view that informs the user what will happen if they cancel their subscription */
 "cancel_confirm_title" = "Things you should know before you cancel";
@@ -5116,27 +5107,6 @@
 
 /* A title shown on a button to open information about the Podcast Ratings feature */
 "learn_about_ratings" = "Learn about ratings";
-
-/* Paywall header for when the view is presented from the folder source */
-"paywall_dynamic_headline_folder" = "Organize your podcasts with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the Up Next Shuffle source */
-"paywall_dynamic_headline_up_next_shuffle" = "Shuffle your episodes with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the themes source */
-"paywall_dynamic_headline_themes" = "Get exclusive themes with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the watch source */
-"paywall_dynamic_headline_watch" = "Listen from your watch with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the icons source */
-"paywall_dynamic_headline_icons" = "Get exclusive app icons with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the files source */
-"paywall_dynamic_headline_files" = "Upload your files with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the banner ad source */
-"paywall_dynamic_headline_banner_ad" = "Say goodbye to banner ads and more with Pocket Casts Plus";
 
 /* Up Next Shuffle Announcement sheet title*/
 "up_next_shuffle_announcement_title" = "Introducing Shuffle";

@@ -154,7 +154,7 @@ extension L10n {
 }
 
 #Preview {
-    UpgradeProductsView(model: UpgradeAccountViewModel(flowSource: PlusLandingViewModel.Source.upsell)).setupDefaultEnvironment()
+    UpgradeProductsView(model: UpgradeAccountViewModel(flowSource: UpgradeAccountViewModel.FlowSource.upsell)).setupDefaultEnvironment()
 }
 
 extension PlusPricingInfoModel.PlusProductPricingInfo {
