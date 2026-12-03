@@ -32,7 +32,8 @@ class StreamingCellularTracker {
     init() {}
 
     deinit {
-        stopTracking()
+        flushUsage()
+        stopObserving()
     }
 
     /// Start tracking network usage for a player item
@@ -71,17 +72,10 @@ class StreamingCellularTracker {
     /// Stop tracking and report final network usage
     func stopTracking() {
         monitorQueue.sync {
-            updateBytesTransferred()
-            reportCurrentConnectionUsageIfNeeded()
+            flushUsage()
         }
 
-        monitor?.cancel()
-        monitor = nil
-
-        if let observer = accessLogObserver {
-            NotificationCenter.default.removeObserver(observer)
-            accessLogObserver = nil
-        }
+        stopObserving()
 
         playerItem = nil
         episodeUuid = nil
@@ -93,6 +87,21 @@ class StreamingCellularTracker {
     }
 
     // MARK: - Private
+
+    private func flushUsage() {
+        updateBytesTransferred()
+        reportCurrentConnectionUsageIfNeeded()
+    }
+
+    private func stopObserving() {
+        monitor?.cancel()
+        monitor = nil
+
+        if let observer = accessLogObserver {
+            NotificationCenter.default.removeObserver(observer)
+            accessLogObserver = nil
+        }
+    }
 
     private func handlePathUpdate(_ path: NWPath) {
         let previousConnectionType = currentConnectionType
