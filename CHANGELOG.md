@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix the empty Podcasts tab running almost to the screen edges on iPhone Duo [#5791](https://github.com/Automattic/pocket-casts-ios/pull/5791)
 - Fix square corners on square and tall images in What's New messages. They're now rounded like wide ones [#5780](https://github.com/Automattic/pocket-casts-ios/pull/5780)
 - Fix a crash that could happen on iOS 26 when changing the text size while Stats is open [#5778](https://github.com/Automattic/pocket-casts-ios/pull/5778)
 - Fix the chevrons on the Import Podcasts rows pointing the wrong way in right-to-left languages [#5775](https://github.com/Automattic/pocket-casts-ios/pull/5775)
