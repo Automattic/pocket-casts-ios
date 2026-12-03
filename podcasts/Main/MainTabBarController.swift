@@ -473,6 +473,10 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
     }
 
     func navigateToProfile(row: ProfileViewController.TableRow? = nil, animated: Bool) {
+        navigateToProfile(row: row, source: nil, animated: animated)
+    }
+
+    func navigateToProfile(row: ProfileViewController.TableRow?, source: String?, animated: Bool) {
         guard let miniPlayer = NavigationManager.shared.miniPlayer, miniPlayer.playerOpenState != .animating else { return }
 
         miniPlayer.closeFullScreenPlayer { [weak self] in
@@ -485,7 +489,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
                 let row else {
                 return
             }
-            profileViewController.navigateToRow(row)
+            profileViewController.navigateToRow(row, source: source)
         }
     }
 
