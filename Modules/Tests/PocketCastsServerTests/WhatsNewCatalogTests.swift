@@ -238,7 +238,8 @@ final class WhatsNewCatalogTests: XCTestCase {
             "open_profile": .openProfile,
             "open_settings": .openSettings,
             "open_up_next": .openUpNext,
-            "open_upsell": .openUpsell
+            "open_upsell": .openUpsell,
+            "open_playback": .openPlayback
         ]
 
         for (type, kind) in kinds {
