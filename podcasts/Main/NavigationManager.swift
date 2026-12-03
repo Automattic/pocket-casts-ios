@@ -331,12 +331,12 @@ class NavigationManager {
                 }
             }
         default:
-            break
+            mainController?.navigateToProfile(row: nil, animated: animated)
         }
     }
 
-    func showNotificationsPermissionsModal() {
-        mainController?.showNotificationsPermissions()
+    func showNotificationsPermissionsModal(isNewAccount: Bool) {
+        mainController?.showNotificationsPermissions(isNewAccount: isNewAccount)
     }
 }
 

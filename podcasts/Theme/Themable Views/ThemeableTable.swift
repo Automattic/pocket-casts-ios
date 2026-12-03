@@ -44,13 +44,14 @@ class ThemeableTable: UITableView {
     override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
         guard safeAreaInsets.left > 0 || safeAreaInsets.right > 0 else { return }
+        let minimumMargin: CGFloat = 20
         let margin: CGFloat
         if safeAreaInsets.left == 0 {
-            margin = layoutMargins.left
+            margin = max(layoutMargins.left, minimumMargin)
         } else if safeAreaInsets.right == 0 {
-            margin = layoutMargins.right
+            margin = max(layoutMargins.right, minimumMargin)
         } else {
-            margin = 20
+            margin = minimumMargin
         }
         let margins = NSDirectionalEdgeInsets(top: 0, leading: margin, bottom: 0, trailing: margin)
         if directionalLayoutMargins != margins {
