@@ -56,6 +56,14 @@ extension AppDelegate {
                 return
             }
 
+            if path == "/playback" || path.startsWith(string: "/playback/") {
+                if let url = URL(string: "pktc:/\(path)?\(components.query ?? "")") {
+                    NavigationManager.shared.dismissPresentedViewController()
+                    JLRoutes.routeURL(url)
+                }
+                return
+            }
+
             // Also pass any query params from the share URL to the server to allow support for episode position handling
             // Ex: ?t=123
             let query = components.query.map { "?\($0)" } ?? ""
