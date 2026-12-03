@@ -5,8 +5,10 @@ import PocketCastsUtils
 struct SmartPlaylistRulesView: View {
     @State var isExpanded: Bool = false
     @EnvironmentObject var theme: Theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     @ObservedObject var viewModel: PlaylistPreviewViewModel
+    var onCreate: () -> Void = {}
 
     var body: some View {
         List {
@@ -18,17 +20,23 @@ struct SmartPlaylistRulesView: View {
                         availableRules: viewModel.availableRules,
                         viewModel: viewModel
                     )
-
-                    SmartPlaylistRulesEpisodesSection(
-                        episodes: viewModel.episodes,
-                        playlistName: viewModel.newPlaylist.playlistName
-                    )
                 } else {
                     SmartPlaylistRulesDefaultSection(
                         title: viewModel.newPlaylist.playlistName,
                         description: L10n.playlistSmartPreviewDescription,
                         availableRules: viewModel.availableRules,
                         viewModel: viewModel
+                    )
+                }
+
+                if dynamicTypeSize.isAccessibilitySize {
+                    createButton
+                }
+
+                if viewModel.isInPreview {
+                    SmartPlaylistRulesEpisodesSection(
+                        episodes: viewModel.episodes,
+                        playlistName: viewModel.newPlaylist.playlistName
                     )
                 }
             case .edit:
@@ -49,6 +57,23 @@ struct SmartPlaylistRulesView: View {
         }
         .listStyle(.plain)
         .scrollIndicators(.hidden)
+        .id(dynamicTypeSize.isAccessibilitySize)
+    }
+
+    private var createButton: some View {
+        Button(action: onCreate) {
+            Text(L10n.playlistPreviewCreateSmartPlaylist)
+                .font(size: 18.0, style: .headline, weight: .semibold)
+                .foregroundStyle(theme.primaryInteractive02)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(8)
+                .frame(maxWidth: .infinity, minHeight: 56)
+                .background(theme.primaryInteractive01, in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .padding(16)
+        .listRowClearStyle()
     }
 }
 
