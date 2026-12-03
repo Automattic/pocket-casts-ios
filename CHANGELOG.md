@@ -1,5 +1,7 @@
 8.27
 -----
+- Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
+- Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix the empty Podcasts tab running almost to the screen edges on iPhone Duo [#5791](https://github.com/Automattic/pocket-casts-ios/pull/5791)
 - Fix square corners on square and tall images in What's New messages. They're now rounded like wide ones [#5780](https://github.com/Automattic/pocket-casts-ios/pull/5780)
 - Fix a crash that could happen on iOS 26 when changing the text size while Stats is open [#5778](https://github.com/Automattic/pocket-casts-ios/pull/5778)
