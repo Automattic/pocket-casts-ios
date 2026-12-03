@@ -13,11 +13,19 @@ struct BookmarkTitleAttempt {
 
 extension BookmarkManager {
 
+    static var isTitleSuggestionEnabled: Bool {
+        FeatureFlag.smartBookmarks.enabled
+    }
+
     /// The transcript passage the bookmark's title is generated from: the one it was created
     /// with, when it carries one, and otherwise the transcript surrounding its position.
     ///
-    /// Returns nil when the episode has no usable transcript.
+    /// Returns nil when suggestions are disabled or the episode has no usable transcript.
     func transcriptSnippet(for bookmark: Bookmark, episode: BaseEpisode) async -> BookmarkTranscriptSnippet? {
+        guard Self.isTitleSuggestionEnabled else {
+            return nil
+        }
+
         // Let the on-device model load while the transcript is fetched.
         prewarmTitleGeneration()
 
@@ -38,7 +46,7 @@ extension BookmarkManager {
     }
 
     func capturedSnippet(for bookmark: Bookmark, episode: BaseEpisode) async -> BookmarkTranscriptSnippet? {
-        guard let passage = bookmark.passage, !passage.isEmpty else {
+        guard Self.isTitleSuggestionEnabled, let passage = bookmark.passage, !passage.isEmpty else {
             return nil
         }
 
@@ -50,7 +58,7 @@ extension BookmarkManager {
     /// Bookmarks made with a headphone button, in CarPlay, or while the app is in the background
     /// never open the edit sheet, so this is the only thing that titles them.
     func enrich(_ bookmark: Bookmark, source: BookmarkAnalyticsSource = .unknown) async {
-        guard let episode = episode(for: bookmark),
+        guard Self.isTitleSuggestionEnabled, let episode = episode(for: bookmark),
               let snippet = await transcriptSnippet(for: bookmark, episode: episode) else { return }
 
         let attempt = await suggestTitle(from: snippet.text, for: bookmark, episode: episode, trigger: .background, source: source)

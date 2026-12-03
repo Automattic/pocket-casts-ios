@@ -71,6 +71,8 @@ class BookmarkListViewModel: SearchableListViewModel<Bookmark>, MultiSelectable 
             return
         }
 
+        guard FeatureFlag.smartBookmarks.enabled else { return }
+
         router?.bookmarkDetails(item, source: analyticsSource)
     }
 

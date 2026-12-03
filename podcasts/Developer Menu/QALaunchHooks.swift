@@ -235,6 +235,7 @@ enum QALaunchHooks {
         Settings.shouldShowPodcastViewChangesTip = false
         Settings.shouldShowRecentlyPlayedSortingTip = false
         Settings.shouldShowUpNextSortDurationTip = false
+        Settings.shouldShowBookmarksPlayerTip = false
         Settings.shouldShowNewFilterTip = false
         Settings.shouldShowNewFilterTipInCreationView = false
         Settings.shouldShowPlaylistsOnboarding = false

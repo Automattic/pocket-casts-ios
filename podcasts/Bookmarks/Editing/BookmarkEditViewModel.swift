@@ -2,17 +2,6 @@ import Combine
 import Foundation
 import PocketCastsDataModel
 
-protocol BookmarkEditRouter: AnyObject {
-    func titleUpdated(title: String)
-    func dismiss()
-}
-
-/// Which of the edit form's events is being reported, since they don't all carry the same
-/// properties — see `BookmarkEditViewModel.analyticsProperties(for:)`.
-enum BookmarkEditStage {
-    case shown, dismissed, submitted
-}
-
 @MainActor
 class BookmarkEditViewModel: ObservableObject {
     weak var router: BookmarkEditRouter?
@@ -127,7 +116,8 @@ class BookmarkEditViewModel: ObservableObject {
     }
 
     private func loadCapturedPassage() {
-        guard bookmark.passage?.isEmpty == false,
+        guard BookmarkManager.isTitleSuggestionEnabled,
+              bookmark.passage?.isEmpty == false,
               let episode = bookmarkManager.episode(for: bookmark) else { return }
 
         suggestionTask = Task { [weak self, bookmarkManager, bookmark] in
@@ -142,7 +132,7 @@ class BookmarkEditViewModel: ObservableObject {
     // MARK: - Title Suggestion
 
     private func generateTitleSuggestion() {
-        guard editState == .adding,
+        guard editState == .adding, BookmarkManager.isTitleSuggestionEnabled,
               let episode = bookmarkManager.episode(for: bookmark) else { return }
 
         titleSuggestion = .generating

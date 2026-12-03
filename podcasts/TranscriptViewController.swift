@@ -1382,7 +1382,10 @@ private extension TranscriptViewController {
     func addBookmark(at position: BookmarkPosition, for episode: BaseEpisode, selection: NSRange, in transcript: TranscriptModel) {
         let manager = PlaybackManager.shared.bookmarkManager
 
-        let selectedText = BookmarkTranscriptSnippetExtractor.text(in: selection, of: transcript.attributedText)
+        // The passage is only read by the Smart Bookmarks path, so it's stored on the same terms
+        let selectedText = BookmarkManager.isTitleSuggestionEnabled
+            ? BookmarkTranscriptSnippetExtractor.text(in: selection, of: transcript.attributedText)
+            : ""
         let passage = selectedText.isEmpty ? nil : BookmarkUpdateParameters.Passage(text: selectedText, location: selection.location)
 
         // Asked before adding, because `add` hands back the bookmark that's already there when

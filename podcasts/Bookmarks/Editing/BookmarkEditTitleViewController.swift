@@ -10,7 +10,7 @@ enum BookmarkEditOutcome {
 }
 
 class BookmarkEditTitleViewController: ThemedHostingController<AnyView> {
-    private let viewModel: BookmarkEditViewModel
+    private let viewModel: any BookmarkEditing
     let onDismiss: ((BookmarkEditOutcome) -> Void)?
     var editSaved: Bool = false
 
@@ -29,13 +29,25 @@ class BookmarkEditTitleViewController: ThemedHostingController<AnyView> {
         let episode = manager.episode(for: bookmark)
         self.source = source
 
-        let theme = BookmarkEditTheme(episode: episode, style: style)
-        let viewModel = BookmarkEditViewModel(manager: manager, bookmark: bookmark, state: state, source: source)
+        let viewModel: any BookmarkEditing
+        let rootView: AnyView
+
+        if FeatureFlag.smartBookmarks.enabled {
+            let theme = BookmarkEditTheme(episode: episode, style: style)
+            let smartViewModel = BookmarkEditViewModel(manager: manager, bookmark: bookmark, state: state, source: source)
+            viewModel = smartViewModel
+            rootView = AnyView(BookmarkEditView(viewModel: smartViewModel, theme: theme))
+        } else {
+            let theme = BookmarkEditTheme(episode: episode)
+            let titleViewModel = BookmarkEditTitleViewModel(manager: manager, bookmark: bookmark, state: .init(state))
+            viewModel = titleViewModel
+            rootView = AnyView(BookmarkEditTitleView(viewModel: titleViewModel, theme: theme))
+        }
 
         self.viewModel = viewModel
         self.onDismiss = onDismiss
 
-        super.init(rootView: AnyView(BookmarkEditView(viewModel: viewModel, theme: theme)))
+        super.init(rootView: rootView)
 
         viewModel.router = self
         viewModel.analyticsSource = source
@@ -51,6 +63,7 @@ class BookmarkEditTitleViewController: ThemedHostingController<AnyView> {
         super.viewDidAppear(animated)
 
         track(.bookmarkEditFormShown, stage: .shown)
+        viewModel.viewDidAppear()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
