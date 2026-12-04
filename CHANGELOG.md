@@ -1,5 +1,6 @@
 8.27
 -----
+- Show a warning in Files when cloud storage reaches 90% or 99% full [#5819](https://github.com/Automattic/pocket-casts-ios/pull/5819)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix swiping down to dismiss the player from the Chapters tab sometimes jumping playback to a chapter [#5790](https://github.com/Automattic/pocket-casts-ios/pull/5790)
 - Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
