@@ -1967,8 +1967,6 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     private func startSleepTimerLiveActivity(duration: TimeInterval) {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
-        guard FeatureFlag.sleepTimerLiveActivity.enabled else { return }
-
         SleepTimerLiveActivityController.shared.startTimer(duration: duration)
 #endif
     }
@@ -1978,7 +1976,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// it keeps counting to zero and sits there showing an expired timer.
     func syncSleepTimerLiveActivity(isPaused: Bool? = nil) {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
-        guard FeatureFlag.sleepTimerLiveActivity.enabled, sleepTimeRemaining >= 0 else { return }
+        guard sleepTimeRemaining >= 0 else { return }
 
         SleepTimerLiveActivityController.shared.sync(remaining: sleepTimeRemaining, isPaused: isPaused ?? !isPlaying)
 #endif
@@ -1989,7 +1987,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     func reconcileSleepTimerLiveActivity() {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
         SleepTimerLiveActivityController.shared.reconcile(
-            isTimerRunning: FeatureFlag.sleepTimerLiveActivity.enabled && sleepTimeRemaining >= 0,
+            isTimerRunning: sleepTimeRemaining >= 0,
             remaining: sleepTimeRemaining,
             isPaused: !isPlaying
         )
