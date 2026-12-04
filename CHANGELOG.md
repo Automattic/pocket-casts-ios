@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix pull to refresh showing "Refresh complete" without refreshing when you retry right after a failed refresh or sync [#5830](https://github.com/Automattic/pocket-casts-ios/pull/5830)
 - Fix hard-to-read links and progress bar colors in the player on podcasts with dark, saturated colors [#5828](https://github.com/Automattic/pocket-casts-ios/pull/5828)
 - Fix a rare crash that could happen when the playing episode changed while the app was syncing or working in the background [#5827](https://github.com/Automattic/pocket-casts-ios/pull/5827)
 - Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)

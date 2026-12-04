@@ -65,9 +65,9 @@ public class RefreshManager {
         }
     }
 
-    public func refreshPodcasts(forceEvenIfRefreshedRecently: Bool = false) {
+    public func refreshPodcasts(forceEvenIfRefreshedRecently: Bool = false, isUserInitiated: Bool = false) {
         if !forceEvenIfRefreshedRecently {
-            if let lastRefreshStartTime = ServerSettings.lastRefreshStartTime(), fabs(lastRefreshStartTime.timeIntervalSinceNow) < RefreshManager.minTimeBetweenRefreshes {
+            if let lastRefreshStartTime = ServerSettings.lastRefreshStartTime(), fabs(lastRefreshStartTime.timeIntervalSinceNow) < RefreshManager.minTimeBetweenRefreshes, !(isUserInitiated && hasFailed(since: lastRefreshStartTime)) {
                 // if it's been less than minTimeBetweenRefreshes since our last refresh, don't do another one. Effectively throttling user refreshes a little bit
                 FileLog.shared.addMessage("Refresh - Throttled")
                 DispatchQueue.global().async {
@@ -81,6 +81,11 @@ public class RefreshManager {
         }
 
         refresh(podcasts: DataManager.shared.allPodcasts(includeUnsubscribed: false))
+    }
+
+    private func hasFailed(since date: Date) -> Bool {
+        guard let lastFailureTime = ServerSettings.lastRefreshFailureTime() else { return false }
+        return lastFailureTime > date
     }
 
     #if !os(watchOS)
