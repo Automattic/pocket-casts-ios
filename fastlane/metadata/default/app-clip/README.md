@@ -9,6 +9,6 @@ App Clip default experience on App Store Connect. Every localization gets the sa
 
 The card's button is always **Play** (`PLAY`).
 
-This folder isn't a locale, so `upload_metadata_to_app_store_connect` leaves it out of what `deliver` uploads.
+`deliver` ignores this folder: in `default/` it only reads the metadata files it knows by name, such as `subtitle.txt`.
 
 See [Offer a default App Clip experience](https://developer.apple.com/help/app-store-connect/offer-app-clip-experiences/offer-a-default-app-clip-experience/).
