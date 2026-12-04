@@ -121,7 +121,15 @@ steps:
     skip: "$SKIP_IOS_TESTS"
     agents:
       queue: default
-    plugins: *ruby_docker
+    plugins:
+      - $CI_TOOLKIT
+      - docker#v5.13.0:
+          image: "$DOCKER_RUBY_IMAGE"
+          propagate-environment: true
+          mount-buildkite-agent: true
+          expand-volume-vars: true
+          volumes:
+            - "$$A8C_CI_TOOLKIT_PLUGIN_DIR:/a8c-ci-toolkit:ro"
 
   - input: Deploy Prototype Build
     if: "'$SKIP_BUILD' == 'false'"
