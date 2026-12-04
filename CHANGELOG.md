@@ -19,6 +19,7 @@
 - Fix a crash that could happen when playback of a streamed episode ended while the network connection was changing [#5811](https://github.com/Automattic/pocket-casts-ios/pull/5811)
 - On iPad, show the Now Playing More menu in a popover sized to its actions [#5465](https://github.com/Automattic/pocket-casts-ios/pull/5465)
 - On iPad, show Effects, Sleep Timer and Share from the Now Playing shelf in popovers next to their buttons [#5834](https://github.com/Automattic/pocket-casts-ios/pull/5834)
+- Fix pull to refresh showing "Refresh complete" without refreshing when you retry right after a failed refresh or sync [#5830](https://github.com/Automattic/pocket-casts-ios/pull/5830)
 - Fix hard-to-read links and progress bar colors in the player on podcasts with dark, saturated colors [#5828](https://github.com/Automattic/pocket-casts-ios/pull/5828)
 - Fix a rare crash that could happen when the playing episode changed while the app was syncing or working in the background [#5827](https://github.com/Automattic/pocket-casts-ios/pull/5827)
 - Fix fingerprint files for transcripts staying on your device after an episode's download is removed [#5829](https://github.com/Automattic/pocket-casts-ios/pull/5829)
