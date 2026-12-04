@@ -260,6 +260,19 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 
     /// The shelf button the Smart Bookmarks tip points at: the bookmark button when it's on the shelf, the overflow button otherwise.
     weak var smartBookmarksTipAnchor: UIView?
+    lazy var overflowButton: UIButton = {
+        let button = UIButton(frame: .zero)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isPointerInteractionEnabled = true
+        button.setImage(UIImage(named: "more"), for: .normal)
+        button.addTarget(self, action: #selector(overflowTapped), for: .touchUpInside)
+        button.accessibilityLabel = L10n.accessibilityMoreActions
+        NSLayoutConstraint.activate([
+            button.widthAnchor.constraint(equalToConstant: shelfIconSize),
+            button.heightAnchor.constraint(equalToConstant: shelfIconSize)
+        ])
+        return button
+    }()
     var smartBookmarksTip: UIViewController?
 
     private var bannerAdHostingController: PCHostingController<AnyView>?
