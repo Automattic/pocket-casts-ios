@@ -1,5 +1,4 @@
 import Foundation
-import SwipeCellKit
 import UIKit
 
 class TableSwipeActions {
@@ -60,12 +59,5 @@ struct TableSwipeAction {
         self.icon = icon
         self.tableView = tableView
         self.handler = handler
-    }
-}
-
-extension SwipeActionsOrientation {
-    var resolvedForLayoutDirection: SwipeActionsOrientation {
-        guard UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft else { return self }
-        return self == .left ? .right : .left
     }
 }

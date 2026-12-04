@@ -1,124 +1,149 @@
-import Foundation
 import PocketCastsDataModel
-import PocketCastsUtils
-import SJUtils
-import SwipeCellKit
+import UIKit
 
-extension UpNextViewController: SwipeTableViewCellDelegate {
-    func tableView(_ tableView: UITableView, editActionsForRowAt indexPath: IndexPath, for orientation: SwipeActionsOrientation) -> [SwipeAction]? {
-        switch orientation.resolvedForLayoutDirection {
-        case .left:
-            let moveToTopAction = SwipeAction(style: .default, title: nil) { [weak self] _, indexPath in
-                guard let self, let episode = PlaybackManager.shared.queue.episodeAt(index: indexPath.row) else { return }
+extension UpNextViewController {
+    func leadingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard let episode = swipeableEpisode(at: indexPath) else { return nil }
 
-                Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "up_next_move_up", "source": "up_next"])
-
-                PlaybackManager.shared.queue.move(episode: episode, to: 0, fireNotification: false)
-                self.moveRow(at: indexPath, to: IndexPath(row: 0, section: indexPath.section), in: tableView)
-            }
-            moveToTopAction.image = UIImage(named: "upnext-movetotop")
-            moveToTopAction.backgroundColor = ThemeColor.support04()
-            moveToTopAction.accessibilityLabel = L10n.moveToTop
-            moveToTopAction.hidesWhenSelected = true
-            let moveToBottomAction = SwipeAction(style: .default, title: nil) { [weak self] _, indexPath in
-                guard let self, let episode = PlaybackManager.shared.queue.episodeAt(index: indexPath.row) else { return }
-
-                let queueCount = PlaybackManager.shared.queue.upNextCount()
-                PlaybackManager.shared.queue.move(episode: episode, to: queueCount - 1, fireNotification: false)
-                self.moveRow(at: indexPath, to: IndexPath(row: queueCount - 1, section: indexPath.section), in: tableView)
-                Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "up_next_move_down", "source": "up_next"])
-            }
-            moveToBottomAction.image = UIImage(named: "upnext-movetobottom")
-            moveToBottomAction.backgroundColor = ThemeColor.support03()
-            moveToBottomAction.accessibilityLabel = L10n.moveToBottom
-            moveToBottomAction.hidesWhenSelected = true
-            return [moveToTopAction, moveToBottomAction]
-        case .right:
-            let deleteAction = SwipeAction(style: .destructive, title: nil) { [weak self] _, indexPath in
-                guard let self, let episode = PlaybackManager.shared.queue.episodeAt(index: indexPath.row) else { return }
-
-                PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: true)
-                Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "delete", "source": "up_next"])
-                let remainingEpisodes = PlaybackManager.shared.queue.upNextCount()
-                self.displayedUpNextCount = remainingEpisodes
-                if remainingEpisodes > 0 {
-                    do {
-                        try SJCommonUtils.catchException {
-                            tableView.deleteRows(at: [indexPath], with: .automatic)
-                        }
-                    } catch {
-                        FileLog.shared.addMessage("Caught Objective-C exception while trying to remove an Up Next row by swiping, reloading table instead")
-                        tableView.reloadData()
-                    }
-                } else {
-                    tableView.reloadData() // if they delete the very last episode, reload the table to get the empty up next cell
-                    isMultiSelectEnabled = false
-                    updateNavBarButtons()
-                }
+        let moveToTopAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+            guard let self, isEpisode(episode, at: indexPath) else {
+                completionHandler(false)
+                return
             }
 
-            // customize the action appearance
-            deleteAction.image = UIImage(named: "episode-removenext")
-            deleteAction.backgroundColor = ThemeColor.support05(for: themeOverride)
-            deleteAction.accessibilityLabel = L10n.removeFromUpNext
+            Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "up_next_move_up", "source": "up_next"])
+            move(episode, from: indexPath, to: 0)
+            completionHandler(true)
+        }
+        moveToTopAction.image = UIImage(named: "upnext-movetotop")
+        moveToTopAction.backgroundColor = .systemIndigo
+        moveToTopAction.accessibilityLabel = L10n.moveToTop
 
-            if let episode = DataManager.shared.episodeInUpNextAt(index: indexPath.row + 1) as? Episode {
-                let shareAction = SwipeAction(style: .default, title: nil) { [weak self] _, _ in
-                    guard let self else { return }
-                    Analytics.track(
-                        .episodeSwipeActionPerformed,
-                        properties: [
-                            "action": "add_to_playlist",
-                            "source": "up_next"
-                        ]
-                    )
-                    let presentModal: () -> Void = { [weak self] in
-                        NavigationManager.shared.navigateTo(
-                            NavigationManager.manualPlaylistsChooserKey,
-                            data: [
-                                NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
-                                NavigationManager.manualPlaylistsChooserRootKey: self as Any
-                            ]
-                        )
-                    }
-                    if self.presentingViewController is PlayerContainerViewController {
-                        self.dismiss(animated: true, completion: presentModal)
-                    } else {
-                        presentModal()
-                    }
-                }
-                shareAction.hidesWhenSelected = true
-                shareAction.backgroundColor = SwipeActionsHelper.addToPlaylistSwipeBackground
-                shareAction.image = UIImage(named: "playlist-add-episode")
-                shareAction.accessibilityLabel = L10n.playlistManualAddEpisodes
-                return [deleteAction, shareAction]
+        let moveToBottomAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+            guard let self, isEpisode(episode, at: indexPath) else {
+                completionHandler(false)
+                return
             }
 
-            return [deleteAction]
+            move(episode, from: indexPath, to: PlaybackManager.shared.queue.upNextCount() - 1)
+            Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "up_next_move_down", "source": "up_next"])
+            completionHandler(true)
+        }
+        moveToBottomAction.image = UIImage(named: "upnext-movetobottom")
+        moveToBottomAction.backgroundColor = .systemOrange
+        moveToBottomAction.accessibilityLabel = L10n.moveToBottom
+
+        return UISwipeActionsConfiguration(actions: [moveToTopAction, moveToBottomAction])
+    }
+
+    func trailingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
+        guard let episode = swipeableEpisode(at: indexPath) else { return nil }
+
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completionHandler in
+            guard let self, isEpisode(episode, at: indexPath) else {
+                completionHandler(false)
+                return
+            }
+
+            remove(episode, at: indexPath)
+            completionHandler(true)
+        }
+        deleteAction.image = UIImage(named: "episode-removenext")
+        deleteAction.accessibilityLabel = L10n.removeFromUpNext
+
+        guard let episode = episode as? Episode else {
+            return UISwipeActionsConfiguration(actions: [deleteAction])
+        }
+
+        let addToPlaylistAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+            guard let self else {
+                completionHandler(false)
+                return
+            }
+
+            addToPlaylist(episode)
+            completionHandler(true)
+        }
+        addToPlaylistAction.image = UIImage(named: "playlist-add-episode")
+        addToPlaylistAction.backgroundColor = .systemBlue
+        addToPlaylistAction.accessibilityLabel = L10n.playlistManualAddEpisodes
+
+        return UISwipeActionsConfiguration(actions: [deleteAction, addToPlaylistAction])
+    }
+
+    private func swipeableEpisode(at indexPath: IndexPath) -> BaseEpisode? {
+        guard !isMultiSelectEnabled, tableData[safe: indexPath.section] == .upNextSection else { return nil }
+
+        return PlaybackManager.shared.queue.episodeAt(index: indexPath.item)
+    }
+
+    private func isEpisode(_ episode: BaseEpisode, at indexPath: IndexPath) -> Bool {
+        guard PlaybackManager.shared.queue.episodeAt(index: indexPath.item)?.uuid == episode.uuid else {
+            reloadList()
+            return false
+        }
+
+        return true
+    }
+
+    private func move(_ episode: BaseEpisode, from indexPath: IndexPath, to row: Int) {
+        let isInSync = upNextList.numberOfItems(inSection: indexPath.section) == PlaybackManager.shared.queue.upNextCount()
+
+        PlaybackManager.shared.queue.move(episode: episode, to: row, fireNotification: false)
+
+        guard isInSync, !isReorderInProgress else {
+            reloadList()
+            return
+        }
+        guard row != indexPath.item else { return }
+
+        upNextList.performBatchUpdates {
+            upNextList.deleteItems(at: [indexPath])
+            upNextList.insertItems(at: [IndexPath(item: row, section: indexPath.section)])
         }
     }
 
-    func tableView(_ tableView: UITableView, editActionsOptionsForRowAt indexPath: IndexPath, for orientation: SwipeActionsOrientation) -> SwipeOptions {
-        var options = SwipeOptions()
+    private func remove(_ episode: BaseEpisode, at indexPath: IndexPath) {
+        let displayedItemCount = upNextList.numberOfItems(inSection: indexPath.section)
 
-        switch orientation.resolvedForLayoutDirection {
-        case .left:
-            options.expansionStyle = .selection
-        case .right:
-            options.expansionStyle = .destructive(automaticallyDelete: false)
+        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: true)
+        Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "delete", "source": "up_next"])
+
+        let remainingEpisodes = PlaybackManager.shared.queue.upNextCount()
+        displayedUpNextCount = remainingEpisodes
+
+        if remainingEpisodes > 0, displayedItemCount == remainingEpisodes + 1, !isReorderInProgress {
+            upNextList.deleteItems(at: [indexPath])
+        } else {
+            reloadList() // if they delete the very last episode, reload to get the empty up next cell
         }
 
-        return options
+        if remainingEpisodes == 0 {
+            updateNavBarButtons()
+        }
     }
 
-    private func moveRow(at: IndexPath, to: IndexPath, in tableView: UITableView) {
-        do {
-            try SJCommonUtils.catchException {
-                tableView.moveRow(at: at, to: to)
-            }
-        } catch {
-            FileLog.shared.addMessage("Caught Objective-C exception while trying to move an Up Next row, reloading table instead")
-            tableView.reloadData()
+    private func addToPlaylist(_ episode: Episode) {
+        Analytics.track(
+            .episodeSwipeActionPerformed,
+            properties: [
+                "action": "add_to_playlist",
+                "source": "up_next"
+            ]
+        )
+        let presentModal: () -> Void = { [weak self] in
+            NavigationManager.shared.navigateTo(
+                NavigationManager.manualPlaylistsChooserKey,
+                data: [
+                    NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
+                    NavigationManager.manualPlaylistsChooserRootKey: self as Any
+                ]
+            )
+        }
+        if presentingViewController is PlayerContainerViewController {
+            dismiss(animated: true, completion: presentModal)
+        } else {
+            presentModal()
         }
     }
 }
