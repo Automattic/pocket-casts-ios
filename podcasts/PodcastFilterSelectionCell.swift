@@ -90,11 +90,11 @@ class PodcastFilterSelectionCell: ThemeableCell {
     private func updateSize() {
         let metric = UIFontMetrics(forTextStyle: .largeTitle)
 
-        let iconSize = max(24, metric.scaledValue(for: 24))
+        let iconSize = max(24, metric.scaledValue(for: 24, compatibleWith: traitCollection))
 
         selectedImageView.updateSizeConstraints(to: iconSize)
 
-        let imageSize = max(52, metric.scaledValue(for: 52))
+        let imageSize = max(52, metric.scaledValue(for: 52, compatibleWith: traitCollection))
         podcastImage?.updateSizeConstraints(to: imageSize)
 
         podcastTitle.updateNumberOfLines(regular: 1, accessibility: 3)

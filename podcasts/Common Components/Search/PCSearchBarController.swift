@@ -40,9 +40,13 @@ class PCSearchBarController: UIViewController {
     private static let pillBottomInset: CGFloat = 16
 
     static var defaultHeight: CGFloat {
+        height(compatibleWith: nil)
+    }
+
+    static func height(compatibleWith traitCollection: UITraitCollection?) -> CGFloat {
         let metric = UIFontMetrics(forTextStyle: .largeTitle)
         let base = pillHeight + pillBottomInset
-        return max(base, metric.scaledValue(for: base))
+        return max(base, metric.scaledValue(for: base, compatibleWith: traitCollection))
     }
 
     static let peekAmountBeforeAutoOpen: CGFloat = 20
@@ -224,12 +228,12 @@ class PCSearchBarController: UIViewController {
 
     private func updateSize() {
         let metric = UIFontMetrics(forTextStyle: .largeTitle)
-        let imageSize = max(16, metric.scaledValue(for: 16))
+        let imageSize = max(16, metric.scaledValue(for: 16, compatibleWith: traitCollection))
         searchIcon.updateSizeConstraints(to: imageSize)
 
-        let clearSearchSize = max(22, metric.scaledValue(for: 22))
+        let clearSearchSize = max(22, metric.scaledValue(for: 22, compatibleWith: traitCollection))
         clearSearchBtn.updateSizeConstraints(to: clearSearchSize)
 
-        view.updateSizeConstraints(to: Self.defaultHeight)
+        view.updateSizeConstraints(to: Self.height(compatibleWith: traitCollection))
     }
 }

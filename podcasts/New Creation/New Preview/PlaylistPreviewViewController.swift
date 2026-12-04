@@ -136,7 +136,7 @@ class PlaylistPreviewViewController: PCViewController {
         isModalInPresentation = true
 
         view.backgroundColor = AppTheme.viewBackgroundColor
-        view.maximumContentSizeCategory = .accessibilityMedium
+        navigationController?.view.maximumContentSizeCategory = .accessibilityMedium
 
         let list = SmartPlaylistRulesView(
             viewModel: viewModel,
