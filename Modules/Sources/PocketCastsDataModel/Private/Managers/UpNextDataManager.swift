@@ -253,14 +253,15 @@ class UpNextDataManager {
 
     private func saveOrdering(dbQueue: GRDBQueue) {
         cacheEpisodes(dbQueue: dbQueue)
-        let misplaced = cache.withLock { $0.items }.enumerated().filter { index, episode in
-            episode.episodePosition != Int32(index)
+        let changedOnly = FeatureFlag.efficientUpNextSaves.enabled
+        let outdated = cache.withLock { $0.items }.enumerated().filter { index, episode in
+            !changedOnly || episode.episodePosition != Int32(index)
         }
-        guard !misplaced.isEmpty else { return }
+        guard !outdated.isEmpty else { return }
 
         dbQueue.write { db in
             do {
-                for (index, episode) in misplaced {
+                for (index, episode) in outdated {
                     try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, episode.id])
                 }
             } catch {
