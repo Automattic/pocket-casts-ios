@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsServer
 
 /// Owns a `CustomRefreshControl` and wires it up to a "full sync" refresh:
-/// triggers `RefreshManager.shared.refreshPodcasts()` on pull, and observes
+/// triggers a user-initiated `RefreshManager` refresh on pull, and observes
 /// the resulting server/sync notifications to update the status text and
 /// dismiss the control when the sync finishes.
 ///
@@ -34,7 +34,7 @@ final class FullSyncRefreshController {
 
     private func beginRefreshing() {
         refreshControl.set(text: L10n.refreshControlFetchingEpisodes)
-        RefreshManager.shared.refreshPodcasts()
+        RefreshManager.shared.refreshPodcasts(isUserInitiated: true)
         Analytics.track(.pulledToRefresh, properties: ["source": source])
     }
 

@@ -254,7 +254,7 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
 
         isRefreshAnimating = true
         lastRefreshTime.text = L10n.refreshing
-        RefreshManager.shared.refreshPodcasts()
+        RefreshManager.shared.refreshPodcasts(isUserInitiated: true)
     }
 
     // MARK: - Data Updates
