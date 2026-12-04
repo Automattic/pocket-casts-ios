@@ -5,6 +5,7 @@ class ServerNotificationsHelper {
 
     func firePodcastRefreshFailed() {
         ServerSettings.setLastRefreshSucceeded(false)
+        allowImmediateRefresh()
 
         NotificationCenter.default.post(name: ServerNotifications.podcastRefreshFailed, object: nil)
     }
@@ -30,7 +31,12 @@ class ServerNotificationsHelper {
     func fireSyncFailed() {
         ServerSettings.setLastSyncSucceeded(false)
         SyncManager.syncReason = nil
+        allowImmediateRefresh()
 
         NotificationCenter.default.post(name: ServerNotifications.syncFailed, object: nil)
+    }
+
+    private func allowImmediateRefresh() {
+        UserDefaults.standard.removeObject(forKey: ServerConstants.UserDefaults.lastRefreshStartTime)
     }
 }
