@@ -22,6 +22,8 @@ class HorizontalCollectionModel: ObservableObject {
 
     @Published var list: [[DiscoverPodcast]] = []
 
+    @Published private(set) var isLoading = false
+
     var serverHandler: DiscoverServerHandling = DiscoverServerHandler.shared
 
     var type: String {
@@ -52,7 +54,9 @@ class HorizontalCollectionModel: ObservableObject {
 
         self.item = item
         self.category = category
+        isLoading = podcastCollection == nil
         serverHandler.discoverPodcastCollection(source: source, authenticated: item.authenticated, completion: { [weak self] podcastCollection in
+            DispatchQueue.main.async { self?.isLoading = false }
             guard podcastCollection?.podcasts != nil || podcastCollection?.episodes != nil else { return }
 
             DispatchQueue.main.async {

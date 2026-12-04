@@ -4,6 +4,7 @@ import PocketCastsServer
 /// Backs the `lists_list` Discover row: a collection whose entries are podcast lists, one per network.
 class DiscoverNetworksListModel: ObservableObject {
     @Published private(set) var networks: [NetworkListSummary] = []
+    @Published private(set) var isLoading = false
 
     private(set) var item: DiscoverItem?
     private(set) var category: DiscoverCategory?
@@ -46,7 +47,9 @@ class DiscoverNetworksListModel: ObservableObject {
 
         guard let source = delegate?.replaceRegionCode(string: item.source) ?? item.source else { return }
 
+        isLoading = networks.isEmpty
         serverHandler.discoverPodcastCollection(source: source, authenticated: item.authenticated) { [weak self] collection in
+            DispatchQueue.main.async { self?.isLoading = false }
             guard let networks = collection?.lists else { return }
 
             DispatchQueue.main.async {
