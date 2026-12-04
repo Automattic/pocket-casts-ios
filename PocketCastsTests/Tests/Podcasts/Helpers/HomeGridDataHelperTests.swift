@@ -89,6 +89,30 @@ class HomeGridDataHelperTests: XCTestCase {
         XCTAssertEqual(gridItems.map(\.id), [.folder(folder2.uuid), .folder(folder1.uuid), .podcast(sortedPodcasts[2].uuid)])
     }
 
+    // Podcasts outside folders are ordered among themselves and around folders
+    func testLatestEpisodeSortInterleavesPodcastsAndFolders() {
+        let sortedPodcasts = (0..<4).map { _ in PodcastBuilder().build() }
+        let folder = FolderBuilder().with(podcasts: [sortedPodcasts[1]]).build()
+        let emptyFolder = FolderBuilder().build()
+        var gridItems = [
+            HomeGridItem(folder: emptyFolder),
+            HomeGridItem(podcast: sortedPodcasts[3]),
+            HomeGridItem(podcast: sortedPodcasts[2]),
+            HomeGridItem(folder: folder),
+            HomeGridItem(podcast: sortedPodcasts[0])
+        ]
+
+        HomeGridDataHelper.latestEpisodeSort(&gridItems, sortedPodcasts: sortedPodcasts)
+
+        XCTAssertEqual(gridItems.map(\.id), [
+            .podcast(sortedPodcasts[0].uuid),
+            .folder(folder.uuid),
+            .podcast(sortedPodcasts[2].uuid),
+            .podcast(sortedPodcasts[3].uuid),
+            .folder(emptyFolder.uuid)
+        ])
+    }
+
     func testMergeKeepsHiddenItemsInPlace() {
         let merged = HomeGridDataHelper.merge(reorderedVisibleItems: ["c", "a"], into: ["a", "hidden", "c"], id: { $0 })
 
