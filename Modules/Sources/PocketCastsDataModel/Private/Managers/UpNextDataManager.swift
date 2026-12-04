@@ -91,7 +91,6 @@ class UpNextDataManager {
             }
         }
         saveOrdering(dbQueue: dbQueue)
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     func save(playlistEpisodes: [PlaylistEpisode], dbQueue: GRDBQueue) {
@@ -126,7 +125,6 @@ class UpNextDataManager {
             }
         }
         saveOrdering(dbQueue: dbQueue)
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     func delete(playlistEpisode: PlaylistEpisode, dbQueue: GRDBQueue) {
@@ -139,7 +137,6 @@ class UpNextDataManager {
         }
 
         saveOrdering(dbQueue: dbQueue)
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodes(dbQueue: GRDBQueue) {
@@ -195,7 +192,6 @@ class UpNextDataManager {
             }
         }
         saveOrdering(dbQueue: dbQueue)
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     func movePlaylistEpisode(from: Int, to: Int, dbQueue: GRDBQueue) {
@@ -257,16 +253,22 @@ class UpNextDataManager {
 
     private func saveOrdering(dbQueue: GRDBQueue) {
         cacheEpisodes(dbQueue: dbQueue)
-        let sortedItems = cache.withLock { $0.items }
+        let changedOnly = FeatureFlag.efficientUpNextSaves.enabled
+        let outdated = cache.withLock { $0.items }.enumerated().filter { index, episode in
+            !changedOnly || episode.episodePosition != Int32(index)
+        }
+        guard !outdated.isEmpty else { return }
+
         dbQueue.write { db in
             do {
-                for (index, episode) in sortedItems.enumerated() {
+                for (index, episode) in outdated {
                     try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, episode.id])
                 }
             } catch {
                 FileLog.shared.addMessage("UpNextDataManager.saveOrdering error: \(error)")
             }
         }
+        cacheEpisodes(dbQueue: dbQueue)
     }
 
     // MARK: - Conversion
