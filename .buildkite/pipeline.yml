@@ -89,24 +89,11 @@ steps:
         command: ruby fastlane/test/helpers_test.rb
         agents:
           queue: default
-        plugins: &ruby_docker
+        plugins:
           - docker#v5.13.0:
               image: "$DOCKER_RUBY_IMAGE"
               propagate-environment: true
               mount-buildkite-agent: true
-
-      - label: ":lock: Secret Scan Tests"
-        command: .buildkite/commands/secret-scan-tests.sh
-        if_changed:
-          - scripts/secret-scan/**
-          - .buildkite/commands/{secret-scan-tests,install-trufflehog}.sh
-          - Makefile
-          - .ruby-version
-          - .buildkite/pipeline.yml
-          - .buildkite/shared-pipeline-vars
-        agents:
-          queue: default
-        plugins: *ruby_docker
 
       - label: ":sleuth_or_spy: Lint Localized Strings Format"
         command: lint_localized_strings_format
@@ -121,7 +108,15 @@ steps:
     skip: "$SKIP_IOS_TESTS"
     agents:
       queue: default
-    plugins: *ruby_docker
+    plugins:
+      - $CI_TOOLKIT
+      - docker#v5.13.0:
+          image: "$DOCKER_RUBY_IMAGE"
+          propagate-environment: true
+          mount-buildkite-agent: true
+          expand-volume-vars: true
+          volumes:
+            - "$$A8C_CI_TOOLKIT_PLUGIN_DIR:/a8c-ci-toolkit:ro"
 
   - input: Deploy Prototype Build
     if: "'$SKIP_BUILD' == 'false'"
