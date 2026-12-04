@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix fingerprint files for transcripts staying on your device after an episode's download is removed [#5826](https://github.com/Automattic/pocket-casts-ios/pull/5826)
 - Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)
 - Fix a crash when opening the player while an episode or file with non-square artwork is playing [#5821](https://github.com/Automattic/pocket-casts-ios/pull/5821)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
