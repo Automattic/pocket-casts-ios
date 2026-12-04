@@ -57,14 +57,9 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
         if Constants.Limits.maxShelfActions == currentActionCount {
             // add the overflow action
-            let overflowButton = UIButton(frame: CGRect.zero)
-            self.overflowButton = overflowButton
-            overflowButton.isPointerInteractionEnabled = true
-            overflowButton.setImage(UIImage(named: "more"), for: .normal)
             overflowButton.imageView?.tintColor = ThemeColor.playerContrast02()
-            overflowButton.addTarget(self, action: #selector(overflowTapped), for: .touchUpInside)
-            overflowButton.accessibilityLabel = L10n.accessibilityMoreActions
-            addToShelf(on: overflowButton)
+            playerControlsStackView.addArrangedSubview(overflowButton)
+            overflowButton.updateSizeConstraints(to: shelfIconSize)
 
             if smartBookmarksTipAnchor == nil {
                 smartBookmarksTipAnchor = overflowButton
@@ -368,8 +363,8 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         let shelfController = ShelfActionsViewController()
         shelfController.playerActionsDelegate = self
 
-        if UIDevice.current.userInterfaceIdiom == .pad, let sourceView = overflowButton {
-            shelfController.presentAsPopover(from: sourceView, in: self)
+        if UIDevice.current.userInterfaceIdiom == .pad, view.window?.traitCollection.horizontalSizeClass == .regular {
+            shelfController.presentAsPopover(from: overflowButton, in: self)
         } else {
             presentUsingSheet(shelfController, forceLarge: true)
         }

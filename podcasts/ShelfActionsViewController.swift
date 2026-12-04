@@ -86,6 +86,10 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
+        if modalPresentationStyle == .popover {
+            setPreferredSize(animated: false)
+        }
+
         highlightAddBookmarksIfNeeded()
     }
 
@@ -108,6 +112,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
         }
 
         actionsTable.isEditing = true
+        isModalInPresentation = true
         actionsTable.reloadData()
         actionsTable.isScrollEnabled = true
 
@@ -134,11 +139,6 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
         Analytics.track(.playerShelfOverflowMenuRearrangeStarted)
     }
 
-    /// Whether the controller is shown in an actual popover rather than adapted to a sheet.
-    private var isShownInPopover: Bool {
-        popoverPresentationController != nil && sheetPresentationController == nil
-    }
-
     func presentAsPopover(from sourceView: UIView, in presenter: UIViewController) {
         modalPresentationStyle = .popover
         if let popover = popoverPresentationController {
@@ -153,7 +153,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
     private func setPreferredSize(animated: Bool) {
         let newSize: CGSize
-        if isShownInPopover {
+        if modalPresentationStyle == .popover {
             newSize = popoverContentSize()
         } else if actionsTable.isEditing {
             newSize = view.systemLayoutSizeFitting(UIView.layoutFittingExpandedSize)
@@ -173,16 +173,20 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
     }
 
     private func popoverContentSize() -> CGSize {
-        let width: CGFloat = 400
+        let width: CGFloat = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 540 : 400
         dragHandle.isHidden = true
-        view.frame.size.width = width
+        actionsTable.contentInsetAdjustmentBehavior = .never
+
+        let frame = view.frame
+        view.frame.size = CGSize(width: width, height: 4000)
         view.layoutIfNeeded()
         actionsTable.layoutIfNeeded()
-        actionsTable.contentInsetAdjustmentBehavior = .never
         let lastSection = actionsTable.numberOfSections - 1
         let lastRow = actionsTable.numberOfRows(inSection: lastSection) - 1
         let contentHeight = lastRow >= 0 ? actionsTable.rectForRow(at: IndexPath(row: lastRow, section: lastSection)).maxY : actionsTable.contentSize.height
         let height = headingView.bounds.height + contentHeight
+        view.frame = frame
+
         return CGSize(width: width, height: height)
     }
 
@@ -243,14 +247,7 @@ private extension ShelfActionsViewController {
 
 extension ShelfActionsViewController: UIPopoverPresentationControllerDelegate {
     func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
-        .pageSheet
-    }
-
-    func presentationController(_ presentationController: UIPresentationController, prepare adaptivePresentationController: UIPresentationController) {
-        guard let sheet = adaptivePresentationController as? UISheetPresentationController else { return }
-        let height = view.sizeThatFits(CGSize(width: view.bounds.width, height: .greatestFiniteMagnitude)).height
-        sheet.detents = [.custom(resolver: { _ in height })]
-        sheet.prefersGrabberVisible = false
+        .none
     }
 }
 
