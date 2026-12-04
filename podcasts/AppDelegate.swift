@@ -111,9 +111,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ImageManager.shared.removeUnrequestedPodcastImages()
             ImageManager.shared.updatePodcastImagesIfRequired()
             WidgetHelper.shared.cleanupAppGroupImages()
-            DispatchQueue.global(qos: .utility).async {
-                FingerprintTimingManager.removeOrphanedFiles()
-            }
+            FingerprintTimingManager.removeOrphanedFiles()
             SiriShortcutsManager.shared.setup()
 
             DownloadManager.shared.startAllQueued()
