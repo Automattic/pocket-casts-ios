@@ -75,6 +75,8 @@ class NavigationManager {
     static let settingsRedeemGuestPassKey = "redeemGuestPassPage"
     static let redeemGuestPassURLKey = "redeemGuestPassURLKey"
 
+    static let analyticsSourceKey = "analyticsSourceKey"
+
     static let deviceApprovePageKey = "deviceApprovePageKey"
     static let deviceApproveCodeKey = "deviceApproveCodeKey"
 
@@ -323,8 +325,9 @@ class NavigationManager {
             // so check the same rule the banner uses before opening the stories.
             Task { @MainActor [weak self] in
                 let canShowPlayback = await Playback2026.checkEligibility()
+                let source: String? = data?[NavigationManager.analyticsSourceKey] as? String
                 if canShowPlayback {
-                    self?.mainController?.navigateToProfile(row: .playback2026Banner, animated: animated)
+                    self?.mainController?.navigateToProfile(row: .playback2026Banner, source: source, animated: animated)
                 } else {
                     Toast.show(L10n.playbackNotAvailable)
                 }
