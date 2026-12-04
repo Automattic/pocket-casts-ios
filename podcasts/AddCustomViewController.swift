@@ -102,7 +102,6 @@ class AddCustomViewController: PCViewController, UITextFieldDelegate {
     let fileUrl: URL
     var name: String
     var destinationUrl: URL!
-    var isVideo: Bool = false
     var fileSize: Int = 0 {
         didSet {
             if fileSize > 0 {

@@ -3481,6 +3481,12 @@
 /* Menu option to open details on available podcast supporter contribution options. */
 "supporter_contributions" = "Supporter Contributions";
 
+/* Message on the Supporter Contributions screen, shown when the account has no supporter contributions. */
+"supporter_contributions_empty_message" = "Podcasts you support with a paid contribution will show up here.";
+
+/* Title on the Supporter Contributions screen, shown when the account has no supporter contributions. */
+"supporter_contributions_empty_title" = "No supporter contributions";
+
 /* Subtitle to prompt the user to review their supports contribution details for more information. */
 "supporter_contributions_subtitle" = "Check contributions for details";
 
@@ -4019,9 +4025,6 @@
 /* Description of a discount offer on a subscription, %1$@ is the localized discount percentage (50%), %2$@ is the localized offer duration (1 year) */
 "discount_offer_description" = "%1$@ off for %2$@";
 
-/* Subscription pricing format, %1$@ is the price, %2$@ is the subscription period */
-"subscription_frequency_pricing_format" = "%1$@ per %2$@";
-
 /* Monthly pricing format, %1$@ is the price */
 "plus_monthly_frequency_pricing_format" = "%1$@ per month";
 
@@ -4393,17 +4396,11 @@
 /* Label of a button on the login landing view that lets the user sign up for an account using their email address */
 "login_landing_sign_up_with_email" = "Sign up with email";
 
-/* Title of the plus marketing view */
-"plus_marketing_title" = "Everything you love about Pocket Casts, plus more";
-
 /* Subtitle of the plus marketing view */
 "plus_marketing_subtitle" = "Get access to exclusive features and customisation options";
 
 /* Title of the button that informs the user they can unlock all the features in plus */
 "plus_button_title_unlock_all" = "Unlock All Features";
-
-/* Title of a label informing the user they can cancel their subscription at any time */
-"plus_cancel_terms" = "Can be canceled at any time";
 
 /* Title of a view that informs the user what will happen if they cancel their subscription */
 "cancel_confirm_title" = "Things you should know before you cancel";
@@ -5003,105 +5000,6 @@
 /* Title of the Transcript excerpt in Episode detail */
 "view_transcript" = "View Transcript";
 
-/* Upgrade Experiment Paywall button title */
-"upgrade_experiment_paywall_button" = "Get Pocket Casts Plus";
-
-/* Upgrade Experiment message informing the user that they have been granted a limited free membership. '%1$@' is a placeholder for a localized string for the free time period. */
-"upgrade_experiment_free_membership_format" = "Free %1$@ Plus trial";
-
-/* Upgrade Experiment message informing the user that they have been granted 50% discount. */
-"upgrade_experiment_discount_yearly_membership" = "Save 50%% off your first year";
-
-/* Upgrade Experiment - Features Variation: Desktop feature card title*/
-"plus_feature_card_title_desktop" = "Desktop and web apps";
-
-/* Upgrade Experiment - Features Variation: Folders feature card title*/
-"plus_feature_card_title_folders" = "Folders";
-
-/* Upgrade Experiment - Features Variation: Bokmarks feature card title*/
-"plus_feature_card_title_bookmarks" = "Bookmarks";
-
-/* Upgrade Experiment - Features Variation: Wear OS feature card title*/
-"plus_feature_card_title_wear_os" = "Apple Watch and Wear OS playback";
-
-/* Upgrade Experiment - Features Variation: Slumber Studio feature card title*/
-"plus_feature_card_title_slumber_studio" = "Dream with Slumber Studios";
-
-/* Upgrade Experiment - Features Variation: Storage feature card title*/
-"plus_feature_card_title_storage" = "20 GB of storage";
-
-/* Upgrade Experiment - Features Variation: Extra feature card title*/
-"plus_feature_card_title_extra_themes" = "Extra themes and icons";
-
-/* Upgrade Experiment - Features Variation: Desktop feature card text*/
-"plus_feature_card_text_desktop" = "Listen in more places with our Windows, macOS and Web apps.";
-
-/* Upgrade Experiment - Features Variation: Folders feature card text*/
-"plus_feature_card_text_folders" = "Organize your podcasts in folders, and keep them in sync across all your devices.";
-
-/* Upgrade Experiment - Features Variation: Bokmarks feature card text*/
-"plus_feature_card_text_bookmarks" = "Save your favorite bits from any episode and go back to them.";
-
-/* Upgrade Experiment - Features Variation: Wear OS feature card text*/
-"plus_feature_card_text_wear_os" = "Ditch the phone and go for a run.";
-
-/* Upgrade Experiment - Features Variation: Slumber Studio feature card text*/
-"plus_feature_card_text_slumber_studio" = "Get 1 year of premium content from Slumber Studios.";
-
-/* Upgrade Experiment - Features Variation: Storage feature card text*/
-"plus_feature_card_text_storage" = "Upload your audio files to cloud storage and have them available everywhere.";
-
-/* Upgrade Experiment - Features Variation: Extra feature card text*/
-"plus_feature_card_text_extra_themes" = "Fly your true colors. Exclusive icons and themes for our subscribers.";
-
-/* Upgrade Experiment - Reviews Variation: Screen title*/
-"upgrade_experiment_reviews_title" = "Quite simply the best way to listen to podcasts";
-
-/* Upgrade Experiment - Reviews Variation: Screen text*/
-"upgrade_experiment_reviews_text" = "See why people have upgraded to Plus";
-
-/* Upgrade Experiment - Reviews Variation: Title for the button that redirects the user to the AppStore page */
-"upgrade_experiment_reviews_app_store_button" = "See all reviews in the App Store";
-
-/* Upgrade Experiment - Reviews Variation: the text that represents the avg stars rating and the number of reviews. The %1$@ placeholder indicates the avg rating, like 4.3. The %2$@ placeholder indicates the abbreviated number of reviews, like 5.7K. */
-"upgrade_experiment_reviews_app_store_info" = "%1$@ Rating (%2$@K Reviews)";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 0 */
-"upgrade_experiment_reviews_review_title_0" = "Best Podcast App By FAR";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 0 */
-"upgrade_experiment_reviews_review_text_0" = "I've been a long time user and the amount of functionality and customization you get with the free version is astounding. I love that it syncs across devices so I can start listening on my phone and then pick up on an Alexa device. It's my recommendation for anyone who listens to podcasts. Also love the stats!";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 1 */
-"upgrade_experiment_reviews_review_title_1" = "The essential podcast app";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 1 */
-"upgrade_experiment_reviews_review_text_1" = "8 years of excellence and continuous improvement";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 2 */
-"upgrade_experiment_reviews_review_title_2" = "Best podcasat app out there";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 2 */
-"upgrade_experiment_reviews_review_text_2" = "I've been a Pocket Casts user since 2017.\n\nThis is hands down the best app to listen to podcasts. It's feature rich and actively developed. There have been some complaints about the Ul change but I haven't really noticed it too much.\n\nThis app can be as simple or difficult to use as you'd like it to be. So either let it be a plug and play or set up skip outro and intro timers and any other little feature you want to enable.";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 3 */
-"upgrade_experiment_reviews_review_title_3" = "Fantastic app";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 3 */
-"upgrade_experiment_reviews_review_text_3" = "The sync function is magic. Don't know what special magic this app has going on but it's better than any other app l've used.";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 4 */
-"upgrade_experiment_reviews_review_title_4" = "Works great and easy to find or add new pods";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 4 */
-"upgrade_experiment_reviews_review_text_4" = "Been using this app for 6 years or better, started on android and now l've been on iOS for almost a year. Works the same on both platforms. Easy to find new podcasts to listen to, very nice Ul, can add podcasts by rss feed url too. The watch app is functional, but I mostly use for my play/pause. Sign in with an account to sync across devices but no requirement to do so.";
-
-/* Upgrade Experiment - Reviews Variation: title for Review card 5 */
-"upgrade_experiment_reviews_review_title_5" = "Go-To Podcast App";
-
-/* Upgrade Experiment - Reviews Variation: text for Review card 5 */
-"upgrade_experiment_reviews_review_text_5" = "PC has been my go-to for years. l've tried other podcast apps and always come back to PC for their simplicity, Ul and support. Definitely worth checking it out, especially if you have grown tired of your current podcast app.";
-
 /* Clips - Title to show in What's New screen announcing the Clips feature */
 "clips_whats_new_title" = "Clip sharing available now!";
 
@@ -5125,9 +5023,6 @@
 
 /* A Voice Over label used to identify the container for the shareable media options. This contains different image and video sizes such as "large, medium, small" as well as the "audio" format */
 "clips_shareable_media_item_a11y_label" = "%1$@ format %2$@ of %3$@";
-
-/* Referrals - Tip Title. '%1$@' is a placeholder for the number of referrals passes available to share*/
-"referrals_tip_title" = "You have %1$@ passes to share";
 
 /* Referrals - Tip Message '%1$@' is a placeholder for the duration of free period on the Plus subscription*/
 "referrals_tip_message" = "Gift %1$@ of Pocket Casts Plus!";
@@ -5212,27 +5107,6 @@
 
 /* A title shown on a button to open information about the Podcast Ratings feature */
 "learn_about_ratings" = "Learn about ratings";
-
-/* Paywall header for when the view is presented from the folder source */
-"paywall_dynamic_headline_folder" = "Organize your podcasts with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the Up Next Shuffle source */
-"paywall_dynamic_headline_up_next_shuffle" = "Shuffle your episodes with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the themes source */
-"paywall_dynamic_headline_themes" = "Get exclusive themes with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the watch source */
-"paywall_dynamic_headline_watch" = "Listen from your watch with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the icons source */
-"paywall_dynamic_headline_icons" = "Get exclusive app icons with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the files source */
-"paywall_dynamic_headline_files" = "Upload your files with Pocket Casts Plus, and more";
-
-/* Paywall header for when the view is presented from the banner ad source */
-"paywall_dynamic_headline_banner_ad" = "Say goodbye to banner ads and more with Pocket Casts Plus";
 
 /* Up Next Shuffle Announcement sheet title*/
 "up_next_shuffle_announcement_title" = "Introducing Shuffle";

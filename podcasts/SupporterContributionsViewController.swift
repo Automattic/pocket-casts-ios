@@ -13,7 +13,11 @@ class SupporterContributionsViewController: PCViewController, UITableViewDelegat
         }
     }
 
-    private var bundleSubscriptions: [BundleSubscription]?
+    private var bundleSubscriptions: [BundleSubscription]? {
+        didSet {
+            setNeedsUpdateContentUnavailableConfiguration()
+        }
+    }
     var bundleInfo = [String: PodcastCollection]()
     var podcasts = [String: Podcast]()
     var bundleUuidToOpen: String?
@@ -33,6 +37,17 @@ class SupporterContributionsViewController: PCViewController, UITableViewDelegat
         if let bundleUuid = bundleUuidToOpen, let bundle = bundleSubscriptions?.first(where: { $0.bundleUuid == bundleUuid }) {
             bundleUuidToOpen = nil
             showBundleDetails(bundle: bundle)
+        }
+    }
+
+    override func updateContentUnavailableConfiguration(using state: UIContentUnavailableConfigurationState) {
+        if bundleSubscriptions?.isEmpty ?? true {
+            contentUnavailableConfiguration = ContentUnavailableConfiguration.emptyState(
+                title: L10n.supporterContributionsEmptyTitle,
+                message: L10n.supporterContributionsEmptyMessage
+            )
+        } else {
+            contentUnavailableConfiguration = nil
         }
     }
 

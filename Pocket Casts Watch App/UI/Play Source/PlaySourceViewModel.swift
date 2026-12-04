@@ -71,7 +71,6 @@ protocol PlaySourceViewModel {
     // MARK: Playlists
 
     func fetchPlaylists() -> AnyPublisher<[PlaylistRepresentable], PlaySourceError>
-    func fetchPlaylist(_ uuid: String) -> (any PlaylistRepresentable)?
     func fetchPlaylistEpisodes(_ playlist: any PlaylistRepresentable) -> AnyPublisher<[BaseEpisode], PlaySourceError>
     func episodeCount(for playlist: PlaylistRepresentable) -> Int
 

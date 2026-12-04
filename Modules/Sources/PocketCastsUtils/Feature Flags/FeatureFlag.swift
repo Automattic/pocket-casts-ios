@@ -17,17 +17,11 @@ public enum FeatureFlag: String, CaseIterable {
     /// Show the modal about the partnership with Slumber Studios
     case slumber
 
-    /// Enable the new flow for Account upgrade prompt where it start IAP flow directly from account cell
-    case newAccountUpgradePromptFlow
-
     /// Enable the AVExportSession parallel download of any playing episode
     case streamAndCachePlayingEpisode
 
     /// Enables the Kids banner
     case kidsProfile
-
-    /// Enable the new Upgrade Experiments
-    case upgradeExperiment
 
     /// Run a vacuum process on the database in order to optimize data fetch
     case runVacuumOnVersionUpdate
@@ -270,15 +264,6 @@ public enum FeatureFlag: String, CaseIterable {
     /// Show the Played Podcasts option in the Podcasts tab, which hides podcasts with nothing left to listen to
     case hidePlayedPodcasts
 
-    /// Update the podcast cache from the rows each write changes, instead of reloading every podcast after each write
-    case reloadOnlySavedPodcast
-
-    /// On a first sign-in, sync Up Next after the full sync imports the podcasts, instead of downloading each Up Next podcast first
-    case syncUpNextAfterFullSync
-
-    /// Save the episodes a podcast update finds missing in transactions of up to 100, instead of one by one
-    case saveMissingEpisodesInOneTransaction
-
     /// Give a new episode the ID after the largest one in the table instead of a random ID
     case sequentialEpisodeIds
 
@@ -300,6 +285,10 @@ public enum FeatureFlag: String, CaseIterable {
 
     /// Round the introductory offer discount percentage between 40 and 60 percent to be 50
     case roundDiscountToFifty
+
+    /// Update the app icon badge after a background refresh finishes, rather than before it starts,
+    /// and wait for the badge write to land before signalling the background task as complete
+    case updateBadgeAfterBackgroundRefresh
 
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
@@ -325,13 +314,9 @@ public enum FeatureFlag: String, CaseIterable {
             false
         case .slumber:
             false
-        case .newAccountUpgradePromptFlow:
-            false
         case .streamAndCachePlayingEpisode:
             true
         case .kidsProfile:
-            false
-        case .upgradeExperiment:
             false
         case .runVacuumOnVersionUpdate:
             false
@@ -489,12 +474,6 @@ public enum FeatureFlag: String, CaseIterable {
             BuildEnvironment.current == .debug
         case .hidePlayedPodcasts:
             true
-        case .reloadOnlySavedPodcast:
-            true
-        case .syncUpNextAfterFullSync:
-            true
-        case .saveMissingEpisodesInOneTransaction:
-            true
         case .sequentialEpisodeIds:
             true
         case .fullSyncEpisodeStateInParallel:
@@ -509,6 +488,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .roundDiscountToFifty:
             true
+        case .updateBadgeAfterBackgroundRefresh:
+            true
         }
     }
 
@@ -516,8 +497,6 @@ public enum FeatureFlag: String, CaseIterable {
     /// This should match a Firebase Remote Config Parameter name (key)
     public var remoteKey: String? {
         switch self {
-        case .newAccountUpgradePromptFlow:
-            "new_account_upgrade_prompt_flow"
         case .endOfYear2025:
             "end_of_year_2025"
         case .encourageAccountCreation:

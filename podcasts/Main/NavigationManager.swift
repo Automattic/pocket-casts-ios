@@ -100,7 +100,6 @@ class NavigationManager {
     static let shared = NavigationManager()
 
     private weak var mainController: NavigationProtocol?
-    var dimmingView: UIView?
     var miniPlayer: MiniPlayerViewController?
 
     private var lastNavKey = ""
@@ -334,12 +333,12 @@ class NavigationManager {
                 }
             }
         default:
-            break
+            mainController?.navigateToProfile(row: nil, animated: animated)
         }
     }
 
-    func showNotificationsPermissionsModal() {
-        mainController?.showNotificationsPermissions()
+    func showNotificationsPermissionsModal(isNewAccount: Bool) {
+        mainController?.showNotificationsPermissions(isNewAccount: isNewAccount)
     }
 }
 
