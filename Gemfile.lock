@@ -1,3 +1,14 @@
+GIT
+  remote: https://github.com/Automattic/dangermattic
+  revision: 5d2eef38275229ebffa6c8a324d5dabcf519c9fa
+  branch: ainfra-4085-add-a-dangermattic-check-that-flags-secrets-added-in-a-pr-diff
+  specs:
+    danger-dangermattic (1.4.2)
+      danger (~> 9.5, >= 9.5.3)
+      danger-plugin-api (~> 1.0)
+      danger-rubocop (~> 0.13)
+      rubocop (~> 1.63)
+
 GEM
   remote: https://rubygems.org/
   specs:
@@ -64,11 +75,6 @@ GEM
       octokit (>= 4.0)
       pstore (~> 0.1)
       terminal-table (>= 1, < 5)
-    danger-dangermattic (1.4.1)
-      danger (~> 9.5, >= 9.5.3)
-      danger-plugin-api (~> 1.0)
-      danger-rubocop (~> 0.13)
-      rubocop (~> 1.63)
     danger-plugin-api (1.0.0)
       danger (> 2.0)
     danger-rubocop (0.13.0)
@@ -404,7 +410,7 @@ PLATFORMS
 
 DEPENDENCIES
   commonmarker
-  danger-dangermattic (~> 1.4)
+  danger-dangermattic!
   fastlane (~> 2.242)
   fastlane-plugin-firebase_app_distribution (~> 1.0)
   fastlane-plugin-sentry (~> 2.8)
@@ -415,4 +421,4 @@ DEPENDENCIES
   watchbuild
 
 BUNDLED WITH
-  4.0.17
+  4.0.20

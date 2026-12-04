@@ -20,6 +20,8 @@ rubocop.lint(files: [], force_exclusion: true, inline_comment: true, fail_on_inl
 
 manifest_pr_checker.check_all_manifest_lock_updated
 
+secrets_checker.check_added_secrets(override_label: 'Testing')
+
 # skip remaining checks if we're in a release-process PR
 if github.pr_labels.include?('Releases')
   message('This PR has the `Releases` label: some checks will be skipped.')
