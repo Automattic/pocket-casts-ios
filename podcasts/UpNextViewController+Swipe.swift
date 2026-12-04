@@ -5,7 +5,7 @@ extension UpNextViewController {
     func leadingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         guard let episode = swipeableEpisode(at: indexPath) else { return nil }
 
-        let moveToTopAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+        let moveToTopAction = UIContextualAction(style: .normal, title: L10n.moveToTop) { [weak self] _, _, completionHandler in
             guard let self, isEpisode(episode, at: indexPath) else {
                 completionHandler(false)
                 return
@@ -16,10 +16,9 @@ extension UpNextViewController {
             completionHandler(true)
         }
         moveToTopAction.image = UIImage(named: "upnext-movetotop")
-        moveToTopAction.backgroundColor = ThemeColor.support04()
-        moveToTopAction.accessibilityLabel = L10n.moveToTop
+        moveToTopAction.backgroundColor = .systemIndigo
 
-        let moveToBottomAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+        let moveToBottomAction = UIContextualAction(style: .normal, title: L10n.moveToBottom) { [weak self] _, _, completionHandler in
             guard let self, isEpisode(episode, at: indexPath) else {
                 completionHandler(false)
                 return
@@ -30,8 +29,7 @@ extension UpNextViewController {
             completionHandler(true)
         }
         moveToBottomAction.image = UIImage(named: "upnext-movetobottom")
-        moveToBottomAction.backgroundColor = ThemeColor.support03()
-        moveToBottomAction.accessibilityLabel = L10n.moveToBottom
+        moveToBottomAction.backgroundColor = .systemOrange
 
         return UISwipeActionsConfiguration(actions: [moveToTopAction, moveToBottomAction])
     }
@@ -39,7 +37,7 @@ extension UpNextViewController {
     func trailingSwipeActions(at indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         guard let episode = swipeableEpisode(at: indexPath) else { return nil }
 
-        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completionHandler in
+        let deleteAction = UIContextualAction(style: .destructive, title: L10n.remove) { [weak self] _, _, completionHandler in
             guard let self, isEpisode(episode, at: indexPath) else {
                 completionHandler(false)
                 return
@@ -49,14 +47,13 @@ extension UpNextViewController {
             completionHandler(true)
         }
         deleteAction.image = UIImage(named: "episode-removenext")
-        deleteAction.backgroundColor = ThemeColor.support05(for: themeOverride)
         deleteAction.accessibilityLabel = L10n.removeFromUpNext
 
         guard let episode = episode as? Episode else {
             return UISwipeActionsConfiguration(actions: [deleteAction])
         }
 
-        let addToPlaylistAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
+        let addToPlaylistAction = UIContextualAction(style: .normal, title: L10n.playlistManualEpisodeAddToPlaylist) { [weak self] _, _, completionHandler in
             guard let self else {
                 completionHandler(false)
                 return
@@ -65,9 +62,8 @@ extension UpNextViewController {
             addToPlaylist(episode)
             completionHandler(true)
         }
-        addToPlaylistAction.backgroundColor = SwipeActionsHelper.addToPlaylistSwipeBackground
         addToPlaylistAction.image = UIImage(named: "playlist-add-episode")
-        addToPlaylistAction.accessibilityLabel = L10n.playlistManualAddEpisodes
+        addToPlaylistAction.backgroundColor = .systemBlue
 
         return UISwipeActionsConfiguration(actions: [deleteAction, addToPlaylistAction])
     }
