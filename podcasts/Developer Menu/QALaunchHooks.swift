@@ -24,14 +24,20 @@ import PocketCastsServer
 /// Fixtures that change account data only run when signed out or signed in by these hooks, unless `launch.sh` marks the
 /// simulator as a throwaway one it created (`PC_QA_TRUSTED=1`).
 /// Analytics stay off on those throwaway simulators and on any simulator these hooks signed in, so test runs don't send events.
+/// A running app also syncs on request, for checks across devices (the QA agent's `sync.sh`):
+/// `xcrun simctl spawn <udid> notifyutil -p au.com.shiftyjelly.podcasts.qa.sync` logs `[QA] sync started`, then
+/// `[QA] sync finished` or `[QA] sync failed`.
+///
 /// Progress goes to the unified log (subsystem `au.com.shiftyjelly.podcasts`, category `QA`),
 /// ending with `[QA] ready` or `[QA] failed: …`.
 enum QALaunchHooks {
     private static let logger = Logger(subsystem: "au.com.shiftyjelly.podcasts", category: "QA")
     private static let managedEmailKey = "QALaunchHooksSignedInEmail"
+    private static let syncRequest = "au.com.shiftyjelly.podcasts.qa.sync"
 
     /// Runs at the start of every launch, before analytics starts.
     static func prepareForLaunch() {
+        listenForSyncRequests()
         let ownedByQA = ProcessInfo.processInfo.environment["PC_QA_TRUSTED"] == "1"
             || UserDefaults.standard.string(forKey: managedEmailKey) != nil
         if ownedByQA && !Settings.analyticsOptOut() {
@@ -131,6 +137,27 @@ enum QALaunchHooks {
             try await Task.sleep(nanoseconds: 1_000_000_000)
         }
         throw Failure("the first sync didn't finish in 10 minutes")
+    }
+
+    private static func listenForSyncRequests() {
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
+            QALaunchHooks.sync()
+        }, syncRequest as CFString, nil, .deliverImmediately)
+    }
+
+    /// A full refresh and sync, without pull to refresh's throttle, that logs when this one is done.
+    private static func sync() {
+        guard SyncManager.isUserLoggedIn() else {
+            log("sync failed: signed out")
+            return
+        }
+        log("sync started")
+        RefreshManager.shared.refreshPodcasts { result in
+            // The completion runs just before the app hears about the sync, so give its screens a moment to reload.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                log(result == .failed ? "sync failed" : "sync finished")
+            }
+        }
     }
 
     private static func turnOffAnalytics() async {
