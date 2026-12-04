@@ -105,6 +105,17 @@ BUNDLE_IDENTIFIERS_ENTERPRISE = [
 # but it needs its own `match` profiles because code signing is scoped by platform.
 BUNDLE_IDENTIFIERS_APP_STORE_TVOS = [APP_BUNDLE_IDENTIFIER_APP_STORE].freeze
 
+APP_CLIP_BUNDLE_IDENTIFIER = "#{APP_BUNDLE_IDENTIFIER_APP_STORE}.Clip".freeze
+
+# App Clip default experience (the App Clip card), uploaded by `update_app_clip_default_experience_on_app_store_connect`.
+# It sits in the metadata `default/` folder, where `deliver` only reads the files it knows by name and ignores subfolders.
+# https://developer.apple.com/help/app-store-connect/offer-app-clip-experiences/offer-a-default-app-clip-experience/
+APP_CLIP_DEFAULT_EXPERIENCE_FOLDER = File.join(APP_STORE_METADATA_FOLDER, 'default', 'app-clip')
+APP_CLIP_DEFAULT_EXPERIENCE_SUBTITLE_PATH = File.join(APP_CLIP_DEFAULT_EXPERIENCE_FOLDER, 'subtitle.txt')
+APP_CLIP_DEFAULT_EXPERIENCE_ACTION = 'PLAY'
+APP_CLIP_SUBTITLE_MAX_LENGTH = 56
+APP_CLIP_HEADER_IMAGE_SIZE = [1800, 1200].freeze
+
 ASC_API_KEY_ENV_VARS = %w[
   APP_STORE_CONNECT_API_KEY_KEY_ID
   APP_STORE_CONNECT_API_KEY_ISSUER_ID
@@ -1255,6 +1266,65 @@ platform :ios do
     )
   end
 
+  # Upload the App Clip default experience (the App Clip card) for an App Store version to App Store Connect.
+  #
+  # Creates the version's default experience if it has none and sets its action to `PLAY`. Then, for every locale
+  # of the App Store version, sets the card subtitle to the one English text and uploads the one header image,
+  # replacing the image already there unless it is the same file.
+  #
+  # The text and image come from `fastlane/metadata/default/app-clip/` (see the README there).
+  # Authenticates the same way as `update_metadata_on_app_store_connect`.
+  #
+  # @param version [String] The App Store version to update, which must still be editable (default: the current release version)
+  # @param subtitle_path [String] Text file holding the subtitle (default: `fastlane/metadata/default/app-clip/subtitle.txt`)
+  # @param header_image_path [String] Header image, 1800×1200 PNG or JPEG (default: `header.png`, `.jpg` or `.jpeg` in that folder)
+  # @param dry_run [Boolean] If true, only reads App Store Connect and logs what would change (default: false)
+  #
+  lane :update_app_clip_default_experience_on_app_store_connect do |version: release_version_current, subtitle_path: APP_CLIP_DEFAULT_EXPERIENCE_SUBTITLE_PATH, header_image_path: nil, dry_run: false|
+    dry_run = boolean_option(dry_run, default: false)
+    header_image_path ||= default_app_clip_header_image_path
+    subtitle = read_app_clip_subtitle(subtitle_path)
+    validate_app_clip_header_image!(header_image_path)
+
+    log_in_to_app_store_connect_api
+
+    app = Spaceship::ConnectAPI::App.find(APP_BUNDLE_IDENTIFIER_APP_STORE)
+    UI.user_error!("No app with bundle identifier #{APP_BUNDLE_IDENTIFIER_APP_STORE} on App Store Connect.") if app.nil?
+
+    app_clip = app.get_app_clips.find { |clip| clip.bundle_id == APP_CLIP_BUNDLE_IDENTIFIER }
+    UI.user_error!("No App Clip #{APP_CLIP_BUNDLE_IDENTIFIER} on App Store Connect. Upload a build containing it first.") if app_clip.nil?
+
+    app_store_version = app.get_app_store_versions(
+      filter: { versionString: version, platform: Spaceship::ConnectAPI::Platform::IOS },
+      includes: 'appClipDefaultExperience'
+    ).first
+    UI.user_error!("No iOS App Store version #{version} on App Store Connect.") if app_store_version.nil?
+    UI.message("App Store version #{version} is in state #{app_store_version.app_version_state}.")
+
+    # Fetched on their own because included relationships are capped at fewer items than we have locales.
+    locales = app_store_version.get_app_store_version_localizations.map(&:locale).sort
+    UI.user_error!("App Store version #{version} has no localizations.") if locales.empty?
+    UI.message("Subtitle: \"#{subtitle}\"")
+    UI.message("Header image: #{header_image_path}")
+    UI.message("Locales: #{locales.join(', ')}")
+
+    if dry_run
+      existing = app_store_version.app_clip_default_experience
+      UI.important("Dry run: would #{existing.nil? ? 'create' : 'update'} the default experience with action #{APP_CLIP_DEFAULT_EXPERIENCE_ACTION}, and set the subtitle and header image above for each locale. Nothing was changed.")
+      next
+    end
+
+    experience = upsert_app_clip_default_experience(app_clip: app_clip, app_store_version: app_store_version)
+    upsert_app_clip_default_experience_localizations(
+      experience: experience,
+      locales: locales,
+      subtitle: subtitle,
+      header_image_path: header_image_path
+    )
+
+    UI.success("App Clip default experience for #{version} updated: #{locales.count} locales, action #{APP_CLIP_DEFAULT_EXPERIENCE_ACTION}.")
+  end
+
   # Generates a HTML containing the libraries acknowledgments.
   #
   lane :acknowledgments do
@@ -1679,6 +1749,122 @@ platform :ios do
 
     UI.important('No App Store Connect API key is set, so you will be asked to sign in to App Store Connect with your Apple ID.')
     {}
+  end
+
+  # Authenticates Spaceship's App Store Connect API client, choosing the method like `app_store_connect_authentication_options`.
+  #
+  def log_in_to_app_store_connect_api
+    api_key = app_store_connect_authentication_options[:api_key]
+    if api_key.nil?
+      Spaceship::ConnectAPI.login(use_portal: false, use_tunes: true)
+    else
+      Spaceship::ConnectAPI.token = Spaceship::ConnectAPI::Token.from(hash: api_key)
+    end
+  end
+
+  # @return [String] The subtitle in `path`, stripped, after checking it fits the App Clip card
+  #
+  def read_app_clip_subtitle(path)
+    UI.user_error!("App Clip subtitle file not found: #{path}") unless File.exist?(path)
+
+    subtitle = File.read(path).strip
+    UI.user_error!("App Clip subtitle in #{path} is empty.") if subtitle.empty?
+    if subtitle.length > APP_CLIP_SUBTITLE_MAX_LENGTH
+      UI.user_error!("App Clip subtitle in #{path} is #{subtitle.length} characters; the maximum is #{APP_CLIP_SUBTITLE_MAX_LENGTH}.")
+    end
+
+    subtitle
+  end
+
+  # @return [String] The first of `header.png`, `header.jpg` and `header.jpeg` in the App Clip default experience folder
+  #
+  def default_app_clip_header_image_path
+    candidates = %w[png jpg jpeg].map { |ext| File.join(APP_CLIP_DEFAULT_EXPERIENCE_FOLDER, "header.#{ext}") }
+    candidates.find { |path| File.exist?(path) } || candidates.first
+  end
+
+  def validate_app_clip_header_image!(path)
+    UI.user_error!("App Clip header image not found: #{path}. Add it or pass `header_image_path:`.") unless File.exist?(path)
+
+    require 'fastimage'
+    type = FastImage.type(path)
+    UI.user_error!("App Clip header image #{path} must be a PNG or JPEG, not #{type || 'an unknown type'}.") unless %i[png jpeg].include?(type)
+
+    size = FastImage.size(path)
+    return if size == APP_CLIP_HEADER_IMAGE_SIZE
+
+    UI.user_error!("App Clip header image #{path} is #{size&.join('×') || 'of unknown size'}; it must be #{APP_CLIP_HEADER_IMAGE_SIZE.join('×')}.")
+  end
+
+  # @return [Spaceship::ConnectAPI::AppClipDefaultExperience] The version's default experience, created if missing, with action `PLAY`
+  #
+  def upsert_app_clip_default_experience(app_clip:, app_store_version:)
+    experience = app_store_version.app_clip_default_experience
+    attributes = { action: APP_CLIP_DEFAULT_EXPERIENCE_ACTION }
+
+    if experience.nil?
+      UI.message('Creating the App Clip default experience...')
+      return Spaceship::ConnectAPI::AppClipDefaultExperience.create(
+        app_clip_id: app_clip.id,
+        app_store_version_id: app_store_version.id,
+        attributes: attributes
+      )
+    end
+
+    UI.message("Setting the App Clip default experience action to #{APP_CLIP_DEFAULT_EXPERIENCE_ACTION}...")
+    experience.update(attributes: attributes)
+    experience
+  end
+
+  # Sets the subtitle and header image of the default experience for each locale, creating missing localizations.
+  #
+  def upsert_app_clip_default_experience_localizations(experience:, locales:, subtitle:, header_image_path:)
+    existing = Spaceship::ConnectAPI::AppClipDefaultExperienceLocalization
+               .find_all(app_clip_default_experience_id: experience.id, includes: 'appClipHeaderImage')
+               .to_h { |localization| [localization.locale, localization] }
+
+    locales.each do |locale|
+      localization = existing[locale]
+      if localization.nil?
+        UI.message("[#{locale}] Creating localization...")
+        localization = Spaceship::ConnectAPI::AppClipDefaultExperienceLocalization
+                       .create(default_experience_id: experience.id, attributes: { locale: locale, subtitle: subtitle })
+                       .to_models.first
+      elsif localization.subtitle == subtitle
+        UI.message("[#{locale}] Subtitle already up to date.")
+      else
+        UI.message("[#{locale}] Updating subtitle...")
+        localization.update(attributes: { subtitle: subtitle })
+      end
+
+      upload_app_clip_header_image(localization: localization, locale: locale, path: header_image_path)
+    end
+  end
+
+  # Uploads the header image for one localization: reserve, upload, then commit (`AppClipHeaderImage.create`
+  # does all three and waits for processing). An identical image already there is kept; another one is deleted first.
+  #
+  def upload_app_clip_header_image(localization:, locale:, path:)
+    require 'digest'
+    current = localization.app_clip_header_image
+    checksum = Digest::MD5.file(path).hexdigest
+
+    if current
+      if current.source_file_checksum == checksum && current.complete?
+        UI.message("[#{locale}] Header image already up to date.")
+        return
+      end
+
+      UI.message("[#{locale}] Deleting the previous header image...")
+      current.delete!
+    end
+
+    UI.message("[#{locale}] Uploading header image...")
+    Spaceship::ConnectAPI::AppClipHeaderImage.create(
+      app_clip_default_experience_localization_id: localization.id,
+      path: path,
+      wait_for_processing: true
+    )
   end
 
   # Update the milestone of still-open PRs
