@@ -16,8 +16,8 @@ extension NSNotification.Name {
     /// When artwork that wasn't cached finishes downloading
     static let artworkDownloaded = NSNotification.Name("Artwork.Downloaded")
 
-    static let tableViewReorderWillBegin = NSNotification.Name("TableView.ReorderWillBegin")
-    static let tableViewReorderDidEnd = NSNotification.Name("TableView.ReorderDidEnd")
+    static let upNextReorderWillBegin = NSNotification.Name("UpNext.ReorderWillBegin")
+    static let upNextReorderDidEnd = NSNotification.Name("UpNext.ReorderDidEnd")
 
     static let whatsNewDismissed = NSNotification.Name("WhatsNew.Dismissed")
 }
