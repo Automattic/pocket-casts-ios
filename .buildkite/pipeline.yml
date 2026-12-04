@@ -10,6 +10,20 @@ env:
   IMAGE_ID: $IMAGE_ID
 
 steps:
+  - label: ":lock: Validate Release Secret Scan"
+    command: .buildkite/commands/validate-release-secret-scan.sh release
+    agents:
+      queue: mac
+    plugins: [$CI_TOOLKIT]
+
+  - label: ":lock: Validate tvOS Upload Secret Scan"
+    depends_on: build_tvos_app_store
+    command: .buildkite/commands/validate-release-secret-scan.sh tvos-upload
+    skip: "$SKIP_TVOS_BUILD"
+    agents:
+      queue: mac
+    plugins: [$CI_TOOLKIT]
+
   - label: Build and Test
     key: build_and_test
     command: .buildkite/commands/build.sh
