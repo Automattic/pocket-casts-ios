@@ -108,8 +108,10 @@ BUNDLE_IDENTIFIERS_APP_STORE_TVOS = [APP_BUNDLE_IDENTIFIER_APP_STORE].freeze
 APP_CLIP_BUNDLE_IDENTIFIER = "#{APP_BUNDLE_IDENTIFIER_APP_STORE}.Clip".freeze
 
 # App Clip default experience (the App Clip card), uploaded by `update_app_clip_default_experience_on_app_store_connect`.
+# It lives next to the App Store metadata, but it isn't a locale, so `upload_metadata_to_app_store_connect` leaves it out.
 # https://developer.apple.com/help/app-store-connect/offer-app-clip-experiences/offer-a-default-app-clip-experience/
-APP_CLIP_DEFAULT_EXPERIENCE_FOLDER = File.join(FASTLANE_FOLDER, 'app-clip-default-experience')
+APP_CLIP_DEFAULT_EXPERIENCE_FOLDER_NAME = 'app-clip'
+APP_CLIP_DEFAULT_EXPERIENCE_FOLDER = File.join(APP_STORE_METADATA_FOLDER, APP_CLIP_DEFAULT_EXPERIENCE_FOLDER_NAME)
 APP_CLIP_DEFAULT_EXPERIENCE_SUBTITLE_PATH = File.join(APP_CLIP_DEFAULT_EXPERIENCE_FOLDER, 'subtitle.txt')
 APP_CLIP_DEFAULT_EXPERIENCE_ACTION = 'PLAY'
 APP_CLIP_SUBTITLE_MAX_LENGTH = 56
@@ -1271,11 +1273,11 @@ platform :ios do
   # of the App Store version, sets the card subtitle to the one English text and uploads the one header image,
   # replacing the image already there unless it is the same file.
   #
-  # The text and image come from `fastlane/app-clip-default-experience/` (see the README there).
+  # The text and image come from `fastlane/metadata/app-clip/` (see the README there).
   # Authenticates the same way as `update_metadata_on_app_store_connect`.
   #
   # @param version [String] The App Store version to update, which must still be editable (default: the current release version)
-  # @param subtitle_path [String] Text file holding the subtitle (default: `fastlane/app-clip-default-experience/subtitle.txt`)
+  # @param subtitle_path [String] Text file holding the subtitle (default: `fastlane/metadata/app-clip/subtitle.txt`)
   # @param header_image_path [String] Header image, 1800×1200 PNG or JPEG (default: `header.png`, `.jpg` or `.jpeg` in that folder)
   # @param dry_run [Boolean] If true, only reads App Store Connect and logs what would change (default: false)
   #
@@ -1701,13 +1703,18 @@ platform :ios do
     # (upload_to_app_store) parameter, on the other hand, uses the skip verb.
     skip_screenshots = with_screenshots == false
 
-    # Fastlane loads every release_notes.txt in metadata_path and cannot skip only release notes.
-    # Use a filtered copy to upload the remaining metadata without changing the existing release notes.
+    # Upload a filtered copy of metadata_path when it holds something `deliver` must not see:
+    # - Fastlane loads every release_notes.txt in metadata_path and cannot skip only release notes, so without
+    #   release notes the copy drops them and the existing release notes stay unchanged.
+    # - `deliver` takes every folder in metadata_path for a locale and rejects any other name, so the copy drops the
+    #   App Clip default experience folder, which `update_app_clip_default_experience_on_app_store_connect` uploads.
     temporary_metadata_path = nil
-    unless with_release_notes
+    app_clip_folder = File.join(metadata_path, APP_CLIP_DEFAULT_EXPERIENCE_FOLDER_NAME)
+    if !with_release_notes || File.directory?(app_clip_folder)
       temporary_metadata_path = Dir.mktmpdir('pocket-casts-app-store-metadata')
       FileUtils.cp_r(File.join(metadata_path, '.'), temporary_metadata_path)
-      Dir.glob(File.join(temporary_metadata_path, '**', 'release_notes.txt')).each { |path| FileUtils.rm_f(path) }
+      FileUtils.rm_rf(File.join(temporary_metadata_path, APP_CLIP_DEFAULT_EXPERIENCE_FOLDER_NAME))
+      Dir.glob(File.join(temporary_metadata_path, '**', 'release_notes.txt')).each { |path| FileUtils.rm_f(path) } unless with_release_notes
       metadata_path = temporary_metadata_path
     end
 
