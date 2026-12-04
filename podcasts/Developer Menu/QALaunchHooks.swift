@@ -120,7 +120,8 @@ enum QALaunchHooks {
     }
 
     private static func waitForSync() async throws {
-        for second in 1...180 {
+        // A very large library takes more than 3 minutes. `launch.sh --timeout` bounds the wait from outside.
+        for second in 1...600 {
             if ServerSettings.lastSyncTime != nil {
                 return
             }
@@ -129,7 +130,7 @@ enum QALaunchHooks {
             }
             try await Task.sleep(nanoseconds: 1_000_000_000)
         }
-        throw Failure("the first sync didn't finish in 3 minutes")
+        throw Failure("the first sync didn't finish in 10 minutes")
     }
 
     private static func turnOffAnalytics() async {
