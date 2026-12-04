@@ -335,6 +335,14 @@ public class ServerSettings {
         UserDefaults.standard.object(forKey: ServerConstants.UserDefaults.lastRefreshEndTime) as? Date
     }
 
+    static func lastRefreshFailureTime() -> Date? {
+        UserDefaults.standard.object(forKey: ServerConstants.UserDefaults.lastRefreshFailureTime) as? Date
+    }
+
+    static func setLastRefreshFailureTime(_ date: Date) {
+        UserDefaults.standard.set(date, forKey: ServerConstants.UserDefaults.lastRefreshFailureTime)
+    }
+
     public class func clearLastSyncTime() {
         UserDefaults.standard.removeObject(forKey: ServerConstants.UserDefaults.lastSyncTime)
     }
