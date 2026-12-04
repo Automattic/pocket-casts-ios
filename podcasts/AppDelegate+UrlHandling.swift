@@ -494,7 +494,8 @@ extension AppDelegate {
                 return true
             }
 
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey])
+            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey,
+                                                                                             NavigationManager.analyticsSourceKey: Playback2026Analytics.Source.deepLink.rawValue])
             return true
         }
     }
