@@ -3,7 +3,7 @@
 source 'https://rubygems.org'
 
 gem 'commonmarker'
-gem 'danger-dangermattic', git: 'https://github.com/Automattic/dangermattic', branch: 'ainfra-4085-add-a-dangermattic-check-that-flags-secrets-added-in-a-pr-diff'
+gem 'danger-dangermattic', '~> 1.4'
 gem 'fastlane', '~> 2.242'
 gem 'fastlane-plugin-firebase_app_distribution', '~> 1.0'
 gem 'fastlane-plugin-sentry', '~> 2.8'

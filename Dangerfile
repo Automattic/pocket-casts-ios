@@ -20,6 +20,7 @@ rubocop.lint(files: [], force_exclusion: true, inline_comment: true, fail_on_inl
 
 manifest_pr_checker.check_all_manifest_lock_updated
 
+danger.import_plugin('vendor/secrets-checker-validation/secrets_checker.rb')
 secrets_checker.check_added_secrets(override_label: 'Testing')
 
 # skip remaining checks if we're in a release-process PR
