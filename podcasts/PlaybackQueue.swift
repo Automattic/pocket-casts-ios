@@ -6,12 +6,11 @@ import UIKit
 class PlaybackQueue: NSObject {
     // we get asked for this a lot, so might as well cache it
     private var topEpisode: BaseEpisode? {
-        get { topEpisodeLock.withLock { cachedTopEpisode } }
-        set { topEpisodeLock.withLock { cachedTopEpisode = newValue } }
+        get { cachedTopEpisode.withLock { $0 } }
+        set { cachedTopEpisode.withLock { $0 = newValue } }
     }
 
-    private var cachedTopEpisode: BaseEpisode?
-    private let topEpisodeLock = NSLock()
+    private let cachedTopEpisode = Mutex<BaseEpisode?>(nil)
 
     private let syncTimerDelay: TimeInterval = 5
     private let interactionGracePeriod: TimeInterval = 10
