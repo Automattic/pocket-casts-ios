@@ -93,16 +93,18 @@ class UploadedStorageHeaderView: UIView {
             storageSizeLabel.text = "\(SizeFormatter.shared.defaultFormat(bytes: usedStorage))/ \(SizeFormatter.shared.defaultFormat(bytes: maxStorage))"
             percentageLabel.text = L10n.profilePercentFull(percentageUsed.localized(.percent))
 
-            if percentageUsed >= 99 {
-                percentageLabel.textColor = AppTheme.colorForStyle(.support05)
-            } else if percentageUsed >= 90, percentageUsed < 99 {
-                percentageLabel.textColor = AppTheme.colorForStyle(.support08)
-            } else {
-                percentageLabel.textColor = AppTheme.colorForStyle(.primaryText01)
-            }
+            percentageLabel.style = Self.percentageStyle(for: percentageUsed)
         } else {
             plusView.isHidden = true
             noPlusView.isHidden = false
+        }
+    }
+
+    nonisolated static func percentageStyle(for fractionUsed: Double) -> ThemeStyle {
+        switch fractionUsed {
+        case 0.99...: .support05
+        case 0.90...: .support08
+        default: .primaryText01
         }
     }
 }
