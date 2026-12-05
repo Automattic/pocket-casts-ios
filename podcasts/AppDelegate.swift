@@ -134,6 +134,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         setupSignOutListener()
 
+        if FeatureFlag.carPlayBookmarks.enabled {
+            BookmarkEnrichmentObserver.shared.start()
+        }
+
         if FeatureFlag.earlyReloadSubscriptionStatus.enabled,
            SyncManager.isUserLoggedIn(),
            appInstallState == .updated {
