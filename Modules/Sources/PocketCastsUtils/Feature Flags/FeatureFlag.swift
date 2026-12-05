@@ -280,6 +280,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// and wait for the badge write to land before signalling the background task as complete
     case updateBadgeAfterBackgroundRefresh
 
+    /// Show an Add Bookmark button on the CarPlay Now Playing screen
+    case carPlayBookmarks
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -474,6 +477,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .updateBadgeAfterBackgroundRefresh:
             true
+        case .carPlayBookmarks:
+            BuildEnvironment.current == .debug
         }
     }
 
