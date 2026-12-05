@@ -97,7 +97,9 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
             Constants.Notifications.playbackEnded,
             Constants.Notifications.podcastChaptersDidUpdate,
             Constants.Notifications.playbackStarted,
-            Constants.Notifications.episodeStarredChanged
+            Constants.Notifications.episodeStarredChanged,
+            ServerNotifications.subscriptionStatusChanged,
+            ServerNotifications.iapPurchaseCompleted
         ]
 
         for notification in playbackNotifications {
