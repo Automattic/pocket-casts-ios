@@ -1,6 +1,10 @@
 8.27
 -----
 - Show a warning in Files when cloud storage reaches 90% or 99% full [#5819](https://github.com/Automattic/pocket-casts-ios/pull/5819)
+- Fix hard-to-read links and progress bar colors in the player on podcasts with dark, saturated colors [#5828](https://github.com/Automattic/pocket-casts-ios/pull/5828)
+- Fix a rare crash that could happen when the playing episode changed while the app was syncing or working in the background [#5827](https://github.com/Automattic/pocket-casts-ios/pull/5827)
+- Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)
+- Fix a crash when opening the player while an episode or file with non-square artwork is playing [#5821](https://github.com/Automattic/pocket-casts-ios/pull/5821)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix swiping down to dismiss the player from the Chapters tab sometimes jumping playback to a chapter [#5790](https://github.com/Automattic/pocket-casts-ios/pull/5790)
 - Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
@@ -9,6 +13,7 @@
 - Fix a crash that could happen on iOS 26 when changing the text size while Stats is open [#5778](https://github.com/Automattic/pocket-casts-ios/pull/5778)
 - Fix the chevrons on the Import Podcasts rows pointing the wrong way in right-to-left languages [#5775](https://github.com/Automattic/pocket-casts-ios/pull/5775)
 - Fix VoiceOver reading image file names when selecting bookmarks: each selection button now reads the bookmark title and whether it's selected [#5777](https://github.com/Automattic/pocket-casts-ios/pull/5777)
+- Show a large library faster when the Podcasts tab is sorted by episode release date or recently played [#5769](https://github.com/Automattic/pocket-casts-ios/pull/5769)
 - Fix the Profile rows missing their left padding on iPhone Duo [#5759](https://github.com/Automattic/pocket-casts-ios/pull/5759)
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix the mini player keeping the old title of a playing file after you rename it [#5763](https://github.com/Automattic/pocket-casts-ios/pull/5763)
@@ -26,6 +31,7 @@
 - Fix the Follow button on the first row of Discover's Show all lists hiding under the system column on iPhone Duo [#5717](https://github.com/Automattic/pocket-casts-ios/pull/5717)
 - Fix bookmark titles breaking mid-word and the episode title and date shrinking to a few letters at the largest text sizes. The play button now sits under the text [#5735](https://github.com/Automattic/pocket-casts-ios/pull/5735)
 - Fix the Apple Watch staying locked as Plus only after buying Plus on the iPhone, or keeping the previous account's Plus after switching accounts [#5516](https://github.com/Automattic/pocket-casts-ios/pull/5516)
+- [tvOS] Add Files to the Profile menu for Plus users, to play the files you've uploaded, with the same sort options as the iOS app [#5754](https://github.com/Automattic/pocket-casts-ios/pull/5754)
 - Fix a blank Supporter Contributions screen when you have no contributions, by showing a message instead [#5760](https://github.com/Automattic/pocket-casts-ios/pull/5760)
 - Fix Create Account turning on with a password shorter than the 6 characters it asks for [#5761](https://github.com/Automattic/pocket-casts-ios/pull/5761)
 - Fix the app icon badge showing a stale count after a background refresh: the badge is now updated once the refresh has finished instead of before it starts [#4996](https://github.com/Automattic/pocket-casts-ios/pull/4996)

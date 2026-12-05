@@ -209,9 +209,6 @@ class SearchResultsModel: ObservableObject {
 
     private func showCombinedResults(_ results: [CombinedSearchResultType]) {
         isShowingPredictiveSearch = false
-        combinedResults = results.filter { result in
-            guard case .network = result else { return true }
-            return FeatureFlag.networkDiscovery.enabled
-        }
+        combinedResults = results
     }
 }
