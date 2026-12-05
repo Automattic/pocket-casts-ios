@@ -101,6 +101,7 @@
 		40251CEB22BB0F6E00551C51 /* CancelledAcknowledgeViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 40251CE922BB0F6E00551C51 /* CancelledAcknowledgeViewController.xib */; };
 		40251CEC22BB0F6E00551C51 /* CancelledAcknowledgeViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40251CEA22BB0F6E00551C51 /* CancelledAcknowledgeViewController.swift */; };
 		40256C32223486A20091EFC6 /* UploadedStorageHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40256C31223486A10091EFC6 /* UploadedStorageHeaderView.swift */; };
+		40256C34223486DA0091EFC6 /* UploadedStorageHeaderView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 40256C33223486DA0091EFC6 /* UploadedStorageHeaderView.xib */; };
 		402772D721B6105D00769811 /* PodcastManager+Delete.swift in Sources */ = {isa = PBXBuildFile; fileRef = 402772D621B6105D00769811 /* PodcastManager+Delete.swift */; };
 		4029E3E02292686C0003BEEB /* ChangeEmailViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4029E3DE2292686C0003BEEB /* ChangeEmailViewController.swift */; };
 		4029E3E42293AD410003BEEB /* ChangePasswordViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4029E3E22293AD410003BEEB /* ChangePasswordViewController.swift */; };
@@ -1356,6 +1357,7 @@
 		40251CE922BB0F6E00551C51 /* CancelledAcknowledgeViewController.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = CancelledAcknowledgeViewController.xib; sourceTree = "<group>"; };
 		40251CEA22BB0F6E00551C51 /* CancelledAcknowledgeViewController.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CancelledAcknowledgeViewController.swift; sourceTree = "<group>"; };
 		40256C31223486A10091EFC6 /* UploadedStorageHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UploadedStorageHeaderView.swift; sourceTree = "<group>"; };
+		40256C33223486DA0091EFC6 /* UploadedStorageHeaderView.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = UploadedStorageHeaderView.xib; sourceTree = "<group>"; };
 		402772D621B6105D00769811 /* PodcastManager+Delete.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PodcastManager+Delete.swift"; sourceTree = "<group>"; };
 		4029E3DE2292686C0003BEEB /* ChangeEmailViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChangeEmailViewController.swift; sourceTree = "<group>"; };
 		4029E3DF2292686C0003BEEB /* ChangeEmailViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ChangeEmailViewController.xib; sourceTree = "<group>"; };
@@ -2584,6 +2586,7 @@
 				40C2B6C124CFD69800549663 /* UploadedViewController.+MultiSelect.swift */,
 				400AB2FC220BA3050003EE21 /* UploadedViewController.xib */,
 				40256C31223486A10091EFC6 /* UploadedStorageHeaderView.swift */,
+				40256C33223486DA0091EFC6 /* UploadedStorageHeaderView.xib */,
 				409C7915220D33E500386495 /* AddCustomViewController.swift */,
 				403946E62285231100F55162 /* AddCustomViewController+ImagePicker.swift */,
 				403946E8228587FC00F55162 /* AddCustomViewController+CollectionView.swift */,
@@ -5076,6 +5079,7 @@
 				404BB866230F7FF5006FE8A9 /* WhatsNew.xcassets in Resources */,
 				40422D97251AF10500C80BE4 /* BundlePodcastCell.xib in Resources */,
 				BDAA3CF92122A2DA00649F81 /* player_play_button.json in Resources */,
+				40256C34223486DA0091EFC6 /* UploadedStorageHeaderView.xib in Resources */,
 				FFEE599C2EB378B300D4B145 /* Humane-SemiBold.otf in Resources */,
 				BDA206611BB3D4D600D38389 /* DownloadsViewController.xib in Resources */,
 				408529A0247C9682007FE8AA /* SupporterContributionsViewController.xib in Resources */,

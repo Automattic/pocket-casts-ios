@@ -1,89 +1,110 @@
+import PocketCastsServer
 import PocketCastsUtils
-import SwiftUI
+import UIKit
 
-struct UploadedStorageHeaderView: View {
-    struct Usage {
-        var fileCount: Int
-        var usedBytes: Int
-        var limitBytes: Int
+class UploadedStorageHeaderView: UIView {
+    @IBOutlet var contentView: UIView!
 
-        var fractionUsed: Double {
-            limitBytes > 0 ? Double(usedBytes) / Double(limitBytes) : 0
-        }
-
-        var percentageStyle: ThemeStyle {
-            switch fractionUsed {
-            case 0.99...: .support05
-            case 0.90...: .support08
-            default: .primaryText01
-            }
+    @IBOutlet var noFilesLabel: ThemeableLabel! {
+        didSet {
+            noFilesLabel.style = .primaryText02
+            noFilesLabel.font = UIFont.font(ofSize: 12, weight: .semibold, scalingWith: .caption1)
+            noFilesLabel.text = L10n.filesNotUploaded
         }
     }
 
-    @EnvironmentObject private var theme: Theme
-    let usage: Usage?
-    let showUpgrade: () -> Void
-
-    var body: some View {
-        Group {
-            if let usage {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        fileCount(usage)
-                        Spacer(minLength: 0)
-                        storageSize(usage)
-                        percentage(usage)
-                    }
-                    VStack(alignment: .leading, spacing: 4) {
-                        fileCount(usage)
-                        storageSize(usage)
-                        percentage(usage)
-                    }
-                }
-                .padding(8)
-                .accessibilityElement(children: .combine)
-            } else {
-                Button(action: showUpgrade) {
-                    HStack(spacing: 8) {
-                        Image(decorative: "locked-outline")
-                        Text(L10n.filesNotUploaded)
-                    }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 8)
-                    .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(L10n.upgradeToPlus)
-            }
-        }
-        .font(style: .caption, weight: .semibold)
-        .foregroundStyle(AppTheme.color(for: .primaryText02, theme: theme))
-        .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-        .background(AppTheme.color(for: .primaryUi02, theme: theme))
-        .overlay(alignment: .bottom) { ThemedDivider() }
-    }
-
-    private func fileCount(_ usage: Usage) -> some View {
-        HStack(spacing: 8) {
-            Image(decorative: "cloud-gold")
-            Text(usage.fileCount == 1 ? L10n.profileSingleFile : L10n.profileNumberOfFiles(usage.fileCount.localized()))
+    @IBOutlet var numFilesLabel: ThemeableLabel! {
+        didSet {
+            numFilesLabel.style = .primaryText02
+            numFilesLabel.font = UIFont.font(ofSize: 12, weight: .semibold, scalingWith: .caption1)
+            numFilesLabel.adjustsFontForContentSizeCategory = true
         }
     }
 
-    private func storageSize(_ usage: Usage) -> some View {
-        let used = SizeFormatter.shared.defaultFormat(bytes: Int64(usage.usedBytes))
-        let limit = SizeFormatter.shared.defaultFormat(bytes: Int64(usage.limitBytes))
-        return Text(verbatim: "\(used)/ \(limit)")
+    @IBOutlet var storageSizeLabel: ThemeableLabel! {
+        didSet {
+            storageSizeLabel.style = .primaryText02
+            storageSizeLabel.font = UIFont.font(ofSize: 12, weight: .semibold, scalingWith: .caption1)
+            storageSizeLabel.adjustsFontForContentSizeCategory = true
+        }
     }
 
-    private func percentage(_ usage: Usage) -> some View {
-        Text(L10n.profilePercentFull(usage.fractionUsed.localized(.percent)))
-            .foregroundStyle(AppTheme.color(for: usage.percentageStyle, theme: theme))
+    @IBOutlet var plusView: ThemeableView! {
+        didSet {
+            plusView.style = .primaryUi02
+        }
     }
-}
 
-#Preview("Files storage") {
-    UploadedStorageHeaderView(usage: .init(fileCount: 1, usedBytes: 900_000_000, limitBytes: 1_000_000_000), showUpgrade: {})
-        .environmentObject(Theme.shared)
+    @IBOutlet var noPlusView: ThemeableView! {
+        didSet {
+            noPlusView.style = .primaryUi02
+            let tapGesture = UITapGestureRecognizer(target: self, action: #selector(headerTapped))
+            noPlusView.addGestureRecognizer(tapGesture)
+        }
+    }
+
+    @IBOutlet var percentageLabel: ThemeableLabel! {
+        didSet {
+            percentageLabel.font = UIFont.font(ofSize: 12, weight: .semibold, scalingWith: .caption1)
+            percentageLabel.adjustsFontForContentSizeCategory = true
+        }
+    }
+
+    weak var controllerForPresenting: UIViewController?
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        commonInit()
+    }
+
+    required init?(coder aDecoder: NSCoder) {
+        super.init(coder: aDecoder)
+        commonInit()
+    }
+
+    private func commonInit() {
+        Bundle.main.loadNibNamed("UploadedStorageHeaderView", owner: self, options: nil)
+        addSubview(contentView)
+        contentView.frame = bounds
+        NotificationCenter.default.addObserver(self, selector: #selector(update), name: Constants.Notifications.themeChanged, object: nil)
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    @objc private func headerTapped() {
+        if let controllerForPresenting {
+            NavigationManager.shared.showUpsellView(from: controllerForPresenting, source: .files)
+        }
+    }
+
+    @objc func update() {
+        if SubscriptionHelper.hasActiveSubscription() {
+            plusView.isHidden = false
+            noPlusView.isHidden = true
+
+            let maxStorage = Int64(ServerSettings.customStorageUserLimit())
+            let usedStorage = Int64(ServerSettings.customStorageUsed())
+            let numFiles = ServerSettings.customStorageNumFiles()
+
+            let percentageUsed = maxStorage > 0 ? Double(usedStorage) / Double(maxStorage) : 0
+            numFilesLabel.text = numFiles == 1 ? L10n.profileSingleFile : L10n.profileNumberOfFiles(numFiles.localized())
+            storageSizeLabel.text = "\(SizeFormatter.shared.defaultFormat(bytes: usedStorage))/ \(SizeFormatter.shared.defaultFormat(bytes: maxStorage))"
+            percentageLabel.text = L10n.profilePercentFull(percentageUsed.localized(.percent))
+
+            percentageLabel.style = Self.percentageStyle(for: percentageUsed)
+        } else {
+            plusView.isHidden = true
+            noPlusView.isHidden = false
+        }
+    }
+
+    nonisolated static func percentageStyle(for fractionUsed: Double) -> ThemeStyle {
+        switch fractionUsed {
+        case 0.99...: .support05
+        case 0.90...: .support08
+        default: .primaryText01
+        }
+    }
 }
