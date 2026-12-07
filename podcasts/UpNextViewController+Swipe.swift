@@ -16,7 +16,7 @@ extension UpNextViewController {
             completionHandler(true)
         }
         moveToTopAction.image = UIImage(named: "upnext-movetotop")
-        moveToTopAction.backgroundColor = .systemIndigo
+        moveToTopAction.backgroundColor = ThemeColor.support04()
         moveToTopAction.accessibilityLabel = L10n.moveToTop
 
         let moveToBottomAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completionHandler in
@@ -30,7 +30,7 @@ extension UpNextViewController {
             completionHandler(true)
         }
         moveToBottomAction.image = UIImage(named: "upnext-movetobottom")
-        moveToBottomAction.backgroundColor = .systemOrange
+        moveToBottomAction.backgroundColor = ThemeColor.support03()
         moveToBottomAction.accessibilityLabel = L10n.moveToBottom
 
         return UISwipeActionsConfiguration(actions: [moveToTopAction, moveToBottomAction])
@@ -49,6 +49,7 @@ extension UpNextViewController {
             completionHandler(true)
         }
         deleteAction.image = UIImage(named: "episode-removenext")
+        deleteAction.backgroundColor = ThemeColor.support05(for: themeOverride)
         deleteAction.accessibilityLabel = L10n.removeFromUpNext
 
         guard let episode = episode as? Episode else {
@@ -64,8 +65,8 @@ extension UpNextViewController {
             addToPlaylist(episode)
             completionHandler(true)
         }
+        addToPlaylistAction.backgroundColor = SwipeActionsHelper.addToPlaylistSwipeBackground
         addToPlaylistAction.image = UIImage(named: "playlist-add-episode")
-        addToPlaylistAction.backgroundColor = .systemBlue
         addToPlaylistAction.accessibilityLabel = L10n.playlistManualAddEpisodes
 
         return UISwipeActionsConfiguration(actions: [deleteAction, addToPlaylistAction])
