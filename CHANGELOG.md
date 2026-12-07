@@ -15,6 +15,7 @@
 - Start playing a playlist right away when tapping Play All in a large library, and resume instead of asking to replace Up Next when it already holds that playlist [#5849](https://github.com/Automattic/pocket-casts-ios/pull/5849)
 - Fix new episodes found by a refresh playing the regular file instead of their HLS stream [#5633](https://github.com/Automattic/pocket-casts-ios/pull/5633)
 - Make a large Up Next queue much faster to restore and sync [#5813](https://github.com/Automattic/pocket-casts-ios/pull/5813)
+- Fix show notes and transcripts not loading offline for downloaded episodes [#5836](https://github.com/Automattic/pocket-casts-ios/pull/5836)
 - Fix the bookmark edit sheet sometimes opening twice when adding a bookmark from the player [#5835](https://github.com/Automattic/pocket-casts-ios/pull/5835)
 - Fix a crash that could happen when playback of a streamed episode ended while the network connection was changing [#5811](https://github.com/Automattic/pocket-casts-ios/pull/5811)
 - On iPad, show the Now Playing More menu in a popover sized to its actions [#5465](https://github.com/Automattic/pocket-casts-ios/pull/5465)
