@@ -786,10 +786,6 @@ public class DataManager {
         }
     }
 
-    public func saveEpisode(downloadUrl: String, episodeUuid: String) {
-        episodeManager.saveEpisode(downloadUrl: downloadUrl, episodeUuid: episodeUuid, dbQueue: dbQueue)
-    }
-
     public func updateEpisodePlaybackInteractionDate(episode: BaseEpisode) {
         // only Episodes have playback interaction dates, we don't have those for UserEpisodes
         if let episode = episode as? Episode {
@@ -851,10 +847,6 @@ public class DataManager {
 
     public func bulkUnarchive(episodes: [Episode], updateSyncFlag: Bool) {
         episodeManager.bulkUnarchive(episodes: episodes, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
-    }
-
-    public func markAllSynced(episodes: [Episode]) {
-        episodeManager.markAllSynced(episodes: episodes, dbQueue: dbQueue)
     }
 
     public func markAllSynced(episodeIDs: [String]) {

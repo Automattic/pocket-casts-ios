@@ -25,10 +25,6 @@ public class KeychainHelper {
         try KeychainHelper.shared.string(for: key)
     }
 
-    private func save(string: String?, key: String, accessibility: CFTypeRef) -> Bool {
-        save(value: string, key: key, accessibility: accessibility)
-    }
-
     private func string(for key: String) throws -> String? {
         let fullKey = prefix + key
 
