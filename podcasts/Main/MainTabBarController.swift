@@ -146,7 +146,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         observersForEndOfYearStats()
         observersForPlayback2026()
         addBookmarkCreatedToastHandler()
-        BookmarkEnrichmentObserver.shared.start()
         if FeatureFlag.displayErrorsOnPlayer.enabled {
             setupErrorObservers()
         }
