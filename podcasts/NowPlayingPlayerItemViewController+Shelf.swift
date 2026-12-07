@@ -363,7 +363,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         let shelfController = ShelfActionsViewController()
         shelfController.playerActionsDelegate = self
 
-        if UIDevice.current.userInterfaceIdiom == .pad, view.window?.traitCollection.horizontalSizeClass == .regular {
+        if view.window?.traitCollection.horizontalSizeClass == .regular {
             shelfController.presentAsPopover(from: overflowButton, in: self)
         } else {
             presentUsingSheet(shelfController, forceLarge: true)
