@@ -81,7 +81,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
     private var progressWidthReference: CGFloat = 0
 
     override func contentDidLoad() {
-        style = .primaryUi04
+        style = .primaryUi02
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: UpNextNowPlayingCell, _) in
             view.updateSize()
@@ -183,12 +183,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
 
         let activeTheme = themeOverride ?? Theme.shared.activeTheme
 
-        // Rounded background
-        if activeTheme.isDark {
-            roundedBackgroundView.style = .playerContrast06
-        } else {
-            roundedBackgroundView.style = activeTheme == .contrastLight ? .primaryUi05 : .primaryUi02
-        }
+        roundedBackgroundView.style = .primaryField01
 
         // Progress view
         if activeTheme == .rosé {

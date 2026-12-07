@@ -126,6 +126,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     @IBOutlet var upNextList: ThemeableCollectionView! {
         didSet {
             upNextList.themeOverride = themeOverride
+            upNextList.style = .primaryUi02
             upNextList.collectionViewLayout = makeLayout()
             upNextList.register(PlayerCell.self, forCellWithReuseIdentifier: UpNextViewController.playerCell)
             upNextList.register(UpNextNowPlayingCell.self, forCellWithReuseIdentifier: UpNextViewController.nowPlayingCell)
@@ -182,7 +183,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
         title = L10n.upNext
 
-        (view as? ThemeableView)?.style = .primaryUi04
+        (view as? ThemeableView)?.style = .primaryUi02
         (view as? ThemeableView)?.themeOverride = themeOverride
 
         NotificationCenter.default.addObserver(self, selector: #selector(upNextChanged), name: Constants.Notifications.playbackTrackChanged, object: nil)

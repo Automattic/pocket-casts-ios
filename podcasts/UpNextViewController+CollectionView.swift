@@ -256,9 +256,6 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
 
         if let _ = PlaybackManager.shared.currentEpisode {
             sections.insert(.nowPlayingSection, at: 0)
-            upNextList.style = .primaryUi04
-        } else {
-            upNextList.backgroundColor = UIColor(Theme.shared.primaryUi02)
         }
         tableData = sections
         displayedUpNextCount = PlaybackManager.shared.queue.upNextCount()
