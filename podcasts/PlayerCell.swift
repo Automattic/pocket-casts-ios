@@ -1,8 +1,7 @@
 import PocketCastsDataModel
-import SwipeCellKit
 import UIKit
 
-class PlayerCell: ThemeableSwipeCell {
+class PlayerCell: ThemeableListCell {
     override var themeOverride: Theme.ThemeType? {
         didSet {
             super.updateColor()
@@ -68,17 +67,12 @@ class PlayerCell: ThemeableSwipeCell {
         }
     }
 
-    @IBOutlet var dividerView: ThemeableView! {
-        didSet {
-            dividerView.style = .primaryUi05
-        }
-    }
-
-    @IBOutlet var bottomDividerHeightConstraint: NSLayoutConstraint! {
-        didSet {
-            applyHairlineWidth(to: bottomDividerHeightConstraint)
-        }
-    }
+    private let dividerView: ThemeableView = {
+        let view = ThemeableView()
+        view.style = .primaryUi05
+        view.translatesAutoresizingMaskIntoConstraints = false
+        return view
+    }()
 
     @IBOutlet var podcastImageToSelectViewConstraint: NSLayoutConstraint!
     @IBOutlet var selectViewLeadingConstraint: NSLayoutConstraint!
@@ -97,9 +91,15 @@ class PlayerCell: ThemeableSwipeCell {
 
     private var episode: BaseEpisode?
 
-    override func awakeFromNib() {
-        super.awakeFromNib()
+    private var isBeingReordered = false {
+        didSet {
+            guard oldValue != isBeingReordered else { return }
+            layer.shadowOpacity = isBeingReordered ? 0.25 : 0
+            NotificationCenter.default.post(name: isBeingReordered ? .upNextReorderWillBegin : .upNextReorderDidEnd, object: nil)
+        }
+    }
 
+    override func contentDidLoad() {
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PlayerCell, _) in
             view.updateSize()
         }
@@ -109,25 +109,29 @@ class PlayerCell: ThemeableSwipeCell {
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadStatusChange(_:)), name: Constants.Notifications.episodeDownloadStatusChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForStarredChange(_:)), name: Constants.Notifications.episodeStarredChanged, object: nil)
 
+        accessories = [.reorder(displayed: .always)]
+        layer.shadowOffset = .zero
+        layer.shadowRadius = 5
+        setupDivider()
         updateSize()
     }
 
-    override func addSubview(_ view: UIView) {
-        super.addSubview(view)
+    private func setupDivider() {
+        addSubview(dividerView)
+        let heightConstraint = dividerView.heightAnchor.constraint(equalToConstant: 1)
+        applyHairlineWidth(to: heightConstraint)
+        NSLayoutConstraint.activate([
+            dividerView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            dividerView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            dividerView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            heightConstraint
+        ])
+    }
 
-        // The handle view (`UITableViewCellReorderControl`) is a subclass of UIControl
-        // Add a gesture on it to detect when we're about to reorder
-        guard (view as? UIControl) != nil, view.gestureRecognizers == nil else {
-            return
-        }
+    override func updateConfiguration(using state: UICellConfigurationState) {
+        super.updateConfiguration(using: state)
 
-        view.isExclusiveTouch = true
-
-        let gesture = UILongPressGestureRecognizer(target: self, action: #selector(didTouchHandle))
-        gesture.minimumPressDuration = 0.1
-        gesture.cancelsTouchesInView = false
-
-        view.addGestureRecognizer(gesture)
+        isBeingReordered = state.isReordering
     }
 
     deinit {
@@ -243,24 +247,16 @@ class PlayerCell: ThemeableSwipeCell {
         }
     }
 
-    override func setEditing(_ editing: Bool, animated: Bool) {
-        // Show the reordering control but not the native selection view (editControl)
-        // In iOS13+ the tableView is in editing mode but the cell is not
-        super.setEditing(false, animated: animated)
-    }
-
     override func prepareForReuse() {
         super.prepareForReuse()
 
         showTick = false
-        setSelected(false, animated: false)
     }
 
     func shouldShowSelect(show: Bool, animate: Bool) {
         if animate {
             if show {
                 selectView.layer.borderWidth = 2
-                hideSwipe(animated: true)
             }
             contentView.layoutIfNeeded()
             UIView.animate(withDuration: Constants.Animation.defaultAnimationTime, animations: {
@@ -270,16 +266,12 @@ class PlayerCell: ThemeableSwipeCell {
                 if !show {
                     self.showTick = false
                     self.selectView.layer.borderWidth = 0
-                    self.setHighlightedState(false)
                 }
             })
         } else {
             selectViewLeadingConstraint.constant = show ? 16 : -24
             showTick = false
             selectView.layer.borderWidth = show ? 2 : 0
-            if !show {
-                setHighlightedState(false)
-            }
         }
     }
 
@@ -309,20 +301,9 @@ class PlayerCell: ThemeableSwipeCell {
         selectTickImageView.updateSizeConstraints(to: tickSize)
         selectTickImageView.layer.cornerRadius = tickSize / 2
 
-        episodeTitle.updateNumberOfLines(regular: 2, accessibility: 3)
-        dayName.updateNumberOfLines(regular: 1, accessibility: 2)
-    }
-}
-
-// MARK: - Handle Tap Detection
-private extension PlayerCell {
-    @objc func didTouchHandle(gesture: UILongPressGestureRecognizer) {
-        switch gesture.state {
-        case .began:
-            NotificationCenter.default.post(name: .tableViewReorderWillBegin, object: nil)
-        case .ended, .cancelled:
-            NotificationCenter.default.post(name: .tableViewReorderDidEnd, object: nil)
-        default: break
-        }
+        let isAccessibilitySize = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        episodeTitle.numberOfLines = isAccessibilitySize ? 3 : 2
+        dayName.numberOfLines = isAccessibilitySize ? 2 : 1
+        invalidateIntrinsicContentSize()
     }
 }

@@ -27,15 +27,6 @@ class SiriShortcutAddCell: ThemeableCell {
         updateSize()
     }
 
-    func populateFrom(filter: EpisodeFilter) {
-        titleLabel.text = filter.playlistName
-        iconView.image = filter.iconImage()
-        iconView.tintColor = filter.playlistColor()
-        podcastImage.isHidden = true
-        iconView.isHidden = false
-        updateSize()
-    }
-
     override func awakeFromNib() {
         super.awakeFromNib()
 

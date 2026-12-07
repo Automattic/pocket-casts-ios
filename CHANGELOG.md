@@ -1,9 +1,12 @@
 8.27
 -----
+- Fix the bookmark edit sheet sometimes opening twice when adding a bookmark from the player [#5835](https://github.com/Automattic/pocket-casts-ios/pull/5835)
+- Fix a crash that could happen when playback of a streamed episode ended while the network connection was changing [#5811](https://github.com/Automattic/pocket-casts-ios/pull/5811)
 - Fix hard-to-read links and progress bar colors in the player on podcasts with dark, saturated colors [#5828](https://github.com/Automattic/pocket-casts-ios/pull/5828)
 - Fix a rare crash that could happen when the playing episode changed while the app was syncing or working in the background [#5827](https://github.com/Automattic/pocket-casts-ios/pull/5827)
 - Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)
 - Fix a crash when opening the player while an episode or file with non-square artwork is playing [#5821](https://github.com/Automattic/pocket-casts-ios/pull/5821)
+- Update Up Next to use native swipe actions, like the other episode lists [#5815](https://github.com/Automattic/pocket-casts-ios/pull/5815)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix swiping down to dismiss the player from the Chapters tab sometimes jumping playback to a chapter [#5790](https://github.com/Automattic/pocket-casts-ios/pull/5790)
 - Fix long swipes on episode rows not archiving on iPhone Duo when the row sits beside the side-strip controls [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)

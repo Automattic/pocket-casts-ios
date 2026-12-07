@@ -114,7 +114,6 @@ struct EmptyStateView<Title: View, Style: EmptyStateViewStyle>: View {
 }
 
 private enum EmptyConstants {
-    static let cornerRadius = 4.0
     static let padding = 16.0
     static let verticalPadding = 24.0
     static let spacing = 12.0
