@@ -220,17 +220,19 @@ class IAPHelper: NSObject {
     /// The ratio between a pay up front introductory offer price and the regular price for the same length of time.
     /// For example, a $19.99 offer for 1 year on a $39.99/year product returns ~0.5.
     /// - Returns: A value between 0 and 1, or nil if the product has no pay up front introductory offer
-    private func introductoryDiscountPriceRatio(for product: SKProduct) -> Double? {
-        guard let offer = product.introductoryPrice,
+    private func introductoryDiscountPriceRatio(for product: IAPProduct) -> Double? {
+        let price = (product.price as NSDecimalNumber).doubleValue
+        guard let offer = product.introductoryOffer,
               offer.paymentMode == .payUpFront,
-              let productPeriod = product.subscriptionPeriod,
-              let productYears = productPeriod.durationInYears,
-              let offerYears = offer.subscriptionPeriod.durationInYears.map({ $0 * Double(max(offer.numberOfPeriods, 1)) }),
-              productYears > 0, offerYears > 0, product.price.doubleValue > 0 else {
+              let productYears = product.subscriptionPeriod?.durationInYears else {
             return nil
         }
-        let regularPriceForOfferDuration = product.price.doubleValue * (offerYears / productYears)
-        let ratio = offer.price.doubleValue / regularPriceForOfferDuration
+        let offerYears = offer.subscriptionPeriod.durationInYears * Double(max(offer.numberOfPeriods, 1))
+        guard productYears > 0, offerYears > 0, price > 0 else {
+            return nil
+        }
+        let regularPriceForOfferDuration = price * (offerYears / productYears)
+        let ratio = (offer.price as NSDecimalNumber).doubleValue / regularPriceForOfferDuration
         return min(max(ratio, 0), 1)
     }
 
@@ -568,109 +570,6 @@ private extension IAPHelper {
             })
             NotificationCenter.postOnMainThread(notification: ServerNotifications.iapPurchaseCompleted)
         }
-    }
-}
-
-// MARK: - SKProductSubscriptionPeriod Helper Extension
-
-private extension SKProductSubscriptionPeriod {
-    /// Converts the period into a localized readable format, ie: 3 days, 1 month, 1 year, etc.
-    /// - Returns: Localized formatted version of the subscription period
-    /// The approximate length of the period in years
-    var durationInYears: Double? {
-        let periodsPerYear: Double
-        switch unit {
-        case .day:
-            periodsPerYear = 365
-        case .week:
-            periodsPerYear = 52
-        case .month:
-            periodsPerYear = 12
-        case .year:
-            periodsPerYear = 1
-        @unknown default:
-            return nil
-        }
-        return Double(numberOfUnits) / periodsPerYear
-    }
-
-    /// The period with the number spelled out, for example "one year" or "six months"
-    func localizedPeriodStringSpelledOut() -> String? {
-        var components = DateComponents()
-        switch unit {
-        case .day:
-            components.day = numberOfUnits
-        case .week:
-            components.weekOfMonth = numberOfUnits
-        case .month:
-            components.month = numberOfUnits
-        case .year:
-            components.year = numberOfUnits
-        @unknown default:
-            return nil
-        }
-
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .spellOut
-        formatter.maximumUnitCount = 1
-        return formatter.string(from: components)
-    }
-
-    func localizedPeriodString() -> String? {
-        let calendarUnit: NSCalendar.Unit
-        switch unit {
-        case .day:
-            calendarUnit = .day
-        case .week:
-            calendarUnit = .weekOfMonth
-        case .month:
-            calendarUnit = .month
-        case .year:
-            calendarUnit = .year
-        @unknown default:
-            return nil
-        }
-
-        return TimePeriodFormatter.format(numberOfUnits: numberOfUnits, unit: calendarUnit)
-    }
-
-    func localizedPeriodAdjective() -> String? {
-        var localizedUnit: String = "N/A"
-        switch unit {
-            case .day:
-                localizedUnit = L10n.day
-            case .week:
-                localizedUnit = L10n.week
-            case .month:
-                localizedUnit = L10n.month
-            case .year:
-                localizedUnit = L10n.year
-        @unknown default:
-            localizedUnit = "N/A"
-        }
-        return "\(self.numberOfUnits)-\(localizedUnit.capitalized)"
-    }
-
-    /// Return the date when the offer price ends if an offer is available and is time bound
-    var offerEndDate: Date? {
-        let calendarUnit: Calendar.Component
-        switch unit {
-        case .day:
-            calendarUnit = .day
-        case .week:
-            calendarUnit = .weekOfMonth
-        case .month:
-            calendarUnit = .month
-        case .year:
-            calendarUnit = .year
-        @unknown default:
-            return nil
-        }
-        var components = DateComponents()
-        components.calendar = Calendar.current
-        components.setValue(self.numberOfUnits, for: calendarUnit)
-
-        return Calendar.current.date(byAdding: components, to: Date.now, wrappingComponents: false)
     }
 }
 

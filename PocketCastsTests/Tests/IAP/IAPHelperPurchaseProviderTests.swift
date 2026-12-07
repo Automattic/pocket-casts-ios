@@ -42,7 +42,7 @@ final class IAPHelperPurchaseProviderTests: XCTestCase {
         XCTAssertEqual(helper.getPrice(for: .monthly), "$3.99")
         XCTAssertEqual(helper.getPrice(for: .yearly), "$39.99")
         XCTAssertEqual(helper.getMonthlyPrice(for: .yearly), "$3.33")
-        XCTAssertEqual(helper.getWeeklyPrice(for: .monthly), "$0.92")
+        XCTAssertEqual(helper.getWeeklyPrice(for: .monthly, applyDiscount: false), "$0.92")
         XCTAssertEqual(helper.getWeeklyReferencePrice(for: .yearly) ?? 0, 39.99 / 52, accuracy: 0.0001)
     }
 
@@ -66,10 +66,28 @@ final class IAPHelperPurchaseProviderTests: XCTestCase {
         XCTAssertNotNil(helper.offerEndDate(.yearly))
 
         XCTAssertEqual(helper.offerType(.patronYearly), .discount)
-        XCTAssertEqual(helper.localizedOfferPrice(.patronYearly), "$9.99")
+        XCTAssertEqual(helper.localizedOfferPrice(.patronYearly), "$49.99")
+        XCTAssertNotNil(helper.localizedOfferDurationSpelledOut(.patronYearly))
 
         XCTAssertNil(helper.offerType(.monthly))
         XCTAssertNil(helper.localizedFreeTrialDuration(.monthly))
+        XCTAssertNil(helper.localizedOfferDurationSpelledOut(.monthly))
+    }
+
+    func testDiscountOfferPricing() {
+        loadProducts()
+
+        // $49.99 for 1 year on a $99.99/year product
+        XCTAssertEqual(helper.getDiscountPercent(for: .patronYearly, roundToNearestFive: true), "50%")
+        XCTAssertEqual(helper.getWeeklyPrice(for: .patronYearly, applyDiscount: false), "$1.92")
+        XCTAssertEqual(helper.getWeeklyPrice(for: .patronYearly, applyDiscount: true), "$0.96")
+
+        // $14.99 for 3 months on a $9.99/month product uses every period of the offer
+        XCTAssertEqual(helper.getDiscountPercent(for: .patronMonthly, roundToNearestFive: true), "50%")
+
+        // A free trial isn't a discount
+        XCTAssertEqual(helper.getDiscountPercent(for: .yearly), "")
+        XCTAssertEqual(helper.getWeeklyPrice(for: .yearly, applyDiscount: true), helper.getWeeklyPrice(for: .yearly, applyDiscount: false))
     }
 
     // MARK: - Purchasing
@@ -167,9 +185,11 @@ private final class MockPurchaseProvider: PurchaseProvider {
     var productsResult: Result<[IAPProduct], Error> = .success([
         IAPProduct(id: IAPProductID.monthly.rawValue, price: Decimal(string: "3.99")!, priceLocale: locale, subscriptionPeriod: month, introductoryOffer: nil),
         IAPProduct(id: IAPProductID.yearly.rawValue, price: Decimal(string: "39.99")!, priceLocale: locale, subscriptionPeriod: year,
-                   introductoryOffer: .init(paymentMode: .freeTrial, price: 0, priceLocale: locale, subscriptionPeriod: .init(unit: .month, numberOfUnits: 1))),
+                   introductoryOffer: .init(paymentMode: .freeTrial, price: 0, priceLocale: locale, subscriptionPeriod: month, numberOfPeriods: 1)),
         IAPProduct(id: IAPProductID.patronYearly.rawValue, price: Decimal(string: "99.99")!, priceLocale: locale, subscriptionPeriod: year,
-                   introductoryOffer: .init(paymentMode: .payUpFront, price: Decimal(string: "9.99")!, priceLocale: locale, subscriptionPeriod: year))
+                   introductoryOffer: .init(paymentMode: .payUpFront, price: Decimal(string: "49.99")!, priceLocale: locale, subscriptionPeriod: year, numberOfPeriods: 1)),
+        IAPProduct(id: IAPProductID.patronMonthly.rawValue, price: Decimal(string: "9.99")!, priceLocale: locale, subscriptionPeriod: month,
+                   introductoryOffer: .init(paymentMode: .payUpFront, price: Decimal(string: "14.99")!, priceLocale: locale, subscriptionPeriod: month, numberOfPeriods: 3))
     ])
 
     private(set) var isObserving = false

@@ -28,12 +28,50 @@ struct IAPProduct: Equatable {
         let price: Decimal
         let priceLocale: Locale
         let subscriptionPeriod: SubscriptionPeriod
+        /// How many times `subscriptionPeriod` repeats at the offer price
+        let numberOfPeriods: Int
     }
 }
 
 // MARK: - SubscriptionPeriod formatting
 
 extension IAPProduct.SubscriptionPeriod {
+    /// The approximate length of the period in years
+    var durationInYears: Double {
+        let periodsPerYear: Double
+        switch unit {
+        case .day:
+            periodsPerYear = 365
+        case .week:
+            periodsPerYear = 52
+        case .month:
+            periodsPerYear = 12
+        case .year:
+            periodsPerYear = 1
+        }
+        return Double(numberOfUnits) / periodsPerYear
+    }
+
+    /// The period with the number spelled out, for example "one year" or "six months"
+    func localizedPeriodStringSpelledOut() -> String? {
+        var components = DateComponents()
+        switch unit {
+        case .day:
+            components.day = numberOfUnits
+        case .week:
+            components.weekOfMonth = numberOfUnits
+        case .month:
+            components.month = numberOfUnits
+        case .year:
+            components.year = numberOfUnits
+        }
+
+        let formatter = DateComponentsFormatter()
+        formatter.unitsStyle = .spellOut
+        formatter.maximumUnitCount = 1
+        return formatter.string(from: components)
+    }
+
     /// Converts the period into a localized readable format, ie: 3 days, 1 month, 1 year, etc.
     /// - Returns: Localized formatted version of the subscription period
     func localizedPeriodString() -> String? {
@@ -84,6 +122,6 @@ extension IAPProduct.SubscriptionPeriod {
         components.calendar = Calendar.current
         components.setValue(numberOfUnits, for: calendarUnit)
 
-        return Calendar.current.date(byAdding: components, to: Date.now, wrappingComponents: true)
+        return Calendar.current.date(byAdding: components, to: Date.now, wrappingComponents: false)
     }
 }

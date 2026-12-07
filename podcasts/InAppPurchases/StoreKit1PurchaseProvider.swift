@@ -185,6 +185,6 @@ private extension IAPProduct.IntroductoryOffer {
         guard let period = IAPProduct.SubscriptionPeriod(discount.subscriptionPeriod) else {
             return nil
         }
-        self.init(paymentMode: paymentMode, price: discount.price.decimalValue, priceLocale: discount.priceLocale, subscriptionPeriod: period)
+        self.init(paymentMode: paymentMode, price: discount.price.decimalValue, priceLocale: discount.priceLocale, subscriptionPeriod: period, numberOfPeriods: discount.numberOfPeriods)
     }
 }
