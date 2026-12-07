@@ -33,7 +33,8 @@ extension UpNextViewController: MultiSelectActionDelegate {
     func showLongPressSelectOptions(indexPath: IndexPath) {
         longPressSelectOptions(
             for: indexPath,
-            in: upNextTable,
+            in: upNextList,
+            firstIndexPath: IndexPath(item: 0, section: indexPath.section),
             themeOverride: themeOverride
         )
     }

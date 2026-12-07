@@ -7,12 +7,8 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     static let playerCell = "PlayerCell"
     static let nowPlayingCell = "UpNextNowPlayingCell"
     static let emptyStateCell = "EmptyStateCell"
+    static let sectionHeader = "UpNextSectionHeaderView"
     static let upNextSection = 1
-    static var upNextRowHeight: CGFloat = UITableView.automaticDimension
-
-    static let nowPlayingRowHeight: CGFloat = UITableView.automaticDimension
-
-    static var emptyStateRowHeight: CGFloat = UITableView.automaticDimension
 
     static let rearrangeWidth: CGFloat = 60
     static let bottomMargin: CGFloat = 8
@@ -22,6 +18,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     var tableData = [sections]()
 
     var displayedUpNextCount = 0
+    private var laidOutListWidth: CGFloat = 0
 
     var themeOverride: Theme.ThemeType? = nil
 
@@ -34,6 +31,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         didSet {
             guard oldValue != isMultiSelectEnabled else { return }
 
+            upNextList.isEditing = isMultiSelectEnabled
             updateNavBarButtons()
             setEnclosingTabBarHidden(isMultiSelectEnabled, animated: false)
             contentInseter.isMultiSelectEnabled = isMultiSelectEnabled
@@ -122,18 +120,23 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
     var multiSelectGestureInProgress = false
     var isReorderInProgress = false
+    var isApplyingReorder = false
+    var isDiscardingReorder = false
 
-    @IBOutlet var upNextTable: ThemeableTable! {
+    @IBOutlet var upNextList: ThemeableCollectionView! {
         didSet {
-            upNextTable.themeOverride = themeOverride
-            upNextTable.register(UINib(nibName: "PlayerCell", bundle: nil), forCellReuseIdentifier: UpNextViewController.playerCell)
-            upNextTable.register(UINib(nibName: "UpNextNowPlayingCell", bundle: nil), forCellReuseIdentifier: UpNextViewController.nowPlayingCell)
-            upNextTable.register(EmptyStateCell.self, forCellReuseIdentifier: UpNextViewController.emptyStateCell)
-            upNextTable.backgroundView = nil
-            upNextTable.isEditing = true
-            upNextTable.addGestureRecognizer(customLongPressGesture)
-            upNextTable.allowsMultipleSelectionDuringEditing = true
-            upNextTable.allowsMultipleSelection = true
+            upNextList.themeOverride = themeOverride
+            upNextList.style = .primaryUi02
+            upNextList.collectionViewLayout = makeLayout()
+            upNextList.register(PlayerCell.self, forCellWithReuseIdentifier: UpNextViewController.playerCell)
+            upNextList.register(UpNextNowPlayingCell.self, forCellWithReuseIdentifier: UpNextViewController.nowPlayingCell)
+            upNextList.register(UICollectionViewListCell.self, forCellWithReuseIdentifier: UpNextViewController.emptyStateCell)
+            upNextList.register(UpNextSectionHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: UpNextViewController.sectionHeader)
+            upNextList.backgroundView = nil
+            upNextList.addGestureRecognizer(customLongPressGesture)
+            upNextList.allowsMultipleSelection = true
+            upNextList.allowsSelectionDuringEditing = true
+            upNextList.allowsMultipleSelectionDuringEditing = true
         }
     }
 
@@ -149,7 +152,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     @IBOutlet var multiSelectActionBarBottomConstraint: NSLayoutConstraint!
 
     lazy var customLongPressGesture: UILongPressGestureRecognizer = {
-        let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(tableLongPressed(_:)))
+        let longPressRecognizer = UILongPressGestureRecognizer(target: self, action: #selector(listLongPressed(_:)))
         longPressRecognizer.delegate = self
 
         return longPressRecognizer
@@ -175,11 +178,12 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: UpNextViewController, _) in
             controller.updateSize()
+            controller.upNextList.collectionViewLayout.invalidateLayout()
         }
 
         title = L10n.upNext
 
-        (view as? ThemeableView)?.style = .primaryUi04
+        (view as? ThemeableView)?.style = .primaryUi02
         (view as? ThemeableView)?.themeOverride = themeOverride
 
         NotificationCenter.default.addObserver(self, selector: #selector(upNextChanged), name: Constants.Notifications.playbackTrackChanged, object: nil)
@@ -190,8 +194,8 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(updateTimeRemainingLabel), name: Constants.Notifications.playbackProgress, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateTimeRemainingLabel), name: Constants.Notifications.chapterSelectionChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(appDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidBegin), name: .tableViewReorderWillBegin, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidEnd), name: .tableViewReorderDidEnd, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidBegin), name: .upNextReorderWillBegin, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidEnd), name: .upNextReorderDidEnd, object: nil)
 
         if showingInTab {
             NotificationCenter.default.addObserver(self, selector: #selector(updateShuffleButtonState), name: Constants.Notifications.upNextShuffleToggle, object: nil)
@@ -208,9 +212,21 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
         setupActionButtonsIfNecessary()
 
-        contentInseter.setupInsetAdjustmentsForMiniPlayer(scrollView: upNextTable)
+        contentInseter.setupInsetAdjustmentsForMiniPlayer(scrollView: upNextList)
 
         refreshSections()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+
+        let width = upNextList.bounds.width
+        guard width != laidOutListWidth else { return }
+
+        if laidOutListWidth > 0 {
+            reloadList()
+        }
+        laidOutListWidth = width
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -223,7 +239,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
         // fix issues with the now playing cell not animating by reloading it on appear
-        reloadTable()
+        reloadList()
 
         track(.upNextShown, properties: ["source": source])
 
@@ -312,7 +328,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             setupActionButtonsIfNecessary()
             themeDidChange()
             updateNavBarButtons()
-            reloadTable()
+            reloadList()
         }
     }
 
@@ -354,7 +370,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             let action = OptionAction(label: option.description) { [weak self] in
                 let queue = PlaybackManager.shared.queue
                 queue.reorderUpNext(sortedEpisodes: option.sort(queue.allEpisodes(includeNowPlaying: false)))
-                self?.reloadTable()
+                self?.reloadList()
                 self?.track(.upNextSort, properties: ["sort_type": option.analyticsDescription])
             }
             optionsPicker.addAction(action: action)
@@ -384,7 +400,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
     private func performClearAll() {
         PlaybackManager.shared.queue.clearUpNextList()
-        reloadTable()
+        reloadList()
         track(.upNextQueueCleared)
     }
 
@@ -431,7 +447,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         if gestureRecognizer != customLongPressGesture { return true }
 
-        let touchPoint = gestureRecognizer.location(in: upNextTable)
+        let touchPoint = gestureRecognizer.location(in: upNextList)
         return touchPoint.x < (view.bounds.width - UpNextViewController.rearrangeWidth)
     }
 
@@ -457,7 +473,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
     @objc func selectAllTapped() {
         guard DataManager.shared.allUpNextEpisodes().count > 1 else { return }
-        upNextTable.selectAllBelow(fromIndexPath: IndexPath(row: 0, section: sections.upNextSection.rawValue))
+        upNextList.selectAllBelow(fromIndexPath: IndexPath(row: 0, section: sections.upNextSection.rawValue))
 
         track(.upNextSelectAllButtonTapped, properties: ["select_all": true])
         updateNavBarButtons()
@@ -468,7 +484,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     }
 
     @objc func deselectAllTapped() {
-        upNextTable.deselectAll()
+        upNextList.deselectAll()
         track(.upNextSelectAllButtonTapped, properties: ["select_all": false])
     }
 
@@ -511,12 +527,12 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
     private func animateMultiSelectChange() {
         if !isMultiSelectEnabled {
-            upNextTable.indexPathsForSelectedRows?.forEach {
-                upNextTable.deselectRow(at: $0, animated: false)
+            upNextList.indexPathsForSelectedItems?.forEach {
+                upNextList.deselectItem(at: $0, animated: false)
             }
         }
 
-        for case let cell as PlayerCell in upNextTable.visibleCells {
+        for case let cell as PlayerCell in upNextList.visibleCells {
             cell.shouldShowSelect(show: isMultiSelectEnabled, animate: true)
         }
     }

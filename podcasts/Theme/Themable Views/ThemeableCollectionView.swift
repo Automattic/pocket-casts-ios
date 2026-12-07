@@ -15,6 +15,12 @@ class ThemeableCollectionView: UICollectionView, AutoScrollCollectionViewDelegat
         }
     }
 
+    var themeOverride: Theme.ThemeType? {
+        didSet {
+            updateColor()
+        }
+    }
+
     override func awakeFromNib() {
         NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange), name: Constants.Notifications.themeChanged, object: nil)
         updateColor()
@@ -29,7 +35,7 @@ class ThemeableCollectionView: UICollectionView, AutoScrollCollectionViewDelegat
     }
 
     private func updateColor() {
-        backgroundColor = AppTheme.colorForStyle(style)
+        backgroundColor = AppTheme.colorForStyle(style, themeOverride: themeOverride)
         indicatorStyle = AppTheme.indicatorStyle()
     }
 
