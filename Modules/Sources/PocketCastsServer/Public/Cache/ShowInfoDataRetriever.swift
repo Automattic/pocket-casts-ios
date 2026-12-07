@@ -6,9 +6,14 @@ public actor ShowInfoDataRetriever {
     private var dataRequestMap: [String: Task<Data, Error>] = [:]
 
     private let cache: URLCache
+    private let session: URLSession
 
-    public init() {
-        cache = URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "show_notes")
+    public init(
+        session: URLSession = .shared,
+        cache: URLCache = URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "show_notes")
+    ) {
+        self.session = session
+        self.cache = cache
     }
 
     /// Try to load episode data from the network
@@ -35,24 +40,12 @@ public actor ShowInfoDataRetriever {
         }
 
         do {
-            return try await loadEpisodeData(for: podcastUuid, episodeUuid: episodeUuid)
+            let data = try await loadShowInfoData(for: podcastUuid)
+            return extractMetadata(for: episodeUuid, from: data)
         } catch {
-            if isNetworkUnavailableError(error) {
-                FileLog.shared.addMessage("Show Info: network unavailable, falling back to cache for episode \(episodeUuid)")
-                return try await loadEpisodeDataFromCache(for: podcastUuid, episodeUuid: episodeUuid, useCacheOnly: true)
-            }
-            throw error
+            FileLog.shared.addMessage("Show Info: request failed, falling back to cache for episode \(episodeUuid)")
+            return try await loadEpisodeDataFromCache(for: podcastUuid, episodeUuid: episodeUuid, useCacheOnly: true)
         }
-    }
-
-    private func isNetworkUnavailableError(_ error: Error) -> Bool {
-        let nsError = error as NSError
-        return nsError.domain == NSURLErrorDomain && (
-            nsError.code == NSURLErrorNotConnectedToInternet ||
-            nsError.code == NSURLErrorNetworkConnectionLost ||
-            nsError.code == NSURLErrorDataNotAllowed ||
-            nsError.code == NSURLErrorTimedOut
-        )
     }
 
     public func loadShowInfoData(
@@ -84,7 +77,7 @@ public actor ShowInfoDataRetriever {
             guard let self else { throw TaskError.nilSelf }
 
             do {
-                let (data, response) = try await URLSession.shared.data(for: request)
+                let (data, response) = try await session.data(for: request)
 
                 if response.extractStatusCode() == 200 {
                     let responseToCache = CachedURLResponse(response: response, data: data)
@@ -111,17 +104,6 @@ public actor ShowInfoDataRetriever {
 
     private func setDataRequestMapToNil(for podcastUuid: String) {
         dataRequestMap[podcastUuid] = nil
-    }
-
-    private func loadEpisodeData(
-        for podcastUuid: String,
-        episodeUuid: String
-    ) async throws -> String? {
-        if let data = try? await loadShowInfoData(for: podcastUuid) {
-            return extractMetadata(for: episodeUuid, from: data)
-        }
-
-        return nil
     }
 
     private func extractMetadata(for episodeUuid: String, from data: Data) -> String? {
