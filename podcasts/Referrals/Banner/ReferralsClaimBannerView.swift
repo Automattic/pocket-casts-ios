@@ -40,7 +40,6 @@ struct ReferralsClaimBannerView: View {
     }
 
     private enum Constants {
-        static let opacity = 0.8
         static let titleSize = 15.0
         static let textSize = 11.0
 

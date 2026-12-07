@@ -8,7 +8,6 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     static let nowPlayingCell = "UpNextNowPlayingCell"
     static let emptyStateCell = "EmptyStateCell"
     static let sectionHeader = "UpNextSectionHeaderView"
-    static let upNextSection = 1
 
     static let rearrangeWidth: CGFloat = 60
     static let bottomMargin: CGFloat = 8
