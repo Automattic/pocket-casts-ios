@@ -54,6 +54,11 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
 
     weak var hostTabBarController: UITabBarController?
 
+    /// True while a screen keeps the tab bar and the mini player hidden together, e.g. during
+    /// multi-select. `showMiniPlayer()` does nothing while it's set, so playback changes or
+    /// returning to the app can't bring the mini player back over that screen's own bottom bar.
+    var isHiddenWithTabBar = false
+
     var upNextViewController: UpNextViewController?
 
     private let analyticsPlaybackHelper = AnalyticsPlaybackHelper.shared
@@ -454,6 +459,13 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
         let isInstalled = largeRow.superview != nil || compactTextStack.superview != nil
         guard isLarge != isLargeLayoutApplied || !isInstalled else { return }
 
+        // `PlayerZoomAnimator` blanks the mini player's direct subviews while the full screen player is
+        // open and restores them when it closes. The two layouts have different direct subviews, so a
+        // switch while the player is open (folding or unfolding) has to carry that state over, or the
+        // layout that was blanked stays blank the next time it is installed.
+        let installedRoot: UIView = isLargeLayoutApplied ? largeRow : compactTextStack
+        let contentAlpha = isInstalled ? installedRoot.alpha : 1
+
         isLargeLayoutApplied = isLarge
         NSLayoutConstraint.deactivate(compactConstraints + largeConstraints)
 
@@ -496,6 +508,10 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
             view.addSubview(glassButtonStack)
             NSLayoutConstraint.activate(compactConstraints)
         }
+
+        let compactRoots: [UIView] = [podcastArtwork, compactTextStack, glassButtonStack]
+        largeRow.alpha = isLarge ? contentAlpha : 1
+        compactRoots.forEach { $0.alpha = isLarge ? 1 : contentAlpha }
 
         skipBackBtnWidthConstraint.constant = buttonWidth
         playPauseBtnWidthConstraint.constant = buttonWidth
@@ -744,7 +760,10 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
             return controller
         }
 
-        return nil
+        // As the tab bar's bottom accessory the view isn't always in a window: on iPad the tab bar
+        // takes it out as soon as the mini player is hidden, even with the full screen player still
+        // open (e.g. when playback ends with an empty Up Next).
+        return hostTabBarController as? MainTabBarController
     }
 
     func miniPlayerShowing() -> Bool {
@@ -1002,6 +1021,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
 
         updateColors()
         updateArtwork(for: episode, forceReload: true)
+        updateTitle(for: episode)
     }
 
     func showUpNext(from source: UpNextViewSource) {

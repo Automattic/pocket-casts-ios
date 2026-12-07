@@ -403,6 +403,7 @@ extension AppDelegate {
         setupProfileRoutes()
         setupTestFlightIAPRoutes()
         setupTVPairingRoutes()
+        setupPlaybackRoute()
     }
 
     func setupOnboardingRoutes() {
@@ -483,6 +484,18 @@ extension AppDelegate {
             let userCode = parameters["user_code"] as? String
 
             NavigationManager.shared.navigateTo(NavigationManager.deviceApprovePageKey, data: [NavigationManager.deviceApproveCodeKey: userCode as Any])
+            return true
+        }
+    }
+
+    func setupPlaybackRoute() {
+        JLRoutes.global().addRoute("/playback") { [weak self] _ -> Bool in
+            guard self != nil else {
+                return true
+            }
+
+            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey,
+                                                                                             NavigationManager.analyticsSourceKey: Playback2026Analytics.Source.deepLink.rawValue])
             return true
         }
     }

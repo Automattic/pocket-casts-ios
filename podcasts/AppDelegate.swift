@@ -32,6 +32,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // MARK: - App Lifecycle
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        ImageManager.readDisplayScale()
+        ImageManager.setUpMemoryStorage()
+
         #if DEBUG
         QALaunchHooks.prepareForLaunch()
         #endif
@@ -105,6 +108,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             postLaunchSetup()
             checkIfRestoreCleanupRequired()
 
+            ImageManager.shared.removeUnrequestedPodcastImages()
             ImageManager.shared.updatePodcastImagesIfRequired()
             WidgetHelper.shared.cleanupAppGroupImages()
             SiriShortcutsManager.shared.setup()
@@ -189,9 +193,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     // This method will be invoked even if the application was launched or resumed because of the remote notification. The respective delegate methods will be invoked first. Note that this behavior is in contrast to application:didReceiveRemoteNotification:, which is not called in those cases, and which will not be invoked if this method is implemented.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
-            completionHandler(self.convertRefreshResult(result: refreshFetchResult))
+            self.updateBadgeAfterRefresh {
+                completionHandler(self.convertRefreshResult(result: refreshFetchResult))
+            }
         })
         badgeHelper.updateBadge()
+    }
+
+    private func updateBadgeAfterRefresh(then completion: @escaping () -> Void) {
+        guard FeatureFlag.updateBadgeAfterBackgroundRefresh.enabled else {
+            completion()
+            return
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+            self.badgeHelper.updateBadge()
+            completion()
+        }
     }
 
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
@@ -295,7 +313,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
             FileLog.shared.addMessage("Background refresh finished in \(startDate.elapsedTimeDescription) with result \(refreshFetchResult)")
-            task.setTaskCompleted(success: refreshFetchResult != .failed)
+            self.updateBadgeAfterRefresh {
+                task.setTaskCompleted(success: refreshFetchResult != .failed)
+            }
         })
         badgeHelper.updateBadge()
     }

@@ -127,19 +127,14 @@ extension UpgradeTier {
         }
         return nil
     }
+}
 
-    func update(header: String) -> Self {
-        return UpgradeTier(
-            tier: self.tier,
-            iconName: self.iconName,
-            title: self.title,
-            plan: self.plan,
-            header: header,
-            description: self.description,
-            buttonLabel: self.buttonLabel,
-            buttonForegroundColor: self.buttonForegroundColor,
-            monthlyFeatures: self.monthlyFeatures,
-            yearlyFeatures: self.yearlyFeatures,
-            background: self.background)
+private extension String {
+    var slumberStudiosWithUrl: String {
+        self.replacingOccurrences(of: "Slumber Studios", with: "[Slumber Studios](https://slumberstudios.com)")
+    }
+
+    var libroFmWithURL: String {
+        self.replacingOccurrences(of: "Libro.fm", with: "[Libro.fm](https://libro.fm)")
     }
 }

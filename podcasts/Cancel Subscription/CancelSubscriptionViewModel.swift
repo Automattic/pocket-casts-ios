@@ -10,10 +10,6 @@ class CancelSubscriptionViewModel: PlusPurchaseModel {
     weak var navigationController: UINavigationController?
     var winbackOffer: WinbackOfferInfo?
 
-    var isEligibleForOffer: Bool {
-        purchaseHandler.isEligibleForOffer
-    }
-
     init(purchaseHandler: IAPHelper = .shared, navigationController: UINavigationController?) {
         self.navigationController = navigationController
 

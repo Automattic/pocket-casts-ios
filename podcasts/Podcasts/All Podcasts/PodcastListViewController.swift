@@ -105,6 +105,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         setupSearchBar()
         setupRefreshControl()
 
+        podcastsCollectionView.prefetchDataSource = self
         podcastsCollectionView.dragDelegate = self
         podcastsCollectionView.dropDelegate = self
         podcastsCollectionView.dragInteractionEnabled = false
@@ -170,6 +171,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         bannerTask?.cancel()
         navigationController?.navigationBar.shadowImage = nil
         removeAllCustomObservers()
+        refreshQueue.cancelAllOperations()
         if isEditingOrder {
             setEditingOrder(false)
         }
@@ -186,6 +188,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         addCustomObserver(Constants.Notifications.playbackEnded, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.episodeArchiveStatusChanged, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.episodePlayStatusChanged, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.manyEpisodesChanged, selector: #selector(refreshGridItems))
 
         addCustomObserver(Constants.Notifications.folderChanged, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.folderDeleted, selector: #selector(refreshGridItems))
@@ -382,6 +385,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     }
 
     @objc func refreshGridItems() {
+        refreshQueue.cancelAllOperations()
         refreshQueue.addOperation { [weak self] in
             guard let strongSelf = self else { return }
 
@@ -466,7 +470,9 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
             optionsPicker.addAction(action: playedPodcastsAction)
         }
 
-        if gridItems.contains(where: { !$0.isEmpty }) {
+        // Share Podcasts lists every followed podcast, including the ones Played Podcasts hides,
+        // so it depends on the library and not on what the grid shows.
+        if DataManager.shared.podcastCount() > 0 {
             let shareAction = OptionAction(label: L10n.podcastsShare, icon: "podcast-share") {
                 let shareController = SharePodcastsViewController()
                 shareController.delegate = self
@@ -475,7 +481,10 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
                 Analytics.track(.podcastsListModalOptionTapped, properties: ["option": "share"])
             }
             optionsPicker.addAction(action: shareAction)
+        }
 
+        // Edit Podcasts reorders the grid, so it needs something on it.
+        if gridItems.contains(where: { !$0.isEmpty }) {
             let editAction = OptionAction(label: L10n.podcastsEdit, icon: "filter_manual_episode_order") { [weak self] in
                 self?.setEditingOrder(true)
                 Analytics.track(.podcastsListModalOptionTapped, properties: ["option": "edit"])

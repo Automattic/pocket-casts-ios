@@ -40,7 +40,7 @@ struct SharingFooterView: View {
                     withAnimation {
                         option = .clipShare(episode, clipTime, style)
                     }
-                }).buttonStyle(BasicButtonStyle(textColor: color.luminance() < 0.5 ? .white : .black, backgroundColor: color))
+                }).buttonStyle(BasicButtonStyle(textColor: .black, backgroundColor: color))
             }
             .padding(.horizontal, 16)
             .onAppear {

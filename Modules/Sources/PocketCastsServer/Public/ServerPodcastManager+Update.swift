@@ -209,11 +209,7 @@ extension ServerPodcastManager {
 
             episode.hlsUrl = Episode.hlsUrl(fromEpisodeJson: episodeJson)
 
-            if FeatureFlag.saveMissingEpisodesInOneTransaction.enabled {
-                newEpisodes[uuid] = episode
-            } else {
-                DataManager.shared.save(episode: episode)
-            }
+            newEpisodes[uuid] = episode
         }
 
         if !newEpisodes.isEmpty {
@@ -280,7 +276,7 @@ extension ServerPodcastManager {
         DataManager.shared.save(podcast: podcast)
         DataManager.shared.setPushDefaultForNewPodcast(podcast)
         #if !os(watchOS)
-        if let latestEpisode = latestEpisodes.first {
+        if FeatureFlag.newPodcastMetadataRequest.enabled, let latestEpisode = latestEpisodes.first {
                 MetadataUpdater.shared.updatedMetadata(episodeUuid: latestEpisode.uuid)
             }
         #endif

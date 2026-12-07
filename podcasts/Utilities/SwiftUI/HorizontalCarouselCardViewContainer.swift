@@ -83,7 +83,7 @@ fileprivate enum MockItem: String, CaseIterable, Identifiable, HorizontalCarouse
     }
 
     var image: String {
-        "plus_feature_card_desktop"
+        "plus-feature-cloud"
     }
 }
 

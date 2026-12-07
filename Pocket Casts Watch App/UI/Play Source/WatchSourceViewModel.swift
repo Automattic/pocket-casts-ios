@@ -204,10 +204,6 @@ class WatchSourceViewModel: PlaySourceViewModel {
         return Just(filters).setFailureType(to: PlaySourceError.self).eraseToAnyPublisher()
     }
 
-    func fetchPlaylist(_ uuid: String) -> PlaylistRepresentable? {
-        DataManager.shared.findPlaylist(uuid: uuid)
-    }
-
     func episodeCount(for playlist: PlaylistRepresentable) -> Int {
         guard let playlist = playlist as? EpisodeFilter else {
             return 0

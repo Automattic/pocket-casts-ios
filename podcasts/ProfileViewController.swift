@@ -169,6 +169,7 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
 
         updateDisplayedData()
         updateWhatsNewButton()
+        checkPlayback2026Eligibility()
 
         Analytics.track(.profileShown)
     }
@@ -264,6 +265,16 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
 
             self.isRefreshAnimating = false
             self.updateLastRefreshDetails()
+            self.checkPlayback2026Eligibility()
+        }
+    }
+
+    private func checkPlayback2026Eligibility() {
+        guard Playback2026.isAvailable, !Playback2026.isEligible else { return }
+        Task {
+            if await Playback2026.checkEligibility() {
+                updateDisplayedData()
+            }
         }
     }
 
@@ -447,10 +458,13 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
         tableView.deselectRow(at: indexPath, animated: true)
 
         let row = tableData[indexPath.section][indexPath.row]
+        if row == .playback2026Banner {
+            Playback2026Analytics.track(.endOfYearProfileCardTapped)
+        }
         navigateToRow(row)
     }
 
-    func navigateToRow(_ row: TableRow) {
+    func navigateToRow(_ row: TableRow, source: String? = nil) {
         switch row {
         case .kidsProfile, .informationalBanner:
             break
@@ -492,8 +506,11 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
             let bookmarksController = BookmarksProfileListController()
             navigationController?.pushViewController(bookmarksController, animated: true)
         case .playback2026Banner:
-            Playback2026Analytics.track(.endOfYearProfileCardTapped)
-            Playback2026.start(from: self, source: .profile)
+            var eventSource: Playback2026Analytics.Source = .profile
+            if let source, let sourceEnum = Playback2026Analytics.Source(rawValue: source) {
+                eventSource = sourceEnum
+            }
+            Playback2026.start(from: self, source: eventSource)
         }
     }
 
@@ -531,7 +548,7 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
             data[0].insert(.informationalBanner, at: 0)
         }
 
-        if Playback2026.isAvailable {
+        if Playback2026.isAvailable, Playback2026.isEligible {
             data[0].insert(.playback2026Banner, at: 0)
         }
 

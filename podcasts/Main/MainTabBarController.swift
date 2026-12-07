@@ -473,6 +473,10 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
     }
 
     func navigateToProfile(row: ProfileViewController.TableRow? = nil, animated: Bool) {
+        navigateToProfile(row: row, source: nil, animated: animated)
+    }
+
+    func navigateToProfile(row: ProfileViewController.TableRow?, source: String?, animated: Bool) {
         guard let miniPlayer = NavigationManager.shared.miniPlayer, miniPlayer.playerOpenState != .animating else { return }
 
         miniPlayer.closeFullScreenPlayer { [weak self] in
@@ -485,7 +489,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
                 let row else {
                 return
             }
-            profileViewController.navigateToRow(row)
+            profileViewController.navigateToRow(row, source: source)
         }
     }
 
@@ -1123,9 +1127,11 @@ private extension MainTabBarController {
     }
 
     func showPlayback2026SheetIfNeeded() {
-        guard !isShowingWhatsNew, AnnouncementFlow.current == .none, !isInitialOnboardingPending else { return }
+        Task {
+            guard await Playback2026.checkEligibility(), !isShowingWhatsNew, AnnouncementFlow.current == .none, !isInitialOnboardingPending else { return }
 
-        Playback2026.showSheetIfNeeded(in: self)
+            Playback2026.showSheetIfNeeded(in: self)
+        }
     }
 
     private var isInitialOnboardingPending: Bool {
@@ -1154,11 +1160,11 @@ private extension MainTabBarController {
 
 extension MainTabBarController {
 
-    func showNotificationsPermissions() {
+    func showNotificationsPermissions(isNewAccount: Bool) {
         // Present inline so it beats the `.onboardingFlowDidDismiss` EOY prompt; skip only when
         // another flow is already presenting, since we can't stack on it.
         guard presentedViewController == nil else { return }
-        present(NotificationsPermissionsViewModel.makeController(), animated: true)
+        present(NotificationsPermissionsViewModel.makeController(isNewAccount: isNewAccount), animated: true)
     }
 }
 

@@ -55,7 +55,7 @@ enum PodcastFinishedAction: Int {
     case doNothing = 0, delete
 }
 
-enum PodcastThumbnailSize {
+enum PodcastThumbnailSize: CaseIterable {
     case list, grid, page, detail
 }
 
@@ -531,17 +531,6 @@ enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
 }
 
 extension BookmarksSort {
-    func option(lastOption: BookmarkSortOption) -> BookmarkSortOption {
-        switch self {
-        case .newestToOldest:
-            return .newestToOldest
-        case .oldestToNewest:
-            return .oldestToNewest
-        case .timestamp:
-            return lastOption
-        }
-    }
-
     init(option: BookmarkSortOption) {
         switch option {
         case .newestToOldest:
