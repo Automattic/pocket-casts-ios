@@ -183,7 +183,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
 
         let activeTheme = themeOverride ?? Theme.shared.activeTheme
 
-        roundedBackgroundView.style = .primaryField01
+        roundedBackgroundView.style = activeTheme == .rosé ? .primaryUi02Active : .primaryField01
 
         // Progress view
         if activeTheme == .rosé {
