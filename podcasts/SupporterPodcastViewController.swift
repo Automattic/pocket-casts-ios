@@ -95,7 +95,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
     var bundleCollection: PodcastCollection?
     var bundleSubscription: BundleSubscription
     var firstPodcastSubscription: PodcastSubscription?
-    var podcasts = [Podcast]()
     init(bundleSubscription: BundleSubscription, bundleCollection: PodcastCollection? = nil) {
         self.bundleSubscription = bundleSubscription
         self.bundleCollection = bundleCollection

@@ -48,14 +48,6 @@ struct PodcastCellViewModel {
     let author: String?
     let onSubscribe: ((Self) -> Void)?
 
-    init(podcast: Podcast, datetime: String?) {
-        self.uuid = podcast.uuid
-        self.title = podcast.title
-        self.author = podcast.author
-        self.datetime = datetime
-        self.onSubscribe = nil
-    }
-
     init(discoverPodcast: DiscoverPodcast, datetime: String?, onSubscribe: ((Self) -> Void)?) {
         self.uuid = discoverPodcast.uuid ?? ""
         self.title = discoverPodcast.title

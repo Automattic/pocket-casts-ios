@@ -6,7 +6,6 @@ class DownloadSettingsViewController: PCViewController, UITableViewDataSource, U
     private static let switchCellId = "SwitchCell"
     private static let disclosureCellId = "DisclosureCell"
 
-    private var allPodcasts = [Podcast]()
     @IBOutlet var settingsTable: UITableView! {
         didSet {
             settingsTable.register(UINib(nibName: "SwitchCell", bundle: nil), forCellReuseIdentifier: DownloadSettingsViewController.switchCellId)
