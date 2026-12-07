@@ -80,6 +80,17 @@ class ImageManager {
         return cache
     }()
 
+    // missing images being fetched by `fetchMissingImage`, and when recent fetches failed
+    private struct MissingImageFetches {
+        var inFlight = Set<String>()
+        var failedAt = [String: Date]()
+    }
+
+    private let missingImageFetches = Mutex(MissingImageFetches())
+
+    /// How long to wait before fetching a missing image again after a failed attempt
+    private static let missingImageRetryInterval: TimeInterval = 5.minutes
+
     // user episode image cache
     private var userEpisodeCache = ImageManager.makeCache(name: "userEpisodeImageCache")
 
@@ -246,8 +257,7 @@ class ImageManager {
 
         if !cache.diskStorage.isCached(forKey: key) {
             if fetchIfMissing {
-                let prefetcher = ImagePrefetcher(resources: [url], options: options)
-                prefetcher.start()
+                fetchMissingImage(url: url, options: options)
             }
 
             return nil
@@ -267,6 +277,32 @@ class ImageManager {
         }
 
         return nil
+    }
+
+    /// Downloads an image that isn't cached yet, and posts `artworkDownloaded` once it's stored
+    /// so screens that could only show a placeholder (like CarPlay) can reload.
+    private func fetchMissingImage(url: URL, options: KingfisherOptionsInfo) {
+        let key = url.cacheKey
+        let shouldFetch = missingImageFetches.withLock { fetches in
+            // Skip images that failed recently (404 or offline), so frequent reloads don't keep requesting them
+            if let failedAt = fetches.failedAt[key], Date().timeIntervalSince(failedAt) < Self.missingImageRetryInterval {
+                return false
+            }
+            return fetches.inFlight.insert(key).inserted
+        }
+        guard shouldFetch else { return }
+
+        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { _, failed, completed in
+            self.missingImageFetches.withLock { fetches in
+                fetches.inFlight.remove(key)
+                fetches.failedAt[key] = failed.isEmpty ? nil : Date()
+            }
+
+            if !completed.isEmpty {
+                NotificationCenter.postOnMainThread(notification: .artworkDownloaded)
+            }
+        })
+        prefetcher.start()
     }
 
     func image(for episode: BaseEpisode, size: PodcastThumbnailSize) async -> UIImage? {

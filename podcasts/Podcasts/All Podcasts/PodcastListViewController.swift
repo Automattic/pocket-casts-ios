@@ -171,6 +171,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         bannerTask?.cancel()
         navigationController?.navigationBar.shadowImage = nil
         removeAllCustomObservers()
+        refreshQueue.cancelAllOperations()
         if isEditingOrder {
             setEditingOrder(false)
         }
@@ -384,6 +385,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     }
 
     @objc func refreshGridItems() {
+        refreshQueue.cancelAllOperations()
         refreshQueue.addOperation { [weak self] in
             guard let strongSelf = self else { return }
 
