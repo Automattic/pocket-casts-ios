@@ -31,7 +31,7 @@ extension ListeningHistoryViewController: SwipeHandler {
         false
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         refreshEpisodes(animated: true)
     }
 

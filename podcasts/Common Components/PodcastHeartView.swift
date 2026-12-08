@@ -3,7 +3,6 @@ import PocketCastsDataModel
 import UIKit
 
 class PodcastHeartView: UIView {
-    var podcastColor: UIColor!
     var isShadowHidden: Bool = false {
         didSet {
             shadowView.isHidden = isShadowHidden
