@@ -32,6 +32,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // upcoming lines are always visible below it.
     private static let highlightVerticalAnchor: CGFloat = 0.3
 
+    // Alpha of the highlighted cue's words other than the one being spoken.
+    private static let wordHighlightDimmedAlpha: CGFloat = 0.55
+
     // `playbackProgress` fires roughly once per second, which means the highlight
     // can land up to ~1s after a cue boundary. Drive updates off the display
     // refresh instead so transitions land within one frame (~16ms at 60Hz).
@@ -43,6 +46,12 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // linear scan on every display-link tick. Valid while the active cue is at
     // or ahead of this index; reset when a new transcript is loaded.
     private var cachedCueIndex: Int = 0
+
+    // Interpolated word timings for the highlighted cue, and which of them is
+    // being spoken. Cues carry no per-word timing, so the cue's duration is
+    // shared between its words (see `TranscriptWordInterpolator`).
+    private var currentCueWords: [TranscriptWordTiming] = []
+    private var currentWordIndex: Int?
 
     private var isSearching = false {
         didSet {
@@ -907,6 +916,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         guard let transcript else {
             return
         }
+        // Restyling drops the cue highlight, so stop painting words into it
+        // until the next cue is highlighted.
+        resetWordHighlight()
         transcriptView.attributedText = styleText(transcript: transcript)
     }
 
@@ -915,6 +927,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         previousRange = nil
         cachedCueIndex = 0
         hasRenderedHighlight = false
+        resetWordHighlight()
         self.transcript = transcript
         hasNonEmptySelection = false
         transcriptView.attributedText = styleText(transcript: transcript)
@@ -1039,6 +1052,11 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             previousRange = range
             hasRenderedHighlight = true
             transcriptView.attributedText = styleText(transcript: transcript, position: position)
+            resetWordHighlight()
+            if FeatureFlag.transcriptWordHighlight.enabled {
+                currentCueWords = TranscriptWordInterpolator.words(in: cue, text: transcript.attributedText.string as NSString)
+            }
+            updateWordHighlight(at: position)
             if !isUserScrolling, !isSearching, !isAutoScrollSuppressed {
                 transcriptView.scrollToRange(range, verticalAnchor: Self.highlightVerticalAnchor)
             }
@@ -1051,6 +1069,8 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
                 " intoCue=\(String(format: "%+.3f", intoCue))"
             )
             #endif
+        } else if currentCue != nil {
+            updateWordHighlight(at: position)
         } else if let startTime = transcript.cues.first?.startTime, position < startTime {
             // Before the first cue there's nothing to highlight — clear any rendered
             // highlight rather than just nil'ing `previousRange`, which would leave a
@@ -1071,7 +1091,41 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         guard hasRenderedHighlight else { return }
         previousRange = nil
         hasRenderedHighlight = false
+        resetWordHighlight()
         transcriptView.textStorage.setAttributedString(styleText(transcript: transcript))
+    }
+
+    // MARK: - Word highlight
+
+    private func resetWordHighlight() {
+        currentCueWords = []
+        currentWordIndex = nil
+    }
+
+    /// Emphasize the word interpolated to be spoken at `position` within the
+    /// highlighted cue: it keeps the full highlight color and the rest of the cue
+    /// is dimmed. Only foreground colors change, so nothing reflows, and the
+    /// text storage is edited in place to keep the scroll position.
+    private func updateWordHighlight(at position: Double) {
+        // Search paints its own foreground colors over matches; leave them be.
+        guard searchTerm == nil,
+              let index = TranscriptWordInterpolator.wordIndex(at: position, in: currentCueWords),
+              index != currentWordIndex else {
+            return
+        }
+        currentWordIndex = index
+
+        let highlightColor: UIColor = showFromEpisode ? ThemeColor.primaryInteractive01() : ThemeColor.playerContrast01()
+        let dimmedColor = highlightColor.withAlphaComponent(Self.wordHighlightDimmedAlpha)
+        let storage = transcriptView.textStorage
+        let length = storage.length
+
+        storage.beginEditing()
+        for (wordIndex, word) in currentCueWords.enumerated() where NSMaxRange(word.characterRange) <= length {
+            let color = wordIndex == index ? highlightColor : dimmedColor
+            storage.addAttribute(.foregroundColor, value: color, range: word.characterRange)
+        }
+        storage.endEditing()
     }
 
     // Resolves the cue containing `position` in O(1) amortized for normal
