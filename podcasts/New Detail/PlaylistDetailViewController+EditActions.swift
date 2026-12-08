@@ -39,7 +39,7 @@ extension PlaylistDetailViewController {
         let editAction = editAction()
         optionsPicker.addAction(action: editAction)
 
-        optionsPicker.present(from: self)
+        optionsPicker.present(from: self, popoverAnchor: popoverAnchor(defaultRightBarButton))
     }
 
     // MARK: - Multiselect

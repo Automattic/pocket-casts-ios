@@ -215,7 +215,7 @@ extension BookmarkListViewModel {
 // MARK: - More Menu
 
 extension BookmarkListViewModel {
-    func showMoreOptions() {
+    func showMoreOptions(popoverAnchor: (any UIPopoverPresentationControllerSourceItem)? = nil) {
         let optionPicker = OptionsPicker(title: nil)
 
         let sortAction = OptionAction(label: L10n.sortBy, secondaryLabel: sortOption.label, icon: "podcast-sort") { }
@@ -228,7 +228,7 @@ extension BookmarkListViewModel {
             sortAction
         ])
 
-        optionPicker.present()
+        optionPicker.present(popoverAnchor: popoverAnchor)
     }
 
     func makeSortOptionsPicker() -> OptionsPicker {

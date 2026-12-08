@@ -1038,7 +1038,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
     }
 
-    func showOptionsFor(season: Int) {
+    func showOptionsFor(season: Int, sourceView: UIView?) {
         guard podcast != nil else {
             return
         }
@@ -1056,7 +1056,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             archiveActionForSeason(season)
         ].compactMap(\.self))
 
-        optionPicker.present(from: self)
+        optionPicker.present(from: self, popoverAnchor: popoverAnchor(sourceView))
     }
 
     private func downloadActionForSeason(_ season: Int) -> OptionAction? {

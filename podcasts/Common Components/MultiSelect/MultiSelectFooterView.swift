@@ -180,6 +180,11 @@ class MultiSelectFooterView: UIView, MultiSelectActionOrderDelegate {
         multiSelectActionController.loadViewIfNeeded()
         multiSelectActionController.view.setNeedsLayout()
         let presentingVC = delegate.multiSelectPresentingViewController()
+        if let anchor = presentingVC.popoverAnchor(moreButton) {
+            let backgroundColor = LiquidGlass.isEnabled ? nil : AppTheme.colorForStyle(.primaryUi01, themeOverride: themeOverride)
+            presentingVC.presentAsPopover(multiSelectActionController, from: anchor, backgroundColor: backgroundColor)
+            return
+        }
         if let sheetController = multiSelectActionController.sheetPresentationController {
             sheetController.detents = [.custom(resolver: { context in
                 let maxHeight = context.maximumDetentValue * 0.9

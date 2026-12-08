@@ -192,7 +192,7 @@ class SimpleActionView: UIView {
             onOffSwitch.isOn = !onOffSwitch.isOn
         } else if let submenu = action.submenu?(), let delegate {
             action.action()
-            submenu.present(from: delegate)
+            delegate.presentSubmenu(submenu)
         } else {
             // The sheet is a real presented view controller. Start its
             // dismissal *before* running the action so that an action which

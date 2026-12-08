@@ -48,13 +48,12 @@ class OptionsPicker {
     /// Presents the options using a native, self-sizing sheet from the given
     /// view controller. The sheet's height is adjusted to fit the available
     /// options, capped at the screen height.
-    /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this view instead.
-    func present(from presentingViewController: UIViewController, popoverAnchor: UIView? = nil) {
+    /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this item instead.
+    func present(from presentingViewController: UIViewController, popoverAnchor: (any UIPopoverPresentationControllerSourceItem)? = nil) {
         guard let optionsController else { return }
         if let popoverAnchor {
             optionsController.configureForPopoverPresentation()
-            let backgroundColor = optionsController.view.backgroundColor
-            presentingViewController.presentAsPopover(optionsController, from: popoverAnchor, backgroundColor: backgroundColor, onDismiss: { [weak self] in
+            presentingViewController.presentAsPopover(optionsController, from: popoverAnchor, backgroundColor: optionsController.popoverBackgroundColor, onDismiss: { [weak self] in
                 self?.controllerDidAnimateOut(optionChosen: false)
             })
             return
@@ -73,15 +72,16 @@ class OptionsPicker {
     /// Presents the options as a native sheet from the app's top-most view
     /// controller. Use this when there's no obvious presenting controller at
     /// the call site.
+    /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this item instead.
     @MainActor
-    func present() {
+    func present(popoverAnchor: (any UIPopoverPresentationControllerSourceItem)? = nil) {
         #if !APPCLIP
         guard let presenter = SceneHelper.rootViewController() else {
             // This should never happen
             assertionFailure("Unable to find a view controller to present the options picker from")
             return
         }
-        present(from: presenter)
+        present(from: presenter, popoverAnchor: popoverAnchor)
         #endif
     }
 
