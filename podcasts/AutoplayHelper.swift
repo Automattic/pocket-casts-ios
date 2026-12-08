@@ -103,20 +103,3 @@ class AutoplayHelper {
     }
     #endif
 }
-
-extension AutoPlaySource {
-    init(playlist: AutoplayHelper.Playlist) {
-        switch playlist {
-        case .podcast(uuid: let uuid):
-            self = .uuid(uuid)
-        case .filter(uuid: let uuid):
-            self = .uuid(uuid)
-        case .downloads:
-            self = .downloads
-        case .files:
-            self = .files
-        case .starred:
-            self = .starred
-        }
-    }
-}
