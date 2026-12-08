@@ -171,6 +171,15 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
         }
     }
 
+    /// Applies the sheet styling and sizes the popover to fit every option.
+    func configureForPopoverPresentation() {
+        configureForSheetPresentation()
+
+        let width: CGFloat = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 540 : 400
+        view.frame.size.width = width
+        preferredContentSize = CGSize(width: width, height: preferredSheetHeight(limitedTo: .greatestFiniteMagnitude, traitCollection: traitCollection))
+    }
+
     /// The height needed to show every option without scrolling, capped at `maxHeight`.
     func preferredSheetHeight(limitedTo maxHeight: CGFloat, traitCollection: UITraitCollection) -> CGFloat {
         let safeAreaWidth = view.bounds.inset(by: view.safeAreaInsets).width

@@ -44,12 +44,14 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
         // load the first 4 actions into the player, followed by an overflow icon
         playerControlsStackView.removeAllSubviews()
+        shelfButtons = [:]
         smartBookmarksTipAnchor = nil
         for action in actions {
             if !action.canBePerformedOn(episode: playingEpisode) { continue }
 
             if !loadActionIntoShelf(action, playingEpisode: playingEpisode) { break }
         }
+        repointShelfPopover()
     }
 
     private func loadActionIntoShelf(_ action: PlayerAction, playingEpisode: BaseEpisode) -> Bool {
@@ -206,6 +208,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             addToShelf(on: button)
         }
 
+        if playerControlsStackView.arrangedSubviews.count > currentActionCount, let button = playerControlsStackView.arrangedSubviews.last {
+            shelfButtons[action] = button
+        }
+
         return true
     }
 
@@ -239,7 +245,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     func shareTapped() {
         #if !APPCLIP
-        shareEpisode(sender: playerControlsStackView)
+        shareEpisode()
         #endif
     }
 
@@ -319,7 +325,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             yesAction.destructive = true
             confirmation.addAction(action: yesAction)
 
-            confirmation.present(from: self)
+            confirmation.present(from: self, popoverAnchor: popoverAnchor(for: .download))
         } else if episode.isInDownloadProcess {
             PlaybackActionHelper.stopDownload(episodeUuid: episode.uuid)
             Toast.show(L10n.playerEpisodeDownloadCancelled)
@@ -342,7 +348,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
     }
 
     // MARK: - Player Actions
-    private func presentUsingSheet(_ viewController: UIViewController, forceLarge: Bool = false) {
+    private func presentUsingSheet(_ viewController: UIViewController) {
         if let sheetController = viewController.sheetPresentationController {
             // We create a custom detent height of a bit more than half the hosting VC to try and
             // ensure that all of the shelf content is visible in the sheet. We offer a large detent
@@ -358,16 +364,47 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         present(viewController, animated: true, completion: nil)
     }
 
+    /// The view a popover for `action` points at: the action's shelf button, or the More button when it's in the More menu (nil for the More menu itself).
+    /// Returns nil when the window is compact, where shelf actions use bottom sheets instead.
+    private func popoverAnchor(for action: PlayerAction?) -> UIView? {
+        guard view.window?.traitCollection.horizontalSizeClass == .regular else { return nil }
+
+        let anchor = action.flatMap { shelfButtons[$0] } ?? overflowButton
+        guard anchor.window != nil else { return nil }
+
+        shelfPopoverAction = action
+        shelfPopoverAnchor = anchor
+        return anchor
+    }
+
+    private func presentFromShelf(_ viewController: UIViewController, action: PlayerAction?) {
+        if let anchor = popoverAnchor(for: action) {
+            presentAsPopover(viewController, from: anchor, backgroundColor: PlayerColorHelper.playerBackgroundColor01())
+        } else {
+            presentUsingSheet(viewController)
+        }
+    }
+
+    /// Reloading the shelf replaces its buttons, so point an open shelf popover at the new button for its action.
+    private func repointShelfPopover() {
+        guard
+            let popover = presentedViewController?.popoverPresentationController,
+            let oldAnchor = shelfPopoverAnchor,
+            popover.sourceItem === oldAnchor,
+            let anchor = popoverAnchor(for: shelfPopoverAction)
+        else {
+            return
+        }
+
+        popover.sourceItem = anchor
+    }
+
     @objc func overflowTapped() {
         #if !APPCLIP
         let shelfController = ShelfActionsViewController()
         shelfController.playerActionsDelegate = self
 
-        if view.window?.traitCollection.horizontalSizeClass == .regular {
-            shelfController.presentAsPopover(from: overflowButton, in: self)
-        } else {
-            presentUsingSheet(shelfController, forceLarge: true)
-        }
+        presentFromShelf(shelfController, action: nil)
         #endif
     }
 
@@ -406,7 +443,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
     @objc private func shareTapped(_ sender: UIButton) {
         #if !APPCLIP
         shelfButtonTapped(.shareEpisode)
-        shareEpisode(sender: sender)
+        shareEpisode()
         #endif
     }
 
@@ -526,13 +563,13 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
     private func showSleepPanel() {
         let sleepController = SleepTimerViewController()
 
-        presentUsingSheet(sleepController)
+        presentFromShelf(sleepController, action: .sleepTimer)
     }
 
     private func showEffectsPanel() {
         let effectsController = EffectsViewController()
 
-        presentUsingSheet(effectsController)
+        presentFromShelf(effectsController, action: .effects)
     }
 
     private func performStarAction(starBtn: UIButton? = nil) {
@@ -553,10 +590,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
     }
 
     #if !APPCLIP
-    private func shareEpisode(sender: UIView) {
+    private func shareEpisode() {
         guard let episode = PlaybackManager.shared.currentEpisode as? Episode else { return }
 
-        SharingModal.showModal(episode: episode, from: analyticsSource, in: self)
+        SharingModal.showModal(episode: episode, from: analyticsSource, in: self, popoverAnchor: popoverAnchor(for: .shareEpisode))
     }
     #endif
 

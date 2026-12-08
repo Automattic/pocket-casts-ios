@@ -6,6 +6,7 @@ import SafariServices
 import UIKit
 import PocketCastsUtils
 import SwiftUI
+import PocketCastsDataModel
 import PocketCastsServer
 
 @MainActor
@@ -274,6 +275,12 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         return button
     }()
     var smartBookmarksTip: UIViewController?
+
+    /// The buttons on the shelf by action, which shelf popovers point at.
+    var shelfButtons: [PlayerAction: UIView] = [:]
+    /// The action of the open shelf popover (nil for the More menu) and the button it points at, so a reload of the shelf can point it at the new button.
+    var shelfPopoverAction: PlayerAction?
+    weak var shelfPopoverAnchor: UIView?
 
     private var bannerAdHostingController: PCHostingController<AnyView>?
     private var bannerAdHeightConstraint: NSLayoutConstraint?

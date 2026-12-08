@@ -609,6 +609,7 @@
 		BDB5F0C7204504E900437669 /* MultipleActionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB5F0C6204504E900437669 /* MultipleActionView.swift */; };
 		BDB5F0CD20450FDC00437669 /* Enumerations.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB5F0CC20450FDC00437669 /* Enumerations.swift */; };
 		BDBD2AC5202D64D700E0A79E /* OptionsPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBD2AC4202D64D700E0A79E /* OptionsPicker.swift */; };
+		7FA1E7FAFA2E9AC5CD428711 /* UIViewController+Popover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DD4C64F01779158AE7ED858 /* UIViewController+Popover.swift */; };
 		BDBD2AC7202D66B300E0A79E /* OptionsPickerRootController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBD2AC6202D66B300E0A79E /* OptionsPickerRootController.swift */; };
 		BDBD53FC17019B2A0048C8C5 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = BDBD53FA17019B2A0048C8C5 /* InfoPlist.strings */; };
 		BDBE35DD211D735E00C334B8 /* PlayerCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBE35DB211D735E00C334B8 /* PlayerCell.swift */; };
@@ -869,6 +870,7 @@
 		F5F5093A2CEBF217007D6E39 /* PlayPauseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7EA4DB1E52D4320014EAC5 /* PlayPauseButton.swift */; };
 		F5F5093B2CEBF232007D6E39 /* VideoViewController+Controls.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD339C5B2149E35600E655F9 /* VideoViewController+Controls.swift */; };
 		F5F5093C2CEBF240007D6E39 /* OptionsPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDBD2AC4202D64D700E0A79E /* OptionsPicker.swift */; };
+		1C99EF32E86711ED9073BAE9 /* UIViewController+Popover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DD4C64F01779158AE7ED858 /* UIViewController+Popover.swift */; };
 		F5F5093D2CEBF248007D6E39 /* OptionAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB5F0C42045036200437669 /* OptionAction.swift */; };
 		F5F5093E2CEBF253007D6E39 /* FloatingVideoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDED042321474365003A51E0 /* FloatingVideoView.swift */; };
 		F5F5093F2CEBF259007D6E39 /* ThemeableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD21D4A122DED42100D5888B /* ThemeableView.swift */; };
@@ -1890,6 +1892,7 @@
 		BDB5F0C6204504E900437669 /* MultipleActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MultipleActionView.swift; sourceTree = "<group>"; };
 		BDB5F0CC20450FDC00437669 /* Enumerations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enumerations.swift; sourceTree = "<group>"; };
 		BDBD2AC4202D64D700E0A79E /* OptionsPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsPicker.swift; sourceTree = "<group>"; };
+		0DD4C64F01779158AE7ED858 /* UIViewController+Popover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+Popover.swift"; sourceTree = "<group>"; };
 		BDBD2AC6202D66B300E0A79E /* OptionsPickerRootController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OptionsPickerRootController.swift; sourceTree = "<group>"; };
 		BDBD53EC17019B2A0048C8C5 /* podcasts.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = podcasts.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BDBD53EF17019B2A0048C8C5 /* UIKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UIKit.framework; path = System/Library/Frameworks/UIKit.framework; sourceTree = SDKROOT; };
@@ -3154,6 +3157,7 @@
 			children = (
 				BDB5F0C8204504F100437669 /* Action Views */,
 				BDBD2AC4202D64D700E0A79E /* OptionsPicker.swift */,
+				0DD4C64F01779158AE7ED858 /* UIViewController+Popover.swift */,
 				BDBD2AC6202D66B300E0A79E /* OptionsPickerRootController.swift */,
 				BDB5F0C42045036200437669 /* OptionAction.swift */,
 			);
@@ -5604,6 +5608,7 @@
 				4053CDF9214F3583001C92B1 /* PodcastFilterOverlayController.swift in Sources */,
 				BDF5FD1E1FD8D38900F2A339 /* DownloadsViewController+Table.swift in Sources */,
 				BDBD2AC5202D64D700E0A79E /* OptionsPicker.swift in Sources */,
+				7FA1E7FAFA2E9AC5CD428711 /* UIViewController+Popover.swift in Sources */,
 				4041FE9D218AA4310089D4A1 /* PodcastShortcutsViewController.swift in Sources */,
 				9A463F152E37E4B000D6887A /* PlaylistsOnboardingView.swift in Sources */,
 				BD1EBD6E1CB7770B004F83D6 /* AppearanceViewController.swift in Sources */,
@@ -6154,6 +6159,7 @@
 				F5D5F7C62CEBE853001F492D /* PlayerContainerViewController.swift in Sources */,
 				F57ABBFD2CECEC6600CC50AF /* IncomingShareItem.swift in Sources */,
 				F5F5093C2CEBF240007D6E39 /* OptionsPicker.swift in Sources */,
+				1C99EF32E86711ED9073BAE9 /* UIViewController+Popover.swift in Sources */,
 				F57ABBFF2CECEE2600CC50AF /* ServerSyncManager.swift in Sources */,
 				F5F5092F2CEBEF8F007D6E39 /* ShowNotesUpdater.swift in Sources */,
 				FF8FFE582FAA5FEC0086A867 /* BackgroundShakeObserver.swift in Sources */,

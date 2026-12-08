@@ -139,18 +139,6 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
         Analytics.track(.playerShelfOverflowMenuRearrangeStarted)
     }
 
-    func presentAsPopover(from sourceView: UIView, in presenter: UIViewController) {
-        modalPresentationStyle = .popover
-        if let popover = popoverPresentationController {
-            popover.sourceView = sourceView
-            popover.sourceRect = sourceView.bounds
-            popover.permittedArrowDirections = [.up, .down]
-            popover.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-            popover.delegate = self
-        }
-        presenter.present(self, animated: true)
-    }
-
     private func setPreferredSize(animated: Bool) {
         let newSize: CGSize
         if modalPresentationStyle == .popover {
@@ -242,12 +230,6 @@ private extension ShelfActionsViewController {
         }
 
         actionsTable.selectRow(at: .init(row: index, section: 0), animated: true, scrollPosition: .middle)
-    }
-}
-
-extension ShelfActionsViewController: UIPopoverPresentationControllerDelegate {
-    func adaptivePresentationStyle(for controller: UIPresentationController, traitCollection: UITraitCollection) -> UIModalPresentationStyle {
-        .none
     }
 }
 
