@@ -12,6 +12,7 @@
 - Fix fingerprint files for transcripts staying on your device after an episode's download is removed [#5829](https://github.com/Automattic/pocket-casts-ios/pull/5829)
 - Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)
 - Fix a crash when opening the player while an episode or file with non-square artwork is playing [#5821](https://github.com/Automattic/pocket-casts-ios/pull/5821)
+- Show a warning in Files when cloud storage reaches 90% or 99% full [#5819](https://github.com/Automattic/pocket-casts-ios/pull/5819)
 - Update Up Next to use native swipe actions, like the other episode lists [#5815](https://github.com/Automattic/pocket-casts-ios/pull/5815)
 - Update the app to use native swipe actions with nicer feel and design [#5524](https://github.com/Automattic/pocket-casts-ios/pull/5524)
 - Fix swiping down to dismiss the player from the Chapters tab sometimes jumping playback to a chapter [#5790](https://github.com/Automattic/pocket-casts-ios/pull/5790)
