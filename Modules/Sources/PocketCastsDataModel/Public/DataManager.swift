@@ -37,7 +37,12 @@ public class DataManager {
     /// user seeing this means their data was wiped and a full resync is required.
     public let databaseWasCreated: Bool
 
-    public internal(set) static var shared = DataManager()
+    public internal(set) static var shared: DataManager {
+        get { sharedStorage.withLockUnchecked { $0 } }
+        set { sharedStorage.withLockUnchecked { $0 = newValue } }
+    }
+
+    private static let sharedStorage = OSAllocatedUnfairLock(uncheckedState: DataManager())
 
     public static var logger: ErrorLogger?
 
