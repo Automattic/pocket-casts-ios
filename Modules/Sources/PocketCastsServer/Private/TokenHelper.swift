@@ -43,7 +43,7 @@ class TokenHelper {
     private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
         var mutableRequest = request
 
-        mutableRequest.addPrivateUserAgent()
+        mutableRequest.addUserAgent()
 
         if SyncManager.isUserLoggedIn() {
             let token: String
@@ -164,7 +164,7 @@ class TokenHelper {
             request.addValue("application/octet-stream", forHTTPHeaderField: ServerConstants.HttpHeaders.accept)
             request.setValue("application/octet-stream", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
             request.addLocalizationHeaders()
-            request.addPrivateUserAgent()
+            request.addUserAgent()
 
             var loginRequest = Api_UserLoginRequest()
             loginRequest.email = email

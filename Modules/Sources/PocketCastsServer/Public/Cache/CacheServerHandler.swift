@@ -26,7 +26,7 @@ public class CacheServerHandler {
     public func loadPodcastColors(podcastUuid: String, allowCachedVersion: Bool, completion: @escaping ((String?, String?, String?) -> Void)) {
         let url = ServerHelper.colorUrl(podcastUuid: podcastUuid)
         var request = URLRequest(url: url)
-        request.addPrivateUserAgent()
+        request.addUserAgent()
         if !allowCachedVersion {
             request.cachePolicy = .reloadIgnoringLocalAndRemoteCacheData
         }

@@ -63,7 +63,7 @@ public class PredictiveSearchTask {
         var request = URLRequest(url: searchURL)
         request.httpMethod = "GET"
         request.addLocalizationHeaders()
-        request.addPrivateUserAgent()
+        request.addUserAgent()
 
         let (data, _) = try await session.data(for: request)
         let decoder = JSONDecoder()

@@ -82,7 +82,7 @@ public struct WhatsNewCatalogTask: Sendable {
         let url = try URL(throwing: ServerConstants.Urls.whatsNew() + "\(locale).json")
         var request = URLRequest(url: url, timeoutInterval: 30.seconds)
         request.addLocalizationHeaders()
-        request.addPrivateUserAgent()
+        request.addUserAgent()
 
         let (data, response) = try await session.data(for: request)
 

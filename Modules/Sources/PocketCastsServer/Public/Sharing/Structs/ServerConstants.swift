@@ -119,35 +119,19 @@ public enum ServerConstants {
         static let syncingV2TokenKey = "SJSyncV2Token"
         static let refreshTokenKey = "SJRefreshToken"
         static let appleAuthUserIDKey = "SJAppleAuthUserID"
-        /// The public User-Agent sent to podcast hosts when requesting episode files,
-        /// for example `Pocket Casts/8.25 (iOS)`.
-        /// The private Pocket Casts API uses `ServerSyncDelegate.privateUserAgent()` instead.
-        public static let appUserAgent = publicUserAgent(
+        /// The User-Agent sent on every request, to Pocket Casts servers and to podcast hosts,
+        /// for example `PocketCasts/8.25 (iOS; Phone)` or `PocketCasts/8.25 (iPadOS; Tablet)`.
+        public static let appUserAgent = userAgent(
             version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-            platform: platformName
+            platform: UserAgentPlatform.current
         )
 
-        public static var platformName: String {
-            #if os(watchOS)
-            return "watchOS"
-            #elseif os(tvOS)
-            return "tvOS"
-            #else
-            return "iOS"
-            #endif
-        }
-
-        static func publicUserAgent(version: String?, platform: String) -> String {
+        static func userAgent(version: String?, platform: UserAgentPlatform) -> String {
+            let details = "(\(platform.os); \(platform.device))"
             guard let version, !version.isEmpty else {
-                return "Pocket Casts (\(platform))"
+                return "PocketCasts \(details)"
             }
-            return "Pocket Casts/\(version) (\(platform))"
-        }
-
-        /// The private User-Agent sent to Pocket Casts servers,
-        /// for example `Pocket Casts/iOS/8.25`, `Pocket Casts/watchOS/8.25` or `Pocket Casts/tvOS/8.25`.
-        public static func privateUserAgent(version: String, platform: String = platformName) -> String {
-            "Pocket Casts/\(platform)/\(version)"
+            return "PocketCasts/\(version) \(details)"
         }
 
         static let customStorageUsed = "SJCustomStorageUsed"

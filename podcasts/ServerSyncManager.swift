@@ -176,10 +176,6 @@ class ServerSyncManager: ServerSyncDelegate {
         Settings.appVersion()
     }
 
-    func privateUserAgent() -> String {
-        ServerConstants.Values.privateUserAgent(version: Settings.appVersion())
-    }
-
     func autoDownloadLatestEpisodes(uuids: [String]) {
         if Settings.autoDownloadEnabled() {
             if Settings.autoDownloadMobileDataAllowed() || NetworkUtils.shared.isConnectedToUnexpensiveConnection() {

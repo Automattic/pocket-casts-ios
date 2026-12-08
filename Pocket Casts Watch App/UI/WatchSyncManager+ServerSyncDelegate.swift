@@ -98,10 +98,6 @@ extension WatchSyncManager: ServerSyncDelegate {
         Settings.appVersion()
     }
 
-    func privateUserAgent() -> String {
-        ServerConstants.Values.privateUserAgent(version: Settings.appVersion())
-    }
-
     func autoDownloadLatestEpisodes(uuids: [String]) {}
 
     func minTimeBetweenProgressSaves() -> Double {
