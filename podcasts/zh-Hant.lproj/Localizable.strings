@@ -43,8 +43,6 @@
     <string>單集播放</string>
     <key>accessibility_follow_podcast</key>
     <string>追蹤「%1$@」</string>
-    <key>accessibility_hide_filter_details</key>
-    <string>點選即可隱藏篩選器詳細資訊</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>點選即可導覽至 Podcast 的主資訊頁面</string>
     <key>accessibility_hint_star</key>
@@ -67,8 +65,6 @@
     <string>%1$@ 倍速播放</string>
     <key>accessibility_playlist_add_episode</key>
     <string>新增單集</string>
-    <key>accessibility_playlist_color</key>
-    <string>播放清單顏色 %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>播放清單圖片</string>
     <key>accessibility_plus_only</key>
@@ -81,10 +77,6 @@
     <string>已從最近搜尋內容移除「%1$@」</string>
     <key>accessibility_select_episode</key>
     <string>選取本集</string>
-    <key>accessibility_show_filter_details</key>
-    <string>點選即可顯示篩選器詳細資訊</string>
-    <key>accessibility_sign_in</key>
-    <string>點選即可檢視或設定帳號</string>
     <key>accessibility_sort_and_options</key>
     <string>排序與選項</string>
     <key>accessibility_unfollow_podcast</key>
@@ -95,14 +87,8 @@
     <string>帳號</string>
     <key>account_change_email</key>
     <string>變更電子郵件</string>
-    <key>account_completion_nudge</key>
-    <string>就快完成了！</string>
-    <key>account_completion_nudge_msg</key>
-    <string>完成付款程序即可完成帳號升級。</string>
     <key>account_created</key>
     <string>已建立帳號</string>
-    <key>account_creation_complete</key>
-    <string>完成帳號</string>
     <key>account_delete_account</key>
     <string>刪除帳號</string>
     <key>account_delete_account_conf</key>
@@ -119,8 +105,6 @@
     <string>要刪除帳號嗎？</string>
     <key>account_details_free_account</key>
     <string>免費帳號</string>
-    <key>account_details_listened_for</key>
-    <string>已收聽了 %1$@</string>
     <key>account_details_plus_title</key>
     <string>運用專屬功能和自訂選項，讓你的 Podcast 體驗更上一層樓。</string>
     <key>account_login</key>
@@ -133,8 +117,6 @@
     <string>隱私權政策</string>
     <key>account_registration_failed</key>
     <string>註冊失敗，請稍後再試一次</string>
-    <key>account_select_type</key>
-    <string>選取帳號類型</string>
     <key>account_sign_out</key>
     <string>登出</string>
     <key>account_sign_out_alert_message</key>
@@ -155,12 +137,6 @@ Tap the button below to sign into your Pocket Casts account again.</string>
     <string>登入失敗。 請再試一次。</string>
     <key>account_title</key>
     <string>Pocket Casts 帳號</string>
-    <key>account_upgraded</key>
-    <string>帳號已升級</string>
-    <key>account_welcome</key>
-    <string>歡迎使用 Pocket Casts！</string>
-    <key>account_welcome_plus</key>
-    <string>歡迎使用 Pocket Casts Plus！</string>
     <key>add_bookmark</key>
     <string>新增書籤</string>
     <key>add_bookmark_subtitle</key>
@@ -175,12 +151,6 @@ Tap the button below to sign into your Pocket Casts account again.</string>
     <string>如果「接下來播放」佇列是空的，而你開始聆聽某一單集，自動播放功能會繼續播放同一個節目或清單的單集。</string>
     <key>announcement_autoplay_title</key>
     <string>我們推出自動播放功能了！</string>
-    <key>announcement_bookmarks_description</key>
-    <string>現在，你可以透過播放器的動作選單，或設定耳機動作來儲存單集的時間戳記。</string>
-    <key>announcement_bookmarks_title</key>
-    <string>書籤登場！</string>
-    <key>announcement_bookmarks_title_beta</key>
-    <string>加入我們的書籤 Beta 測試！</string>
     <key>announcement_deselect_chapters_free</key>
     <string>立即訂閱 Plus，就能在支援章節功能的節目中自動預先選取並跳過章節。</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -309,10 +279,6 @@ Tap the button below to sign into your Pocket Casts account again.</string>
     <string>最新單集</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>每個節目的最新單集</string>
-    <key>auto_download_off_subtitle</key>
-    <string>啟用即可自動下載此篩選器中的單集</string>
-    <key>auto_download_on_plural_format</key>
-    <string>系統會自動下載此篩選器中的前 %1$@ 集內容</string>
     <key>auto_download_prompt_first</key>
     <string>頂端</string>
     <key>auto_restart_sleep_timer</key>
@@ -379,8 +345,6 @@ Tap the button below to sign into your Pocket Casts account again.</string>
     <string>標題</string>
     <key>bookmark_transcript_adding</key>
     <string>正在新增逐字稿...</string>
-    <key>bookmark_transcript_captured</key>
-    <string>已擷取的逐字稿</string>
     <key>bookmark_updated_notification</key>
     <string>已更新書籤「%1$@」</string>
     <key>bookmarks</key>
@@ -389,10 +353,6 @@ Tap the button below to sign into your Pocket Casts account again.</string>
     <string>%1$@ 個書籤</string>
     <key>bookmarks_count_singular</key>
     <string>1 個書籤</string>
-    <key>bookmarks_early_access_locked_message</key>
-    <string>利用 Pocket Casts %1$@ 解鎖此功能與其他許多功能，並儲存你所愛單集的時間戳記。 即將為 %2$@ 訂閱者推出。</string>
-    <key>bookmarks_locked_message</key>
-    <string>利用 Pocket Casts %1$@ 解鎖此功能與其他許多功能，並儲存你所愛單集的時間戳記。</string>
     <key>bookmarks_player_tip_message</key>
     <string>把想要的部分留下來</string>
     <key>bookmarks_player_tip_title</key>
@@ -585,8 +545,6 @@ Pocket Casts Plus</string>
     <string>可分享的媒體選項</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@格式，%2$@/%3$@</string>
-    <key>clips_start_time_accessibility_label</key>
-    <string>片段開始</string>
     <key>clips_whats_new_button_title</key>
     <string>知道了</string>
     <key>clips_whats_new_message</key>
@@ -607,28 +565,12 @@ Pocket Casts Plus</string>
     <string>複製</string>
     <key>create_account</key>
     <string>建立帳號</string>
-    <key>create_account_app_store_error_message</key>
-    <string>Pocket Casts 連線至 App Store 時發生問題。請檢查你的連線並再試一次。</string>
-    <key>create_account_app_store_error_title</key>
-    <string>無法聯繫 App Store</string>
-    <key>create_account_find_out_more_plus</key>
-    <string>深入了解 Pocket Casts Plus</string>
-    <key>create_account_free_account_type</key>
-    <string>一般</string>
-    <key>create_account_free_details</key>
-    <string>幾乎所有功能</string>
-    <key>create_account_free_price</key>
-    <string>免費</string>
-    <key>create_account_plus_details</key>
-    <string>解鎖全部功能</string>
     <key>create_audio_clip_description</key>
     <string>建立 .m4a 音訊檔</string>
     <key>create_audio_clip_title</key>
     <string>建立音訊檔</string>
     <key>create_clip</key>
     <string>建立片段</string>
-    <key>create_filter</key>
-    <string>建立篩選器</string>
     <key>create_up_next_snapshot</key>
     <string>建立快照</string>
     <key>creator_pick_modal_description</key>
@@ -726,10 +668,6 @@ Pocket Casts Plus</string>
     <string>探索</string>
     <key>discover_all_categories</key>
     <string>所有類別</string>
-    <key>discover_all_episodes</key>
-    <string>所有單集</string>
-    <key>discover_all_podcasts</key>
-    <string>所有 Podcast</string>
     <key>discover_browse_by_category</key>
     <string>依分類瀏覽</string>
     <key>discover_browse_by_category_art</key>
@@ -812,8 +750,6 @@ Pocket Casts Plus</string>
     <string>播放單集</string>
     <key>discover_play_trailer</key>
     <string>播放預告</string>
-    <key>discover_podcast_network</key>
-    <string>%1$@ 網路</string>
     <key>discover_popular</key>
     <string>熱門]</string>
     <key>discover_popular_in</key>
@@ -894,10 +830,6 @@ Pocket Casts Plus</string>
     <string>美國</string>
     <key>discover_region_worldwide</key>
     <string>全球</string>
-    <key>discover_search_error_msg</key>
-    <string>請至少輸入 2 個字元。</string>
-    <key>discover_search_error_title</key>
-    <string>長度有問題</string>
     <key>discover_search_failed</key>
     <string>搜尋失敗</string>
     <key>discover_search_failed_msg</key>
@@ -920,8 +852,6 @@ Pocket Casts Plus</string>
     <string>下載</string>
     <key>download_all</key>
     <string>全部下載</string>
-    <key>download_data_warning</key>
-    <string>下載須使用行動數據。</string>
     <key>download_data_warning_with_settings_link</key>
     <string>若要繼續下載，系統將使用行動數據。 您可以在「[設定](%@)」中關閉此警告。</string>
     <key>download_episode_plural_format</key>
@@ -1157,16 +1087,12 @@ Pocket Casts Plus</string>
     <string>單集</string>
     <key>episode_count_plural_format</key>
     <string>%1$@ 集</string>
-    <key>episode_description_title</key>
-    <string>單集說明</string>
     <key>episode_detail_add</key>
     <string>新增</string>
     <key>episode_details_title</key>
     <string>詳細資料</string>
     <key>episode_filter_by_duration_label</key>
     <string>依時間長度篩選</string>
-    <key>episode_filter_no_episodes_msg</key>
-    <string>恭喜你聽完這份清單了，或者你可以編輯篩選器設定以搜尋更多內容。</string>
     <key>episode_filter_no_episodes_title</key>
     <string>沒有單集</string>
     <key>episode_indicator_bonus</key>
@@ -1221,12 +1147,6 @@ Pocket Casts Plus</string>
     <string>隨機播放佇列</string>
     <key>feature_marketing_watch_playback</key>
     <string>Wear OS 和 Apple Watch 版應用程式</string>
-    <key>feedback_continue_with_mail</key>
-    <string>開啟預設的郵件應用程式</string>
-    <key>feedback_mail_not_configured_msg</key>
-    <string>若要傳送偵錯附件，你必須在手機設定 Apple Mail 應用程式。你想要怎麼做？</string>
-    <key>feedback_mail_not_configured_title</key>
-    <string>郵件未設定</string>
     <key>file_upload_add_file</key>
     <string>新增檔案</string>
     <key>file_upload_add_image</key>
@@ -1265,56 +1185,18 @@ Pocket Casts Plus</string>
     <string>沒有上傳任何檔案</string>
     <key>files_sort</key>
     <string>為檔案排序</string>
-    <key>filter_auto_add_subtitle</key>
-    <string>系統會自動新增你新訂閱的 Podcast 節目</string>
-    <key>filter_auto_add_subtitle_new</key>
-    <string>系統會自動新增你追蹤的新 Podcast 節目</string>
-    <key>filter_chips_all_podcasts</key>
-    <string>你的所有 Podcast 節目</string>
     <key>filter_chips_duration</key>
     <string>時間長度</string>
     <key>filter_choose_podcasts</key>
     <string>選擇 Podcast 節目</string>
-    <key>filter_create_add_more</key>
-    <string>新增更多條件，讓篩選更加精準。</string>
-    <key>filter_create_filter_by</key>
-    <string>篩選依據</string>
-    <key>filter_create_instructions</key>
-    <string>使用這些按鈕選取篩選條件，建立最新的智慧單集播放清單。</string>
     <key>filter_create_no_episodes</key>
     <string>沒有相符的單集</string>
-    <key>filter_create_no_episodes_description_explanation</key>
-    <string>你選取的條件不符合訂閱中的任何現有單集。</string>
-    <key>filter_create_no_episodes_description_explanation_new</key>
-    <string>你選取的條件不符合 Podcast 中的任何現有單集</string>
-    <key>filter_create_no_episodes_description_prompt</key>
-    <string>請選擇其他條件，若你認為此篩選條件可符合之後的單集，則請儲存此篩選條件。</string>
-    <key>filter_create_podcasts_all_podcasts</key>
-    <string>所有 Podcast</string>
-    <key>filter_create_preview</key>
-    <string>預覽</string>
-    <key>filter_create_save</key>
-    <string>儲存篩選條件</string>
-    <key>filter_details</key>
-    <string>篩選器詳細資訊</string>
-    <key>filter_details_color_icon</key>
-    <string>顏色和圖示</string>
-    <key>filter_details_color_selection</key>
-    <string>顏色選取器</string>
-    <key>filter_details_icon_selection</key>
-    <string>圖示選取器</string>
-    <key>filter_details_name</key>
-    <string>名稱</string>
     <key>filter_download_status</key>
     <string>下載狀態</string>
     <key>filter_episode_status</key>
     <string>本集狀態</string>
     <key>filter_longer_than_label</key>
     <string>長於</string>
-    <key>filter_manual_add_subtitle</key>
-    <string>系統不會自動新增你新訂閱的 Podcast 節目</string>
-    <key>filter_manual_add_subtitle_new</key>
-    <string>系統不會自動新增你追蹤的新 Podcast 節目</string>
     <key>filter_media_type</key>
     <string>媒體類型</string>
     <key>filter_media_type_audio</key>
@@ -1327,8 +1209,6 @@ Pocket Casts Plus</string>
     <string>篩選超過 %1$@ 但短於 %2$@ 的單集，可能會在我們的時空連續體中造成裂縫。很抱歉。</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>好的，可惜不行</string>
-    <key>filter_options</key>
-    <string>篩選選項</string>
     <key>filter_release_date</key>
     <string>發佈日期</string>
     <key>filter_release_date_anytime</key>
@@ -1357,10 +1237,6 @@ Pocket Casts Plus</string>
     <string>新發佈內容</string>
     <key>filters_new_filter_button</key>
     <string>新增篩選器</string>
-    <key>filters_tip_view_description</key>
-    <string>建立用來整理單集的智慧篩選條件。 依期間、發佈日期與媒體類型加以篩選。</string>
-    <key>filters_tip_view_title</key>
-    <string>整理你的單集</string>
     <key>folder</key>
     <string>資料夾</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1425,20 +1301,8 @@ Pocket Casts Plus</string>
     <string>因同步處理而自資料夾移除的 Podcast 清單。</string>
     <key>follow</key>
     <string>追蹤</string>
-    <key>free_trial_detail_label</key>
-    <string>現在無需付費，可隨時取消</string>
-    <key>free_trial_duration_free</key>
-    <string>免費試用 %1$@</string>
-    <key>free_trial_duration_free_trial</key>
-    <string>免費試用 %1$@</string>
-    <key>free_trial_pricing_terms</key>
-    <string>免費試用 %1$@，之後收費為 %2$@</string>
-    <key>free_trial_start_and_subscribe_button</key>
-    <string>開始免費試用和訂閱</string>
     <key>free_trial_start_button</key>
     <string>開始免費試用</string>
-    <key>free_trial_title_label</key>
-    <string>免費試用 Plus %1$@</string>
     <key>funding</key>
     <string>資金狀況</string>
     <key>funny_conf_msg</key>
@@ -1485,8 +1349,6 @@ Pocket Casts Plus</string>
     <string>知道了</string>
     <key>group_episodes</key>
     <string>將單集分組</string>
-    <key>hang_on</key>
-    <string>稍待片刻！</string>
     <key>history_clear_all</key>
     <string>全部清除</string>
     <key>history_clear_all_details</key>
@@ -1523,8 +1385,6 @@ Pocket Casts Plus</string>
     <string>這樣就完成了。視需要變更詳細資訊，按下儲存並播放即可！</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>每月只要 %1$@</string>
-    <key>iap_product_weekly_pricing_format</key>
-    <string>每週 %1$@</string>
     <key>import</key>
     <string>匯入</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1651,10 +1511,6 @@ Pocket Casts Plus</string>
     <string>讓 Podcast 永遠保持同步。 保護你的媒體庫，在網頁和桌上型電腦安全收聽 Pocket Casts。</string>
     <key>login_landing_title</key>
     <string>建立 Pocket Casts 帳號</string>
-    <key>login_subtitle</key>
-    <string>建立帳號即可在所有裝置上同步你的收聽體驗。</string>
-    <key>login_title</key>
-    <string>探索下一個最愛的 Podcast 節目</string>
     <key>logs</key>
     <string>記錄</string>
     <key>logs_no_email_account_configured</key>
@@ -1843,8 +1699,6 @@ Pocket Casts Plus</string>
     <string>透過 Plus 解鎖資料夾、書籤等獨家功能！</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>升級你的 Podcast 體驗</string>
-    <key>notifications_permissions_action</key>
-    <string>允許通知</string>
     <key>notifications_permissions_body</key>
     <string>允許「通知」，用最佳方式追蹤新單集、取得新節目推薦和 Pocket Casts 秘訣。</string>
     <key>notifications_permissions_needs_action</key>
@@ -1939,25 +1793,14 @@ Pocket Casts Plus</string>
     <string>支持者狀態將在 %1$@ 前保持啟用。你將只能收聽該日期前發佈的單集。</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>支持者狀態將在 %1$@ 前保持啟用。之後你就無法播放此 Podcast 節目了。</string>
-    <key>paid_podcast_generic_error</key>
-    <string>無法載入資訊</string>
-    <key>paid_podcast_manage</key>
-    <string>管理</string>
     <key>paid_podcast_next_episode_format</key>
     <string>下一集發佈時間：%1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>發佈時間：%1$@</string>
-    <key>paid_podcast_signin_prompt_msg</key>
-    <string>登入即可查看
-更新內容</string>
-    <key>paid_podcast_signin_prompt_title</key>
-    <string>登入以收聽新單集</string>
     <key>paid_podcast_subscription_ended</key>
     <string>結束時間：%1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>預計結束時間：%1$@</string>
-    <key>paid_podcast_supporter_only_msg</key>
-    <string>支持者專屬摘要</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>取消訂閱這些 Podcast 節目將刪除這些節目中包含的任何已下載檔案，你確定嗎？</string>
     <key>patron</key>
@@ -1966,16 +1809,10 @@ Pocket Casts Plus</string>
     <string>肯定我們的服務，並想表達支持嗎？</string>
     <key>patron_description</key>
     <string>成為 Pocket Casts Patron，協助我們繼續提供最優質的 Podcast 使用體驗。</string>
-    <key>patron_feature_early_access</key>
-    <string>搶先使用新功能</string>
-    <key>patron_feature_everything_in_plus</key>
-    <string>Plus 的所有功能</string>
     <key>patron_feature_profile_badge</key>
     <string>支持者個人檔案徽章</string>
     <key>patron_feature_profile_icons</key>
     <string>特殊 Pocket Casts 應用程式圖示</string>
-    <key>patron_purchase_promo_title</key>
-    <string>成為 Patron 會員並解鎖所有 Pocket Casts 功能</string>
     <key>patron_subscribe_to</key>
     <string>訂閱 Patron</string>
     <key>patron_thank_you</key>
@@ -2215,8 +2052,6 @@ Pocket Casts Plus</string>
     <string>%1$@ 封面作品</string>
     <key>player_chapter_count</key>
     <string>第 %1$@ 節，共 %2$@ 節</string>
-    <key>player_decrement_time</key>
-    <string>遞減時間</string>
     <key>player_effects_trim_silence_details</key>
     <string>透過剪輯對話中無聲的部分，減少單集的長度。</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2241,24 +2076,14 @@ Pocket Casts Plus</string>
     <string>裝置儲存空間已滿</string>
     <key>player_error_short_playback_error</key>
     <string>播放失敗，請再試一次</string>
-    <key>player_increment_time</key>
-    <string>遞增時間</string>
     <key>player_mark_as_played_confirmation</key>
     <string>要將本集標記為已播放嗎？</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>系統會將該單集從「接下來播放」移出並登錄進你的播放記錄。</string>
-    <key>player_options_play_all_message</key>
-    <string>這麼做會清除你目前的「接下來播放」佇列。</string>
-    <key>player_options_play_episode_singular</key>
-    <string>播放 1 集</string>
-    <key>player_options_play_episodes_plural</key>
-    <string>播放 %1$@ 集</string>
     <key>player_options_shortcut_on_player</key>
     <string>播放器的捷徑</string>
     <key>player_route_selection</key>
     <string>路徑選取器</string>
-    <key>player_share_header</key>
-    <string>分享連結</string>
     <key>player_show_notes_title</key>
     <string>詳細資料</string>
     <key>player_user_episode_download_error</key>
@@ -2331,16 +2156,6 @@ Pocket Casts Plus</string>
     <string>已封存所有單集 新增或取消封存以播放。</string>
     <key>playlist_options</key>
     <string>播放清單選項</string>
-    <key>playlist_play_all_option_save_queue</key>
-    <string>儲存目前的佇列</string>
-    <key>playlist_play_all_picker_message</key>
-    <string>播放此播放清單時，系統會取代你目前的「接下來播放」。 先儲存才能保留。</string>
-    <key>playlist_play_all_picker_title</key>
-    <string>要儲存「接下來播放」佇列嗎？</string>
-    <key>playlist_play_all_replace_picker_message</key>
-    <string>這個動作會清除目前的「接下來播放」佇列，並開始播放此播放清單。</string>
-    <key>playlist_play_all_replace_picker_title</key>
-    <string>要取代目前的「接下來播放」嗎？</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>取代並播放</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2363,8 +2178,6 @@ Pocket Casts Plus</string>
     <string>恭喜你聽完這份清單了，或者你可以編輯篩選規則以獲得更多內容。</string>
     <key>playlist_smart_preview_description</key>
     <string>設定「智慧規則」，自動將單集新增至智慧播放清單。</string>
-    <key>playlist_smart_preview_enabled_rules</key>
-    <string>已啟用的規則</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>更多規則</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2381,8 +2194,6 @@ Pocket Casts Plus</string>
     <string>播放清單</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>啟用即可自動下載此播放清單中的單集</string>
-    <key>playlists_auto_download_on_plural_format</key>
-    <string>系統會自動下載此播放清單的前 %1$@ 集內容</string>
     <key>playlists_default_new_playlist</key>
     <string>新播放清單</string>
     <key>playlists_delete</key>
@@ -2419,18 +2230,12 @@ Pocket Casts Plus</string>
     <string>建立帳號或登入即可兌換 Pocket Casts Plus 存取權限。</string>
     <key>plus_account_trial_details</key>
     <string>試用期結束後，你仍可使用一般帳號的所有優質功能。祝你聆聽 Podcast 愉快！</string>
-    <key>plus_button_title_unlock_all</key>
-    <string>解鎖所有功能</string>
     <key>plus_cancel_terms</key>
     <string>可以隨時取消</string>
     <key>plus_champion</key>
     <string>Pocket Casts 支持者</string>
-    <key>plus_champion_message</key>
-    <string>感謝你對 Pocket Casts 始終支持不懈。 你是真正的支持者！</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@ GB 雲端儲存空間</string>
-    <key>plus_discount_yearly_membership</key>
-    <string>首年享 50%% 優惠</string>
     <key>plus_error_already_registered</key>
     <string>你已經有 Pocket Casts Plus 帳號了</string>
     <key>plus_error_already_registered_details</key>
@@ -2469,64 +2274,22 @@ Pocket Casts Plus</string>
     <string>Pocket Casts 所有使用者向你表達誠摯的謝意</string>
     <key>plus_feature_librofm</key>
     <string>來自 Libro.fm 的免費有聲書</string>
-    <key>plus_feature_slumber</key>
-    <string>1 年份的 Slumber Studios 獨家內容</string>
-    <key>plus_feature_slumber_new</key>
-    <string>「Slumber Studios 伴你進入夢鄉」內容</string>
-    <key>plus_feature_themes_icons</key>
-    <string>其他佈景主題和圖示</string>
     <key>plus_features</key>
     <string>Plus 功能</string>
     <key>plus_free_membership_format</key>
     <string>%1$@免費試用</string>
-    <key>plus_marketing_bookmarks_title</key>
-    <string>書籤</string>
-    <key>plus_marketing_desktop_apps_title</key>
-    <string>桌面和網頁應用程式</string>
-    <key>plus_marketing_folders_and_bookmarks_title</key>
-    <string>資料夾和書籤</string>
-    <key>plus_marketing_folders_description</key>
-    <string>你可以建立資料夾來整理你的 Podcast 收藏。</string>
-    <key>plus_marketing_folders_title</key>
-    <string>資料夾</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>生成逐字稿</string>
-    <key>plus_marketing_hide_ads_description</key>
-    <string>無廣告體驗，讓系統更常顯示你喜歡的內容，並減少顯示不喜歡的內容</string>
-    <key>plus_marketing_hide_ads_title</key>
-    <string>隱藏廣告</string>
     <key>plus_marketing_learn_more_button</key>
     <string>深入了解 Pocket Casts Plus</string>
-    <key>plus_marketing_main_description</key>
-    <string>個人化設定，讓節目獲得更多聽眾，雙效合一。將你的音訊檔案上傳到雲端伺服器、透過網頁播放器存取帳號，還可讓 App 更合你所需。</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>沒有橫幅廣告</string>
-    <key>plus_marketing_subtitle</key>
-    <string>使用獨家功能和自訂選項</string>
-    <key>plus_marketing_themes_icons_title</key>
-    <string>主題和圖示</string>
     <key>plus_marketing_title</key>
     <string>包含所有你喜愛的 Pocket Casts 功能，以及更多好康</string>
-    <key>plus_marketing_up_next_shuffle</key>
-    <string>接下來隨機播放</string>
-    <key>plus_marketing_updated_cloud_storage_description</key>
-    <string>將你的檔案上傳至雲端儲存空間，隨時隨地使用</string>
-    <key>plus_marketing_updated_desktop_apps_description</key>
-    <string>使用我們的 Windows、macOS 和網頁應用程式，在更多地方收聽</string>
-    <key>plus_marketing_updated_folders_description</key>
-    <string>在資料夾中整理你的 Podcast，並在所有裝置間同步。</string>
-    <key>plus_marketing_watch_playback_title</key>
-    <string>Apple Watch 和穿戴式裝置 OS</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>每月 %1$@ </string>
     <key>plus_payment_canceled</key>
     <string>付款已取消</string>
-    <key>plus_payment_frequency_best_value</key>
-    <string>最超值</string>
-    <key>plus_per_month</key>
-    <string>每月</string>
-    <key>plus_price_per_month</key>
-    <string>每月 %1$@</string>
     <key>plus_promo_paragraph</key>
     <string>取得 Pocket Casts Plus 即可解鎖此功能及其他眾多功能！</string>
     <key>plus_promotion_expired</key>
@@ -2537,26 +2300,16 @@ Pocket Casts Plus</string>
     <string>代碼已使用</string>
     <key>plus_purchase_failed</key>
     <string>處理你的付款時似乎發生問題。 請再試一次。</string>
-    <key>plus_purchase_promo_title</key>
-    <string>成為 Plus 會員並解鎖所有 Pocket Casts 功能</string>
-    <key>plus_required_feature</key>
-    <string>此功能需要 Pocket Casts Plus</string>
-    <key>plus_select_payment_frequency</key>
-    <string>選取付款頻率</string>
     <key>plus_skip</key>
     <string>略過</string>
     <key>plus_start_my_free_trial</key>
     <string>開始我的免費試用</string>
-    <key>plus_start_trial_duration_price</key>
-    <string>試用 %1$@，接著%2$@</string>
     <key>plus_subscribe_to</key>
     <string>訂閱 Plus</string>
     <key>plus_subscription_apple</key>
     <string>你的訂閱是由 Apple App Store 管理</string>
     <key>plus_subscription_apple_details</key>
     <string>若要取消訂閱，請透過「設定」取消。</string>
-    <key>plus_subscription_expiration</key>
-    <string>Plus 將於 %1$@ 到期</string>
     <key>plus_subscription_google</key>
     <string>你似乎是透過 Android 裝置訂閱 Pocket Casts Plus</string>
     <key>plus_subscription_google_details</key>
@@ -2571,8 +2324,6 @@ Pocket Casts Plus</string>
     <string>無法載入</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>每年 %1$@</string>
-    <key>pocket_casts_logo</key>
-    <string>Pocket Casts 標誌</string>
     <key>pocket_casts_newsletter</key>
     <string>Pocket Casts 電子報</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2696,8 +2447,6 @@ Pocket Casts Plus</string>
     <string>「%1$@」已自「%2$@」移除</string>
     <key>podcast_season_format</key>
     <string>第 %1$@ 季</string>
-    <key>podcast_share_episode</key>
-    <string>分享本集連結</string>
     <key>podcast_share_episode_error_msg</key>
     <string>你沒有安裝任何可接受此檔案的應用程式</string>
     <key>podcast_share_error_msg</key>
@@ -2742,8 +2491,6 @@ Pocket Casts Plus</string>
     <string>更新結束時間：%1$@</string>
     <key>podcast_updates_ends</key>
     <string>更新預計結束時間：%1$@</string>
-    <key>podcast_upload_confirmation</key>
-    <string>立即上傳</string>
     <key>podcast_uploading</key>
     <string>已上傳... %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2818,8 +2565,6 @@ Pocket Casts Plus</string>
     <string>預覽</string>
     <key>pricing_terms_after_discount</key>
     <string>%2$@後自 %3$@起定期付款 %1$@ 元</string>
-    <key>pricing_terms_after_trial</key>
-    <string>之後收費為 %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>%1$@免費試用結束後，自 %2$@起開始定期付款</string>
     <key>profile</key>
@@ -2884,8 +2629,6 @@ Pocket Casts Plus</string>
     <string>評分前請先登入</string>
     <key>rating_no_ratings</key>
     <string>無評分</string>
-    <key>rating_submitted</key>
-    <string>評分已提交！</string>
     <key>rating_thank_you</key>
     <string>謝謝你的評分！</string>
     <key>rating_title</key>
@@ -2900,8 +2643,6 @@ Pocket Casts Plus</string>
     <string>啟用我的體驗券</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>解鎖完整聆聽體驗</string>
-    <key>referrals_claim_guest_pass_banner_title</key>
-    <string>領取你的 %1$@ Plus 訪客體驗券</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>此優惠僅供新會員使用。 會員資格會以 %1$@的價格自動續訂為付費年度會員。</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2918,17 +2659,11 @@ Pocket Casts Plus</string>
     <string>此優惠無法使用</string>
     <key>referrals_share_guest_pass</key>
     <string>分享訪客體驗券</string>
-    <key>referrals_share_no_guest_pass_message</key>
-    <string>感謝你不吝分享 Pocket Casts 體驗！ 若有更多體驗券可使用，我們會再另行通知。</string>
-    <key>referrals_share_no_guest_pass_title</key>
-    <string>你已分享完所有的訪客體驗券！</string>
     <key>referrals_share_pass_long_message</key>
     <string>你好！
 
 在此送上 Pocket Casts Plus 的 %1$@訪客體驗券，這是我最愛的 Podcast 播放器。 Pocket Casts Plus 提供書籤、資料夾等其他播放器找不到的獨特功能。 我相信你也會愛上這個工具！
 </string>
-    <key>referrals_share_pass_message</key>
-    <string>嗨！ 使用下方連結領取你的 %1$@ Pocket Casts Plus 訪客體驗券，在所有裝置上盡情暢聽 Podcast！</string>
     <key>referrals_share_pass_subject</key>
     <string>%1$@ Pocket Casts Plus 訪客體驗券！</string>
     <key>referrals_tip_message</key>
@@ -2945,8 +2680,6 @@ Pocket Casts Plus</string>
     <string>重新整理失敗 :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>正在重新整理檔案</string>
-    <key>refresh_control_release_to_refresh</key>
-    <string>放開即可重新整理</string>
     <key>refresh_control_sync_failed</key>
     <string>同步失敗 :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2981,8 +2714,6 @@ Pocket Casts Plus</string>
     <string>從「接下來播放」中移除</string>
     <key>remove_up_next</key>
     <string>移除「接下來播放」</string>
-    <key>renew_subscription</key>
-    <string>續訂</string>
     <key>restore</key>
     <string>還原</string>
     <key>restore_folders</key>
@@ -3015,8 +2746,6 @@ Pocket Casts Plus</string>
     <string>最近搜尋的內容</string>
     <key>search_results</key>
     <string>已顯示 %1$@ 筆，共 %2$@ 筆</string>
-    <key>search_results_empty_action</key>
-    <string>傳送意見回饋</string>
     <key>search_results_empty_message</key>
     <string>嘗試新的搜尋，或新增 Podcast 摘要 URL</string>
     <key>search_results_empty_title</key>
@@ -3109,8 +2838,6 @@ Pocket Casts Plus</string>
     <string>關於</string>
     <key>settings_allow_collection_first_party</key>
     <string>允許我們收集分析。</string>
-    <key>settings_allow_collection_third_party</key>
-    <string>允許我們使用信任的第三方服務來收集匿名資料。</string>
     <key>settings_analytics</key>
     <string>分析</string>
     <key>settings_appearance</key>
@@ -3159,12 +2886,6 @@ Pocket Casts Plus</string>
     <string>在設定的時間限制過後封存單集。單集封存後，下載項目就會移除。</string>
     <key>settings_auto_download</key>
     <string>自動下載</string>
-    <key>settings_auto_downloads_filters_selected_format</key>
-    <string>已選取 %1$@ 個篩選器</string>
-    <key>settings_auto_downloads_filters_selected_singular</key>
-    <string>已選取 1 個篩選器</string>
-    <key>settings_auto_downloads_no_filters_selected</key>
-    <string>沒有選取任何篩選器</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>未選取任何播放清單</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -3179,16 +2900,12 @@ Pocket Casts Plus</string>
     <string>已選取 %1$@ 個 Podcast 節目</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>已選取 1 個 Podcast 節目</string>
-    <key>settings_auto_downloads_subtitle_filters</key>
-    <string>下載篩選器中最上方的單集。</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>自動下載新集數、儲存最近追蹤節目的單集數，並設定儲存集數的上限，嚴加管理你的儲存空間。</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>下載播放清單中的熱門單集。</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>下載新增到「接下來播放」的單集。</string>
-    <key>settings_badge_filter_header</key>
-    <string>單集篩選器數量</string>
     <key>settings_badge_new_since_opened</key>
     <string>應用程式開啟以來的新單集</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -3201,8 +2918,6 @@ Pocket Casts Plus</string>
     <string>在透過耳機建立書籤後播放確認音效。</string>
     <key>settings_change_avatar</key>
     <string>變更個人頭像</string>
-    <key>settings_collect_information</key>
-    <string>收集資訊</string>
     <key>settings_collect_information_additional_information</key>
     <string>允許我們收集分析有助於我們打造更好的應用程式。如果你不願意分享這些資訊，我們也能理解。</string>
     <key>settings_connection_status</key>
@@ -3327,10 +3042,6 @@ Pocket Casts Plus</string>
     <string>發佈章節標題</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>如果開啟，這會透過藍牙和其他連線裝置來傳送章節標題，而非傳送單集標題。</string>
-    <key>settings_general_remote_skips_chapters</key>
-    <string>遙控跳過段落</string>
-    <key>settings_general_remote_skips_chapters_subtitle</key>
-    <string>啟用後，如果某集包含各段落，在車內或耳機按下跳過按鈕，就會跳到下一節。</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>你想將所有現有 Podcast 節目也改為不分組嗎？</string>
     <key>settings_general_row_action</key>
@@ -3367,12 +3078,6 @@ Pocket Casts Plus</string>
     <string>自訂由最常見耳機控制項完成的動作。</string>
     <key>settings_help</key>
     <string>說明與意見回饋</string>
-    <key>settings_import_export</key>
-    <string>匯入/匯出</string>
-    <key>settings_in_filters_plural_format</key>
-    <string>包含在 %1$@ 個篩選器中</string>
-    <key>settings_in_filters_singular</key>
-    <string>包含在 1 個篩選器中</string>
     <key>settings_in_menu</key>
     <string>在選單中</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3383,24 +3088,16 @@ Pocket Casts Plus</string>
     <string>未收聽單集是指：在上方指定時間內未播放或下載的單集。單集封存後，就會移除下載項目。</string>
     <key>settings_next_action</key>
     <string>下一個動作</string>
-    <key>settings_not_in_filters</key>
-    <string>未包含在任何篩選器中</string>
     <key>settings_not_in_smart_playlists</key>
     <string>未包含於任何智慧播放清單中</string>
     <key>settings_notifications</key>
     <string>通知</string>
-    <key>settings_notifications_filter_count</key>
-    <string>篩選器數量</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>智慧播放清單數量</string>
     <key>settings_notifications_subtitle</key>
     <string>有新單集可聆聽時會通知你。也有助於改善自動下載功能的可靠性。</string>
-    <key>settings_opml</key>
-    <string>匯入/匯出 OPML</string>
     <key>settings_play_speed</key>
     <string>播放速度</string>
-    <key>settings_plus_pricing_format</key>
-    <string>每月 %1$@/每年 %2$@</string>
     <key>settings_previous_action</key>
     <string>上一個動作</string>
     <key>settings_privacy</key>
@@ -3409,8 +3106,6 @@ Pocket Casts Plus</string>
     <string>佇列中的位置</string>
     <key>settings_read_privacy_policy</key>
     <string>閱讀隱私權政策</string>
-    <key>settings_select_filter_singular</key>
-    <string>選取篩選器</string>
     <key>settings_select_filters_plural</key>
     <string>選取篩選器</string>
     <key>settings_select_playlist_singular</key>
@@ -3419,8 +3114,6 @@ Pocket Casts Plus</string>
     <string>選取播放清單</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>選取智慧播放清單</string>
-    <key>settings_shortcuts_filter_open_filter</key>
-    <string>開啟篩選器</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>開啟播放清單</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3437,8 +3130,6 @@ Pocket Casts Plus</string>
     <string>可用的捷徑</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>已啟用的捷徑</string>
-    <key>settings_siri_shortcuts_specific_filter</key>
-    <string>特定篩選器的捷徑</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>特定播放清單的捷徑</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3499,8 +3190,6 @@ Pocket Casts Plus</string>
     <string>使用方式</string>
     <key>settings_storage_usage_footer_device</key>
     <string>這可能與「%1$@」設定中顯示的儲存空間不同。 你的裝置會自動管理快取資料，並在需要時將空間釋出。</string>
-    <key>settings_third_party_analytics</key>
-    <string>第三方分析</string>
     <key>settings_title</key>
     <string>Podcast 設定</string>
     <key>settings_trim_level</key>
@@ -3555,8 +3244,6 @@ Pocket Casts Plus</string>
     <string>分享單集</string>
     <key>share_episode_at</key>
     <string>在「%1$@」分享單集</string>
-    <key>share_episode_title</key>
-    <string>分享單集</string>
     <key>share_instagram_stories</key>
     <string>限時動態</string>
     <key>share_list_subscribing</key>
@@ -3567,8 +3254,6 @@ Pocket Casts Plus</string>
     <string>分享 Podcast</string>
     <key>share_podcast_private_not_available</key>
     <string>私人 Podcast 不提供分享。</string>
-    <key>share_podcast_title</key>
-    <string>分享 Podcast</string>
     <key>share_podcasts_all_selected</key>
     <string>已全部選取</string>
     <key>share_podcasts_create_list</key>
@@ -3591,8 +3276,6 @@ Pocket Casts Plus</string>
     <string>顯示名稱</string>
     <key>share_profile_edit</key>
     <string>編輯個人檔案</string>
-    <key>share_profile_edit_photo_and_name</key>
-    <string>編輯照片和名稱</string>
     <key>share_profile_followed_podcasts</key>
     <string>已追蹤的 Podcast</string>
     <key>share_profile_name_description</key>
@@ -3647,8 +3330,6 @@ Pocket Casts Plus</string>
     <string>我忘記密碼</string>
     <key>sign_in_hide_password_label</key>
     <string>顯示密碼</string>
-    <key>sign_in_message</key>
-    <string>將你的 Podcast 訂閱儲存在雲端，並與其他裝置同步節目進度。</string>
     <key>sign_in_password_prompt</key>
     <string>密碼</string>
     <key>sign_in_prompt</key>
@@ -3749,8 +3430,6 @@ Pocket Casts Plus</string>
     <string>連線</string>
     <key>sonos_connect_prompt</key>
     <string>連線至 Sonos</string>
-    <key>sonos_connecting</key>
-    <string>正在連線...</string>
     <key>sonos_connection_failed_account_link</key>
     <string>目前無法連結 Pocket Casts 帳號。請稍後再試一次。</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3881,22 +3560,10 @@ Pocket Casts Plus</string>
     <string>智慧資料夾</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>使用這些資料夾</string>
-    <key>support_watch_help_message</key>
-    <string>如果 Pocket Casts Watch 應用程式發生問題，我們可以傳送你的穿戴記錄給你以提供協助。 若要進行此操作，請在 Watch 上開啟 Pocket Casts。</string>
-    <key>support_watch_help_opened_app</key>
-    <string>我已開啟 Watch 應用程式</string>
-    <key>support_watch_help_send_without_log</key>
-    <string>不附加 Watch 記錄並傳送</string>
-    <key>support_watch_help_title</key>
-    <string>需要 Watch 應用程式的相關協助嗎？</string>
     <key>supporter</key>
     <string>支持者</string>
     <key>supporter_contributions</key>
     <string>支持者的捐獻</string>
-    <key>supporter_contributions_subtitle</key>
-    <string>查看捐獻詳細資訊</string>
-    <key>supporter_payment_canceled</key>
-    <string>支持者：已取消</string>
     <key>sync_account_error</key>
     <string>請檢查你的使用者名稱和密碼。</string>
     <key>sync_account_login</key>
@@ -3931,8 +3598,6 @@ Pocket Casts Plus</string>
     <string>預設淺色</string>
     <key>theme_light_contrast</key>
     <string>輕度對比</string>
-    <key>theme_radioactivity</key>
-    <string>放射線</string>
     <key>theme_rose</key>
     <string>玫瑰</string>
     <key>time_format_never</key>
@@ -4001,8 +3666,6 @@ Pocket Casts Plus</string>
     <string>檢視不相關的節目</string>
     <key>try_again</key>
     <string>再試一次</string>
-    <key>try_it_now</key>
-    <string>立即試試</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>由於發生問題，你已登出。
 點選下方按鈕即可重新登入你的 Pocket Casts 帳號。</string>
@@ -4020,20 +3683,10 @@ Pocket Casts Plus</string>
     <string>下一個熱播節目就在這裡。</string>
     <key>tv_banner_discover_more_title</key>
     <string>這還只是冰山一角。</string>
-    <key>tv_create_account_come_back</key>
-    <string>建立帳號後，請返回並登入</string>
-    <key>tv_create_account_modal_step_create</key>
-    <string>建立帳號</string>
-    <key>tv_create_account_modal_step_log_in</key>
-    <string>電視會為你自動登入</string>
-    <key>tv_create_account_modal_step_scan</key>
-    <string>掃描 QR 碼</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>建立免費帳號即可追蹤 Podcast、打造專屬播放清單，並在任何裝置上隨時接續收聽。</string>
     <key>tv_create_account_modal_title</key>
     <string>你的 Podcast 值得一個家</string>
-    <key>tv_create_account_qr_instruction</key>
-    <string>開啟相機並對準此 QR 碼。</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>如果收到要求，請確認下方的代碼</string>
     <key>tv_create_account_step_create</key>
@@ -4042,8 +3695,6 @@ Pocket Casts Plus</string>
     <string>登入你的帳號</string>
     <key>tv_create_account_step_scan</key>
     <string>掃描 QR 碼或前往 %1$@</string>
-    <key>tv_create_account_subtitle</key>
-    <string>掃描此代碼即可使用手機開始進行，只需一分鐘就能完成。</string>
     <key>tv_create_account_title</key>
     <string>建立免費帳號</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -4054,14 +3705,8 @@ Pocket Casts Plus</string>
     <string>前往 Podcast</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>播放最新單集</string>
-    <key>tv_discover_play_episode</key>
-    <string>播放單集</string>
-    <key>tv_discover_row_failed_to_load_title</key>
-    <string>無法載入</string>
     <key>tv_episode_archived</key>
     <string>已封存</string>
-    <key>tv_episode_info</key>
-    <string>單集資訊</string>
     <key>tv_episode_marked_as_played</key>
     <string>已標記為已播放</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -4090,20 +3735,14 @@ Pocket Casts Plus</string>
     <string>瀏覽分類</string>
     <key>tv_home_failed_to_load_title</key>
     <string>無法載入首頁</string>
-    <key>tv_home_featured_section_title</key>
-    <string>Pocket Casts 精選</string>
     <key>tv_home_keep_listening_title</key>
     <string>接續之前的進度</string>
     <key>tv_home_new_releases</key>
     <string>新發佈內容</string>
-    <key>tv_home_recently_played</key>
-    <string>最近播放</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>深受《%1$@》聽眾喜愛</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>你可能會有興趣的項目</string>
-    <key>tv_home_trending_section_title</key>
-    <string>本週熱門</string>
     <key>tv_home_video_section_title</key>
     <string>專為電視而生</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -4116,14 +3755,6 @@ Pocket Casts Plus</string>
     <string>播放速度設為 %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>修剪靜音</string>
-    <key>tv_player_trim_silence_mad_max</key>
-    <string>最大限度</string>
-    <key>tv_player_trim_silence_medium</key>
-    <string>中</string>
-    <key>tv_player_trim_silence_mild</key>
-    <string>輕微</string>
-    <key>tv_player_trim_silence_off</key>
-    <string>關閉</string>
     <key>tv_player_trim_silence_set</key>
     <string>修剪靜音：%1$@</string>
     <key>tv_player_volume_boost</key>
@@ -4132,8 +3763,6 @@ Pocket Casts Plus</string>
     <string>已關閉音量增強</string>
     <key>tv_player_volume_boost_on</key>
     <string>已開啟音量增強</string>
-    <key>tv_playlist_detail_episode_count</key>
-    <string>%1$@ 集</string>
     <key>tv_playlist_detail_play_all</key>
     <string>播放所有單集</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -4162,8 +3791,6 @@ Pocket Casts Plus</string>
     <string>手動建立，或讓「智慧規則」為你排序。</string>
     <key>tv_playlists_empty_title</key>
     <string>你的播放清單會在這裡上線</string>
-    <key>tv_podcast_detail_about</key>
-    <string>關於</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>所有單集</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -4232,8 +3859,6 @@ Pocket Casts Plus</string>
     <string>熱門結果</string>
     <key>tv_search_searching</key>
     <string>搜尋中...</string>
-    <key>tv_search_type_something</key>
-    <string>輸入內容...</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>掃描下方的 QR 碼，或在手機上開啟此 URL 以瀏覽隱私權政策。</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -4252,14 +3877,6 @@ Pocket Casts Plus</string>
     <string>訂閱</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>掃描下方的 QR 碼，或在手機上開啟此 URL 以瀏覽使用條款。</string>
-    <key>tv_sign_in_enter_code</key>
-    <string>你也可以輸入以下代碼</string>
-    <key>tv_sign_in_enter_code_go_url</key>
-    <string>前往 [%1$@](%2$@)</string>
-    <key>tv_sign_in_enter_code_in_url</key>
-    <string>或在 [%1$@](%2$@) 中輸入此代碼</string>
-    <key>tv_sign_in_subtitle</key>
-    <string>開啟相機並指向此 QR 碼</string>
     <key>tv_sign_in_title</key>
     <string>登入 Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -4288,8 +3905,6 @@ Pocket Casts Plus</string>
     <string>將單集新增至「接下來播放」，單集會依序播放</string>
     <key>tv_up_next_empty_title</key>
     <string>沒有已排入佇列的項目</string>
-    <key>tv_user_profile_actions</key>
-    <string>使用者設定</string>
     <key>tv_user_sign_in_login_type</key>
     <string>登入類型</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -4454,8 +4069,6 @@ Pocket Casts Plus</string>
     <string>效果</string>
     <key>watch_episode_details</key>
     <string>本集詳細資訊</string>
-    <key>watch_main_menu</key>
-    <string>主選單</string>
     <key>watch_no_episodes</key>
     <string>沒有單集</string>
     <key>watch_no_filters</key>

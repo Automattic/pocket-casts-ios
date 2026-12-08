@@ -222,12 +222,6 @@ class UpNextDataManager {
         cacheEpisodes(dbQueue: dbQueue)
     }
 
-    // MARK: - Up Next History (Restoring)
-
-    func refresh(dbQueue: GRDBQueue) {
-        cacheEpisodes(dbQueue: dbQueue)
-    }
-
     // MARK: - Caching
 
     private func cacheEpisodes(dbQueue: GRDBQueue) {

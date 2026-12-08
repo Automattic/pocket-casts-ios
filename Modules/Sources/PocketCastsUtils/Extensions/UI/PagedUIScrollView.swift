@@ -36,14 +36,6 @@ public class PagedUIScrollView: UIScrollView {
         return mirroredPage(Int(offset))
     }
 
-    public var totalPages: Int {
-        let pages = Double(contentSize.width / pageWidth)
-
-        guard isPagingEnabled, pages.isNumeric else { return 0 }
-
-        return Int(pages)
-    }
-
     /// Scrolls the given page into view
     public func scrollToPage(_ page: Int, animated: Bool = true) {
         guard isPagingEnabled else { return }

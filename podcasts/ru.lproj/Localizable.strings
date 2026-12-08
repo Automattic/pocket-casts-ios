@@ -43,8 +43,6 @@
     <string>Воспроизведение выпуска</string>
     <key>accessibility_follow_podcast</key>
     <string>Подписаться на %1$@</string>
-    <key>accessibility_hide_filter_details</key>
-    <string>Нажмите, чтобы скрыть сведения о фильтре</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>Нажмите, чтобы перейти на главную страницу с информацией о подкасте</string>
     <key>accessibility_hint_star</key>
@@ -67,8 +65,6 @@
     <string>Скорость воспроизведения %1$@х</string>
     <key>accessibility_playlist_add_episode</key>
     <string>Добавить выпуск</string>
-    <key>accessibility_playlist_color</key>
-    <string>Цвет списка воспроизведения %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>Изображение плейлиста</string>
     <key>accessibility_plus_only</key>
@@ -81,10 +77,6 @@
     <string>Удалить %1$@ из недавних поисковых запросов</string>
     <key>accessibility_select_episode</key>
     <string>Выбрать выпуск</string>
-    <key>accessibility_show_filter_details</key>
-    <string>Нажмите для отображения сведений о фильтре</string>
-    <key>accessibility_sign_in</key>
-    <string>Нажмите для просмотра или настройки учетной записи</string>
     <key>accessibility_sort_and_options</key>
     <string>Сортировка и опции</string>
     <key>accessibility_unfollow_podcast</key>
@@ -95,14 +87,8 @@
     <string>Учётная запись</string>
     <key>account_change_email</key>
     <string>Изменить адрес электронной почты</string>
-    <key>account_completion_nudge</key>
-    <string>Почти готово!</string>
-    <key>account_completion_nudge_msg</key>
-    <string>Выполните оплату, чтобы завершить обновление своей учетной записи.</string>
     <key>account_created</key>
     <string>Учетная запись создана.</string>
-    <key>account_creation_complete</key>
-    <string>Завершить создание учетной записи</string>
     <key>account_delete_account</key>
     <string>Удалить учётную запись</string>
     <key>account_delete_account_conf</key>
@@ -119,8 +105,6 @@
     <string>Удалить учетную запись?</string>
     <key>account_details_free_account</key>
     <string>Бесплатная учётная запись</string>
-    <key>account_details_listened_for</key>
-    <string>Время прослушивания ― %1$@</string>
     <key>account_details_plus_title</key>
     <string>Получите доступ к эксклюзивным функциям и опциям настройки и выйдите на новый уровень прослушивания подкастов.</string>
     <key>account_login</key>
@@ -133,8 +117,6 @@
     <string>Политика конфиденциальности</string>
     <key>account_registration_failed</key>
     <string>Не удалось зарегистрироваться, повторите попытку позже</string>
-    <key>account_select_type</key>
-    <string>Выберите тип учетной записи</string>
     <key>account_sign_out</key>
     <string>Выйти</string>
     <key>account_sign_out_alert_message</key>
@@ -155,12 +137,6 @@
     <string>Вход не выполнен. Повторите попытку.</string>
     <key>account_title</key>
     <string>Учетная запись Pocket Casts</string>
-    <key>account_upgraded</key>
-    <string>Учетная запись повышена</string>
-    <key>account_welcome</key>
-    <string>Добро пожаловать в Pocket Casts!</string>
-    <key>account_welcome_plus</key>
-    <string>Добро пожаловать в Pocket Casts Plus!</string>
     <key>add_bookmark</key>
     <string>Добавить закладку</string>
     <key>add_bookmark_subtitle</key>
@@ -175,12 +151,6 @@
     <string>Если в очереди «Следующие» ничего нет, после выпуска, который вы слушаете, автоматически запустится другой из этого шоу или списка.</string>
     <key>announcement_autoplay_title</key>
     <string>А вот и автовоспроизведение!</string>
-    <key>announcement_bookmarks_description</key>
-    <string>Теперь вы можете сохранять отметки времени выпусков, используя меню действий проигрывателя или настроив действие с наушниками.</string>
-    <key>announcement_bookmarks_title</key>
-    <string>Закладки уже готовы!</string>
-    <key>announcement_bookmarks_title_beta</key>
-    <string>Примите участие в бета-тестировании закладок!</string>
     <key>announcement_deselect_chapters_free</key>
     <string>Подпишитесь на Plus, и вы сможете предварительно выбирать и автоматически пропускать главы во всех выпусках, поддерживающих эту функцию.</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -309,10 +279,6 @@
     <string>последний выпуск</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>Последний выпуск программы</string>
-    <key>auto_download_off_subtitle</key>
-    <string>Включите для автоматического скачивания выпусков в этом фильтре</string>
-    <key>auto_download_on_plural_format</key>
-    <string>Первые выпуски (%1$@) в этом фильтре будут скачаны автоматически</string>
     <key>auto_download_prompt_first</key>
     <string>Первый</string>
     <key>auto_restart_sleep_timer</key>
@@ -379,8 +345,6 @@
     <string>Заголовок</string>
     <key>bookmark_transcript_adding</key>
     <string>Добавление расшифровки...</string>
-    <key>bookmark_transcript_captured</key>
-    <string>Расшифровка записана</string>
     <key>bookmark_updated_notification</key>
     <string>Закладка «%1$@» обновлена</string>
     <key>bookmarks</key>
@@ -389,10 +353,6 @@
     <string>Закладки: %1$@</string>
     <key>bookmarks_count_singular</key>
     <string>1 закладка</string>
-    <key>bookmarks_early_access_locked_message</key>
-    <string>Разблокируйте эту и многие другие функции с Pocket Casts %1$@ и сохраняйте отметки времени для понравившихся вам эпизодов. Скоро станет доступно для подписчиков %2$@.</string>
-    <key>bookmarks_locked_message</key>
-    <string>Разблокируйте эту и многие другие функции с Pocket Casts %1$@ и сохраняйте отметки времени для понравившихся вам эпизодов.</string>
     <key>bookmarks_player_tip_message</key>
     <string>Оставьте нужную часть</string>
     <key>bookmarks_player_tip_title</key>
@@ -585,8 +545,6 @@ Pocket Casts Plus</string>
     <string>Опции совместного использования медиафайлов</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ формат, %2$@ из %3$@</string>
-    <key>clips_start_time_accessibility_label</key>
-    <string>Начало клипа</string>
     <key>clips_whats_new_button_title</key>
     <string>Понятно</string>
     <key>clips_whats_new_message</key>
@@ -607,28 +565,12 @@ Pocket Casts Plus</string>
     <string>Копирование</string>
     <key>create_account</key>
     <string>Создать учётную запись</string>
-    <key>create_account_app_store_error_message</key>
-    <string>Проблемы при подключении Pocket Casts к App Store. Проверьте подключение и повторите попытку.</string>
-    <key>create_account_app_store_error_title</key>
-    <string>Не удается подключиться к App Store</string>
-    <key>create_account_find_out_more_plus</key>
-    <string>Узнать больше о Pocket Casts Plus</string>
-    <key>create_account_free_account_type</key>
-    <string>Обычный</string>
-    <key>create_account_free_details</key>
-    <string>Почти все</string>
-    <key>create_account_free_price</key>
-    <string>Бесплатно</string>
-    <key>create_account_plus_details</key>
-    <string>Все разблокировано</string>
     <key>create_audio_clip_description</key>
     <string>Создать аудиофайл .m4a</string>
     <key>create_audio_clip_title</key>
     <string>Создать аудиофайл</string>
     <key>create_clip</key>
     <string>Создать клип</string>
-    <key>create_filter</key>
-    <string>Создать фильтр</string>
     <key>create_up_next_snapshot</key>
     <string>Создать моментальный снимок</string>
     <key>creator_pick_modal_description</key>
@@ -726,10 +668,6 @@ Pocket Casts Plus</string>
     <string>Найти</string>
     <key>discover_all_categories</key>
     <string>Все рубрики</string>
-    <key>discover_all_episodes</key>
-    <string>Все выпуски</string>
-    <key>discover_all_podcasts</key>
-    <string>Все подкасты</string>
     <key>discover_browse_by_category</key>
     <string>Искать в категории</string>
     <key>discover_browse_by_category_art</key>
@@ -812,8 +750,6 @@ Pocket Casts Plus</string>
     <string>Воспроизвести выпуск</string>
     <key>discover_play_trailer</key>
     <string>Воспроизвести трейлер</string>
-    <key>discover_podcast_network</key>
-    <string>Сеть %1$@</string>
     <key>discover_popular</key>
     <string>Популярные</string>
     <key>discover_popular_in</key>
@@ -894,10 +830,6 @@ Pocket Casts Plus</string>
     <string>США</string>
     <key>discover_region_worldwide</key>
     <string>Весь мир</string>
-    <key>discover_search_error_msg</key>
-    <string>Введите не менее двух символов.</string>
-    <key>discover_search_error_title</key>
-    <string>Проблема с длиной</string>
     <key>discover_search_failed</key>
     <string>Не удалось выполнить поиск</string>
     <key>discover_search_failed_msg</key>
@@ -920,8 +852,6 @@ Pocket Casts Plus</string>
     <string>Скачать</string>
     <key>download_all</key>
     <string>Скачать все</string>
-    <key>download_data_warning</key>
-    <string>При скачивании будут использоваться данные.</string>
     <key>download_data_warning_with_settings_link</key>
     <string>Загрузка будет производиться по тарифу мобильной связи. Вы можете отключить это предупреждение в разделе [Настройки](%@).</string>
     <key>download_episode_plural_format</key>
@@ -1157,16 +1087,12 @@ Pocket Casts на полную мощность.</string>
     <string>Выпуск</string>
     <key>episode_count_plural_format</key>
     <string>Выпусков: %1$@</string>
-    <key>episode_description_title</key>
-    <string>Описание выпуска</string>
     <key>episode_detail_add</key>
     <string>Добавить</string>
     <key>episode_details_title</key>
     <string>Детали</string>
     <key>episode_filter_by_duration_label</key>
     <string>Фильтровать по длительности</string>
-    <key>episode_filter_no_episodes_msg</key>
-    <string>У вас два варианта: порадоваться завершению этого списка или изменить настройки фильтра, чтобы его расширить.</string>
     <key>episode_filter_no_episodes_title</key>
     <string>Нет выпусков</string>
     <key>episode_indicator_bonus</key>
@@ -1221,12 +1147,6 @@ Pocket Casts на полную мощность.</string>
     <string>Прослушивайте подкасты в случайном порядке</string>
     <key>feature_marketing_watch_playback</key>
     <string>Приложения для Wear OS и Apple Watch</string>
-    <key>feedback_continue_with_mail</key>
-    <string>Открыть приложение Mail по умолчанию</string>
-    <key>feedback_mail_not_configured_msg</key>
-    <string>Чтобы отправить вложение для отладки, на телефоне нужно настроить приложение Apple Mail. Что вы планируете сделать?</string>
-    <key>feedback_mail_not_configured_title</key>
-    <string>Приложение Mail не настроено</string>
     <key>file_upload_add_file</key>
     <string>Добавить файл</string>
     <key>file_upload_add_image</key>
@@ -1265,56 +1185,18 @@ Pocket Casts на полную мощность.</string>
     <string>Файлы не загружены</string>
     <key>files_sort</key>
     <string>Упорядочить файлы</string>
-    <key>filter_auto_add_subtitle</key>
-    <string>Новые подкасты, на которые вы подписаны, будут добавляться автоматически</string>
-    <key>filter_auto_add_subtitle_new</key>
-    <string>Новые подкасты, на которые вы подписаны, будут добавляться автоматически</string>
-    <key>filter_chips_all_podcasts</key>
-    <string>Все ваши подкасты</string>
     <key>filter_chips_duration</key>
     <string>Продолжительность</string>
     <key>filter_choose_podcasts</key>
     <string>Выбрать подкасты</string>
-    <key>filter_create_add_more</key>
-    <string>Добавьте дополнительные условия, чтобы уточнить фильтр.</string>
-    <key>filter_create_filter_by</key>
-    <string>ФИЛЬТРОВАТЬ ПО</string>
-    <key>filter_create_instructions</key>
-    <string>С помощью этих кнопок выберите условия фильтрации, чтобы создать актуальный плейлист выпусков.</string>
     <key>filter_create_no_episodes</key>
     <string>Нет соответствующих выпусков</string>
-    <key>filter_create_no_episodes_description_explanation</key>
-    <string>Ни один текущий выпуск в ваших подписках не соответствует заданным условиям.</string>
-    <key>filter_create_no_episodes_description_explanation_new</key>
-    <string>Ни один текущий выпуск в ваших подкастах не соответствует заданным условиям</string>
-    <key>filter_create_no_episodes_description_prompt</key>
-    <string>Измените условия или сохраните этот фильтр, если вы предполагаете появление соответствующих выпусков в будущем.</string>
-    <key>filter_create_podcasts_all_podcasts</key>
-    <string>Все подкасты</string>
-    <key>filter_create_preview</key>
-    <string>ПРЕДВАРИТЕЛЬНЫЙ ПРОСМОТР</string>
-    <key>filter_create_save</key>
-    <string>Сохранить фильтр</string>
-    <key>filter_details</key>
-    <string>Сведения о фильтре</string>
-    <key>filter_details_color_icon</key>
-    <string>ЦВЕТ И ЗНАЧОК</string>
-    <key>filter_details_color_selection</key>
-    <string>Селектор цвета</string>
-    <key>filter_details_icon_selection</key>
-    <string>Селектор значков</string>
-    <key>filter_details_name</key>
-    <string>НАЗВАНИЕ</string>
     <key>filter_download_status</key>
     <string>Статус скачивания</string>
     <key>filter_episode_status</key>
     <string>Статус выпуска</string>
     <key>filter_longer_than_label</key>
     <string>Длиннее</string>
-    <key>filter_manual_add_subtitle</key>
-    <string>Новые подкасты, на которые вы подписаны, не будут добавляться автоматически</string>
-    <key>filter_manual_add_subtitle_new</key>
-    <string>Новые подкасты, на которые вы подписаны, не будут добавляться автоматически</string>
     <key>filter_media_type</key>
     <string>Тип медиафайла</string>
     <key>filter_media_type_audio</key>
@@ -1327,8 +1209,6 @@ Pocket Casts на полную мощность.</string>
     <string>Фильтрация эпизодов длиннее %1$@, но короче %2$@, разорвет наш пространственно-временной континуум. Извините!</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>Похоже, но нет</string>
-    <key>filter_options</key>
-    <string>Настройки фильтра</string>
     <key>filter_release_date</key>
     <string>Сбросить дату</string>
     <key>filter_release_date_anytime</key>
@@ -1357,10 +1237,6 @@ Pocket Casts на полную мощность.</string>
     <string>Новые выпуски</string>
     <key>filters_new_filter_button</key>
     <string>Добавить новый фильтр</string>
-    <key>filters_tip_view_description</key>
-    <string>Создавайте умные фильтры, чтобы упорядочивать выпуски. Фильтрация по продолжительности, дате выпуска, типу медиафайла и др.</string>
-    <key>filters_tip_view_title</key>
-    <string>Упорядочивайте выпуски</string>
     <key>folder</key>
     <string>Папка</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1425,20 +1301,8 @@ Pocket Casts на полную мощность.</string>
     <string>Список подкастов, удалённых из папок в результате синхронизации.</string>
     <key>follow</key>
     <string>Подписаться</string>
-    <key>free_trial_detail_label</key>
-    <string>Пользуйтесь бесплатно или отмените в любой момент</string>
-    <key>free_trial_duration_free</key>
-    <string>%1$@ БЕСПЛАТНО</string>
-    <key>free_trial_duration_free_trial</key>
-    <string>ПРОБНЫЙ ПЕРИОД НА %1$@</string>
-    <key>free_trial_pricing_terms</key>
-    <string>%1$@ бесплатно, затем %2$@</string>
-    <key>free_trial_start_and_subscribe_button</key>
-    <string>Начать бесплатный пробный период и подписаться</string>
     <key>free_trial_start_button</key>
     <string>Запустить бесплатную пробную версию</string>
-    <key>free_trial_title_label</key>
-    <string>Попробуйте Plus, %1$@ бесплатно</string>
     <key>funding</key>
     <string>Финансирование</string>
     <key>funny_conf_msg</key>
@@ -1485,8 +1349,6 @@ Pocket Casts на полную мощность.</string>
     <string>Понятно</string>
     <key>group_episodes</key>
     <string>Группировать выпуски</string>
-    <key>hang_on</key>
-    <string>Подождите немного!</string>
     <key>history_clear_all</key>
     <string>Очистить все</string>
     <key>history_clear_all_details</key>
@@ -1523,8 +1385,6 @@ Pocket Casts на полную мощность.</string>
     <string>Всё готово! Измените любые настройки по своему вкусу, нажмите «Сохранить» и слушайте!</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@ в месяц</string>
-    <key>iap_product_weekly_pricing_format</key>
-    <string>%1$@ в неделю</string>
     <key>import</key>
     <string>Импорт</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1651,10 +1511,6 @@ Pocket Casts на полную мощность.</string>
     <string>Ваши подкасты всегда будут синхронизированы. Защитите свою библиотеку и пользуйтесь Pocket Casts в Интернете и на ПК.</string>
     <key>login_landing_title</key>
     <string>Создать учётную запись Pocket Casts</string>
-    <key>login_subtitle</key>
-    <string>Создайте учётную запись, чтобы синхронизировать и слушать любимый контент на всех устройствах.</string>
-    <key>login_title</key>
-    <string>Найдите ещё один любимый подкаст</string>
     <key>logs</key>
     <string>Журналы</string>
     <key>logs_no_email_account_configured</key>
@@ -1843,8 +1699,6 @@ Pocket Casts на полную мощность.</string>
     <string>Приобретите подписку на Plus и пользуйтесь эксклюзивными функциями, такими как «Папки», «Закладки» и др.</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>Ваши подкасты — ваши правила</string>
-    <key>notifications_permissions_action</key>
-    <string>Разрешить уведомления</string>
     <key>notifications_permissions_body</key>
     <string>Уведомления — лучший способ отслеживать новые выпуски, получать рекомендации новых шоу и советы по Pocket Casts.</string>
     <key>notifications_permissions_needs_action</key>
@@ -1939,25 +1793,14 @@ Pocket Casts на полную мощность.</string>
     <string>Статус спонсора действует до %1$@. Вы сможете прослушивать только те выпуски, которые вышли до этой даты.</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>Статус спонсора действует до %1$@. После этого вы не сможете прослушивать этот подкаст.</string>
-    <key>paid_podcast_generic_error</key>
-    <string>Не удалось загрузить сведения</string>
-    <key>paid_podcast_manage</key>
-    <string>Управление</string>
     <key>paid_podcast_next_episode_format</key>
     <string>Следующий выпуск %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>Выпущен %1$@</string>
-    <key>paid_podcast_signin_prompt_msg</key>
-    <string>ПОДПИСАТЬСЯ НА
-ОБНОВЛЕНИЯ</string>
-    <key>paid_podcast_signin_prompt_title</key>
-    <string>Подписаться на обновления </string>
     <key>paid_podcast_subscription_ended</key>
     <string>ЗАВЕРШЕНА: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>ЗАВЕРШАЕТСЯ: %1$@</string>
-    <key>paid_podcast_supporter_only_msg</key>
-    <string>Лента только для спонсоров</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>При отмене подписки на все эти подкасты все скачанные файлы будут удалены, продолжить?</string>
     <key>patron</key>
@@ -1966,16 +1809,10 @@ Pocket Casts на полную мощность.</string>
     <string>Нравится то, что мы делаем, и хочется нас поддержать?</string>
     <key>patron_description</key>
     <string>Станьте пользователем Patron в Pocket Casts и помогите нам развивать лучшую платформу для подкастов.</string>
-    <key>patron_feature_early_access</key>
-    <string>Ранний доступ к новым возможностям</string>
-    <key>patron_feature_everything_in_plus</key>
-    <string>Все возможности Plus</string>
     <key>patron_feature_profile_badge</key>
     <string>Значок профиля для спонсоров</string>
     <key>patron_feature_profile_icons</key>
     <string>Специальные значки приложения Pocket Casts</string>
-    <key>patron_purchase_promo_title</key>
-    <string>Станьте пользователем Patron и получите доступ ко всем возможностям Pocket Casts</string>
     <key>patron_subscribe_to</key>
     <string>Подписаться на Patron</string>
     <key>patron_thank_you</key>
@@ -2215,8 +2052,6 @@ Pocket Casts на полную мощность.</string>
     <string>Тема %1$@</string>
     <key>player_chapter_count</key>
     <string>%1$@ из %2$@</string>
-    <key>player_decrement_time</key>
-    <string>Интервал перемотки назад</string>
     <key>player_effects_trim_silence_details</key>
     <string>Сокращает длину выпуска, вырезая паузы в разговорах.</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2241,24 +2076,14 @@ Pocket Casts на полную мощность.</string>
     <string>Память устройства заполнена</string>
     <key>player_error_short_playback_error</key>
     <string>Не удалось воспроизвести, повторите попытку</string>
-    <key>player_increment_time</key>
-    <string>Интервал перемотки вперед</string>
     <key>player_mark_as_played_confirmation</key>
     <string>Отметить этот эпизод как прослушанный?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>Он будет перемещён из списка «Следующие» в вашу историю.</string>
-    <key>player_options_play_all_message</key>
-    <string>При этом текущая очередь «Следующие» будет очищена.</string>
-    <key>player_options_play_episode_singular</key>
-    <string>Слушать 1 выпуск</string>
-    <key>player_options_play_episodes_plural</key>
-    <string>Слушать выпуски (%1$@)</string>
     <key>player_options_shortcut_on_player</key>
     <string>ШОРТКАТ НА ПЛЕЕРЕ</string>
     <key>player_route_selection</key>
     <string>Селектор маршрута</string>
-    <key>player_share_header</key>
-    <string>ПОДЕЛИТЬСЯ ССЫЛКОЙ С</string>
     <key>player_show_notes_title</key>
     <string>Сведения</string>
     <key>player_user_episode_download_error</key>
@@ -2331,16 +2156,6 @@ Pocket Casts на полную мощность.</string>
     <string>Все выпуски архивированы. Чтобы начать воспроизведение, добавьте или распакуйте архив.</string>
     <key>playlist_options</key>
     <string>Настройки плейлиста</string>
-    <key>playlist_play_all_option_save_queue</key>
-    <string>Сохранить текущий список</string>
-    <key>playlist_play_all_picker_message</key>
-    <string>При воспроизведении этого плейлиста текущий список «Следующие» будет заменён. Сперва сохраните его, если он вам нужен.</string>
-    <key>playlist_play_all_picker_title</key>
-    <string>Сохранить список «Следующие»?</string>
-    <key>playlist_play_all_replace_picker_message</key>
-    <string>Текущий список «Следующие» будет сброшен, и начнётся воспроизведение этого плейлиста.</string>
-    <key>playlist_play_all_replace_picker_title</key>
-    <string>Заменить текущий список «Следующие»?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>Заменить и воспроизвести</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2363,8 +2178,6 @@ Pocket Casts на полную мощность.</string>
     <string>У вас два варианта: порадоваться завершению этого списка или изменить правила, чтобы его расширить.</string>
     <key>playlist_smart_preview_description</key>
     <string>Настройте умные правила, чтобы автоматически добавлять выпуски в свой умный плейлист.</string>
-    <key>playlist_smart_preview_enabled_rules</key>
-    <string>Включённые правила</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>Другие правила</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2381,8 +2194,6 @@ Pocket Casts на полную мощность.</string>
     <string>Плейлисты</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>Включите, чтобы автоматически скачивать выпуски из этого плейлиста</string>
-    <key>playlists_auto_download_on_plural_format</key>
-    <string>Первые выпуски (%1$@) в этом плейлисте будут скачаны автоматически</string>
     <key>playlists_default_new_playlist</key>
     <string>Новый плейлист</string>
     <key>playlists_delete</key>
@@ -2419,18 +2230,12 @@ Pocket Casts на полную мощность.</string>
     <string>Создайте учетную запись или войдите в систему, чтобы получить доступ к Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>По окончании пробного периода вы по-прежнему сможете пользоваться всеми преимуществами своей обычной учетной записи. Удачных подкастов!</string>
-    <key>plus_button_title_unlock_all</key>
-    <string>Разблокировать все функции</string>
     <key>plus_cancel_terms</key>
     <string>Можно отменить в любое время</string>
     <key>plus_champion</key>
     <string>Чемпион Pocket Casts</string>
-    <key>plus_champion_message</key>
-    <string>Благодарим за то, что вы с Pocket Casts с самого начала! Вы настоящий чемпион!</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>Облачное хранилище %1$@ ГБ</string>
-    <key>plus_discount_yearly_membership</key>
-    <string>Скидка 50%% на первый год</string>
     <key>plus_error_already_registered</key>
     <string>У вас уже есть учетная запись Pocket Casts Plus</string>
     <key>plus_error_already_registered_details</key>
@@ -2469,64 +2274,22 @@ Pocket Casts на полную мощность.</string>
     <string>Бесконечная благодарность от всей команды Pocket Casts</string>
     <key>plus_feature_librofm</key>
     <string>Бесплатная аудиокнига от Libro.fm</string>
-    <key>plus_feature_slumber</key>
-    <string>Эксклюзивный контент от Slumber Studios на 1 год</string>
-    <key>plus_feature_slumber_new</key>
-    <string>Содержание: Slumber Studios — мы помогаем вам мечтать</string>
-    <key>plus_feature_themes_icons</key>
-    <string>Дополнительные темы и значки</string>
     <key>plus_features</key>
     <string>ФУНКЦИИ PLUS</string>
     <key>plus_free_membership_format</key>
     <string>Пробный период в течение %1$@</string>
-    <key>plus_marketing_bookmarks_title</key>
-    <string>Закладки</string>
-    <key>plus_marketing_desktop_apps_title</key>
-    <string>Приложения для ПК и веб-приложения</string>
-    <key>plus_marketing_folders_and_bookmarks_title</key>
-    <string>Папки и закладки</string>
-    <key>plus_marketing_folders_description</key>
-    <string>Создавайте папки для подкастов, чтобы навести порядок в своей коллекции.</string>
-    <key>plus_marketing_folders_title</key>
-    <string>Папки</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>Автоматические расшифровки</string>
-    <key>plus_marketing_hide_ads_description</key>
-    <string>Без рекламы у вас будет больше того, что вам нравится, и меньше того, что вам не нравится.</string>
-    <key>plus_marketing_hide_ads_title</key>
-    <string>Скрыть рекламу</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Подробнее о Pocket Casts Plus</string>
-    <key>plus_marketing_main_description</key>
-    <string>Личное пространство в открытом мире. Загрузите свои личные аудиофайлы на наши облачные серверы, зайдите в свою учетную запись через веб-плеер и пользуйтесь приложением.</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Никаких рекламных баннеров</string>
-    <key>plus_marketing_subtitle</key>
-    <string>Получите доступ к эксклюзивным функциям и опциям настройки</string>
-    <key>plus_marketing_themes_icons_title</key>
-    <string>Темы и значки</string>
     <key>plus_marketing_title</key>
     <string>Всё, что вам нравится в Pocket Casts, и ещё больше</string>
-    <key>plus_marketing_up_next_shuffle</key>
-    <string>Следующий, случайно выбранный элемент</string>
-    <key>plus_marketing_updated_cloud_storage_description</key>
-    <string>Загрузите файлы в облачное хранилище и пользуйтесь ими, где бы вы ни находились.</string>
-    <key>plus_marketing_updated_desktop_apps_description</key>
-    <string>Слушайте подкасты везде: в приложениях для Windows и macOS и веб-приложении.</string>
-    <key>plus_marketing_updated_folders_description</key>
-    <string>Распределите подкасты по папкам и синхронизируйте их на всех устройствах.</string>
-    <key>plus_marketing_watch_playback_title</key>
-    <string>Приложения для Apple Watch и Wear OS</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ в месяц</string>
     <key>plus_payment_canceled</key>
     <string>Оплата отменена</string>
-    <key>plus_payment_frequency_best_value</key>
-    <string>Максимальная выгода</string>
-    <key>plus_per_month</key>
-    <string>за месяц</string>
-    <key>plus_price_per_month</key>
-    <string>%1$@ в месяц</string>
     <key>plus_promo_paragraph</key>
     <string>Приобретите Pocket Casts Plus, чтобы разблокировать эту и множество других функций!</string>
     <key>plus_promotion_expired</key>
@@ -2537,26 +2300,16 @@ Pocket Casts на полную мощность.</string>
     <string>Код уже использован</string>
     <key>plus_purchase_failed</key>
     <string>Похоже, что при обработке вашего платежа возникла проблема. Повторите попытку.</string>
-    <key>plus_purchase_promo_title</key>
-    <string>Станьте пользователем Plus и получите доступ ко всем возможностям Pocket Casts</string>
-    <key>plus_required_feature</key>
-    <string>Для работы этой функции требуется Pocket Casts Plus</string>
-    <key>plus_select_payment_frequency</key>
-    <string>Выбрать срок оплаты</string>
     <key>plus_skip</key>
     <string>Пропустить</string>
     <key>plus_start_my_free_trial</key>
     <string>Начать бесплатный пробный период</string>
-    <key>plus_start_trial_duration_price</key>
-    <string>Попробуйте в течение %1$@, затем %2$@</string>
     <key>plus_subscribe_to</key>
     <string>Подписаться на Plus</string>
     <key>plus_subscription_apple</key>
     <string>Ваша подписка управляется магазином Apple App Store</string>
     <key>plus_subscription_apple_details</key>
     <string>Чтобы аннулировать подписку, вам нужно отменить ее в настройках.</string>
-    <key>plus_subscription_expiration</key>
-    <string>PLUS ИСТЕКАЕТ %1$@</string>
     <key>plus_subscription_google</key>
     <string>Похоже, вы подписались на Pocket Casts Plus на устройстве Android</string>
     <key>plus_subscription_google_details</key>
@@ -2571,8 +2324,6 @@ Pocket Casts на полную мощность.</string>
     <string>Не удалось загрузить</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@ в год</string>
-    <key>pocket_casts_logo</key>
-    <string>Логотип Pocket Casts</string>
     <key>pocket_casts_newsletter</key>
     <string>Новостная рассылка Pocket Casts</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2696,8 +2447,6 @@ Pocket Casts на полную мощность.</string>
     <string>%1$@ удалён из %2$@</string>
     <key>podcast_season_format</key>
     <string>Выпуск %1$@</string>
-    <key>podcast_share_episode</key>
-    <string>Поделиться ссылкой на выпуск</string>
     <key>podcast_share_episode_error_msg</key>
     <string>У вас не установлены приложения, которые могли бы открыть этот файл</string>
     <key>podcast_share_error_msg</key>
@@ -2742,8 +2491,6 @@ Pocket Casts на полную мощность.</string>
     <string>Обновления завершены: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>Обновления завершаются: %1$@</string>
-    <key>podcast_upload_confirmation</key>
-    <string>Загрузить сейчас</string>
     <key>podcast_uploading</key>
     <string>Загрузка... %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2818,8 +2565,6 @@ Pocket Casts на полную мощность.</string>
     <string>Предварительный просмотр</string>
     <key>pricing_terms_after_discount</key>
     <string>Регулярные платежи: %1$@ после %2$@ (%3$@)</string>
-    <key>pricing_terms_after_trial</key>
-    <string>затем %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>Регулярные платежи начнутся после пробного периода продолжительностью %1$@ (с %2$@)</string>
     <key>profile</key>
@@ -2884,8 +2629,6 @@ Pocket Casts на полную мощность.</string>
     <string>Чтобы поставить оценку, необходимо войти в систему</string>
     <key>rating_no_ratings</key>
     <string>Нет оценок</string>
-    <key>rating_submitted</key>
-    <string>Ваша оценка учтена!</string>
     <key>rating_thank_you</key>
     <string>Благодарим за оценку!</string>
     <key>rating_title</key>
@@ -2900,8 +2643,6 @@ Pocket Casts на полную мощность.</string>
     <string>Активировать пропуск</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>Откройте невероятные возможности прослушивания</string>
-    <key>referrals_claim_guest_pass_banner_title</key>
-    <string>Получите бесплатный гостевой пропуск в Plus на %1$@</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>Это предложение действительно только для новых участников. По истечении бесплатного периода будет автоматически списан ежегодный членский взнос в размере %1$@.</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2918,17 +2659,11 @@ Pocket Casts на полную мощность.</string>
     <string>Это предложение недействительно</string>
     <key>referrals_share_guest_pass</key>
     <string>Поделиться гостевым пропуском</string>
-    <key>referrals_share_no_guest_pass_message</key>
-    <string>Спасибо, что поделились пропуском Pocket Casts! Мы сообщим, когда у вас появятся новые пропуска.</string>
-    <key>referrals_share_no_guest_pass_title</key>
-    <string>Вы потратили все гостевые пропуска!</string>
     <key>referrals_share_pass_long_message</key>
     <string>Здравствуйте!
 
 Это гостевой пропуск на %1$@ в Pocket Casts Plus — мой любимый плеер подкастов. В нём есть множество уникальных функций, которых больше нет нигде: закладки, папки и многое другое. Надеюсь, вам он тоже понравится!
 </string>
-    <key>referrals_share_pass_message</key>
-    <string>Привет! По ссылке ниже лежит ваш гостевой пропуск в Pocket Casts Plus сроком на %1$@. Воспользуйтесь им и слушайте подкасты на любом из ваших устройств!</string>
     <key>referrals_share_pass_subject</key>
     <string>Гостевой пропуск Pocket Casts Plus на %1$@</string>
     <key>referrals_tip_message</key>
@@ -2945,8 +2680,6 @@ Pocket Casts на полную мощность.</string>
     <string>НЕ УДАЛОСЬ ОБНОВИТЬ :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>ОБНОВЛЕНИЕ ФАЙЛОВ</string>
-    <key>refresh_control_release_to_refresh</key>
-    <string>ОТПУСТИТЕ ДЛЯ ОБНОВЛЕНИЯ</string>
     <key>refresh_control_sync_failed</key>
     <string>НЕ УДАЛОСЬ СИНХРОНИЗИРОВАТЬ :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2981,8 +2714,6 @@ Pocket Casts на полную мощность.</string>
     <string>Удалить из следующих</string>
     <key>remove_up_next</key>
     <string>Удалить следующие</string>
-    <key>renew_subscription</key>
-    <string>Продлить подписку</string>
     <key>restore</key>
     <string>Восстановить</string>
     <key>restore_folders</key>
@@ -3015,8 +2746,6 @@ Pocket Casts на полную мощность.</string>
     <string>Последний поиск</string>
     <key>search_results</key>
     <string>%1$@ из %2$@</string>
-    <key>search_results_empty_action</key>
-    <string>Отправить отзыв</string>
     <key>search_results_empty_message</key>
     <string>Попробуйте уточнить поиск, введя URL-адрес ленты подкаста</string>
     <key>search_results_empty_title</key>
@@ -3109,8 +2838,6 @@ Pocket Casts на полную мощность.</string>
     <string>О нас</string>
     <key>settings_allow_collection_first_party</key>
     <string>Разрешите нам собирать аналитические данные.</string>
-    <key>settings_allow_collection_third_party</key>
-    <string>Разрешите нам использовать доверенные сторонние службы для сбора анонимных данных.</string>
     <key>settings_analytics</key>
     <string>Аналитика</string>
     <key>settings_appearance</key>
@@ -3159,12 +2886,6 @@ Pocket Casts на полную мощность.</string>
     <string>Архивировать выпуски по прошествии установленного времени. При архивировании выпуска скачивания удаляются.</string>
     <key>settings_auto_download</key>
     <string>Автоматическое скачивание</string>
-    <key>settings_auto_downloads_filters_selected_format</key>
-    <string>Выбрано фильтров: %1$@</string>
-    <key>settings_auto_downloads_filters_selected_singular</key>
-    <string>Выбран 1 фильтр</string>
-    <key>settings_auto_downloads_no_filters_selected</key>
-    <string>Фильтры не выбраны</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>Списки воспроизведения не выбраны</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -3179,16 +2900,12 @@ Pocket Casts на полную мощность.</string>
     <string>Выбрано подкастов: %1$@</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>Выбран 1 подкаст</string>
-    <key>settings_auto_downloads_subtitle_filters</key>
-    <string>Скачивать первые выпуски в фильтре.</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>Автоматически загружайте новые выпуски, сохраняйте выпуски новых шоу, на которые вы подписаны, и управляйте памятью, устанавливая ограничения на количество сохранённых выпусков.</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>Загрузка популярных выпусков в списке воспроизведения.</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>Скачивать выпуски, добавленные в «Следующие».</string>
-    <key>settings_badge_filter_header</key>
-    <string>СЧЕТЧИК ФИЛЬТРА ВЫПУСКОВ</string>
     <key>settings_badge_new_since_opened</key>
     <string>Новые выпуски с момента открытия</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -3201,8 +2918,6 @@ Pocket Casts на полную мощность.</string>
     <string>Звук подтверждения при создании закладки с помощью наушников.</string>
     <key>settings_change_avatar</key>
     <string>Изменить аватар</string>
-    <key>settings_collect_information</key>
-    <string>Сбор информации</string>
     <key>settings_collect_information_additional_information</key>
     <string>Разрешая собирать аналитические данные, вы помогаете нам улучшать приложение. Мы поймём, если вы решите не предоставлять эту информацию.</string>
     <key>settings_connection_status</key>
@@ -3327,10 +3042,6 @@ Pocket Casts на полную мощность.</string>
     <string>Публиковать названия глав</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>Если включить, вместо названия эпизода через Bluetooth и другие подключенные устройства будут передаваться названия глав.</string>
-    <key>settings_general_remote_skips_chapters</key>
-    <string>Удаленный пропуск глав</string>
-    <key>settings_general_remote_skips_chapters_subtitle</key>
-    <string>Если опция включена и в выпуске имеются главы, то, нажав кнопку пропуска в машине или наушниках, вы перейдете к следующей главе.</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>Хотите разгруппировать все существующие подкасты?</string>
     <key>settings_general_row_action</key>
@@ -3367,12 +3078,6 @@ Pocket Casts на полную мощность.</string>
     <string>Настройте действия для основных элементов управления наушников.</string>
     <key>settings_help</key>
     <string>Помощь и отзывы</string>
-    <key>settings_import_export</key>
-    <string>Импорт/экспорт</string>
-    <key>settings_in_filters_plural_format</key>
-    <string>Включен в несколько фильтров (%1$@)</string>
-    <key>settings_in_filters_singular</key>
-    <string>Включен в 1 фильтр</string>
     <key>settings_in_menu</key>
     <string>В МЕНЮ</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3383,24 +3088,16 @@ Pocket Casts на полную мощность.</string>
     <string>Неактивные выпуски — это выпуски, которые вы не прослушивали и не скачивали в течение указанного выше времени. При архивировании выпуска скачивания удаляются.</string>
     <key>settings_next_action</key>
     <string>Следующее действие</string>
-    <key>settings_not_in_filters</key>
-    <string>Не включен ни в один фильтр</string>
     <key>settings_not_in_smart_playlists</key>
     <string>Не входит ни в один умный список воспроизведения</string>
     <key>settings_notifications</key>
     <string>Уведомления</string>
-    <key>settings_notifications_filter_count</key>
-    <string>Счетчик фильтра </string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>Счётчик умного плейлиста</string>
     <key>settings_notifications_subtitle</key>
     <string>Уведомляет вас о выходе нового выпуска. Также полезно для повышения надежности автоматического скачивания.</string>
-    <key>settings_opml</key>
-    <string>Импорт/экспорт OPML</string>
     <key>settings_play_speed</key>
     <string>Скорость воспроизведения</string>
-    <key>settings_plus_pricing_format</key>
-    <string>%1$@ в месяц/%2$@ в год</string>
     <key>settings_previous_action</key>
     <string>Предыдущее действие</string>
     <key>settings_privacy</key>
@@ -3409,8 +3106,6 @@ Pocket Casts на полную мощность.</string>
     <string>Позиция в очереди</string>
     <key>settings_read_privacy_policy</key>
     <string>Ознакомиться с политикой конфиденциальности</string>
-    <key>settings_select_filter_singular</key>
-    <string>Выбрать фильтр</string>
     <key>settings_select_filters_plural</key>
     <string>Выбрать фильтры</string>
     <key>settings_select_playlist_singular</key>
@@ -3419,8 +3114,6 @@ Pocket Casts на полную мощность.</string>
     <string>Выберите списки воспроизведения</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>Выберите умные списки воспроизведения</string>
-    <key>settings_shortcuts_filter_open_filter</key>
-    <string>Открыть фильтр</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>Открыть плейлист</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3437,8 +3130,6 @@ Pocket Casts на полную мощность.</string>
     <string>Доступные шорткаты</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>Включенные шорткаты</string>
-    <key>settings_siri_shortcuts_specific_filter</key>
-    <string>Шорткат для отдельного фильтра </string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>Шорткат отдельного подкаста</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3499,8 +3190,6 @@ Pocket Casts на полную мощность.</string>
     <string>ИСПОЛЬЗОВАНИЕ ПАМЯТИ</string>
     <key>settings_storage_usage_footer_device</key>
     <string>Могут быть отличия от хранилища, отображаемого в настройках %1$@. Ваше устройство автоматически управляет кешированными данными и освобождает место при необходимости.</string>
-    <key>settings_third_party_analytics</key>
-    <string>Сторонняя аналитика</string>
     <key>settings_title</key>
     <string>Настройки подкастов</string>
     <key>settings_trim_level</key>
@@ -3555,8 +3244,6 @@ Pocket Casts на полную мощность.</string>
     <string>Поделиться выпуском</string>
     <key>share_episode_at</key>
     <string>Поделиться выпуском в %1$@</string>
-    <key>share_episode_title</key>
-    <string>Поделиться выпуском</string>
     <key>share_instagram_stories</key>
     <string>Истории</string>
     <key>share_list_subscribing</key>
@@ -3567,8 +3254,6 @@ Pocket Casts на полную мощность.</string>
     <string>Поделиться подкастом</string>
     <key>share_podcast_private_not_available</key>
     <string>Закрытыми подкастами нельзя поделиться</string>
-    <key>share_podcast_title</key>
-    <string>Поделиться подкастом</string>
     <key>share_podcasts_all_selected</key>
     <string>ВЫБРАНО ВСЕ</string>
     <key>share_podcasts_create_list</key>
@@ -3591,8 +3276,6 @@ Pocket Casts на полную мощность.</string>
     <string>Отображаемое имя</string>
     <key>share_profile_edit</key>
     <string>Редактировать профиль</string>
-    <key>share_profile_edit_photo_and_name</key>
-    <string>Изменить фото и имя</string>
     <key>share_profile_followed_podcasts</key>
     <string>Подкасты, на которые вы подписаны</string>
     <key>share_profile_name_description</key>
@@ -3647,8 +3330,6 @@ Pocket Casts на полную мощность.</string>
     <string>Я не помню свой пароль</string>
     <key>sign_in_hide_password_label</key>
     <string>Показать пароль</string>
-    <key>sign_in_message</key>
-    <string>Сохраняйте подписки на подкасты в облаке и синхронизируйте данные о прослушивании с другими устройствами.</string>
     <key>sign_in_password_prompt</key>
     <string>Пароль</string>
     <key>sign_in_prompt</key>
@@ -3749,8 +3430,6 @@ Pocket Casts на полную мощность.</string>
     <string>ПОДКЛЮЧИТЬСЯ</string>
     <key>sonos_connect_prompt</key>
     <string>Подключиться к Sonos</string>
-    <key>sonos_connecting</key>
-    <string>ПОДКЛЮЧЕНИЕ...</string>
     <key>sonos_connection_failed_account_link</key>
     <string>В данный момент не удается привязать учетную запись Pocket Casts. Повторите попытку позже.</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3881,22 +3560,10 @@ Pocket Casts на полную мощность.</string>
     <string>Умные папки</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>Использовать эти папки</string>
-    <key>support_watch_help_message</key>
-    <string>Если у вас возникли проблемы с приложением Pocket Casts для часов, мы можем отправить журналы с носимого устройства, чтобы помочь вам. Для этого откройте Pocket Casts на часах.</string>
-    <key>support_watch_help_opened_app</key>
-    <string>Я открыл (-а) приложение для часов</string>
-    <key>support_watch_help_send_without_log</key>
-    <string>Отправить без журналов часов</string>
-    <key>support_watch_help_title</key>
-    <string>Нужна помощь с приложением для часов?</string>
     <key>supporter</key>
     <string>Спонсор</string>
     <key>supporter_contributions</key>
     <string>Взносы спонсоров</string>
-    <key>supporter_contributions_subtitle</key>
-    <string>Уточните сведения о взносах</string>
-    <key>supporter_payment_canceled</key>
-    <string>Спонсор: отменен</string>
     <key>sync_account_error</key>
     <string>Проверьте имя пользователя и пароль.</string>
     <key>sync_account_login</key>
@@ -3931,8 +3598,6 @@ Pocket Casts на полную мощность.</string>
     <string>Светлая по умолчанию</string>
     <key>theme_light_contrast</key>
     <string>Light Contrast</string>
-    <key>theme_radioactivity</key>
-    <string>Radioactivity</string>
     <key>theme_rose</key>
     <string>Rosé</string>
     <key>time_format_never</key>
@@ -4001,8 +3666,6 @@ Pocket Casts на полную мощность.</string>
     <string>Просмотреть потерянные выпуски</string>
     <key>try_again</key>
     <string>Попробуйте еще раз.</string>
-    <key>try_it_now</key>
-    <string>Попробовать</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>Возникла проблема, и был выполнен выход из системы.
 Коснитесь кнопки ниже, чтобы повторно войти в учётную запись Pocket Casts.</string>
@@ -4020,20 +3683,10 @@ Pocket Casts на полную мощность.</string>
     <string>Ваше новое увлечение в двух шагах от вас.</string>
     <key>tv_banner_discover_more_title</key>
     <string>Вы не видели ещё и половины.</string>
-    <key>tv_create_account_come_back</key>
-    <string>Создайте учётную запись, а затем вернитесь и выполните вход</string>
-    <key>tv_create_account_modal_step_create</key>
-    <string>Создайте учётную запись</string>
-    <key>tv_create_account_modal_step_log_in</key>
-    <string>TV выполнит вход</string>
-    <key>tv_create_account_modal_step_scan</key>
-    <string>Отсканируйте QR-код</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>Создайте бесплатную учётную запись, чтобы подписываться на подкасты, создавать свой список «Следующих» и продолжать прослушивание с того места, на котором остановились, на любом устройстве.</string>
     <key>tv_create_account_modal_title</key>
     <string>Вашим подкастам нужен свой дом</string>
-    <key>tv_create_account_qr_instruction</key>
-    <string>Откройте камеру и наведите на этот QR-код.</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>Если появится запрос, введите код ниже</string>
     <key>tv_create_account_step_create</key>
@@ -4042,8 +3695,6 @@ Pocket Casts на полную мощность.</string>
     <string>Войдите в свою учётную запись</string>
     <key>tv_create_account_step_scan</key>
     <string>Сканируйте QR-код или перейдите по ссылке %1$@</string>
-    <key>tv_create_account_subtitle</key>
-    <string>Отсканируйте этот код, чтобы начать работу с телефона. Это займёт всего минуту.</string>
     <key>tv_create_account_title</key>
     <string>Создать бесплатную учётную запись</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -4054,14 +3705,8 @@ Pocket Casts на полную мощность.</string>
     <string>Перейти к подкасту</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>Воспроизвести последний выпуск</string>
-    <key>tv_discover_play_episode</key>
-    <string>Воспроизвести выпуск</string>
-    <key>tv_discover_row_failed_to_load_title</key>
-    <string>Ошибка при загрузке</string>
     <key>tv_episode_archived</key>
     <string>Перенесено в архив</string>
-    <key>tv_episode_info</key>
-    <string>Информация о выпуске</string>
     <key>tv_episode_marked_as_played</key>
     <string>Отмечено как прослушанный</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -4090,20 +3735,14 @@ Pocket Casts на полную мощность.</string>
     <string>Просмотр рубрик</string>
     <key>tv_home_failed_to_load_title</key>
     <string>Ошибка при загрузке главной страницы</string>
-    <key>tv_home_featured_section_title</key>
-    <string>Популярное в Pocket Casts</string>
     <key>tv_home_keep_listening_title</key>
     <string>Продолжаем с того места, где вы остановились</string>
     <key>tv_home_new_releases</key>
     <string>Новые выпуски</string>
-    <key>tv_home_recently_played</key>
-    <string>Недавно прослушанные</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>Нравится слушателям %1$@</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>Это вам точно понравится</string>
-    <key>tv_home_trending_section_title</key>
-    <string>Тренды недели</string>
     <key>tv_home_video_section_title</key>
     <string>Создано для телевидения</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -4116,14 +3755,6 @@ Pocket Casts на полную мощность.</string>
     <string>Скорость воспроизведения: %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>Обрезка тишины</string>
-    <key>tv_player_trim_silence_mad_max</key>
-    <string>Максимальная</string>
-    <key>tv_player_trim_silence_medium</key>
-    <string>Средняя</string>
-    <key>tv_player_trim_silence_mild</key>
-    <string>Низкая</string>
-    <key>tv_player_trim_silence_off</key>
-    <string>Выключена</string>
     <key>tv_player_trim_silence_set</key>
     <string>Обрезать тишину: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -4132,8 +3763,6 @@ Pocket Casts на полную мощность.</string>
     <string>Усиление громкости выключено</string>
     <key>tv_player_volume_boost_on</key>
     <string>Усиление громкости включено</string>
-    <key>tv_playlist_detail_episode_count</key>
-    <string>Выпусков: %1$@</string>
     <key>tv_playlist_detail_play_all</key>
     <string>Воспроизвести все выпуски</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -4162,8 +3791,6 @@ Pocket Casts на полную мощность.</string>
     <string>Создайте его самостоятельно или поручите это Smart Rules.</string>
     <key>tv_playlists_empty_title</key>
     <string>Ваши плейлисты находятся здесь</string>
-    <key>tv_podcast_detail_about</key>
-    <string>Сведения</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>Все выпуски</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -4232,8 +3859,6 @@ Pocket Casts на полную мощность.</string>
     <string>Лучшие результаты</string>
     <key>tv_search_searching</key>
     <string>Идёт поиск...</string>
-    <key>tv_search_type_something</key>
-    <string>Напишите что-нибудь...</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>Отсканируйте QR-код ниже или перейдите по URL-адресу на телефоне, чтобы открыть Политику конфиденциальности.</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -4252,14 +3877,6 @@ Pocket Casts на полную мощность.</string>
     <string>Подписка</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>Отсканируйте QR-код ниже или перейдите по URL-адресу на телефоне, чтобы открыть Условия использования.</string>
-    <key>tv_sign_in_enter_code</key>
-    <string>либо введите следующий код</string>
-    <key>tv_sign_in_enter_code_go_url</key>
-    <string>переход к [%1$@](%2$@)</string>
-    <key>tv_sign_in_enter_code_in_url</key>
-    <string>или введите этот код в [%1$@](%2$@)</string>
-    <key>tv_sign_in_subtitle</key>
-    <string>Откройте камеру и наведите на этот QR-код</string>
     <key>tv_sign_in_title</key>
     <string>Войти в Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -4288,8 +3905,6 @@ Pocket Casts на полную мощность.</string>
     <string>Добавьте выпуски в список «Следующие», и они будут воспроизводиться по порядку, один за другим</string>
     <key>tv_up_next_empty_title</key>
     <string>Очередь пуста</string>
-    <key>tv_user_profile_actions</key>
-    <string>Настройки пользователя</string>
     <key>tv_user_sign_in_login_type</key>
     <string>Тип входа</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -4454,8 +4069,6 @@ Pocket Casts на полную мощность.</string>
     <string>Эффекты</string>
     <key>watch_episode_details</key>
     <string>Сведения о выпуске</string>
-    <key>watch_main_menu</key>
-    <string>Главное меню</string>
     <key>watch_no_episodes</key>
     <string>Нет выпусков</string>
     <key>watch_no_filters</key>

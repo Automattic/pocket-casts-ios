@@ -43,8 +43,6 @@
     <string>Reproducció de l'episodi</string>
     <key>accessibility_follow_podcast</key>
     <string>Segueix %1$@</string>
-    <key>accessibility_hide_filter_details</key>
-    <string>Toca per a amagar la informació del filtre</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>Pitja per a anar a la pàgina principal d'informació del pòdcast</string>
     <key>accessibility_hint_star</key>
@@ -67,8 +65,6 @@
     <string>Velocitat de reproducció  de %1$@ vegades</string>
     <key>accessibility_playlist_add_episode</key>
     <string>Afegeix un episodi</string>
-    <key>accessibility_playlist_color</key>
-    <string>Color de la llista de reproducció %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>Imatge de la llista de reproducció</string>
     <key>accessibility_plus_only</key>
@@ -81,10 +77,6 @@
     <string>Treu %1$@ de les cerques recents</string>
     <key>accessibility_select_episode</key>
     <string>Tria l'episodi</string>
-    <key>accessibility_show_filter_details</key>
-    <string>Clica per a mostrar la informació del filtre</string>
-    <key>accessibility_sign_in</key>
-    <string>Prem per a veure o configurar el compte</string>
     <key>accessibility_sort_and_options</key>
     <string>Ordre i opcions</string>
     <key>accessibility_unfollow_podcast</key>
@@ -95,14 +87,8 @@
     <string>Compte</string>
     <key>account_change_email</key>
     <string>Canvia l'adreça de correu electrònic</string>
-    <key>account_completion_nudge</key>
-    <string>Ja gairebé has acabat!</string>
-    <key>account_completion_nudge_msg</key>
-    <string>Acaba el pagament perquè el teu compte es pugui actualitzar.</string>
     <key>account_created</key>
     <string>Compte creat</string>
-    <key>account_creation_complete</key>
-    <string>Completa el compte</string>
     <key>account_delete_account</key>
     <string>Esborra el compte</string>
     <key>account_delete_account_conf</key>
@@ -119,8 +105,6 @@
     <string>Vols esborrar el compte?</string>
     <key>account_details_free_account</key>
     <string>Compte gratuït</string>
-    <key>account_details_listened_for</key>
-    <string>Temps escoltat: %1$@</string>
     <key>account_details_plus_title</key>
     <string>Porta la teva experiència amb els pòdcasts a un altre nivell amb accés exclusiu a funcions i opcions de personalització.</string>
     <key>account_login</key>
@@ -133,8 +117,6 @@
     <string>Política de privacitat</string>
     <key>account_registration_failed</key>
     <string>Hi ha hagut un error en el registre. Torna-ho a provar més tard</string>
-    <key>account_select_type</key>
-    <string>Tria el tipus de compte</string>
     <key>account_sign_out</key>
     <string>Surt</string>
     <key>account_sign_out_alert_message</key>
@@ -155,12 +137,6 @@
     <string>Ha fallat l'accés amb Apple. Prova-ho de nou.</string>
     <key>account_title</key>
     <string>Compte del Pocket Casts</string>
-    <key>account_upgraded</key>
-    <string>Compte actualitzat</string>
-    <key>account_welcome</key>
-    <string>Us donem la benvinguda a Pocket Casts!</string>
-    <key>account_welcome_plus</key>
-    <string>Us donem la benvinguda a Pocket Casts Plus!</string>
     <key>add_bookmark</key>
     <string>Afegeix un marcador</string>
     <key>add_bookmark_subtitle</key>
@@ -175,12 +151,6 @@
     <string>Si comences a escoltar un episodi i no en tens més a la cua, la reproducció automàtica continuarà reproduint episodis d'aquest programa o llista.</string>
     <key>announcement_autoplay_title</key>
     <string>Ja pots gaudir de la reproducció automàtica!</string>
-    <key>announcement_bookmarks_description</key>
-    <string>Ara pots guardar els marcadors dels episodis des del menú d'accions del reproductor o amb una acció dels auriculars.</string>
-    <key>announcement_bookmarks_title</key>
-    <string>Els marcadors són aquí!</string>
-    <key>announcement_bookmarks_title_beta</key>
-    <string>Uneix-te a nosaltres a la prova beta dels marcadors!</string>
     <key>announcement_deselect_chapters_free</key>
     <string>Subscriu-te a Plus ara perquè puguis triar i saltar capítols en qualsevol episodi que els suporti.</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -309,10 +279,6 @@ Descarrega l'app per a una experiència completa!</string>
     <string>Últim episodi</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>Últim episodi per programa</string>
-    <key>auto_download_off_subtitle</key>
-    <string>Activa la descàrrega automàtica d'episodis per a aquest filtre</string>
-    <key>auto_download_on_plural_format</key>
-    <string>Es descarregaran automàticament els %1$@ primers episodis d'aquest filtre</string>
     <key>auto_download_prompt_first</key>
     <string>Primer</string>
     <key>auto_restart_sleep_timer</key>
@@ -379,8 +345,6 @@ Descarrega l'app per a una experiència completa!</string>
     <string>Títol</string>
     <key>bookmark_transcript_adding</key>
     <string>S'està afegint la transcripció...</string>
-    <key>bookmark_transcript_captured</key>
-    <string>Transcripció capturada</string>
     <key>bookmark_updated_notification</key>
     <string>Marcador "%1$@" actualitzat</string>
     <key>bookmarks</key>
@@ -389,10 +353,6 @@ Descarrega l'app per a una experiència completa!</string>
     <string>%1$@ marcadors</string>
     <key>bookmarks_count_singular</key>
     <string>1 marcador</string>
-    <key>bookmarks_early_access_locked_message</key>
-    <string>Desbloqueja aquesta funció i moltes més amb Pocket Casts %1$@ i desa les marques de temps dels teus episodis preferits.  Prest disponible per a %2$@ subscriptors.</string>
-    <key>bookmarks_locked_message</key>
-    <string>Desbloqueja aquesta funció i moltes més amb Pocket Casts %1$@ i desa els marcadors dels teus episodis preferits.</string>
     <key>bookmarks_player_tip_message</key>
     <string>Guarda la part que volies</string>
     <key>bookmarks_player_tip_title</key>
@@ -585,8 +545,6 @@ Deixa'ns ajudar-te primer</string>
     <string>Opcions de formats per a compartir</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ format %2$@ de %3$@</string>
-    <key>clips_start_time_accessibility_label</key>
-    <string>Inici del clip</string>
     <key>clips_whats_new_button_title</key>
     <string>Som-hi</string>
     <key>clips_whats_new_message</key>
@@ -607,28 +565,12 @@ Deixa'ns ajudar-te primer</string>
     <string>Copia</string>
     <key>create_account</key>
     <string>Crea un compte</string>
-    <key>create_account_app_store_error_message</key>
-    <string>Pocket Casts té problemes per a connectar-se a l'App Store. Comprova la connexió i torna-ho a provar.</string>
-    <key>create_account_app_store_error_title</key>
-    <string>No es pot contactar amb l'App Store</string>
-    <key>create_account_find_out_more_plus</key>
-    <string>Més informació sobre Pocket Casts Plus</string>
-    <key>create_account_free_account_type</key>
-    <string>Normal</string>
-    <key>create_account_free_details</key>
-    <string>Gairebé tot</string>
-    <key>create_account_free_price</key>
-    <string>De franc</string>
-    <key>create_account_plus_details</key>
-    <string>Tot desbloquejat</string>
     <key>create_audio_clip_description</key>
     <string>Crea un fitxer d'àudio .m4a</string>
     <key>create_audio_clip_title</key>
     <string>Crea un fitxer d'àudio</string>
     <key>create_clip</key>
     <string>Crea un clip</string>
-    <key>create_filter</key>
-    <string>Crea un filtre</string>
     <key>create_up_next_snapshot</key>
     <string>Crea una instantània</string>
     <key>creator_pick_modal_description</key>
@@ -726,10 +668,6 @@ Pots desconnectar-te en qualsevol moment des d'Ajustos.</string>
     <string>Descobreix</string>
     <key>discover_all_categories</key>
     <string>Totes les categories</string>
-    <key>discover_all_episodes</key>
-    <string>Tots els episodis</string>
-    <key>discover_all_podcasts</key>
-    <string>Tots els pòdcasts</string>
     <key>discover_browse_by_category</key>
     <string>Cerca per categoria</string>
     <key>discover_browse_by_category_art</key>
@@ -812,8 +750,6 @@ Pots desconnectar-te en qualsevol moment des d'Ajustos.</string>
     <string>Reprodueix l'episodi</string>
     <key>discover_play_trailer</key>
     <string>Reprodueix el tràiler</string>
-    <key>discover_podcast_network</key>
-    <string>Xarxa %1$@</string>
     <key>discover_popular</key>
     <string>Popular</string>
     <key>discover_popular_in</key>
@@ -894,10 +830,6 @@ Pots desconnectar-te en qualsevol moment des d'Ajustos.</string>
     <string>els Estats Units</string>
     <key>discover_region_worldwide</key>
     <string>De tot el món</string>
-    <key>discover_search_error_msg</key>
-    <string>Introdueix 2 caràcters com a mínim.</string>
-    <key>discover_search_error_title</key>
-    <string>Longitud insuficient</string>
     <key>discover_search_failed</key>
     <string>Ha fallat la cerca</string>
     <key>discover_search_failed_msg</key>
@@ -920,8 +852,6 @@ Pots desconnectar-te en qualsevol moment des d'Ajustos.</string>
     <string>Descarrega</string>
     <key>download_all</key>
     <string>Descarrega-ho tot</string>
-    <key>download_data_warning</key>
-    <string>La descàrrega consumirà dades mòbils.</string>
     <key>download_data_warning_with_settings_link</key>
     <string>Aquesta descàrrega consumirà dades mòbils. Pots desactivar aquesta advertència a [Configuració](%@).</string>
     <key>download_episode_plural_format</key>
@@ -1153,16 +1083,12 @@ Ens veiem el 2024!</string>
     <string>Episodi</string>
     <key>episode_count_plural_format</key>
     <string>%1$@ episodis</string>
-    <key>episode_description_title</key>
-    <string>Descripció de l'episodi</string>
     <key>episode_detail_add</key>
     <string>Afegeix</string>
     <key>episode_details_title</key>
     <string>Notes</string>
     <key>episode_filter_by_duration_label</key>
     <string>Filtra per durada</string>
-    <key>episode_filter_no_episodes_msg</key>
-    <string>Ara, pots celebrar que la llista està acabada o modificar la configuració dels filtres per a trobar més episodis.</string>
     <key>episode_filter_no_episodes_title</key>
     <string>No hi ha episodis</string>
     <key>episode_indicator_bonus</key>
@@ -1217,12 +1143,6 @@ Ens veiem el 2024!</string>
     <string>Posa en mode aleatori la teva cua</string>
     <key>feature_marketing_watch_playback</key>
     <string>Apps per a Wear OS i Apple Watch</string>
-    <key>feedback_continue_with_mail</key>
-    <string>Obre l'aplicació de correu predeterminat</string>
-    <key>feedback_mail_not_configured_msg</key>
-    <string>Per a enviar un fitxer adjunt i corregir errors de programació, has de configurar l'aplicació Mail d'Apple al teu mòbil. Què vols fer?</string>
-    <key>feedback_mail_not_configured_title</key>
-    <string>No s'ha configurat un correu electrònic</string>
     <key>file_upload_add_file</key>
     <string>Afegeix un fitxer</string>
     <key>file_upload_add_image</key>
@@ -1261,56 +1181,18 @@ Ens veiem el 2024!</string>
     <string>No s'han pujat fitxers</string>
     <key>files_sort</key>
     <string>Ordena els arxius</string>
-    <key>filter_auto_add_subtitle</key>
-    <string>Els nous pòdcasts als quals et subscriguis s'afegiran automàticament</string>
-    <key>filter_auto_add_subtitle_new</key>
-    <string>Els nous pòdcasts als quals et subscriguis s'afegiran automàticament</string>
-    <key>filter_chips_all_podcasts</key>
-    <string>Tots els pòdcasts</string>
     <key>filter_chips_duration</key>
     <string>Durada</string>
     <key>filter_choose_podcasts</key>
     <string>Tria pòdcasts</string>
-    <key>filter_create_add_more</key>
-    <string>Afegeix més paràmetres per a millorar el teu filtre.</string>
-    <key>filter_create_filter_by</key>
-    <string>FILTRAR PER</string>
-    <key>filter_create_instructions</key>
-    <string>Selecciona els filtres amb aquests botons per a crear una llista de reproducció d'episodis intel·ligent i actualitzada.</string>
     <key>filter_create_no_episodes</key>
     <string>No hi ha episodis que coincideixin</string>
-    <key>filter_create_no_episodes_description_explanation</key>
-    <string>Els paràmetres que has triat no coincideixen amb cap episodi en les teves subscripcions</string>
-    <key>filter_create_no_episodes_description_explanation_new</key>
-    <string>Els criteris que has seleccionat no coincideixen amb cap episodi actual dels teus pòdcasts</string>
-    <key>filter_create_no_episodes_description_prompt</key>
-    <string>Selecciona altres paràmetres o desa aquest filtre si creus que coincidirà amb algun episodi més endavant.</string>
-    <key>filter_create_podcasts_all_podcasts</key>
-    <string>Tots els pòdcasts</string>
-    <key>filter_create_preview</key>
-    <string>VISTA PRÈVIA</string>
-    <key>filter_create_save</key>
-    <string>Guarda el filtre</string>
-    <key>filter_details</key>
-    <string>Detalls del filtre</string>
-    <key>filter_details_color_icon</key>
-    <string>COLOR I ICONA</string>
-    <key>filter_details_color_selection</key>
-    <string>Selector de color</string>
-    <key>filter_details_icon_selection</key>
-    <string>Selector d'icones</string>
-    <key>filter_details_name</key>
-    <string>NOM</string>
     <key>filter_download_status</key>
     <string>Estat de la descàrrega</string>
     <key>filter_episode_status</key>
     <string>Estat de l'episodi</string>
     <key>filter_longer_than_label</key>
     <string>Més de</string>
-    <key>filter_manual_add_subtitle</key>
-    <string>Els nous pòdcasts als quals et subscriguis no s'afegiran automàticament</string>
-    <key>filter_manual_add_subtitle_new</key>
-    <string>Els nous pòdcasts als quals et subscriguis no s'afegiran automàticament</string>
     <key>filter_media_type</key>
     <string>Tipus d'arxiu multimèdia</string>
     <key>filter_media_type_audio</key>
@@ -1323,8 +1205,6 @@ Ens veiem el 2024!</string>
     <string>Filtrar els episodis més llargs de %1$@, però més curts de %2$@ provocaria una fissura en el nostre continu espai-temps.</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>Sí, però no</string>
-    <key>filter_options</key>
-    <string>Opcions del filtre</string>
     <key>filter_release_date</key>
     <string>Data de publicació</string>
     <key>filter_release_date_anytime</key>
@@ -1353,10 +1233,6 @@ Ens veiem el 2024!</string>
     <string>Novetats</string>
     <key>filters_new_filter_button</key>
     <string>Afegeix un filtre nou</string>
-    <key>filters_tip_view_description</key>
-    <string>Crea filtres intel·ligents per a organitzar els episodis. Filtra per durada, data de llançament, tipus de mitjà, i més.</string>
-    <key>filters_tip_view_title</key>
-    <string>Organitza els episodis</string>
     <key>folder</key>
     <string>Carpeta</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1421,20 +1297,8 @@ Ens veiem el 2024!</string>
     <string>Una llista de pòdcasts s'ha eliminat de les carpetes com a resultat de la sincronització.</string>
     <key>follow</key>
     <string>Segueix</string>
-    <key>free_trial_detail_label</key>
-    <string>Sense pagament per avançat. Cancel·la en qualsevol moment</string>
-    <key>free_trial_duration_free</key>
-    <string>%1$@ GRATUÏT</string>
-    <key>free_trial_duration_free_trial</key>
-    <string>PROVA GRATUÏTA DE %1$@</string>
-    <key>free_trial_pricing_terms</key>
-    <string>%1$@ gratuït, i després %2$@</string>
-    <key>free_trial_start_and_subscribe_button</key>
-    <string>Comença una prova gratuïta i subscriure'm</string>
     <key>free_trial_start_button</key>
     <string>Començar la prova gratuïta</string>
-    <key>free_trial_title_label</key>
-    <string>Prova Plus durant %1$@ de franc</string>
     <key>funding</key>
     <string>Finançament</string>
     <key>funny_conf_msg</key>
@@ -1481,8 +1345,6 @@ Ens veiem el 2024!</string>
     <string>Entesos</string>
     <key>group_episodes</key>
     <string>Agrupa els episodis</string>
-    <key>hang_on</key>
-    <string>Espera!</string>
     <key>history_clear_all</key>
     <string>Esborra-ho tot</string>
     <key>history_clear_all_details</key>
@@ -1519,8 +1381,6 @@ Ens veiem el 2024!</string>
     <string>Ja està. Canvia les dades que vulguis, prém desar i ja pots reproduir-los!</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@/mes</string>
-    <key>iap_product_weekly_pricing_format</key>
-    <string>%1$@/setmana</string>
     <key>import</key>
     <string>Importa</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1645,10 +1505,6 @@ Nota: Potser necessitaràs enviar-te per correu electrònic el fitxer OPML, mant
     <string>Els teus pòdcasts, sempre sincronitzats. Mantingues la teva biblioteca segura i gaudeix de Pocket Casts a la web i escriptori.</string>
     <key>login_landing_title</key>
     <string>Crea un compte de Pocket Casts</string>
-    <key>login_subtitle</key>
-    <string>Crea un compte per a sincronitzar la teva experiència auditiva en tots els teus dispositius.</string>
-    <key>login_title</key>
-    <string>Descobreix el teu pròxim pòdcast favorit</string>
     <key>logs</key>
     <string>Registres</string>
     <key>logs_no_email_account_configured</key>
@@ -1837,8 +1693,6 @@ Nota: Potser necessitaràs enviar-te per correu electrònic el fitxer OPML, mant
     <string>Desbloqueja funcions exclusives com carpetes, marcadors i moltes més amb Plus!</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>Fes un salt de nivell en el món dels pòdcasts</string>
-    <key>notifications_permissions_action</key>
-    <string>Permet notificacions</string>
     <key>notifications_permissions_body</key>
     <string>Les notificacions són la millor manera de fer un seguiment dels nous episodis, obtenir recomanacions de nous programes i consells sobre Pocket Casts.</string>
     <key>notifications_permissions_needs_action</key>
@@ -1933,25 +1787,14 @@ Nota: Potser necessitaràs enviar-te per correu electrònic el fitxer OPML, mant
     <string>L'estat de col·laborador seguirà actiu fins al %1$@. Només podràs escoltar els episodis publicats abans d'aquesta data.</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>L'estatus de col·laborador estarà actiu fins al %1$@. Després ja no podràs reproduir aquest pòdcast.</string>
-    <key>paid_podcast_generic_error</key>
-    <string>No s'ha pogut carregar la informació</string>
-    <key>paid_podcast_manage</key>
-    <string>Administra</string>
     <key>paid_podcast_next_episode_format</key>
     <string>Episodi següent: %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>Freqüència de publicació: %1$@</string>
-    <key>paid_podcast_signin_prompt_msg</key>
-    <string>INICIA LA SESSIÓ PER A
-ACTUALITZACIONS</string>
-    <key>paid_podcast_signin_prompt_title</key>
-    <string>Inicia la sessió per a nous episodis</string>
     <key>paid_podcast_subscription_ended</key>
     <string>ACABAT: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>ACABA: %1$@</string>
-    <key>paid_podcast_supporter_only_msg</key>
-    <string>Feed exclusiu per a subscriptors</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>Estàs segur que vols cancel·lar la subscripció a tots aquests pòdcasts? Això eliminarà tots els seus arxius descarregats</string>
     <key>patron</key>
@@ -1960,16 +1803,10 @@ ACTUALITZACIONS</string>
     <string>Confies en la nostra feina i vols mostrar-nos el teu suport?</string>
     <key>patron_description</key>
     <string>Converteix-te en membre Patron de Pocket Casts i ajuda'ns a continuar oferint la millor experiència de pòdcast possible.</string>
-    <key>patron_feature_early_access</key>
-    <string>Accés anticipat a les funcions</string>
-    <key>patron_feature_everything_in_plus</key>
-    <string>Totes les funcions amb Plus</string>
     <key>patron_feature_profile_badge</key>
     <string>Els subscriptors tenen una insígnia de perfil</string>
     <key>patron_feature_profile_icons</key>
     <string>Icones especials de l'aplicació Pocket Casts</string>
-    <key>patron_purchase_promo_title</key>
-    <string>Converteix-te en membre Patron i gaudeix de totes les funcions de Pocket Casts</string>
     <key>patron_subscribe_to</key>
     <string>Subscriu-te a Patron</string>
     <key>patron_thank_you</key>
@@ -2209,8 +2046,6 @@ Això sí que és compromís!</string>
     <string>Caràtula de %1$@</string>
     <key>player_chapter_count</key>
     <string>%1$@ de %2$@</string>
-    <key>player_decrement_time</key>
-    <string>Temps de disminució</string>
     <key>player_effects_trim_silence_details</key>
     <string>Redueix la durada de l'episodi retallant els silencis a les converses.</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2235,24 +2070,14 @@ Això sí que és compromís!</string>
     <string>L'emmagatzematge del dispositiu és ple</string>
     <key>player_error_short_playback_error</key>
     <string>La reproducció ha fallat. Torna-ho a provar</string>
-    <key>player_increment_time</key>
-    <string>Temps addicional</string>
     <key>player_mark_as_played_confirmation</key>
     <string>Vols marcar aquest episodi com a reproduït?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>Sortirà de «Tot seguit» i passarà al teu historial.</string>
-    <key>player_options_play_all_message</key>
-    <string>Això esborrarà la cua actual de la llista «Tot seguit».</string>
-    <key>player_options_play_episode_singular</key>
-    <string>Reprodueix 1 episodi</string>
-    <key>player_options_play_episodes_plural</key>
-    <string>Reprodueix %1$@ episodis</string>
     <key>player_options_shortcut_on_player</key>
     <string>ACCÉS DIRECTE AL REPRODUCTOR</string>
     <key>player_route_selection</key>
     <string>Selector de la ruta</string>
-    <key>player_share_header</key>
-    <string>COMPARTEIX L'ENLLAÇ A</string>
     <key>player_show_notes_title</key>
     <string>Notes</string>
     <key>player_user_episode_download_error</key>
@@ -2325,16 +2150,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Tots els episodis s'han arxivat. Afegeix o desarxiva per a reproduir.</string>
     <key>playlist_options</key>
     <string>Opcions de la llista de reproducció</string>
-    <key>playlist_play_all_option_save_queue</key>
-    <string>Desa la cua actual</string>
-    <key>playlist_play_all_picker_message</key>
-    <string>La llista actual de «Tot seguit» se substituirà quan reprodueixis aquesta llista de reproducció. Desa-ho primer per a mantenir-ho.</string>
-    <key>playlist_play_all_picker_title</key>
-    <string>Vols desar la teva cua de «Tot seguit»?</string>
-    <key>playlist_play_all_replace_picker_message</key>
-    <string>Això esborrarà la teva cua actual de «Tot seguit» i començarà a reproduir aquesta llista de reproducció.</string>
-    <key>playlist_play_all_replace_picker_title</key>
-    <string>Substituir l'actual «Tot seguit»?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>Substitueix i reprodueix</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2357,8 +2172,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Arribats aquí, pots celebrar que la llista s'ha acabat o modificar la configuració dels filtres per a trobar més episodis.</string>
     <key>playlist_smart_preview_description</key>
     <string>Configura regles intel·ligents per a afegir automàticament episodis a la teva llista de reproducció intel·ligent.</string>
-    <key>playlist_smart_preview_enabled_rules</key>
-    <string>Regles activades</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>Més regles</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2375,8 +2188,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Llistes</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>Activa la descàrrega automàtica d'episodis en aquesta llista</string>
-    <key>playlists_auto_download_on_plural_format</key>
-    <string>Els primers %1$@ episodis d'aquesta llista de reproducció es descarregaran automàticament</string>
     <key>playlists_default_new_playlist</key>
     <string>Llista de reproducció nova</string>
     <key>playlists_delete</key>
@@ -2413,18 +2224,12 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Crea un compte o inicia sessió per a canviar el teu accés a Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>Quan acabi la prova, podràs continuar gaudint de tots els avantatges del teu compte de sempre. Gaudeix dels pòdcasts!</string>
-    <key>plus_button_title_unlock_all</key>
-    <string>Desbloqueja totes les funcions</string>
     <key>plus_cancel_terms</key>
     <string>Es pot cancel·lar en qualsevol moment</string>
     <key>plus_champion</key>
     <string>Campió de Pocket Casts</string>
-    <key>plus_champion_message</key>
-    <string>Gràcies per estar amb Pocket Casts des del principi. Ets un veritable campió!</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@ GB d'emmagatzematge al núvol</string>
-    <key>plus_discount_yearly_membership</key>
-    <string>50%% de descompte el primer any</string>
     <key>plus_error_already_registered</key>
     <string>Ja tens un compte de Pocket Casts Plus</string>
     <key>plus_error_already_registered_details</key>
@@ -2463,64 +2268,22 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>L'etern agraïment de l'equip de Pocket Casts</string>
     <key>plus_feature_librofm</key>
     <string>Audiollibres gratuïts des de Libro.fm</string>
-    <key>plus_feature_slumber</key>
-    <string>1 any de contingut exclusiu de Slumber Studios</string>
-    <key>plus_feature_slumber_new</key>
-    <string>Somia amb el contingut de Slumber Studios</string>
-    <key>plus_feature_themes_icons</key>
-    <string>Més temes i icones</string>
     <key>plus_features</key>
     <string>FUNCIONS PLUS</string>
     <key>plus_free_membership_format</key>
     <string>Prova gratuïta de %1$@</string>
-    <key>plus_marketing_bookmarks_title</key>
-    <string>Marcadors</string>
-    <key>plus_marketing_desktop_apps_title</key>
-    <string>Aplicacions d'escriptori i web</string>
-    <key>plus_marketing_folders_and_bookmarks_title</key>
-    <string>Carpetes i marcadors</string>
-    <key>plus_marketing_folders_description</key>
-    <string>Crea carpetes per a organitzar la teva col·lecció de pòdcasts.</string>
-    <key>plus_marketing_folders_title</key>
-    <string>Carpetes</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>Transcripcions generades</string>
-    <key>plus_marketing_hide_ads_description</key>
-    <string>L'experiència sense anuncis que et dona més del que t'encanta i menys del que et desagrada</string>
-    <key>plus_marketing_hide_ads_title</key>
-    <string>Amaga els anuncis</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Més informació sobre Pocket Casts Plus</string>
-    <key>plus_marketing_main_description</key>
-    <string>Personal i organitzat, tot a la vegada. Puja els teus arxius d'àudio personals als nostres servidors al núvol, accedeix al teu compte a través del nostre reproductor web i personalitza l'aplicació.</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Sense anuncis publicitaris</string>
-    <key>plus_marketing_subtitle</key>
-    <string>Accedeix a funcions i opcions de personalització exclusives</string>
-    <key>plus_marketing_themes_icons_title</key>
-    <string>Temes i icones</string>
     <key>plus_marketing_title</key>
     <string>Tot el que t'agrada de Pocket Casts, i molt més</string>
-    <key>plus_marketing_up_next_shuffle</key>
-    <string>Reproducció aleatòria</string>
-    <key>plus_marketing_updated_cloud_storage_description</key>
-    <string>Carrega els teus arxius a l'emmagatzematge al núvol per a poder accedir-hi des de qualsevol lloc</string>
-    <key>plus_marketing_updated_desktop_apps_description</key>
-    <string>Escolta els teus pòdcasts a més llocs amb les nostres aplicacions per a Windows, macOS i web</string>
-    <key>plus_marketing_updated_folders_description</key>
-    <string>Organitza els teus pòdcasts en carpetes i així els podràs tenir sincronitzats en tots els teus dispositius.</string>
-    <key>plus_marketing_watch_playback_title</key>
-    <string>Aplicacions d'Apple Watch i de Wear OS</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ al mes</string>
     <key>plus_payment_canceled</key>
     <string>Pagament cancel·lat</string>
-    <key>plus_payment_frequency_best_value</key>
-    <string>Millor oferta</string>
-    <key>plus_per_month</key>
-    <string>al mes</string>
-    <key>plus_price_per_month</key>
-    <string>%1$@ / al mes</string>
     <key>plus_promo_paragraph</key>
     <string>Aconsegueix Pocket Casts Plus per a desbloquejar aquesta funció i moltes més!</string>
     <key>plus_promotion_expired</key>
@@ -2531,26 +2294,16 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Aquest codi ja s'ha emprat</string>
     <key>plus_purchase_failed</key>
     <string>Sembla que s'ha produït un error en processar el pagament. Torneu-ho a provar.</string>
-    <key>plus_purchase_promo_title</key>
-    <string>Passa't a membre Plus i gaudeix de totes les funcions de Pocket Casts</string>
-    <key>plus_required_feature</key>
-    <string>Aquesta funció necessita Pocket Casts Plus</string>
-    <key>plus_select_payment_frequency</key>
-    <string>Selecciona la freqüència de pagament</string>
     <key>plus_skip</key>
     <string>Salta</string>
     <key>plus_start_my_free_trial</key>
     <string>Comença el període de prova</string>
-    <key>plus_start_trial_duration_price</key>
-    <string>Prova-ho de franc durant %1$@, i després paga %2$@</string>
     <key>plus_subscribe_to</key>
     <string>Subscriu-te a Plus</string>
     <key>plus_subscription_apple</key>
     <string>La teva subscripció s'administra a través de l'App Store d'Apple</string>
     <key>plus_subscription_apple_details</key>
     <string>Per a cancel·lar la subscripció, ho hauràs de fer anant a Configuració.</string>
-    <key>plus_subscription_expiration</key>
-    <string>PLUS CADUCA EL %1$@</string>
     <key>plus_subscription_google</key>
     <string>Sembla que t'has subscrit a Pocket Casts Plus des d'un dispositiu Android</string>
     <key>plus_subscription_google_details</key>
@@ -2565,8 +2318,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>No es pot carregar</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@ a l'any</string>
-    <key>pocket_casts_logo</key>
-    <string>Logotip de Pocket Casts</string>
     <key>pocket_casts_newsletter</key>
     <string>Butlletí de Pocket Casts</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2689,8 +2440,6 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>%1$@ eliminat de %2$@</string>
     <key>podcast_season_format</key>
     <string>Temporada %1$@</string>
-    <key>podcast_share_episode</key>
-    <string>Comparteix un enllaç de l'episodi</string>
     <key>podcast_share_episode_error_msg</key>
     <string>No tens cap aplicació instal·lada que accepti aquest tipus d'arxiu</string>
     <key>podcast_share_error_msg</key>
@@ -2735,8 +2484,6 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>Actualitzacions finalitzades: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>Les actualitzacions acaben: %1$@</string>
-    <key>podcast_upload_confirmation</key>
-    <string>Puja ara</string>
     <key>podcast_uploading</key>
     <string>Pujant... %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2811,8 +2558,6 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>Vista prèvia</string>
     <key>pricing_terms_after_discount</key>
     <string>Pagaments recurrents a %1$@ i després a %2$@ (%3$@)</string>
-    <key>pricing_terms_after_trial</key>
-    <string>i després %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>Els pagaments recurrents començaran després del teu període de prova gratuït de %1$@ (%2$@)</string>
     <key>profile</key>
@@ -2877,8 +2622,6 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>Has d'iniciar sessió per a deixar una valoració</string>
     <key>rating_no_ratings</key>
     <string>Sense valoracions</string>
-    <key>rating_submitted</key>
-    <string>La teva valoració s'ha enviat!</string>
     <key>rating_thank_you</key>
     <string>Gràcies per la valoració!</string>
     <key>rating_title</key>
@@ -2893,8 +2636,6 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>Activa la meva invitació</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>Desbloqueja l'experiència d'escolta completa</string>
-    <key>referrals_claim_guest_pass_banner_title</key>
-    <string>Reclama la teva invitació de convidat a Plus de  %1$@</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>Aquesta oferta és només per a nous membres. La subscripció es renovarà automàticament a una subscripció anual de pagament a %1$@.</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2911,17 +2652,11 @@ Si vols noves idees, ves a la pestanya Descobreix.</string>
     <string>Aquesta oferta no està disponible</string>
     <key>referrals_share_guest_pass</key>
     <string>Comparteix les invitacions per a convidats</string>
-    <key>referrals_share_no_guest_pass_message</key>
-    <string>Gràcies per a compartir Pocket Casts! Et farem saber quan tinguis més invitacions per a donar.</string>
-    <key>referrals_share_no_guest_pass_title</key>
-    <string>Has compartit totes les teves invitacions!</string>
     <key>referrals_share_pass_long_message</key>
     <string>Hola!
 
 Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor de pòdcasts favorit. Està ple de funcions úniques com ara marcadors, carpetes i molt més que no trobaràs enlloc més. Crec que també t'encantarà!
 </string>
-    <key>referrals_share_pass_message</key>
-    <string>Ei! Utilitza l'enllaç a continuació per a reclamar la teva %1$@ invitació per a Pocket Casts Plus i gaudeix de pòdcasts a tots els teus dispositius!</string>
     <key>referrals_share_pass_subject</key>
     <string>%1$@ accés convidat a Pocket Casts Plus!</string>
     <key>referrals_tip_message</key>
@@ -2938,8 +2673,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>ERROR EN ACTUALITZAR:(</string>
     <key>refresh_control_refreshing_files</key>
     <string>ACTUALITZANT ELS ARXIUS</string>
-    <key>refresh_control_release_to_refresh</key>
-    <string>ESPERA MENTRE S'ACTUALITZA</string>
     <key>refresh_control_sync_failed</key>
     <string>HA FALLAT LA SINCRONITZACIÓ:(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2974,8 +2707,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Elimina de la llista «Tot seguit»</string>
     <key>remove_up_next</key>
     <string>Elimina de la cua</string>
-    <key>renew_subscription</key>
-    <string>Renova la teva subscripció</string>
     <key>restore</key>
     <string>Restaura</string>
     <key>restore_folders</key>
@@ -3008,8 +2739,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Darreres cerques</string>
     <key>search_results</key>
     <string>%1$@ de %2$@</string>
-    <key>search_results_empty_action</key>
-    <string>Envia'ns els teus comentaris</string>
     <key>search_results_empty_message</key>
     <string>Prova una cerca nova, o afegint un URL del feed del pòdcast</string>
     <key>search_results_empty_title</key>
@@ -3102,8 +2831,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Quant a</string>
     <key>settings_allow_collection_first_party</key>
     <string>Permet-nos recopilar dades analítiques.</string>
-    <key>settings_allow_collection_third_party</key>
-    <string>Permet-nos utilitzar serveis de tercers de confiança per a recollir dades anònimes.</string>
     <key>settings_analytics</key>
     <string>Analítica</string>
     <key>settings_appearance</key>
@@ -3152,12 +2879,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Arxiva els episodis després dels límits de temps establerts. Les descàrregues s'eliminaran quan s'arxiva l'episodi.</string>
     <key>settings_auto_download</key>
     <string>Descarregar automàticament</string>
-    <key>settings_auto_downloads_filters_selected_format</key>
-    <string>%1$@ filtres seleccionats</string>
-    <key>settings_auto_downloads_filters_selected_singular</key>
-    <string>1 filtre seleccionat</string>
-    <key>settings_auto_downloads_no_filters_selected</key>
-    <string>Cap filtre seleccionat</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>No s'han seleccionat llistes de reproducció</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -3172,16 +2893,12 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>%1$@ pòdcasts seleccionats</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>1 pòdcast seleccionat</string>
-    <key>settings_auto_downloads_subtitle_filters</key>
-    <string>Descarrega els primers episodis d'un filtre.</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>Descarrega automàticament episodis nous, desa episodis de pòdcasts que segueixes des de fa poc i gestiona l'emmagatzematge establint un límit de quants episodis es guarden.</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>Descarrega els primers episodis de la llista de reproducció.</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>Descarrega els episodis afegits a la cua.</string>
-    <key>settings_badge_filter_header</key>
-    <string>NÚMERO DE FILTRES D'EPISODIS</string>
     <key>settings_badge_new_since_opened</key>
     <string>Nous episodis des que s'ha obert l'aplicació</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -3194,8 +2911,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Reprodueix un so de confirmació en crear un marcador amb els auriculars.</string>
     <key>settings_change_avatar</key>
     <string>Canvia l'avatar</string>
-    <key>settings_collect_information</key>
-    <string>Recopila la informació</string>
     <key>settings_collect_information_additional_information</key>
     <string>Si ens permets recopilar analítiques podrem millorar l'aplicació. Tanmateix, entenem que prefereixis no compartir aquesta informació.</string>
     <key>settings_connection_status</key>
@@ -3320,10 +3035,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Publica títol de capítols</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>Si aquesta opció està activada, s'enviarà el títol dels capítols (en lloc del títol d'episodi) mitjançant Bluetooth i altres dispositius connectats.</string>
-    <key>settings_general_remote_skips_chapters</key>
-    <string>El control remot permet saltar els capítols</string>
-    <key>settings_general_remote_skips_chapters_subtitle</key>
-    <string>Quan el botó del salt està activat i un episodi té capítols, en prémer-lo al cotxe o els auriculars permet saltar al següent capítol.</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>Vols canviar tots els teus pòdcasts actuals perquè no s'agrupin?</string>
     <key>settings_general_row_action</key>
@@ -3360,12 +3071,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Personalitza les accions que duen a terme els controls més habituals dels auriculars.</string>
     <key>settings_help</key>
     <string>Ajuda i comentaris</string>
-    <key>settings_import_export</key>
-    <string>Importa / exporta</string>
-    <key>settings_in_filters_plural_format</key>
-    <string>Inclòs a %1$@ filtres</string>
-    <key>settings_in_filters_singular</key>
-    <string>Inclòs en 1 filtre</string>
     <key>settings_in_menu</key>
     <string>AL MENÚ</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3376,24 +3081,16 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Els episodis inactius són aquells que no has reproduït o descarregat en el temps que vas especificar anteriorment. Les descàrregues s'eliminen quan l'episodi s'arxiva.</string>
     <key>settings_next_action</key>
     <string>Acció següent</string>
-    <key>settings_not_in_filters</key>
-    <string>No està inclòs a cap filtre</string>
     <key>settings_not_in_smart_playlists</key>
     <string>No s'ha inclòs en cap llista de reproducció intel·ligent</string>
     <key>settings_notifications</key>
     <string>Notificacions</string>
-    <key>settings_notifications_filter_count</key>
-    <string>Nombre de filtres</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>Recompte de llista de reproducció intel·ligent</string>
     <key>settings_notifications_subtitle</key>
     <string>Notifica quan hi ha un nou episodi disponible. També és útil per a millorar la fiabilitat de les descàrregues automàtiques.</string>
-    <key>settings_opml</key>
-    <string>Importa/exporta OPML</string>
     <key>settings_play_speed</key>
     <string>Velocitat de reproducció</string>
-    <key>settings_plus_pricing_format</key>
-    <string>%1$@ al mes / %2$@ a l'any</string>
     <key>settings_previous_action</key>
     <string>Acció anterior</string>
     <key>settings_privacy</key>
@@ -3402,8 +3099,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Posició a la cua</string>
     <key>settings_read_privacy_policy</key>
     <string>Llegeix la política de privacitat</string>
-    <key>settings_select_filter_singular</key>
-    <string>Selecciona un filtre</string>
     <key>settings_select_filters_plural</key>
     <string>Selecciona filtres</string>
     <key>settings_select_playlist_singular</key>
@@ -3412,8 +3107,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Selecciona llistes de reproducció</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>Selecciona llistes de reproducció intel·ligents</string>
-    <key>settings_shortcuts_filter_open_filter</key>
-    <string>Obre el filtre</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>Obre la llista de reproducció</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3430,8 +3123,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Accessos directes disponibles</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>Accessos directes activats</string>
-    <key>settings_siri_shortcuts_specific_filter</key>
-    <string>Accés directe a un filtre concret</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>Drecera a una llista de reproducció específica</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3492,8 +3183,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>ÚS</string>
     <key>settings_storage_usage_footer_device</key>
     <string>Això pot ser diferent de l'emmagatzematge que es mostra a la configuració del teu %1$@. El dispositiu gestiona automàticament les dades de la memòria cau i les allibera quan cal.</string>
-    <key>settings_third_party_analytics</key>
-    <string>Analítiques de tercers</string>
     <key>settings_title</key>
     <string>Configuració del pòdcast</string>
     <key>settings_trim_level</key>
@@ -3548,8 +3237,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Comparteix l'episodi</string>
     <key>share_episode_at</key>
     <string>Comparteix l'episodi a %1$@</string>
-    <key>share_episode_title</key>
-    <string>Comparteix l'episodi</string>
     <key>share_instagram_stories</key>
     <string>Històries</string>
     <key>share_list_subscribing</key>
@@ -3560,8 +3247,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Comparteix el pòdcast</string>
     <key>share_podcast_private_not_available</key>
     <string>Els pòdcasts privats no es poden compartir</string>
-    <key>share_podcast_title</key>
-    <string>Comparteix el pòdcast</string>
     <key>share_podcasts_all_selected</key>
     <string>TOT SELECCIONAT</string>
     <key>share_podcasts_create_list</key>
@@ -3584,8 +3269,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>Nom visible</string>
     <key>share_profile_edit</key>
     <string>Edita el perfil</string>
-    <key>share_profile_edit_photo_and_name</key>
-    <string>Edita la foto i el nom</string>
     <key>share_profile_followed_podcasts</key>
     <string>Pòdcasts seguits</string>
     <key>share_profile_name_description</key>
@@ -3640,8 +3323,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>He oblidat la contrasenya</string>
     <key>sign_in_hide_password_label</key>
     <string>Mostra la contrasenya</string>
-    <key>sign_in_message</key>
-    <string>Desa les teves subscripcions a pòdcasts al núvol i sincronitza el progrés amb altres dispositius.</string>
     <key>sign_in_password_prompt</key>
     <string>Contrasenya</string>
     <key>sign_in_prompt</key>
@@ -3742,8 +3423,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>CONNECTA</string>
     <key>sonos_connect_prompt</key>
     <string>Connectar amb Sonos</string>
-    <key>sonos_connecting</key>
-    <string>CONNECTANT...</string>
     <key>sonos_connection_failed_account_link</key>
     <string>Ara mateix no es pot vincular el compte de Pocket Casts. Torna-ho a provar més tard.</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3873,22 +3552,10 @@ Mai es compartirà la teva adreça de correu electrònic, ni la contrasenya ni c
     <string>Carpetes intel·ligents</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>Utilitza aquestes carpetes</string>
-    <key>support_watch_help_message</key>
-    <string>Si tens problemes amb l'aplicació Pocket Casts Watch, podem enviar-te els teus registres del rellotge per a ajudar-te millor. Per a fer-ho, obre Pocket Casts al teu rellotge.</string>
-    <key>support_watch_help_opened_app</key>
-    <string>He obert l'app al Watch</string>
-    <key>support_watch_help_send_without_log</key>
-    <string>Envia sense els logs del Watch</string>
-    <key>support_watch_help_title</key>
-    <string>Busques ajuda per a l'aplicació Watch?</string>
     <key>supporter</key>
     <string>Col·laborador</string>
     <key>supporter_contributions</key>
     <string>Contribucions dels col·laboradors</string>
-    <key>supporter_contributions_subtitle</key>
-    <string>Per a més informació, consulta les contribucions</string>
-    <key>supporter_payment_canceled</key>
-    <string>Seguidor: cancel·lat</string>
     <key>sync_account_error</key>
     <string>Comprova el teu nom d'usuari i contrasenya.</string>
     <key>sync_account_login</key>
@@ -3923,8 +3590,6 @@ Mai es compartirà la teva adreça de correu electrònic, ni la contrasenya ni c
     <string>Predeterminat clar</string>
     <key>theme_light_contrast</key>
     <string>Contrast clar</string>
-    <key>theme_radioactivity</key>
-    <string>Radioactivitat</string>
     <key>theme_rose</key>
     <string>Rosa</string>
     <key>time_format_never</key>
@@ -3993,8 +3658,6 @@ Mai es compartirà la teva adreça de correu electrònic, ni la contrasenya ni c
     <string>Mostra els episodis orfes</string>
     <key>try_again</key>
     <string>Tornar-ho a provar</string>
-    <key>try_it_now</key>
-    <string>Prova-ho ara</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>Hi ha hagut un problema i has tancat la sessió.
 Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Casts.</string>
@@ -4012,20 +3675,10 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>La teva pròxima obsessió és aquí, en algun lloc.</string>
     <key>tv_banner_discover_more_title</key>
     <string>Encara no n'has vist ni la meitat.</string>
-    <key>tv_create_account_come_back</key>
-    <string>Un cop hagis creat el compte, torna i inicia la sessió</string>
-    <key>tv_create_account_modal_step_create</key>
-    <string>Crea el teu compte</string>
-    <key>tv_create_account_modal_step_log_in</key>
-    <string>El televisor iniciarà sessió automàticament</string>
-    <key>tv_create_account_modal_step_scan</key>
-    <string>Escaneja el codi QR</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>Crea un compte gratuït per a seguir pòdcasts, construir la cua de «Tot seguit» i reprendre-ho exactament on ho vas deixar, a qualsevol dispositiu.</string>
     <key>tv_create_account_modal_title</key>
     <string>Els teus pòdcasts mereixen una llar</string>
-    <key>tv_create_account_qr_instruction</key>
-    <string>Obre la càmera i apunta a aquest codi QR.</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>Si se't demana, confirma el codi següent</string>
     <key>tv_create_account_step_create</key>
@@ -4034,8 +3687,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Inicia sessió al teu compte</string>
     <key>tv_create_account_step_scan</key>
     <string>Escaneja el codi QR o vés a %1$@</string>
-    <key>tv_create_account_subtitle</key>
-    <string>Escaneja aquest codi per a començar al teu telèfon, només triga un minut.</string>
     <key>tv_create_account_title</key>
     <string>Crea el teu compte gratuït</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -4046,14 +3697,8 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Ves al pòdcast</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>Reprodueix l'últim episodi</string>
-    <key>tv_discover_play_episode</key>
-    <string>Reprodueix l'episodi</string>
-    <key>tv_discover_row_failed_to_load_title</key>
-    <string>No s'ha pogut carregar</string>
     <key>tv_episode_archived</key>
     <string>Arxivat</string>
-    <key>tv_episode_info</key>
-    <string>Informació de l'episodi</string>
     <key>tv_episode_marked_as_played</key>
     <string>Marcat com a reproduït</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -4082,20 +3727,14 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Explora les categories</string>
     <key>tv_home_failed_to_load_title</key>
     <string>No s'ha pogut carregar l'inici</string>
-    <key>tv_home_featured_section_title</key>
-    <string>Destacats a Pocket Casts</string>
     <key>tv_home_keep_listening_title</key>
     <string>Continuem on ho vau deixar</string>
     <key>tv_home_new_releases</key>
     <string>Novetats</string>
-    <key>tv_home_recently_played</key>
-    <string>Reproduïts recentment</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>Estimat pels oients de %1$@</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>Probablement t'agradaran aquests</string>
-    <key>tv_home_trending_section_title</key>
-    <string>El que tothom escolta aquesta setmana</string>
     <key>tv_home_video_section_title</key>
     <string>Fet per a la TV</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -4108,14 +3747,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Velocitat de reproducció establerta a %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>Retall de silenci</string>
-    <key>tv_player_trim_silence_mad_max</key>
-    <string>Màxim</string>
-    <key>tv_player_trim_silence_medium</key>
-    <string>Mitjana</string>
-    <key>tv_player_trim_silence_mild</key>
-    <string>Suau</string>
-    <key>tv_player_trim_silence_off</key>
-    <string>Desactivat</string>
     <key>tv_player_trim_silence_set</key>
     <string>Retall de silenci: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -4124,8 +3755,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Potenciació del volum desactivada</string>
     <key>tv_player_volume_boost_on</key>
     <string>Potenciació del volum activada</string>
-    <key>tv_playlist_detail_episode_count</key>
-    <string>%1$@ episodis</string>
     <key>tv_playlist_detail_play_all</key>
     <string>Reprodueix tots els episodis</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -4154,8 +3783,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Crea-la manualment o deixa que les Regles intel·ligents l'organitzin per tu.</string>
     <key>tv_playlists_empty_title</key>
     <string>Aquí viuran les teves llistes de reproducció</string>
-    <key>tv_podcast_detail_about</key>
-    <string>Quant a</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>Tots els episodis</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -4224,8 +3851,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Millors resultats</string>
     <key>tv_search_searching</key>
     <string>Cercant...</string>
-    <key>tv_search_type_something</key>
-    <string>Escriu alguna cosa...</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>Escaneja el codi QR de baix, o obre l'URL al telèfon per accedir a la política de privadesa.</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -4244,14 +3869,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Subscripció</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>Escaneja el codi QR de baix, o obre l'URL al telèfon per accedir a les condicions d'ús.</string>
-    <key>tv_sign_in_enter_code</key>
-    <string>o introdueix el codi següent</string>
-    <key>tv_sign_in_enter_code_go_url</key>
-    <string>anant a [%1$@](%2$@)</string>
-    <key>tv_sign_in_enter_code_in_url</key>
-    <string>o introdueix aquest codi a [%1$@](%2$@)</string>
-    <key>tv_sign_in_subtitle</key>
-    <string>Obre la càmera i apunta-la a aquest codi QR</string>
     <key>tv_sign_in_title</key>
     <string>Inicia sessió a Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -4280,8 +3897,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>Afegeix episodis a «Tot seguit» i es reproduiran en ordre, un darrere l'altre</string>
     <key>tv_up_next_empty_title</key>
     <string>No hi ha res a la cua</string>
-    <key>tv_user_profile_actions</key>
-    <string>Configuració de l'usuari</string>
     <key>tv_user_sign_in_login_type</key>
     <string>Tipus d'inici de sessió</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -4446,8 +4061,6 @@ Aquesta app pot ser tan senzilla o difícil d'utilitzar com tu vulguis. Així qu
     <string>Efectes</string>
     <key>watch_episode_details</key>
     <string>Informació de l'episodi</string>
-    <key>watch_main_menu</key>
-    <string>Menú principal</string>
     <key>watch_no_episodes</key>
     <string>No hi ha episodis</string>
     <key>watch_no_filters</key>

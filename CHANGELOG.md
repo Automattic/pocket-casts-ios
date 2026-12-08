@@ -1,6 +1,7 @@
 8.27
 -----
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
+- Keep pinned messages at the top of What’s New [#5737](https://github.com/Automattic/pocket-casts-ios/pull/5737)
 - Remove an episode archived with a swipe from a playlist right away, instead of after the playlist reloads [#5847](https://github.com/Automattic/pocket-casts-ios/pull/5847)
 - Start playing a playlist right away when tapping Play All in a large library, and resume instead of asking to replace Up Next when it already holds that playlist [#5849](https://github.com/Automattic/pocket-casts-ios/pull/5849)
 - Fix new episodes found by a refresh playing the regular file instead of their HLS stream [#5633](https://github.com/Automattic/pocket-casts-ios/pull/5633)
