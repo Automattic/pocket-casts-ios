@@ -67,7 +67,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
-            setHidesEnclosingTabBar(isMultiSelectEnabled, animated: false)
+            updateHidesEnclosingTabBar()
             tableView.beginUpdates()
             tableView.setEditing(isMultiSelectEnabled, animated: true)
             insetAdjuster.isMultiSelectEnabled = isMultiSelectEnabled
@@ -117,6 +117,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
     }
 
     var multiSelectFooterBottomConstraint: NSLayoutConstraint!
+    private var multiSelectFooterSafeAreaBottomConstraint: NSLayoutConstraint!
 
     private var defaultRightBarButton: UIBarButtonItem?
     private var defaultBackBarButton: UIBarButtonItem?
@@ -199,6 +200,25 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
         removeAllCustomObservers()
         if let refreshControl, refreshControl.isRefreshing {
             refreshControl.endRefreshing()
+        }
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.updateHidesEnclosingTabBar()
+        }
+    }
+
+    private func updateHidesEnclosingTabBar() {
+        let hidesTabBar = isMultiSelectEnabled && view.window?.traitCollection.horizontalSizeClass != .regular
+        setHidesEnclosingTabBar(hidesTabBar, animated: false)
+        if hidesTabBar {
+            multiSelectFooterSafeAreaBottomConstraint.isActive = false
+            multiSelectFooterBottomConstraint.isActive = true
+        } else {
+            multiSelectFooterBottomConstraint.isActive = false
+            multiSelectFooterSafeAreaBottomConstraint.isActive = true
         }
     }
 
@@ -289,6 +309,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
 
         let multiSelectFooterBottomAnchor = LiquidGlass.isEnabled ? view.bottomAnchor : view.safeAreaLayoutGuide.bottomAnchor
         multiSelectFooterBottomConstraint = multiSelectFooterBottomAnchor.constraint(equalTo: multiSelectFooter.bottomAnchor)
+        multiSelectFooterSafeAreaBottomConstraint = view.safeAreaLayoutGuide.bottomAnchor.constraint(equalTo: multiSelectFooter.bottomAnchor, constant: Constants.effectiveFooterViewPadding)
 
         NSLayoutConstraint.activate([
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
