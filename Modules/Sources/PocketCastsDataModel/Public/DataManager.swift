@@ -131,7 +131,7 @@ public class DataManager {
 
     /// Rebuilds the database to reclaim free pages, skipping it when less than
     /// `minimumFreePageRatio` of the file is free, since it rewrites the whole file.
-    public func vacuumDatabase(minimumFreePageRatio: Double = 0.2) {
+    public func vacuumDatabase(minimumFreePageRatio: Double = 0.15) {
         do {
             let freePageRatio = try dbQueue.freePageRatio()
             guard freePageRatio >= minimumFreePageRatio else {
