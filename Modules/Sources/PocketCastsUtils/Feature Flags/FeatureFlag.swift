@@ -264,6 +264,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// In a full sync, save a playlist the server sent no episodes for (every smart playlist, and any empty manual one) without querying its local episodes
     case skipEmptyPlaylistQueriesInFullSync
 
+    /// Use StoreKit 2 for in-app purchases instead of StoreKit 1. Also the remote kill switch:
+    /// turning it off in Remote Config (`storekit2_purchases`) goes back to StoreKit 1 on the next launch
+    case storeKit2Purchases
+
     /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
     case efficientPlaylistQueries
 
@@ -464,6 +468,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .skipEmptyPlaylistQueriesInFullSync:
             true
+        case .storeKit2Purchases:
+            false
         case .efficientPlaylistQueries:
             true
         case .newPodcastMetadataRequest:
@@ -487,6 +493,8 @@ public enum FeatureFlag: String, CaseIterable {
             "encourage_account_creation_recurring"
         case .playback2026:
             "playback_2026"
+        case .storeKit2Purchases:
+            "storekit2_purchases"
         default:
             rawValue.lowerSnakeCased()
         }
