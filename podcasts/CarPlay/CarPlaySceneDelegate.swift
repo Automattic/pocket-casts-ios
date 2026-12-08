@@ -10,6 +10,10 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
 
     // Reloading
     var debouncer: Debounce = .init(delay: 0.2)
+
+    private var isShowingBookmarkAdded = false
+    private var bookmarkAddedResetWorkItem: DispatchWorkItem?
+
     weak var visibleTemplate: CPTemplate?
 
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
@@ -96,7 +100,9 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
             Constants.Notifications.playbackEnded,
             Constants.Notifications.podcastChaptersDidUpdate,
             Constants.Notifications.playbackStarted,
-            Constants.Notifications.episodeStarredChanged
+            Constants.Notifications.episodeStarredChanged,
+            ServerNotifications.subscriptionStatusChanged,
+            ServerNotifications.iapPurchaseCompleted
         ]
 
         for notification in playbackNotifications {
@@ -157,6 +163,10 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
 
         buttons.append(rateButton)
 
+        if let bookmarkButton = bookmarkButton() {
+            buttons.append(bookmarkButton)
+        }
+
         // show the chapter picker if there are chapters
         if PlaybackManager.shared.chapterCount() > 0, let chapterImage = UIImage(named: "car_chapters") {
             let chapterButton = CPNowPlayingImageButton(image: chapterImage) { [weak self] _ in
@@ -193,6 +203,37 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
         starButton.isEnabled = episode != nil
 
         return starButton
+    }
+
+    private func bookmarkButton() -> CPNowPlayingImageButton? {
+        guard FeatureFlag.carPlayBookmarks.enabled, PaidFeature.bookmarks.isUnlocked else { return nil }
+
+        let symbolName = isShowingBookmarkAdded ? "bookmark.fill" : "bookmark"
+        let configuration = UIImage.SymbolConfiguration(pointSize: 18, weight: .medium)
+        guard let image = UIImage(systemName: symbolName, withConfiguration: configuration) else { return nil }
+
+        let button = CPNowPlayingImageButton(image: image) { [weak self] _ in
+            self?.bookmarkTapped()
+        }
+        button.isEnabled = PlaybackManager.shared.currentEpisode != nil
+
+        return button
+    }
+
+    private func bookmarkTapped() {
+        PlaybackManager.shared.bookmark(source: .carPlay)
+
+        isShowingBookmarkAdded = true
+        updateNowPlayingButtons(template: CPNowPlayingTemplate.shared)
+
+        bookmarkAddedResetWorkItem?.cancel()
+        let resetWorkItem = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.isShowingBookmarkAdded = false
+            self.updateNowPlayingButtons(template: CPNowPlayingTemplate.shared)
+        }
+        bookmarkAddedResetWorkItem = resetWorkItem
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2, execute: resetWorkItem)
     }
 
     // MARK: - CPNowPlayingTemplateObserver

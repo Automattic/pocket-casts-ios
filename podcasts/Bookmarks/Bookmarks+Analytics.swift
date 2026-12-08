@@ -10,6 +10,7 @@ enum BookmarkAnalyticsSource: String, AnalyticsDescribable {
     case miniPlayer = "mini_player"
     case files
     case headphones
+    case carPlay = "carplay"
     case whatsNew = "whats_new"
 
     /// Created from a passage the user selected in the transcript
