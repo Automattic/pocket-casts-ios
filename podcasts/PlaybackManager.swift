@@ -774,8 +774,17 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     func play(playlist: EpisodeFilter) {
+        play(playlist: playlist, episodes: queryEpisodes(for: playlist))
+    }
+
+    private func queryEpisodes(for playlist: EpisodeFilter) -> [Episode] {
         let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), limit: ServerSettings.autoAddToUpNextLimit(), shouldShowArchived: playlist.showArchivedEpisodes)
-        let playlistEpisodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil)
+        return DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil)
+    }
+
+    /// Plays `episodes`, the playlist's episodes in order, without querying the playlist again.
+    func play(playlist: EpisodeFilter, episodes: [Episode]) {
+        let playlistEpisodes = Self.upNextLimited(episodes)
         if playlist.manual {
             let archivedEpisodes = playlistEpisodes.filter(\.archived)
             EpisodeManager.bulkUnarchive(episodes: archivedEpisodes, trackEvent: false)
@@ -797,16 +806,24 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// Plays every episode of `playlist`, or resumes the current playback when the Up Next queue
     /// already matches it. Returns `false` without playing anything when a non-empty Up Next queue
     /// would be replaced, so the caller can confirm the replacement before playback starts.
-    func playIfSafe(playlist: EpisodeFilter, episodeIDs: [String]) -> Bool {
-        guard isPlaylistDifferentFromUpNext(playlistEpisodeIDs: episodeIDs) else {
+    /// Pass `nil` for `episodes` to query the playlist.
+    func playIfSafe(playlist: EpisodeFilter, episodes: [Episode]?) -> Bool {
+        let episodes = episodes ?? queryEpisodes(for: playlist)
+        guard isPlaylistDifferentFromUpNext(playlistEpisodeIDs: Self.upNextLimited(episodes).map(\.uuid)) else {
             resumeIfPaused()
             return true
         }
         guard queue.upNextCount() == 0 else {
             return false
         }
-        play(playlist: playlist)
+        play(playlist: playlist, episodes: episodes)
         return true
+    }
+
+    /// The episodes that Play All adds to Up Next, capped at the auto-add limit like the playlist query.
+    private static func upNextLimited(_ episodes: [Episode]) -> [Episode] {
+        let limit = ServerSettings.autoAddToUpNextLimit()
+        return limit > 0 ? Array(episodes.prefix(limit)) : episodes
     }
 
     /// Whether playing `playlistEpisodeIDs` would change the current Up Next queue or the episode being played.
@@ -1967,8 +1984,6 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     private func startSleepTimerLiveActivity(duration: TimeInterval) {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
-        guard FeatureFlag.sleepTimerLiveActivity.enabled else { return }
-
         SleepTimerLiveActivityController.shared.startTimer(duration: duration)
 #endif
     }
@@ -1978,7 +1993,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// it keeps counting to zero and sits there showing an expired timer.
     func syncSleepTimerLiveActivity(isPaused: Bool? = nil) {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
-        guard FeatureFlag.sleepTimerLiveActivity.enabled, sleepTimeRemaining >= 0 else { return }
+        guard sleepTimeRemaining >= 0 else { return }
 
         SleepTimerLiveActivityController.shared.sync(remaining: sleepTimeRemaining, isPaused: isPaused ?? !isPlaying)
 #endif
@@ -1989,7 +2004,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     func reconcileSleepTimerLiveActivity() {
 #if !APPCLIP && !os(watchOS) && !os(tvOS)
         SleepTimerLiveActivityController.shared.reconcile(
-            isTimerRunning: FeatureFlag.sleepTimerLiveActivity.enabled && sleepTimeRemaining >= 0,
+            isTimerRunning: sleepTimeRemaining >= 0,
             remaining: sleepTimeRemaining,
             isPaused: !isPlaying
         )

@@ -212,9 +212,7 @@ struct Constants {
 
         enum appearance {
             static let darkUpNextTheme = SettingValue("appearance.darkUpNextTheme", defaultValue: true)
-            static var tabBarMinimizingEnabled: SettingValue<Bool> {
-                SettingValue("appearance.tabBarMinimizingEnabled", defaultValue: !FeatureFlag.minimizeTabsOptIn.enabled)
-            }
+            static let tabBarMinimizingEnabled = SettingValue("appearance.tabBarMinimizingEnabled", defaultValue: false)
         }
 
         enum kidsProfile {
@@ -447,36 +445,6 @@ enum PlusUpgradeViewSource: String {
     /// Purchase completed with no record of its originating source (e.g. StoreKit re-delivering a
     /// deferred/pending transaction). Keeps `source` defined and distinct from a real `unknown`.
     case unattributed
-
-    func isEligibleForExperiment() -> Bool {
-        switch self {
-        case .profile, .onboarding:
-            return true
-        default:
-            return false
-        }
-    }
-
-    func paywallHeadline() -> String {
-        switch self {
-        case .folders:
-            return L10n.paywallDynamicHeadlineFolder
-        case .upNextShuffle:
-            return L10n.paywallDynamicHeadlineUpNextShuffle
-        case .themes:
-            return L10n.paywallDynamicHeadlineThemes
-        case .watch:
-            return L10n.paywallDynamicHeadlineWatch
-        case .icons:
-            return L10n.paywallDynamicHeadlineIcons
-        case .files:
-            return L10n.paywallDynamicHeadlineFiles
-        case .bannerAd:
-            return L10n.paywallDynamicHeadlineBannerAd
-        default:
-            return L10n.plusMarketingTitle
-        }
-    }
 
     static func from(string: String?) -> PlusUpgradeViewSource {
         guard let string else { return .unknown }

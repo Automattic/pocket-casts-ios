@@ -156,8 +156,3 @@ class PrivacySettingsDataSource: NSObject, UITableViewDataSource {
         }
     }
 }
-
-private class ThemeableCellWithoutSelection: ThemeableCell {
-    override func setSelected(_ selected: Bool, animated: Bool) {}
-    override func setHighlighted(_ highlighted: Bool, animated: Bool) {}
-}

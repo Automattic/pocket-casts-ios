@@ -24,8 +24,6 @@ class ProgressPieView: ThemeableView {
     private var borderCircleGradientLayer: CAGradientLayer!
     private var borderCircleLayer: CAShapeLayer!
 
-    private var lineWidth: CGFloat = 3
-
     override init(frame: CGRect) {
         super.init(frame: frame)
         commonInit()

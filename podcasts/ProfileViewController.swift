@@ -464,7 +464,7 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
         navigateToRow(row)
     }
 
-    func navigateToRow(_ row: TableRow) {
+    func navigateToRow(_ row: TableRow, source: String? = nil) {
         switch row {
         case .kidsProfile, .informationalBanner:
             break
@@ -506,7 +506,11 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
             let bookmarksController = BookmarksProfileListController()
             navigationController?.pushViewController(bookmarksController, animated: true)
         case .playback2026Banner:
-            Playback2026.start(from: self, source: .profile)
+            var eventSource: Playback2026Analytics.Source = .profile
+            if let source, let sourceEnum = Playback2026Analytics.Source(rawValue: source) {
+                eventSource = sourceEnum
+            }
+            Playback2026.start(from: self, source: eventSource)
         }
     }
 

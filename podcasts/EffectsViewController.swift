@@ -218,10 +218,20 @@ class EffectsViewController: SimpleNotificationsViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
 
+        handleView.isHidden = modalPresentationStyle == .popover
         setPreferredSize()
     }
 
     private func setPreferredSize() {
+        if modalPresentationStyle == .popover {
+            preferredContentSize = view.systemLayoutSizeFitting(
+                CGSize(width: Constants.Values.maxWidthForPopups, height: UIView.layoutFittingCompressedSize.height),
+                withHorizontalFittingPriority: .required,
+                verticalFittingPriority: .fittingSizeLevel
+            )
+            return
+        }
+
         let computedSize = view.systemLayoutSizeFitting(UIView.layoutFittingCompressedSize)
 
         // if the trim silence view is hidden, allow enough space for it to appear

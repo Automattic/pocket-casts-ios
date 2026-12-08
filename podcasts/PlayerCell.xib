@@ -9,130 +9,9 @@
         <capability name="documents saved in the Xcode 8 format" minToolsVersion="8.0"/>
     </dependencies>
     <objects>
-        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner"/>
-        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
-        <tableViewCell contentMode="scaleToFill" selectionStyle="default" indentationWidth="10" shouldIndentWhileEditing="NO" rowHeight="72" id="KGk-i7-Jjw" customClass="PlayerCell" customModule="podcasts" customModuleProvider="target">
-            <rect key="frame" x="0.0" y="0.0" width="320" height="80"/>
-            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
-            <tableViewCellContentView key="contentView" opaque="NO" multipleTouchEnabled="YES" contentMode="center" tableViewCell="KGk-i7-Jjw" id="H2p-sc-9uM">
-                <rect key="frame" x="0.0" y="0.0" width="320" height="80"/>
-                <autoresizingMask key="autoresizingMask"/>
-                <subviews>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="IaQ-ms-xZi">
-                        <rect key="frame" x="-24" y="28" width="24" height="24"/>
-                        <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="discover_tick" translatesAutoresizingMaskIntoConstraints="NO" id="AyY-wx-McL">
-                                <rect key="frame" x="0.0" y="0.0" width="24" height="24"/>
-                            </imageView>
-                        </subviews>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                        <accessibility key="accessibilityConfiguration" label="Select Episode">
-                            <accessibilityTraits key="traits" button="YES"/>
-                            <bool key="isElement" value="YES"/>
-                        </accessibility>
-                        <constraints>
-                            <constraint firstItem="AyY-wx-McL" firstAttribute="leading" secondItem="IaQ-ms-xZi" secondAttribute="leading" id="3aA-ET-ezO"/>
-                            <constraint firstAttribute="bottom" secondItem="AyY-wx-McL" secondAttribute="bottom" id="8ct-ib-lty"/>
-                            <constraint firstAttribute="trailing" secondItem="AyY-wx-McL" secondAttribute="trailing" id="etB-fi-rnO"/>
-                            <constraint firstAttribute="height" constant="24" id="g3a-j4-LAC"/>
-                            <constraint firstAttribute="width" constant="24" id="mLE-EN-62f"/>
-                            <constraint firstItem="AyY-wx-McL" firstAttribute="top" secondItem="IaQ-ms-xZi" secondAttribute="top" id="tYZ-8P-FDI"/>
-                        </constraints>
-                    </view>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="OJf-Is-8tF" customClass="PodcastImageView" customModule="podcasts" customModuleProvider="target">
-                        <rect key="frame" x="16" y="12" width="56" height="56"/>
-                        <constraints>
-                            <constraint firstAttribute="width" constant="56" id="CmK-da-ABR"/>
-                            <constraint firstAttribute="height" constant="56" id="Ohc-ER-Sk3"/>
-                        </constraints>
-                    </view>
-                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="3" translatesAutoresizingMaskIntoConstraints="NO" id="TxV-st-0Vt" userLabel="Text Stack View">
-                        <rect key="frame" x="84" y="8" width="228" height="64"/>
-                        <subviews>
-                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="252" horizontalCompressionResistancePriority="250" text="DAY NAME" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vxd-V8-but" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
-                                <rect key="frame" x="0.0" y="0.0" width="228" height="13.5"/>
-                                <fontDescription key="fontDescription" style="UICTFontTextStyleCaption2"/>
-                                <color key="textColor" white="1" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                <nil key="highlightedColor"/>
-                            </label>
-                            <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="Ti1-tl-001" userLabel="Title Stack View">
-                                <rect key="frame" x="0.0" y="16.5" width="228" height="28.5"/>
-                                <subviews>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" horizontalCompressionResistancePriority="750" verticalCompressionResistancePriority="749" text="Glow In The Dark Sharks can be real snarks" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="wE1-9S-69I" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
-                                        <rect key="frame" x="0.0" y="0.0" width="207" height="28.5"/>
-                                        <fontDescription key="fontDescription" style="UICTFontTextStyleCallout"/>
-                                        <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                    <imageView hidden="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="252" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" image="list_starred" translatesAutoresizingMaskIntoConstraints="NO" id="Sa1-rI-001" userLabel="Star Indicator">
-                                        <rect key="frame" x="212" y="6.25" width="16" height="16"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="16" id="Sa1-rI-002"/>
-                                            <constraint firstAttribute="width" constant="16" id="Sa1-rI-003"/>
-                                        </constraints>
-                                    </imageView>
-                                </subviews>
-                            </stackView>
-                            <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="oRM-hc-IES">
-                                <rect key="frame" x="0.0" y="48" width="228" height="16"/>
-                                <subviews>
-                                    <activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" style="white" translatesAutoresizingMaskIntoConstraints="NO" id="5GB-f2-YaE">
-                                        <rect key="frame" x="0.0" y="0.0" width="16" height="16"/>
-                                        <constraints>
-                                            <constraint firstAttribute="width" constant="16" id="VxE-oZ-M1d"/>
-                                            <constraint firstAttribute="height" constant="16" id="e8b-sa-A6K"/>
-                                        </constraints>
-                                    </activityIndicatorView>
-                                    <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="list_downloaded" translatesAutoresizingMaskIntoConstraints="NO" id="Ng8-Au-jkV" userLabel="Status Indicator">
-                                        <rect key="frame" x="24" y="0.0" width="16" height="16"/>
-                                        <constraints>
-                                            <constraint firstAttribute="height" constant="16" id="CAS-eL-8vT"/>
-                                            <constraint firstAttribute="width" constant="16" id="Y3Q-rK-Oi7"/>
-                                        </constraints>
-                                    </imageView>
-                                    <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="32 minutes left" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PPM-dn-LHr" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
-                                        <rect key="frame" x="48" y="0.0" width="180" height="16"/>
-                                        <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
-                                        <color key="textColor" red="1" green="1" blue="1" alpha="0.69999999999999996" colorSpace="calibratedRGB"/>
-                                        <nil key="highlightedColor"/>
-                                    </label>
-                                </subviews>
-                            </stackView>
-                        </subviews>
-                    </stackView>
-                    <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="SPL-EK-QpB" customClass="ThemeableView" customModule="podcasts" customModuleProvider="target">
-                        <rect key="frame" x="0.0" y="79" width="320" height="1"/>
-                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
-                        <constraints>
-                            <constraint firstAttribute="height" constant="1" id="Yg3-Y0-GSr"/>
-                        </constraints>
-                    </view>
-                </subviews>
-                <color key="backgroundColor" white="0.33333333329999998" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
-                <constraints>
-                    <constraint firstItem="IaQ-ms-xZi" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="7mz-gA-2Vu"/>
-                    <constraint firstItem="SPL-EK-QpB" firstAttribute="top" relation="greaterThanOrEqual" secondItem="OJf-Is-8tF" secondAttribute="bottom" constant="6" id="FT0-GR-4aw"/>
-                    <constraint firstItem="IaQ-ms-xZi" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="-24" id="W6l-JH-2df"/>
-                    <constraint firstItem="OJf-Is-8tF" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="Z0H-Az-83U"/>
-                    <constraint firstItem="IaQ-ms-xZi" firstAttribute="trailing" secondItem="OJf-Is-8tF" secondAttribute="leading" constant="-16" id="dAg-4g-2db"/>
-                    <constraint firstItem="OJf-Is-8tF" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="img-tp-006"/>
-                    <constraint firstItem="SPL-EK-QpB" firstAttribute="bottom" secondItem="H2p-sc-9uM" secondAttribute="bottom" id="ixX-SD-QBc"/>
-                    <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="TxV-st-0Vt" secondAttribute="bottom" constant="8" id="txt-bt-005"/>
-                    <constraint firstItem="TxV-st-0Vt" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="txt-cy-002"/>
-                    <constraint firstItem="TxV-st-0Vt" firstAttribute="leading" secondItem="OJf-Is-8tF" secondAttribute="trailing" constant="12" id="txt-le-001"/>
-                    <constraint firstItem="TxV-st-0Vt" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="txt-tp-004"/>
-                    <constraint firstAttribute="trailing" secondItem="TxV-st-0Vt" secondAttribute="trailing" constant="8" id="txt-tr-003"/>
-                </constraints>
-            </tableViewCellContentView>
-            <constraints>
-                <constraint firstItem="SPL-EK-QpB" firstAttribute="leading" secondItem="KGk-i7-Jjw" secondAttribute="leading" id="THB-Gv-8b2"/>
-                <constraint firstItem="KGk-i7-Jjw" firstAttribute="trailing" secondItem="SPL-EK-QpB" secondAttribute="trailing" id="FRd-Je-Vth"/>
-            </constraints>
-            <viewLayoutGuide key="safeArea" id="njF-e1-oar"/>
+        <placeholder placeholderIdentifier="IBFilesOwner" id="-1" userLabel="File's Owner" customClass="PlayerCell" customModule="podcasts" customModuleProvider="target">
             <connections>
-                <outlet property="bottomDividerHeightConstraint" destination="Yg3-Y0-GSr" id="bdH-Pc-Hgt"/>
                 <outlet property="dayName" destination="vxd-V8-but" id="kbJ-Lr-CTk"/>
-                <outlet property="dividerView" destination="SPL-EK-QpB" id="qCw-qE-k2o"/>
                 <outlet property="downloadedIndicator" destination="Ng8-Au-jkV" id="98F-lX-CmF"/>
                 <outlet property="downloadingIndicator" destination="5GB-f2-YaE" id="YzA-BG-Zoe"/>
                 <outlet property="episodeInfo" destination="PPM-dn-LHr" id="73D-Uk-1oT"/>
@@ -144,8 +23,110 @@
                 <outlet property="selectViewLeadingConstraint" destination="W6l-JH-2df" id="Pg2-Ue-1KX"/>
                 <outlet property="starIndicator" destination="Sa1-rI-001" id="Sa1-rI-out"/>
             </connections>
+        </placeholder>
+        <placeholder placeholderIdentifier="IBFirstResponder" id="-2" customClass="UIResponder"/>
+        <view opaque="NO" clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="center" id="H2p-sc-9uM">
+            <rect key="frame" x="0.0" y="0.0" width="320" height="80"/>
+            <autoresizingMask key="autoresizingMask" flexibleMaxX="YES" flexibleMaxY="YES"/>
+            <subviews>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="IaQ-ms-xZi">
+                    <rect key="frame" x="-24" y="28" width="24" height="24"/>
+                    <subviews>
+                        <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="discover_tick" translatesAutoresizingMaskIntoConstraints="NO" id="AyY-wx-McL">
+                            <rect key="frame" x="0.0" y="0.0" width="24" height="24"/>
+                        </imageView>
+                    </subviews>
+                    <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    <accessibility key="accessibilityConfiguration" label="Select Episode">
+                        <accessibilityTraits key="traits" button="YES"/>
+                        <bool key="isElement" value="YES"/>
+                    </accessibility>
+                    <constraints>
+                        <constraint firstItem="AyY-wx-McL" firstAttribute="leading" secondItem="IaQ-ms-xZi" secondAttribute="leading" id="3aA-ET-ezO"/>
+                        <constraint firstAttribute="bottom" secondItem="AyY-wx-McL" secondAttribute="bottom" id="8ct-ib-lty"/>
+                        <constraint firstAttribute="trailing" secondItem="AyY-wx-McL" secondAttribute="trailing" id="etB-fi-rnO"/>
+                        <constraint firstAttribute="height" constant="24" id="g3a-j4-LAC"/>
+                        <constraint firstAttribute="width" constant="24" id="mLE-EN-62f"/>
+                        <constraint firstItem="AyY-wx-McL" firstAttribute="top" secondItem="IaQ-ms-xZi" secondAttribute="top" id="tYZ-8P-FDI"/>
+                    </constraints>
+                </view>
+                <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="OJf-Is-8tF" customClass="PodcastImageView" customModule="podcasts" customModuleProvider="target">
+                    <rect key="frame" x="16" y="12" width="56" height="56"/>
+                    <constraints>
+                        <constraint firstAttribute="width" constant="56" id="CmK-da-ABR"/>
+                        <constraint firstAttribute="height" constant="56" id="Ohc-ER-Sk3"/>
+                    </constraints>
+                </view>
+                <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" spacing="3" translatesAutoresizingMaskIntoConstraints="NO" id="TxV-st-0Vt" userLabel="Text Stack View">
+                    <rect key="frame" x="84" y="8" width="228" height="64"/>
+                    <subviews>
+                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="252" horizontalCompressionResistancePriority="250" text="DAY NAME" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="2" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="vxd-V8-but" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                            <rect key="frame" x="0.0" y="0.0" width="228" height="13.5"/>
+                            <fontDescription key="fontDescription" style="UICTFontTextStyleCaption2"/>
+                            <color key="textColor" white="1" alpha="0.69999999999999996" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                            <nil key="highlightedColor"/>
+                        </label>
+                        <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="5" translatesAutoresizingMaskIntoConstraints="NO" id="Ti1-tl-001" userLabel="Title Stack View">
+                            <rect key="frame" x="0.0" y="16.5" width="228" height="28.5"/>
+                            <subviews>
+                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" verticalHuggingPriority="251" horizontalCompressionResistancePriority="750" verticalCompressionResistancePriority="749" text="Glow In The Dark Sharks can be real snarks" textAlignment="natural" lineBreakMode="tailTruncation" numberOfLines="3" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="wE1-9S-69I" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                                    <rect key="frame" x="0.0" y="0.0" width="207" height="28.5"/>
+                                    <fontDescription key="fontDescription" style="UICTFontTextStyleCallout"/>
+                                    <color key="textColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                                    <nil key="highlightedColor"/>
+                                </label>
+                                <imageView hidden="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="252" verticalHuggingPriority="251" horizontalCompressionResistancePriority="751" image="list_starred" translatesAutoresizingMaskIntoConstraints="NO" id="Sa1-rI-001" userLabel="Star Indicator">
+                                    <rect key="frame" x="212" y="6.25" width="16" height="16"/>
+                                    <constraints>
+                                        <constraint firstAttribute="height" constant="16" id="Sa1-rI-002"/>
+                                        <constraint firstAttribute="width" constant="16" id="Sa1-rI-003"/>
+                                    </constraints>
+                                </imageView>
+                            </subviews>
+                        </stackView>
+                        <stackView opaque="NO" contentMode="scaleToFill" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="oRM-hc-IES">
+                            <rect key="frame" x="0.0" y="48" width="228" height="16"/>
+                            <subviews>
+                                <activityIndicatorView opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="750" verticalHuggingPriority="750" style="white" translatesAutoresizingMaskIntoConstraints="NO" id="5GB-f2-YaE">
+                                    <rect key="frame" x="0.0" y="0.0" width="16" height="16"/>
+                                    <constraints>
+                                        <constraint firstAttribute="width" constant="16" id="VxE-oZ-M1d"/>
+                                        <constraint firstAttribute="height" constant="16" id="e8b-sa-A6K"/>
+                                    </constraints>
+                                </activityIndicatorView>
+                                <imageView userInteractionEnabled="NO" contentMode="scaleToFill" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="list_downloaded" translatesAutoresizingMaskIntoConstraints="NO" id="Ng8-Au-jkV" userLabel="Status Indicator">
+                                    <rect key="frame" x="24" y="0.0" width="16" height="16"/>
+                                    <constraints>
+                                        <constraint firstAttribute="height" constant="16" id="CAS-eL-8vT"/>
+                                        <constraint firstAttribute="width" constant="16" id="Y3Q-rK-Oi7"/>
+                                    </constraints>
+                                </imageView>
+                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="32 minutes left" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontForContentSizeCategory="YES" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="PPM-dn-LHr" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                                    <rect key="frame" x="48" y="0.0" width="180" height="16"/>
+                                    <fontDescription key="fontDescription" style="UICTFontTextStyleFootnote"/>
+                                    <color key="textColor" red="1" green="1" blue="1" alpha="0.69999999999999996" colorSpace="calibratedRGB"/>
+                                    <nil key="highlightedColor"/>
+                                </label>
+                            </subviews>
+                        </stackView>
+                    </subviews>
+                </stackView>
+            </subviews>
+            <constraints>
+                <constraint firstItem="IaQ-ms-xZi" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="7mz-gA-2Vu"/>
+                <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="OJf-Is-8tF" secondAttribute="bottom" constant="7" id="FT0-GR-4aw"/>
+                <constraint firstItem="IaQ-ms-xZi" firstAttribute="leading" secondItem="H2p-sc-9uM" secondAttribute="leading" constant="-24" id="W6l-JH-2df"/>
+                <constraint firstItem="OJf-Is-8tF" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="Z0H-Az-83U"/>
+                <constraint firstItem="IaQ-ms-xZi" firstAttribute="trailing" secondItem="OJf-Is-8tF" secondAttribute="leading" constant="-16" id="dAg-4g-2db"/>
+                <constraint firstItem="OJf-Is-8tF" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="img-tp-006"/>
+                <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="TxV-st-0Vt" secondAttribute="bottom" constant="8" id="txt-bt-005"/>
+                <constraint firstItem="TxV-st-0Vt" firstAttribute="centerY" secondItem="H2p-sc-9uM" secondAttribute="centerY" id="txt-cy-002"/>
+                <constraint firstItem="TxV-st-0Vt" firstAttribute="leading" secondItem="OJf-Is-8tF" secondAttribute="trailing" constant="12" id="txt-le-001"/>
+                <constraint firstItem="TxV-st-0Vt" firstAttribute="top" relation="greaterThanOrEqual" secondItem="H2p-sc-9uM" secondAttribute="top" constant="8" id="txt-tp-004"/>
+                <constraint firstAttribute="trailing" secondItem="TxV-st-0Vt" secondAttribute="trailing" constant="8" id="txt-tr-003"/>
+            </constraints>
             <point key="canvasLocation" x="-1187.2" y="-40.479760119940032"/>
-        </tableViewCell>
+        </view>
     </objects>
     <resources>
         <image name="discover_tick" width="24" height="24"/>

@@ -75,6 +75,8 @@ class NavigationManager {
     static let settingsRedeemGuestPassKey = "redeemGuestPassPage"
     static let redeemGuestPassURLKey = "redeemGuestPassURLKey"
 
+    static let analyticsSourceKey = "analyticsSourceKey"
+
     static let deviceApprovePageKey = "deviceApprovePageKey"
     static let deviceApproveCodeKey = "deviceApproveCodeKey"
 
@@ -98,7 +100,6 @@ class NavigationManager {
     static let shared = NavigationManager()
 
     private weak var mainController: NavigationProtocol?
-    var dimmingView: UIView?
     var miniPlayer: MiniPlayerViewController?
 
     private var lastNavKey = ""
@@ -320,9 +321,19 @@ class NavigationManager {
         case NavigationManager.profileRowHelpKey:
             mainController?.navigateToProfile(row: .help, animated: animated)
         case NavigationManager.profileRowEndOfYearKey:
-            mainController?.navigateToProfile(row: .playback2026Banner, animated: animated)
+            // A deep link can arrive out of season, or for a user the Profile banner isn't shown to,
+            // so check the same rule the banner uses before opening the stories.
+            Task { @MainActor [weak self] in
+                let canShowPlayback = await Playback2026.checkEligibility()
+                let source: String? = data?[NavigationManager.analyticsSourceKey] as? String
+                if canShowPlayback {
+                    self?.mainController?.navigateToProfile(row: .playback2026Banner, source: source, animated: animated)
+                } else {
+                    Toast.show(L10n.playbackNotAvailable)
+                }
+            }
         default:
-            break
+            mainController?.navigateToProfile(row: nil, animated: animated)
         }
     }
 

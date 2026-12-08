@@ -6,7 +6,12 @@ import PocketCastsUtils
 
 class CarPlayImageHelper {
     static var imageCache = ImageManager.makeCache(name: "carplay_cache")
-    static var carTraitCollection: UITraitCollection?
+    static var carTraitCollection: UITraitCollection? {
+        didSet { placeholderImages.removeAll() }
+    }
+
+    /// Adjusted placeholders, kept in memory only so they're never mistaken for real artwork
+    private static var placeholderImages: [String: UIImage] = [:]
 
     class func image(for podcast: Podcast, maxSize: CGSize = CPListItem.maximumImageSize) -> UIImage {
         let cacheKey = podcast.uuid
@@ -15,9 +20,12 @@ class CarPlayImageHelper {
             return cachedImage
         }
 
-        let image = ImageManager.shared.cachedImageFor(podcastUuid: podcast.uuid, size: .list) ?? UIImage(named: "noartwork-grid-dark")!
+        // Only cache real artwork. Caching the placeholder would keep showing it after the artwork downloads.
+        guard let image = ImageManager.shared.cachedImageFor(podcastUuid: podcast.uuid, size: .list) else {
+            return placeholder(named: "noartwork-grid-dark", maxSize: maxSize)
+        }
 
-        let adjustedImage = adjustImageIfRequired(image: image)
+        let adjustedImage = adjustImageIfRequired(image: image, maxSize: maxSize)
         cacheImage(adjustedImage, for: cacheKey, maxSize: maxSize)
         return adjustedImage
     }
@@ -59,7 +67,18 @@ class CarPlayImageHelper {
             return adjustedImage
         }
 
-        return adjustImageIfRequired(image: UIImage(named: "noartwork-list-dark")!, maxSize: maxSize)
+        return placeholder(named: "noartwork-list-dark", maxSize: maxSize)
+    }
+
+    private class func placeholder(named name: String, maxSize: CGSize) -> UIImage {
+        let key = storageKey(for: name, maxSize: maxSize)
+        if let image = placeholderImages[key] {
+            return image
+        }
+
+        let image = adjustImageIfRequired(image: UIImage(named: name)!, maxSize: maxSize)
+        placeholderImages[key] = image
+        return image
     }
 
     private class func adjustImageIfRequired(image: UIImage, maxSize: CGSize = CPListItem.maximumImageSize) -> UIImage {
@@ -68,7 +87,7 @@ class CarPlayImageHelper {
     }
 
     private static func cachedImage(for key: String, maxSize: CGSize) -> UIImage? {
-        let cacheKey = "\(key)_\(maxSize.width)"
+        let cacheKey = storageKey(for: key, maxSize: maxSize)
 
         // Check the memory and disk cache
         guard imageCache.isCached(forKey: cacheKey) else { return nil }
@@ -99,9 +118,14 @@ class CarPlayImageHelper {
     }
 
     private static func cacheImage(_ image: UIImage, for key: String, maxSize: CGSize) {
-        let cacheKey = "\(key)_\(maxSize.width)"
+        let cacheKey = storageKey(for: key, maxSize: maxSize)
 
         ImageManager.shared.store(image, forKey: cacheKey, in: imageCache)
+    }
+
+    /// `v2` skips entries saved by older versions, which could be the no-artwork placeholder
+    private static func storageKey(for key: String, maxSize: CGSize) -> String {
+        "\(key)_\(maxSize.width)_v2"
     }
 
     private enum Constants {

@@ -95,7 +95,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
     var bundleCollection: PodcastCollection?
     var bundleSubscription: BundleSubscription
     var firstPodcastSubscription: PodcastSubscription?
-    var podcasts = [Podcast]()
     init(bundleSubscription: BundleSubscription, bundleCollection: PodcastCollection? = nil) {
         self.bundleSubscription = bundleSubscription
         self.bundleCollection = bundleCollection
@@ -138,7 +137,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
 
     enum TableRow { case goToPodcast, lastSupporterPodcast, cancelSubscription, bundlePodcast }
     private enum TableSection { case bundlePodcasts, manageSubscription }
-    var tableData: [[TableRow]] = [[]]
 
     private func tableSections() -> [TableSection] {
         var sections = [TableSection]()
