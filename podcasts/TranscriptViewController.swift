@@ -49,6 +49,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // shared between its words (see `TranscriptWordInterpolator`).
     private var currentCueWords: [TranscriptWordTiming] = []
     private var currentWordIndex: Int?
+    // The paragraph last pinned at the highlight anchor, so the view only
+    // scrolls when playback moves into a new paragraph.
+    private var pinnedParagraphRange: NSRange?
 
     private var isSearching = false {
         didSet {
@@ -925,6 +928,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         cachedCueIndex = 0
         hasRenderedHighlight = false
         resetWordHighlight()
+        pinnedParagraphRange = nil
         self.transcript = transcript
         hasNonEmptySelection = false
         transcriptView.attributedText = styleText(transcript: transcript)
@@ -1048,14 +1052,20 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             let range = cue.characterRange
             previousRange = range
             hasRenderedHighlight = true
-            transcriptView.attributedText = styleText(transcript: transcript, position: position)
             resetWordHighlight()
             if FeatureFlag.transcriptWordHighlight.enabled {
+                // Restyle in place: reassigning `attributedText` resets the scroll on
+                // the next layout pass, and a cue that starts mid-paragraph must not
+                // move the pinned paragraph.
+                transcriptView.textStorage.setAttributedString(styleText(transcript: transcript, position: position))
                 currentCueWords = TranscriptWordInterpolator.words(in: cue, text: transcript.attributedText.string as NSString)
-            }
-            updateWordHighlight(at: position)
-            if !isUserScrolling, !isSearching, !isAutoScrollSuppressed {
-                transcriptView.scrollToRange(range, verticalAnchor: Self.highlightVerticalAnchor)
+                updateWordHighlight(at: position)
+                pinCurrentParagraph(cue: cue, transcript: transcript)
+            } else {
+                transcriptView.attributedText = styleText(transcript: transcript, position: position)
+                if !isUserScrolling, !isSearching, !isAutoScrollSuppressed {
+                    transcriptView.scrollToRange(range, verticalAnchor: Self.highlightVerticalAnchor)
+                }
             }
             #if DEBUG
             let intoCue = position - cue.startTime
@@ -1066,8 +1076,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
                 " intoCue=\(String(format: "%+.3f", intoCue))"
             )
             #endif
-        } else if currentCue != nil {
+        } else if let cue = currentCue, FeatureFlag.transcriptWordHighlight.enabled {
             updateWordHighlight(at: position)
+            pinCurrentParagraph(cue: cue, transcript: transcript)
         } else if let startTime = transcript.cues.first?.startTime, position < startTime {
             // Before the first cue there's nothing to highlight — clear any rendered
             // highlight rather than just nil'ing `previousRange`, which would leave a
@@ -1089,6 +1100,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         previousRange = nil
         hasRenderedHighlight = false
         resetWordHighlight()
+        pinnedParagraphRange = nil
         transcriptView.textStorage.setAttributedString(styleText(transcript: transcript))
     }
 
@@ -1097,6 +1109,42 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     private func resetWordHighlight() {
         currentCueWords = []
         currentWordIndex = nil
+    }
+
+    /// Keep the paragraph being read pinned with its top at the highlight anchor,
+    /// like a teleprompter. The view only moves when the word fill crosses into the
+    /// next paragraph, so short paragraphs move on quickly and long ones stay put.
+    private func pinCurrentParagraph(cue: TranscriptCue, transcript: TranscriptModel, force: Bool = false) {
+        guard !isUserScrolling, !isSearching, !isAutoScrollSuppressed else { return }
+
+        let text = transcript.attributedText.string as NSString
+        let location = currentWordIndex.map { currentCueWords[$0].characterRange.location } ?? cue.characterRange.location
+        guard location < text.length else { return }
+        let paragraph = text.paragraphRange(for: NSRange(location: location, length: 0))
+        guard force || paragraph != pinnedParagraphRange else { return }
+        pinnedParagraphRange = paragraph
+
+        scrollToTop(of: paragraph, verticalAnchor: Self.highlightVerticalAnchor)
+    }
+
+    /// Scrolls so the top of `range` sits `verticalAnchor` of the way down the view,
+    /// clamped to the content. Unlike `scrollToRange`, which centers the range on the
+    /// anchor, this keeps paragraphs of any length starting at the same height.
+    private func scrollToTop(of range: NSRange, verticalAnchor: CGFloat) {
+        let textView = transcriptView
+        let layoutManager = textView.layoutManager
+        layoutManager.ensureLayout(for: textView.textContainer)
+        let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        let rect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textView.textContainer)
+
+        let top = rect.minY + textView.textContainerInset.top
+        let insets = textView.adjustedContentInset
+        let minOffset = -insets.top
+        let maxOffset = max(minOffset, textView.contentSize.height + insets.bottom - textView.bounds.height)
+        let target = min(max(top - textView.bounds.height * verticalAnchor, minOffset), maxOffset)
+
+        guard abs(target - textView.contentOffset.y) > 0.5 else { return }
+        textView.setContentOffset(CGPoint(x: textView.contentOffset.x, y: target), animated: true)
     }
 
     /// Fill the highlighted cue up to the word interpolated to be spoken at
@@ -1188,7 +1236,13 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         // highlight is static and yanking the view back to it would fight the
         // user who deliberately scrolled elsewhere to read.
         guard !isSearching, !isUserScrolling, playbackManager.isPlayingEpisode, let previousRange else { return }
-        transcriptView.scrollToRange(previousRange, verticalAnchor: Self.highlightVerticalAnchor)
+        if FeatureFlag.transcriptWordHighlight.enabled,
+           let transcript,
+           let cue = transcript.cues.first(where: { $0.characterRange == previousRange }) {
+            pinCurrentParagraph(cue: cue, transcript: transcript, force: true)
+        } else {
+            transcriptView.scrollToRange(previousRange, verticalAnchor: Self.highlightVerticalAnchor)
+        }
         var properties: [String: Sendable] = [:]
         if let suppressedDate = autoScrollSuppressedDate {
             properties["manual_scroll_duration_ms"] = Int(Date().timeIntervalSince(suppressedDate) * 1000)
