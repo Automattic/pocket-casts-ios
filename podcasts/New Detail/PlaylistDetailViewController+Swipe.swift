@@ -34,17 +34,17 @@ extension PlaylistDetailViewController: SwipeHandler {
         viewModel.isManualPlaylist ? .manualPlaylistDetail : .smartPlaylistDetail
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
-        reloader.resume(after: .seconds(1))
-        if willBeRemoved {
-            viewModel.reloadEpisodeList()
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
+        if willBeRemoved, archivingRemovesFromList() {
+            viewModel.removeFromList(episodeUuid: episodeUuid)
         }
+        reloader.resume(after: .seconds(1))
     }
 
     func deleteRequested(uuid: String) {} // we don't support this one
 
     func archivingRemovesFromList() -> Bool {
-        true
+        !viewModel.isManualPlaylist || !viewModel.playlist.showArchivedEpisodes
     }
 
     func share(episode: Episode, at indexPath: IndexPath) {

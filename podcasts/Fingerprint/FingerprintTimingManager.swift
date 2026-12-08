@@ -1945,8 +1945,73 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
     }
 
     private func referencePath(for episode: BaseEpisode) -> String {
+        Self.referenceFilePath(for: episode)
+    }
+
+    /// Where the reference is saved: next to the episode's download, whether or not
+    /// the episode is downloaded.
+    private static func referenceFilePath(for episode: BaseEpisode) -> String {
         let audioPath = DownloadManager.shared.path(for: episode)
         return (audioPath as NSString).deletingPathExtension + ".ref.fp.json"
+    }
+
+    // MARK: - Saved files
+
+    /// Deletes the fingerprint files saved for `episode`: its reference, and the
+    /// mapping cached next to its download or its streaming buffer. For when the
+    /// episode's file is deleted, so they don't stay behind on their own.
+    static func removeFiles(for episode: BaseEpisode) {
+        let downloadManager = DownloadManager.shared
+        let paths = [
+            referenceFilePath(for: episode),
+            FingerprintMappingCache.mappingPath(forAudioFilePath: downloadManager.path(for: episode)),
+            FingerprintMappingCache.mappingPath(forAudioFilePath: downloadManager.streamingBufferPath(for: episode))
+        ]
+        for path in paths {
+            try? FileManager.default.removeItem(atPath: path)
+        }
+    }
+
+    /// Deletes fingerprint files with no audio file of the same episode next to
+    /// them: ones left by episodes deleted before `removeFiles(for:)` existed, and
+    /// references saved for episodes that were only streamed. Files changed within
+    /// `orphanedFileGracePeriod` are kept, since a streamed episode's reference is
+    /// reused while it's being listened to. Reads the disk, so call it off the main
+    /// thread.
+    static func removeOrphanedFiles() {
+        let downloadManager = DownloadManager.shared
+        var removed = 0
+        for directory in [downloadManager.podcastsDirectory, downloadManager.streamingBufferDirectory] {
+            removed += removeOrphanedFiles(in: directory)
+        }
+        if removed > 0 {
+            FileLog.shared.addMessage("FingerprintTimingManager: removed \(removed) fingerprint files whose episode has no audio file")
+        }
+    }
+
+    private static func removeOrphanedFiles(in directory: String) -> Int {
+        let fileManager = FileManager.default
+        guard let names = try? fileManager.contentsOfDirectory(atPath: directory) else { return 0 }
+
+        let suffix = ".fp.json"
+        // Every file is named after its episode's UUID, then one or more extensions.
+        func episodeUUID(of name: String) -> Substring {
+            name.prefix { $0 != "." }
+        }
+        let episodesWithAudio = Set(names.filter { !$0.hasSuffix(suffix) }.map(episodeUUID))
+
+        var removed = 0
+        for name in names where name.hasSuffix(suffix) && !episodesWithAudio.contains(episodeUUID(of: name)) {
+            let path = (directory as NSString).appendingPathComponent(name)
+            guard let modified = (try? fileManager.attributesOfItem(atPath: path))?[.modificationDate] as? Date,
+                  Date().timeIntervalSince(modified) > FingerprintConstants.orphanedFileGracePeriod else {
+                continue
+            }
+            if (try? fileManager.removeItem(atPath: path)) != nil {
+                removed += 1
+            }
+        }
+        return removed
     }
 
     private func saveReferenceData(_ data: Data, for episode: BaseEpisode) {

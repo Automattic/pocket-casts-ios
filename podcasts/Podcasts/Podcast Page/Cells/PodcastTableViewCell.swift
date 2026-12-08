@@ -28,25 +28,4 @@ final class PodcastTableViewCell: ThemeableCell {
     func configure(with discoverPodcast: DiscoverPodcast, datetime: String?, onSubscribe: ((PodcastCellViewModel) -> Void)?) {
         configure(with: PodcastCellViewModel(discoverPodcast: discoverPodcast, datetime: datetime, onSubscribe: onSubscribe))
     }
-
-    private enum ClientError: Swift.Error {
-        case podcastNotFound
-        case episodeNotFound
-    }
-
-    func load(podcast: String) async throws -> Podcast {
-        if let existingPodcast = DataManager.shared.findPodcast(uuid: podcast, includeUnsubscribed: true) {
-            return existingPodcast
-        }
-
-        return try await withCheckedThrowingContinuation { continuation in
-            ServerPodcastManager.shared.addFromUuid(podcastUuid: podcast, subscribe: false) { added in
-                if added, let existingPodcast = DataManager.shared.findPodcast(uuid: podcast, includeUnsubscribed: true) {
-                    continuation.resume(returning: existingPodcast)
-                } else {
-                    continuation.resume(throwing: ClientError.podcastNotFound)
-                }
-            }
-        }
-    }
 }

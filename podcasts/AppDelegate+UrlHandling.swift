@@ -33,7 +33,7 @@ extension AppDelegate {
                 type.conforms(to: supportedType)
             }
 
-            if let fileExtension = UTType.pcasts.preferredFilenameExtension, type.conforms(to: UTType(filenameExtension: fileExtension)!) {
+            if BuildEnvironment.current == .debug, let fileExtension = UTType.pcasts.preferredFilenameExtension, type.conforms(to: UTType(filenameExtension: fileExtension)!) {
                 let alert = UIAlertController(title: L10n.pcastsImportTitle, message: L10n.pcastsImportMessage, preferredStyle: .alert)
                 alert.addAction(UIAlertAction(title: L10n.import, style: .destructive) { _ in
                     Task {
@@ -494,7 +494,8 @@ extension AppDelegate {
                 return true
             }
 
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey])
+            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey,
+                                                                                             NavigationManager.analyticsSourceKey: Playback2026Analytics.Source.deepLink.rawValue])
             return true
         }
     }

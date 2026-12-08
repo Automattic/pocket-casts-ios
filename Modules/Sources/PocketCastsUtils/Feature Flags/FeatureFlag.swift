@@ -17,17 +17,11 @@ public enum FeatureFlag: String, CaseIterable {
     /// Show the modal about the partnership with Slumber Studios
     case slumber
 
-    /// Enable the new flow for Account upgrade prompt where it start IAP flow directly from account cell
-    case newAccountUpgradePromptFlow
-
     /// Enable the AVExportSession parallel download of any playing episode
     case streamAndCachePlayingEpisode
 
     /// Enables the Kids banner
     case kidsProfile
-
-    /// Enable the new Upgrade Experiments
-    case upgradeExperiment
 
     /// Run a vacuum process on the database in order to optimize data fetch
     case runVacuumOnVersionUpdate
@@ -225,20 +219,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Use best frame when capturing a thumbnail for video cells
     case captureBestFrame
 
-    /// Make the tab bar's minimize-on-scroll behavior opt-in: it's off unless the
-    /// user turns it on in Appearance
-    case minimizeTabsOptIn
-
     /// Introduce Smart Bookmarks with a tip in the player and a "New" badge on the Add Bookmark row.
     ///
     /// The promo runs for 8.19, 8.20 and 8.21 only. Remove this flag and `SmartBookmarksPromo` when 8.22 is cut.
     case smartBookmarksPromo
-
-    /// Show a Live Activity on the Lock Screen and Dynamic Island while the sleep timer is running
-    case sleepTimerLiveActivity
-
-    /// Enable the network discovery Discover sections and podcast page entry points
-    case networkDiscovery
 
     /// Tell the server that no podcast wants new episode pushes while the "New Episodes"
     /// notification group is off, instead of relying on the named settings sync
@@ -280,6 +264,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// In a full sync, save a playlist the server sent no episodes for (every smart playlist, and any empty manual one) without querying its local episodes
     case skipEmptyPlaylistQueriesInFullSync
 
+    /// Use StoreKit 2 for in-app purchases instead of StoreKit 1. Also the remote kill switch:
+    /// turning it off in Remote Config (`storekit2_purchases`) goes back to StoreKit 1 on the next launch
+    case storeKit2Purchases
+
     /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
     case efficientPlaylistQueries
 
@@ -295,6 +283,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Update the app icon badge after a background refresh finishes, rather than before it starts,
     /// and wait for the badge write to land before signalling the background task as complete
     case updateBadgeAfterBackgroundRefresh
+
+    /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
+    case efficientUpNextSaves
 
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
@@ -320,13 +311,9 @@ public enum FeatureFlag: String, CaseIterable {
             false
         case .slumber:
             false
-        case .newAccountUpgradePromptFlow:
-            false
         case .streamAndCachePlayingEpisode:
             true
         case .kidsProfile:
-            false
-        case .upgradeExperiment:
             false
         case .runVacuumOnVersionUpdate:
             false
@@ -458,13 +445,7 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .captureBestFrame:
             true
-        case .minimizeTabsOptIn:
-            true
         case .smartBookmarksPromo:
-            true
-        case .sleepTimerLiveActivity:
-            true
-        case .networkDiscovery:
             true
         case .newEpisodeNotificationsPushOptOut:
             true
@@ -490,6 +471,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .skipEmptyPlaylistQueriesInFullSync:
             true
+        case .storeKit2Purchases:
+            false
         case .efficientPlaylistQueries:
             true
         case .newPodcastMetadataRequest:
@@ -500,6 +483,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .updateBadgeAfterBackgroundRefresh:
             true
+        case .efficientUpNextSaves:
+            true
         }
     }
 
@@ -507,14 +492,14 @@ public enum FeatureFlag: String, CaseIterable {
     /// This should match a Firebase Remote Config Parameter name (key)
     public var remoteKey: String? {
         switch self {
-        case .newAccountUpgradePromptFlow:
-            "new_account_upgrade_prompt_flow"
         case .endOfYear2025:
             "end_of_year_2025"
         case .encourageAccountCreation:
             "encourage_account_creation_recurring"
         case .playback2026:
             "playback_2026"
+        case .storeKit2Purchases:
+            "storekit2_purchases"
         default:
             rawValue.lowerSnakeCased()
         }

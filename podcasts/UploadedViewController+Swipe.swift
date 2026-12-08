@@ -27,7 +27,7 @@ extension UploadedViewController: SwipeHandler {
         .uploaded
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         reloadLocalFiles()
     }
 

@@ -67,6 +67,9 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
 
     private var episode: Episode?
     private var chipsStack: UIStackView?
+    private let topFadeMask = CAGradientLayer()
+    private let topFadeHeight: CGFloat = 40
+    private var contentOffsetObservation: NSKeyValueObservation?
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -78,6 +81,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
         }
 
         setupWebView()
+        setupTopFade()
         updateColors()
         updateSize()
     }
@@ -106,6 +110,11 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
         showNotesWebView.isOpaque = false
         showNotesWebView.backgroundColor = UIColor.clear
         showNotesWebView.scrollView.backgroundColor = UIColor.clear
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        updateTopFade()
     }
 
     override func willBeAddedToPlayer() {
@@ -159,6 +168,32 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
         durationImageView.tintColor = ThemeColor.playerContrast02()
         duration.textColor = AppTheme.colorForStyle(.playerContrast02)
         publishedDate.textColor = AppTheme.colorForStyle(.playerContrast02)
+    }
+
+    // MARK: - Top fade
+
+    private func setupTopFade() {
+        view.layer.mask = topFadeMask
+        contentOffsetObservation = showNotesScrollView.observe(\.contentOffset) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                self?.updateTopFade()
+            }
+        }
+    }
+
+    private func updateTopFade() {
+        let height = view.bounds.height
+        guard height > 0 else { return }
+
+        let progress = min(max(showNotesScrollView.contentOffset.y / topFadeHeight, 0), 1)
+        let opacities: [CGFloat] = [0, 0.16, 0.5, 0.84, 1]
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        topFadeMask.frame = view.bounds
+        topFadeMask.colors = opacities.map { UIColor.black.withAlphaComponent(1 - progress * (1 - $0)).cgColor }
+        topFadeMask.locations = opacities.indices.map { NSNumber(value: Double(topFadeHeight / height) * Double($0) / Double(opacities.count - 1)) }
+        CATransaction.commit()
     }
 
     // MARK: - Show Notes
