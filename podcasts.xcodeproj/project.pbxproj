@@ -6653,6 +6653,7 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-Wno-invalid-pp-token";
 				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
 				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -7740,6 +7741,7 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-Wno-invalid-pp-token";
 				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
 				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -8023,6 +8025,7 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-Wno-invalid-pp-token";
 				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
 				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
@@ -8049,6 +8052,7 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_OTHER_PREPROCESSOR_FLAGS = "-Wno-invalid-pp-token";
 				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
 				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
