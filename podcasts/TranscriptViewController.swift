@@ -32,9 +32,6 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // upcoming lines are always visible below it.
     private static let highlightVerticalAnchor: CGFloat = 0.3
 
-    // Alpha of the highlighted cue's words other than the one being spoken.
-    private static let wordHighlightDimmedAlpha: CGFloat = 0.55
-
     // `playbackProgress` fires roughly once per second, which means the highlight
     // can land up to ~1s after a cue boundary. Drive updates off the display
     // refresh instead so transitions land within one frame (~16ms at 60Hz).
@@ -1102,10 +1099,11 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         currentWordIndex = nil
     }
 
-    /// Emphasize the word interpolated to be spoken at `position` within the
-    /// highlighted cue: it keeps the full highlight color and the rest of the cue
-    /// is dimmed. Only foreground colors change, so nothing reflows, and the
-    /// text storage is edited in place to keep the scroll position.
+    /// Fill the highlighted cue up to the word interpolated to be spoken at
+    /// `position`, karaoke style: words already played and the current word take
+    /// the highlight color, and the words still to come keep the normal text
+    /// color. Only foreground colors change, so nothing reflows, and the text
+    /// storage is edited in place to keep the scroll position.
     private func updateWordHighlight(at position: Double) {
         // Search paints its own foreground colors over matches; leave them be.
         guard searchTerm == nil,
@@ -1116,13 +1114,13 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         currentWordIndex = index
 
         let highlightColor: UIColor = showFromEpisode ? ThemeColor.primaryInteractive01() : ThemeColor.playerContrast01()
-        let dimmedColor = highlightColor.withAlphaComponent(Self.wordHighlightDimmedAlpha)
+        let upcomingColor: UIColor = showFromEpisode ? ThemeColor.primaryText01() : ThemeColor.playerContrast02()
         let storage = transcriptView.textStorage
         let length = storage.length
 
         storage.beginEditing()
         for (wordIndex, word) in currentCueWords.enumerated() where NSMaxRange(word.characterRange) <= length {
-            let color = wordIndex == index ? highlightColor : dimmedColor
+            let color = wordIndex <= index ? highlightColor : upcomingColor
             storage.addAttribute(.foregroundColor, value: color, range: word.characterRange)
         }
         storage.endEditing()
