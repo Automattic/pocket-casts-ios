@@ -1,8 +1,11 @@
 import PocketCastsDataModel
+import PocketCastsServer
+import SwiftUI
 import UIKit
 
 extension UploadedViewController: UITableViewDataSource, UITableViewDelegate {
     func registerCells() {
+        uploadsTable.register(UITableViewHeaderFooterView.self, forHeaderFooterViewReuseIdentifier: "StorageHeader")
         uploadsTable.register(UINib(nibName: "EpisodeCell", bundle: nil), forCellReuseIdentifier: "EpisodeCell")
     }
 
@@ -18,14 +21,27 @@ extension UploadedViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return headerView
+        guard let header = tableView.dequeueReusableHeaderFooterView(withIdentifier: "StorageHeader") else { return nil }
+        configureStorageHeader(header)
+        return header
+    }
+
+    func configureStorageHeader(_ header: UITableViewHeaderFooterView) {
+        let usage = SubscriptionHelper.hasActiveSubscription() ? UploadedStorageHeaderView.Usage(
+            fileCount: ServerSettings.customStorageNumFiles(),
+            usedBytes: ServerSettings.customStorageUsed(),
+            limitBytes: ServerSettings.customStorageUserLimit()
+        ) : nil
+        header.contentConfiguration = UIHostingConfiguration {
+            UploadedStorageHeaderView(usage: usage) { [weak self] in self?.showUpgradeRequired() }
+                .environmentObject(Theme.shared)
+        }.margins(.all, 0)
     }
 
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(withIdentifier: "EpisodeCell", for: indexPath) as! EpisodeCell
         cell.hidesArtwork = false
         cell.playlist = .files
-        cell.delegate = self
         let episode: BaseEpisode = uploadedEpisodes[indexPath.row] as BaseEpisode
         cell.populateFrom(episode: episode, tintColor: ThemeColor.primaryIcon01(), podcastUuid: episode.parentIdentifier())
         cell.shouldShowSelect = isMultiSelectEnabled

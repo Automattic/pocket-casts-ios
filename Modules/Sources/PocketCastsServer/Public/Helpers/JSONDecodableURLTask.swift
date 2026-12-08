@@ -24,19 +24,6 @@ public struct JSONDecodableURLTask<Response: Decodable> {
         return try await perform(request: request)
     }
 
-    public func post(urlString: String, body: Any, cachePolicy: URLRequest.CachePolicy = .useProtocolCachePolicy) async throws -> Response {
-        let url = try URL(throwing: urlString)
-
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.accept)
-        request.setValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
-        request.httpBody = try JSONSerialization.data(withJSONObject: body)
-        request.cachePolicy = cachePolicy
-        request.addUserAgent()
-        return try await perform(request: request)
-    }
-
     public func perform(request: URLRequest) async throws -> Response {
         let (data, response) = try await session.data(for: request)
         try validate(response: response)

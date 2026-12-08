@@ -75,15 +75,4 @@ enum CategoryStyle: Int, CaseIterable {
             return Color(hex: "#78D549")
         }
     }
-
-    var selectedForegroundColor: Color {
-        switch self {
-        case .yellow:
-            return Color(hex: "#B25900")
-        case .green:
-            return Color(hex: "#3B862D")
-        default:
-            return .white
-        }
-    }
 }

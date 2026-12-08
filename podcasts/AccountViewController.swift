@@ -71,9 +71,6 @@ class AccountViewController: UIViewController, ChangeEmailDelegate {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         title = ""
-        if FeatureFlag.newAccountUpgradePromptFlow.enabled {
-            OnboardingFlow.shared.reset()
-        }
     }
 
     deinit {
@@ -159,10 +156,6 @@ class AccountViewController: UIViewController, ChangeEmailDelegate {
 
         ServerSettings.setMarketingOptIn(sender.isOn)
         ServerSettings.syncSettings()
-    }
-
-    @IBAction func learnMoreTapped(_ sender: Any) {
-        NavigationManager.shared.navigateTo(NavigationManager.showPlusMarketingPageKey, data: nil)
     }
 
     @objc func themeDidChange() {

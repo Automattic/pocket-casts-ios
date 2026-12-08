@@ -84,14 +84,6 @@ enum WatchDataManager {
         nowPlayingValue(key: WatchConstants.Keys.nowPlayingDuration) as? TimeInterval ?? 0
     }
 
-    static func skipBackAmount() -> Int {
-        nowPlayingValue(key: WatchConstants.Keys.nowPlayingSkipBackAmount) as? Int ?? 10
-    }
-
-    static func skipForwardAmount() -> Int {
-        nowPlayingValue(key: WatchConstants.Keys.nowPlayingSkipForwardAmount) as? Int ?? 45
-    }
-
     static func playingEpisodeHasChapters() -> Bool {
         nowPlayingValue(key: WatchConstants.Keys.nowPlayingHasChapters) as? Bool ?? false
     }

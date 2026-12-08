@@ -171,6 +171,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         bannerTask?.cancel()
         navigationController?.navigationBar.shadowImage = nil
         removeAllCustomObservers()
+        refreshQueue.cancelAllOperations()
         if isEditingOrder {
             setEditingOrder(false)
         }
@@ -187,6 +188,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         addCustomObserver(Constants.Notifications.playbackEnded, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.episodeArchiveStatusChanged, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.episodePlayStatusChanged, selector: #selector(refreshGridItems))
+        addCustomObserver(Constants.Notifications.manyEpisodesChanged, selector: #selector(refreshGridItems))
 
         addCustomObserver(Constants.Notifications.folderChanged, selector: #selector(refreshGridItems))
         addCustomObserver(Constants.Notifications.folderDeleted, selector: #selector(refreshGridItems))
@@ -383,6 +385,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     }
 
     @objc func refreshGridItems() {
+        refreshQueue.cancelAllOperations()
         refreshQueue.addOperation { [weak self] in
             guard let strongSelf = self else { return }
 

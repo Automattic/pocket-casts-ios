@@ -3,8 +3,18 @@ import PocketCastsDataModel
 import PocketCastsUtils
 
 extension PlaylistDetailViewModel {
+    /// The loaded playlist episodes, or `nil` while search results replace them.
+    var episodesToPlay: [Episode]? {
+        guard !isSearching || searchTerm.isEmpty else { return nil }
+        return episodes.map(\.episode)
+    }
+
     func playAllEpisodes() {
-        PlaybackManager.shared.play(playlist: playlist)
+        if let episodes = episodesToPlay {
+            PlaybackManager.shared.play(playlist: playlist, episodes: episodes)
+        } else {
+            PlaybackManager.shared.play(playlist: playlist)
+        }
     }
 
     func saveUpNextAndPlay() {

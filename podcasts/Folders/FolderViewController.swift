@@ -72,6 +72,7 @@ class FolderViewController: PCViewController {
         if FeatureFlag.hidePlayedPodcasts.enabled {
             addCustomObserver(Constants.Notifications.episodePlayStatusChanged, selector: #selector(reloadFolder))
             addCustomObserver(Constants.Notifications.episodeArchiveStatusChanged, selector: #selector(reloadFolder))
+            addCustomObserver(Constants.Notifications.manyEpisodesChanged, selector: #selector(reloadFolder))
             addCustomObserver(Constants.Notifications.playbackEnded, selector: #selector(reloadFolder))
             addCustomObserver(ServerNotifications.podcastsRefreshed, selector: #selector(reloadFolderFromBackgroundNotification))
             addCustomObserver(ServerNotifications.syncCompleted, selector: #selector(reloadFolderFromBackgroundNotification))

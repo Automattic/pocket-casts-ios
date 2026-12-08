@@ -130,7 +130,7 @@ class PlaylistDetailsViewModel {
 
         Analytics.track(.filterPlayAllTapped, properties: analyticsProperties())
 
-        if playbackManager.playIfSafe(playlist: playlist.playlist, episodeIDs: episodes.map(\.uuid)) {
+        if playbackManager.playIfSafe(playlist: playlist.playlist, episodes: nil) {
             isShowingNowPlaying = true
         } else {
             isShowingReplaceUpNextConfirmation = true

@@ -43,8 +43,6 @@
     <string>Uppspelning av avsnitt</string>
     <key>accessibility_follow_podcast</key>
     <string>Följ %1$@</string>
-    <key>accessibility_hide_filter_details</key>
-    <string>Tryck för att dölja filterinformation</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>Tryck för att gå till huvudsidan för podcastinformation</string>
     <key>accessibility_hint_star</key>
@@ -67,8 +65,6 @@
     <string>Uppspelningshastighet %1$@ gånger</string>
     <key>accessibility_playlist_add_episode</key>
     <string>Lägg till avsnitt</string>
-    <key>accessibility_playlist_color</key>
-    <string>Spellistans färg %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>Spellistebild</string>
     <key>accessibility_plus_only</key>
@@ -81,10 +77,6 @@
     <string>Ta bort %1$@ från senaste sökningar</string>
     <key>accessibility_select_episode</key>
     <string>Välj avsnitt</string>
-    <key>accessibility_show_filter_details</key>
-    <string>Tryck för att visa filterinformation</string>
-    <key>accessibility_sign_in</key>
-    <string>Tryck för att visa eller konfigurera konto</string>
     <key>accessibility_sort_and_options</key>
     <string>Sortering och Alternativ</string>
     <key>accessibility_unfollow_podcast</key>
@@ -95,14 +87,8 @@
     <string>Konto</string>
     <key>account_change_email</key>
     <string>Ändra e-post</string>
-    <key>account_completion_nudge</key>
-    <string>Nästan klart!</string>
-    <key>account_completion_nudge_msg</key>
-    <string>Slutför din betalning för att slutföra uppgraderingen av ditt konto.</string>
     <key>account_created</key>
     <string>Konto skapat.</string>
-    <key>account_creation_complete</key>
-    <string>Slutför kontoskapandet</string>
     <key>account_delete_account</key>
     <string>Ta bort konto</string>
     <key>account_delete_account_conf</key>
@@ -119,8 +105,6 @@
     <string>Ta bort konto?</string>
     <key>account_details_free_account</key>
     <string>Gratis konto</string>
-    <key>account_details_listened_for</key>
-    <string>Lyssnade i %1$@</string>
     <key>account_details_plus_title</key>
     <string>Ta din podcastupplevelse till nästa nivå med exklusiv tillgång till funktioner och anpassningsalternativ.</string>
     <key>account_login</key>
@@ -133,8 +117,6 @@
     <string>Integritetspolicy</string>
     <key>account_registration_failed</key>
     <string>Registreringen misslyckades, försök igen senare</string>
-    <key>account_select_type</key>
-    <string>Välj kontotyp</string>
     <key>account_sign_out</key>
     <string>Logga ut</string>
     <key>account_sign_out_alert_message</key>
@@ -155,12 +137,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Inloggning misslyckades. Försök igen.</string>
     <key>account_title</key>
     <string>Pocket Casts-konto</string>
-    <key>account_upgraded</key>
-    <string>Kontot har uppgraderats</string>
-    <key>account_welcome</key>
-    <string>Välkommen till Pocket Casts!</string>
-    <key>account_welcome_plus</key>
-    <string>Välkommen till Pocket Casts Plus!</string>
     <key>add_bookmark</key>
     <string>Lägg till bokmärke</string>
     <key>add_bookmark_subtitle</key>
@@ -175,12 +151,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Om din Nästa-kö är tom och du börjar lyssna på ett avsnitt kommer Spela upp automatiskt att fortsätta spela upp avsnitt från den aktuella showen eller listan.</string>
     <key>announcement_autoplay_title</key>
     <string>Spela upp automatiskt är här.</string>
-    <key>announcement_bookmarks_description</key>
-    <string>Du kan spara tidsstämplar för avsnitt från åtgärdsmenyn i spelaren eller med en hörlursåtgärd.</string>
-    <key>announcement_bookmarks_title</key>
-    <string>Bokmärkena är här!</string>
-    <key>announcement_bookmarks_title_beta</key>
-    <string>Var med och betatesta bokmärken!</string>
     <key>announcement_deselect_chapters_free</key>
     <string>Prenumerera på Plus nu så att du kan välja och hoppa över kapitel automatiskt i avsnitt som stöder detta.</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -309,10 +279,6 @@ Ladda ner appen för att få den fullständiga upplevelsen.</string>
     <string>Det senaste avsnittet</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>Det senaste avsnittet per show</string>
-    <key>auto_download_off_subtitle</key>
-    <string>Aktivera automatisk nedladdning av avsnitt i det här filtret</string>
-    <key>auto_download_on_plural_format</key>
-    <string>De första %1$@ avsnitten i det här filtret kommer att laddas ner automatiskt</string>
     <key>auto_download_prompt_first</key>
     <string>De första</string>
     <key>auto_restart_sleep_timer</key>
@@ -379,8 +345,6 @@ Ladda ner appen för att få den fullständiga upplevelsen.</string>
     <string>Rubrik</string>
     <key>bookmark_transcript_adding</key>
     <string>Lägger till transkription…</string>
-    <key>bookmark_transcript_captured</key>
-    <string>Transkription genomförd</string>
     <key>bookmark_updated_notification</key>
     <string>Bokmärket "%1$@" har uppdaterats</string>
     <key>bookmarks</key>
@@ -389,10 +353,6 @@ Ladda ner appen för att få den fullständiga upplevelsen.</string>
     <string>%1$@ bokmärken</string>
     <key>bookmarks_count_singular</key>
     <string>1 bokmärke</string>
-    <key>bookmarks_early_access_locked_message</key>
-    <string>Lås upp den här och många andra funktioner med Pocket Casts %1$@ och spara tidsstämplar för dina favoritavsnitt. Snart tillgänglig för %2$@-prenumeranter.</string>
-    <key>bookmarks_locked_message</key>
-    <string>Lås upp denna funktion och många fler med Pocket Casts %1$@ och spara tidsstämplar för dina favoritavsnitt.</string>
     <key>bookmarks_player_tip_message</key>
     <string>Behåll den del du ville ha</string>
     <key>bookmarks_player_tip_title</key>
@@ -585,8 +545,6 @@ Låt oss hjälpa dig först</string>
     <string>Delbara mediaalternativ</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ format %2$@ av %3$@</string>
-    <key>clips_start_time_accessibility_label</key>
-    <string>Klippets början</string>
     <key>clips_whats_new_button_title</key>
     <string>Uppfattat</string>
     <key>clips_whats_new_message</key>
@@ -607,28 +565,12 @@ Låt oss hjälpa dig först</string>
     <string>Kopiera</string>
     <key>create_account</key>
     <string>Skapa konto</string>
-    <key>create_account_app_store_error_message</key>
-    <string>Pocket Casts har problem med att ansluta till App Store. Kontrollera din anslutning och försök igen.</string>
-    <key>create_account_app_store_error_title</key>
-    <string>Det gick inte att få kontakt med App Store.</string>
-    <key>create_account_find_out_more_plus</key>
-    <string>Läs mer om Pocket Casts Plus</string>
-    <key>create_account_free_account_type</key>
-    <string>Vanlig</string>
-    <key>create_account_free_details</key>
-    <string>Nästan allt</string>
-    <key>create_account_free_price</key>
-    <string>Gratis</string>
-    <key>create_account_plus_details</key>
-    <string>Allt upplåst</string>
     <key>create_audio_clip_description</key>
     <string>Skapa en .m4a-ljudfil</string>
     <key>create_audio_clip_title</key>
     <string>Skapa ljudfil</string>
     <key>create_clip</key>
     <string>Skapa klipp</string>
-    <key>create_filter</key>
-    <string>Skapa filter</string>
     <key>create_up_next_snapshot</key>
     <string>Skapa ögonblicksbild</string>
     <key>creator_pick_modal_description</key>
@@ -726,10 +668,6 @@ Du kan när som helst koppla från Inställningar.</string>
     <string>Upptäck</string>
     <key>discover_all_categories</key>
     <string>Alla kategorier</string>
-    <key>discover_all_episodes</key>
-    <string>Alla avsnitt</string>
-    <key>discover_all_podcasts</key>
-    <string>Alla podcasts</string>
     <key>discover_browse_by_category</key>
     <string>Bläddra efter kategori</string>
     <key>discover_browse_by_category_art</key>
@@ -812,8 +750,6 @@ Du kan när som helst koppla från Inställningar.</string>
     <string>Spela Avsnitt</string>
     <key>discover_play_trailer</key>
     <string>Spela trailer</string>
-    <key>discover_podcast_network</key>
-    <string>Nätverket %1$@</string>
     <key>discover_popular</key>
     <string>Populär</string>
     <key>discover_popular_in</key>
@@ -894,10 +830,6 @@ Du kan när som helst koppla från Inställningar.</string>
     <string>USA</string>
     <key>discover_region_worldwide</key>
     <string>Hela världen</string>
-    <key>discover_search_error_msg</key>
-    <string>Ange minst 2 tecken.</string>
-    <key>discover_search_error_title</key>
-    <string>Ej korrekt längd</string>
     <key>discover_search_failed</key>
     <string>Sökningen misslyckades</string>
     <key>discover_search_failed_msg</key>
@@ -920,8 +852,6 @@ Du kan när som helst koppla från Inställningar.</string>
     <string>Ladda ner</string>
     <key>download_all</key>
     <string>Ladda ner alla</string>
-    <key>download_data_warning</key>
-    <string>Nedladdning använder data.</string>
     <key>download_data_warning_with_settings_link</key>
     <string>Denna nedladdning kommer att använda mobildata. Du kan stänga av denna varning i [Inställningar](%@).</string>
     <key>download_episode_plural_format</key>
@@ -1157,16 +1087,12 @@ du lyssnade på var
     <string>Avsnitt</string>
     <key>episode_count_plural_format</key>
     <string>%1$@ avsnitt</string>
-    <key>episode_description_title</key>
-    <string>Avsnittsbeskrivning</string>
     <key>episode_detail_add</key>
     <string>Lägg till</string>
     <key>episode_details_title</key>
     <string>Detaljer</string>
     <key>episode_filter_by_duration_label</key>
     <string>Filtrera efter längd</string>
-    <key>episode_filter_no_episodes_msg</key>
-    <string>Det är antingen dags att fira att den här listan är slutförd eller att redigera dina filterinställningar för att hitta mer.</string>
     <key>episode_filter_no_episodes_title</key>
     <string>Inga avsnitt</string>
     <key>episode_indicator_bonus</key>
@@ -1221,12 +1147,6 @@ du lyssnade på var
     <string>Blanda din kö</string>
     <key>feature_marketing_watch_playback</key>
     <string>Appar för Wear OS och Apple Watch</string>
-    <key>feedback_continue_with_mail</key>
-    <string>Öppna standardappen för e-post</string>
-    <key>feedback_mail_not_configured_msg</key>
-    <string>För att skicka en felsökningsbilaga måste Apple Mail-appen vara konfigurerad på din telefon. Vad vill du göra?</string>
-    <key>feedback_mail_not_configured_title</key>
-    <string>E-post ej konfigurerad</string>
     <key>file_upload_add_file</key>
     <string>Lägg till fil</string>
     <key>file_upload_add_image</key>
@@ -1265,56 +1185,18 @@ du lyssnade på var
     <string>Inga filer har laddats upp</string>
     <key>files_sort</key>
     <string>Sortera filer</string>
-    <key>filter_auto_add_subtitle</key>
-    <string>Nya podcasts som du prenumererar på kommer att läggas till automatiskt</string>
-    <key>filter_auto_add_subtitle_new</key>
-    <string>Nya podcasts som du följer kommer att läggas till automatiskt</string>
-    <key>filter_chips_all_podcasts</key>
-    <string>Alla podcasts</string>
     <key>filter_chips_duration</key>
     <string>Längd</string>
     <key>filter_choose_podcasts</key>
     <string>Välj podcasts</string>
-    <key>filter_create_add_more</key>
-    <string>Lägg till fler kriterier för att förfina ditt filter.</string>
-    <key>filter_create_filter_by</key>
-    <string>FILTRERA EFTER</string>
-    <key>filter_create_instructions</key>
-    <string>Välj dina filterkriterier för att skapa en smart och aktuell spellista.</string>
     <key>filter_create_no_episodes</key>
     <string>Inga matchande avsnitt</string>
-    <key>filter_create_no_episodes_description_explanation</key>
-    <string>Dina valda kriterier matchar inte några nuvarande avsnitt i dina prenumerationer</string>
-    <key>filter_create_no_episodes_description_explanation_new</key>
-    <string>Dina valda kriterier matchar inte några nuvarande avsnitt i dina podcasts</string>
-    <key>filter_create_no_episodes_description_prompt</key>
-    <string>Välj andra filterkriterier, eller spara det här filtret om du tror att det kommer att matcha framtida avsnitt.</string>
-    <key>filter_create_podcasts_all_podcasts</key>
-    <string>Alla podcasts</string>
-    <key>filter_create_preview</key>
-    <string>FÖRHANDSGRANSKA</string>
-    <key>filter_create_save</key>
-    <string>Spara filter</string>
-    <key>filter_details</key>
-    <string>Filterinformation</string>
-    <key>filter_details_color_icon</key>
-    <string>FÄRG OCH IKON</string>
-    <key>filter_details_color_selection</key>
-    <string>Färgväljare</string>
-    <key>filter_details_icon_selection</key>
-    <string>Ikonväljare</string>
-    <key>filter_details_name</key>
-    <string>NAMN</string>
     <key>filter_download_status</key>
     <string>Nedladdningsstatus</string>
     <key>filter_episode_status</key>
     <string>Avsnittsstatus</string>
     <key>filter_longer_than_label</key>
     <string>Längre än</string>
-    <key>filter_manual_add_subtitle</key>
-    <string>Nya podcasts som du prenumererar på kommer inte att läggas till automatiskt</string>
-    <key>filter_manual_add_subtitle_new</key>
-    <string>Nya podcasts som du följer kommer inte att läggas till automatiskt</string>
     <key>filter_media_type</key>
     <string>Medietyp</string>
     <key>filter_media_type_audio</key>
@@ -1327,8 +1209,6 @@ du lyssnade på var
     <string>Filtrering av avsnitt som är längre än %1$@ men kortare än %2$@ skulle orsaka en reva i tidsrymden. Tyvärr.</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>Ja, men nej</string>
-    <key>filter_options</key>
-    <string>Filtreringsalternativ</string>
     <key>filter_release_date</key>
     <string>Utgivningsdatum</string>
     <key>filter_release_date_anytime</key>
@@ -1357,10 +1237,6 @@ du lyssnade på var
     <string>Nya släpp</string>
     <key>filters_new_filter_button</key>
     <string>+ Nytt filter</string>
-    <key>filters_tip_view_description</key>
-    <string>Skapa smarta filter för att organisera dina avsnitt. Filtrera efter varaktighet, utgivningsdatum, mediatyp med mera.</string>
-    <key>filters_tip_view_title</key>
-    <string>Organisera dina avsnitt</string>
     <key>folder</key>
     <string>Mapp</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1425,20 +1301,8 @@ du lyssnade på var
     <string>En lista över podcaster som togs bort från mappar till följd av en synkronisering.</string>
     <key>follow</key>
     <string>Följ</string>
-    <key>free_trial_detail_label</key>
-    <string>Ingen betalning nu – Avbryt när som helst</string>
-    <key>free_trial_duration_free</key>
-    <string>%1$@ GRATIS</string>
-    <key>free_trial_duration_free_trial</key>
-    <string>%1$@ GRATIS PROVPERIOD</string>
-    <key>free_trial_pricing_terms</key>
-    <string>%1$@ gratis, därefter %2$@</string>
-    <key>free_trial_start_and_subscribe_button</key>
-    <string>Starta gratis provperiod och prenumerera</string>
     <key>free_trial_start_button</key>
     <string>Starta kostnadsfri testperiod</string>
-    <key>free_trial_title_label</key>
-    <string>Prova Plus med %1$@ gratis</string>
     <key>funding</key>
     <string>Finansiering</string>
     <key>funny_conf_msg</key>
@@ -1485,8 +1349,6 @@ du lyssnade på var
     <string>Uppfattat</string>
     <key>group_episodes</key>
     <string>Gruppera avsnitt</string>
-    <key>hang_on</key>
-    <string>Häng kvar!</string>
     <key>history_clear_all</key>
     <string>Töm alla</string>
     <key>history_clear_all_details</key>
@@ -1523,8 +1385,6 @@ du lyssnade på var
     <string>Det var allt. Du är klar. Ändra eventuell information som du vill ändra, tryck på Spara och spela!</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@/månad</string>
-    <key>iap_product_weekly_pricing_format</key>
-    <string>%1$@/vecka</string>
     <key>import</key>
     <string>Importera</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1651,10 +1511,6 @@ podcasts med dig</string>
     <string>Dina podcasts, alltid synkroniserade. Håll ditt bibliotek säkert och njut av Pocket Casts på webben och via skrivbordet.</string>
     <key>login_landing_title</key>
     <string>Skapa ditt Pocket Casts-konto</string>
-    <key>login_subtitle</key>
-    <string>Skapa ett konto för att synkronisera din lyssningsupplevelse på alla dina enheter.</string>
-    <key>login_title</key>
-    <string>Upptäck din nästa favoritpodcast</string>
     <key>logs</key>
     <string>Loggar</string>
     <key>logs_no_email_account_configured</key>
@@ -1843,8 +1699,6 @@ podcasts med dig</string>
     <string>Lås upp exklusiva funktioner som mappar, bokmärken och mycket annat med Plus.</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>Ta ditt podcastlyssnande till nästa nivå</string>
-    <key>notifications_permissions_action</key>
-    <string>Tillåt aviseringar</string>
     <key>notifications_permissions_body</key>
     <string>Aviseringar är det bästa sättet att hålla koll på nya avsnitt, få rekommendationer om nya program och tips om Pocket Casts.</string>
     <key>notifications_permissions_needs_action</key>
@@ -1939,25 +1793,14 @@ podcasts med dig</string>
     <string>Supportstatusen förblir aktiv till %1$@. Du kommer endast att kunna lyssna på avsnitt som släppts före detta datum.</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>Supportstatusen förblir aktiv till %1$@. Därefter kommer du inte längre att kunna spela upp denna podcast.</string>
-    <key>paid_podcast_generic_error</key>
-    <string>Det gick inte att läsa in informationen</string>
-    <key>paid_podcast_manage</key>
-    <string>Hantera</string>
     <key>paid_podcast_next_episode_format</key>
     <string>Nästa avsnitt %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>Släpps %1$@</string>
-    <key>paid_podcast_signin_prompt_msg</key>
-    <string>LOGGA IN FÖR
-UPPDATERINGAR</string>
-    <key>paid_podcast_signin_prompt_title</key>
-    <string>Logga in för nya avsnitt</string>
     <key>paid_podcast_subscription_ended</key>
     <string>UPPHÖRDE: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>UPPHÖR: %1$@</string>
-    <key>paid_podcast_supporter_only_msg</key>
-    <string>Supporterexklusivt flöde</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>Om du säger upp din prenumeration på alla dessa podcasts kommer alla nedladdningsfiler för dem att tas bort. Är du säker?</string>
     <key>patron</key>
@@ -1966,16 +1809,10 @@ UPPDATERINGAR</string>
     <string>Tror du på vad vi gör och vill visa ditt stöd?</string>
     <key>patron_description</key>
     <string>Bli en Pocket Casts Patron och hjälp oss att fortsätta att leverera den bästa möjliga podcastupplevelsen.</string>
-    <key>patron_feature_early_access</key>
-    <string>Tidig åtkomst till funktioner</string>
-    <key>patron_feature_everything_in_plus</key>
-    <string>Allt i Plus</string>
     <key>patron_feature_profile_badge</key>
     <string>Supporterprofilmärke</string>
     <key>patron_feature_profile_icons</key>
     <string>Särskilda Pocket Casts-appikoner</string>
-    <key>patron_purchase_promo_title</key>
-    <string>Bli Patron-medlem och lås upp alla Pocket Casts-funktioner</string>
     <key>patron_subscribe_to</key>
     <string>Prenumerera på Patron</string>
     <key>patron_thank_you</key>
@@ -2215,8 +2052,6 @@ Det är engagemang!</string>
     <string>Omslag för %1$@</string>
     <key>player_chapter_count</key>
     <string>%1$@ av %2$@</string>
-    <key>player_decrement_time</key>
-    <string>Minska tid</string>
     <key>player_effects_trim_silence_details</key>
     <string>Minska längden på ett avsnitt genom att trimma bort tystnaden.</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2241,24 +2076,14 @@ Det är engagemang!</string>
     <string>Enhetslagringen är full</string>
     <key>player_error_short_playback_error</key>
     <string>Uppspelningen misslyckades, försök igen</string>
-    <key>player_increment_time</key>
-    <string>Öka tid</string>
     <key>player_mark_as_played_confirmation</key>
     <string>Markera detta avsnitt som spelad?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>Den kommer att flyttas från Nästa till din historik.</string>
-    <key>player_options_play_all_message</key>
-    <string>Detta kommer att rensa din nuvarande Nästa-kö.</string>
-    <key>player_options_play_episode_singular</key>
-    <string>Spela 1 avsnitt</string>
-    <key>player_options_play_episodes_plural</key>
-    <string>Spela %1$@ avsnitt</string>
     <key>player_options_shortcut_on_player</key>
     <string>GENVÄG PÅ SPELARE</string>
     <key>player_route_selection</key>
     <string>Gruppväljare</string>
-    <key>player_share_header</key>
-    <string>DELA LÄNK TILL</string>
     <key>player_show_notes_title</key>
     <string>Detaljer</string>
     <key>player_user_episode_download_error</key>
@@ -2331,16 +2156,6 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Alla avsnitt arkiverade. Lägg till eller avarkivera för att spela upp.</string>
     <key>playlist_options</key>
     <string>Spellistealternativ</string>
-    <key>playlist_play_all_option_save_queue</key>
-    <string>Spara nuvarande kö</string>
-    <key>playlist_play_all_picker_message</key>
-    <string>Din nuvarande Nästa kommer att ersättas när du spelar upp denna spellista. Spara den först för att behålla den.</string>
-    <key>playlist_play_all_picker_title</key>
-    <string>Spara din Nästa-kö?</string>
-    <key>playlist_play_all_replace_picker_message</key>
-    <string>Detta kommer att rensa din nuvarande Nästa-kö och börja spela upp denna spellista.</string>
-    <key>playlist_play_all_replace_picker_title</key>
-    <string>Ersätt nuvarande Nästa?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>Byt ut och spela upp</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2363,8 +2178,6 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Det är antingen dags att fira att den här listan är slutförd eller att redigera dina regler för att hitta mer.</string>
     <key>playlist_smart_preview_description</key>
     <string>Konfigurera smarta regler för att automatiskt lägga till avsnitt i din smarta spellista.</string>
-    <key>playlist_smart_preview_enabled_rules</key>
-    <string>Aktiverade regler</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>Fler regler</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2381,8 +2194,6 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Spellistor</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>Aktivera för att automatiskt ladda ner avsnitt i den här spellistan.</string>
-    <key>playlists_auto_download_on_plural_format</key>
-    <string>De första %1$@ avsnitten i den här spellistan kommer att laddas ner automatiskt</string>
     <key>playlists_default_new_playlist</key>
     <string>Ny spellista</string>
     <key>playlists_delete</key>
@@ -2419,18 +2230,12 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Skapa ett konto eller logga in för att få åtkomst till Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>När din provperiod är över kommer du fortfarande att ha tillgång till fördelarna med ditt vanliga konto. Lycka till med podcastandet!</string>
-    <key>plus_button_title_unlock_all</key>
-    <string>Lås upp alla funktioner</string>
     <key>plus_cancel_terms</key>
     <string>Kan avslutas när som helst</string>
     <key>plus_champion</key>
     <string>Pocket Casts-förespråkare</string>
-    <key>plus_champion_message</key>
-    <string>Tack för att du har varit med Pocket Casts sedan starten. Du är en sann förespråkare.</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@ GB molnlagring</string>
-    <key>plus_discount_yearly_membership</key>
-    <string>50 %% rabatt på ditt första år</string>
     <key>plus_error_already_registered</key>
     <string>Du har redan ett Pocket Casts Plus-konto</string>
     <key>plus_error_already_registered_details</key>
@@ -2469,64 +2274,22 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Den eviga tacksamheten hos alla här på Pocket Casts</string>
     <key>plus_feature_librofm</key>
     <string>Gratis ljudbok från Libro.fm</string>
-    <key>plus_feature_slumber</key>
-    <string>1 års exklusivt innehåll från Slumber Studios</string>
-    <key>plus_feature_slumber_new</key>
-    <string>Dröm med Slumber Studios-innehåll</string>
-    <key>plus_feature_themes_icons</key>
-    <string>Extra teman och ikoner</string>
     <key>plus_features</key>
     <string>PLUS-FUNKTIONER</string>
     <key>plus_free_membership_format</key>
     <string>%1$@ gratis provperiod</string>
-    <key>plus_marketing_bookmarks_title</key>
-    <string>Bokmärken</string>
-    <key>plus_marketing_desktop_apps_title</key>
-    <string>Dator- och webbappar</string>
-    <key>plus_marketing_folders_and_bookmarks_title</key>
-    <string>Mappar och bokmärken</string>
-    <key>plus_marketing_folders_description</key>
-    <string>Skapa mappar för att organisera din podcastsamling.</string>
-    <key>plus_marketing_folders_title</key>
-    <string>Mappar</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>Genererade transkriptioner</string>
-    <key>plus_marketing_hide_ads_description</key>
-    <string>Annonsfri upplevelse som ger dig mer av det du gillar och mindre av det du inte gillar</string>
-    <key>plus_marketing_hide_ads_title</key>
-    <string>Dölj annonser</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Läs mer om Pocket Casts Plus</string>
-    <key>plus_marketing_main_description</key>
-    <string>Gör appen din egen och bli distribuerad på en och samma gång. Ladda upp dina egna ljudfiler till vår molnserver och få tillgång till ditt konto via vår webbspelare.</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Inga bannerannonser</string>
-    <key>plus_marketing_subtitle</key>
-    <string>Få tillgång till exklusiva funktioner och anpassningsalternativ</string>
-    <key>plus_marketing_themes_icons_title</key>
-    <string>Teman och ikoner</string>
     <key>plus_marketing_title</key>
     <string>Allt du älskar med Pocket Casts och mer därtill</string>
-    <key>plus_marketing_up_next_shuffle</key>
-    <string>Slumpmässig Nästa-uppspelning</string>
-    <key>plus_marketing_updated_cloud_storage_description</key>
-    <string>Ladda upp dina filer till molnlagringen och ha dem tillgängliga överallt</string>
-    <key>plus_marketing_updated_desktop_apps_description</key>
-    <string>Lyssna på fler platser med våra Windows-, macOS- och webbappar</string>
-    <key>plus_marketing_updated_folders_description</key>
-    <string>Organisera dina podcasts i mappar och håll dem synkroniserade på alla dina enheter.</string>
-    <key>plus_marketing_watch_playback_title</key>
-    <string>Apple Watch- och Wear OS-appar</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ per månad</string>
     <key>plus_payment_canceled</key>
     <string>Betalningen har avbrutits</string>
-    <key>plus_payment_frequency_best_value</key>
-    <string>Bästa värde</string>
-    <key>plus_per_month</key>
-    <string>per månad</string>
-    <key>plus_price_per_month</key>
-    <string>%1$@/månad</string>
     <key>plus_promo_paragraph</key>
     <string>Skaffa Pocket Casts Plus för att låsa upp denna funktion, plus mycket mer!</string>
     <key>plus_promotion_expired</key>
@@ -2537,26 +2300,16 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Koden har redan använts</string>
     <key>plus_purchase_failed</key>
     <string>Det verkar som att det uppstod ett problem när din betalning behandlades. Försök igen.</string>
-    <key>plus_purchase_promo_title</key>
-    <string>Bli Plus-medlem och lås upp alla Pocket Casts-funktioner</string>
-    <key>plus_required_feature</key>
-    <string>Denna funktion kräver Pocket Casts Plus</string>
-    <key>plus_select_payment_frequency</key>
-    <string>Välj betalningsfrekvens</string>
     <key>plus_skip</key>
     <string>Hoppa över</string>
     <key>plus_start_my_free_trial</key>
     <string>Starta min gratis provperiod</string>
-    <key>plus_start_trial_duration_price</key>
-    <string>Prova %1$@, sedan %2$@</string>
     <key>plus_subscribe_to</key>
     <string>Prenumerera på Plus</string>
     <key>plus_subscription_apple</key>
     <string>Din prenumeration hanteras av Apple App Store</string>
     <key>plus_subscription_apple_details</key>
     <string>Om du vill avsluta din prenumeration måste du göra detta via Inställningar.</string>
-    <key>plus_subscription_expiration</key>
-    <string>PLUS LÖPER UT %1$@</string>
     <key>plus_subscription_google</key>
     <string>Det verkar som att du började prenumerera på Pocket Casts Plus från en Android-enhet</string>
     <key>plus_subscription_google_details</key>
@@ -2571,8 +2324,6 @@ Prova att justera reglerna, eller spara denna spellista för framtida avsnitt so
     <string>Hämtningen kunde inte genomföras</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@ per år</string>
-    <key>pocket_casts_logo</key>
-    <string>Pocket Casts-logotyp</string>
     <key>pocket_casts_newsletter</key>
     <string>Pocket Casts-nyhetsbrev</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2696,8 +2447,6 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>%1$@ togs bort från %2$@</string>
     <key>podcast_season_format</key>
     <string>Säsong %1$@</string>
-    <key>podcast_share_episode</key>
-    <string>Dela länk till avsnitt</string>
     <key>podcast_share_episode_error_msg</key>
     <string>Du har inga appar installerade som accepterar den här filen</string>
     <key>podcast_share_error_msg</key>
@@ -2742,8 +2491,6 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>Uppdateringar slutade: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>Uppdateringar slutar: %1$@</string>
-    <key>podcast_upload_confirmation</key>
-    <string>Ladda upp nu</string>
     <key>podcast_uploading</key>
     <string>Laddar upp … %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2818,8 +2565,6 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>Förhandsgranska</string>
     <key>pricing_terms_after_discount</key>
     <string>Återkommande betalning på %1$@ efter %2$@ (%3$@)</string>
-    <key>pricing_terms_after_trial</key>
-    <string>därefter %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>Återkommande betalningar kommer börja efter din %1$@ gratis provperiod (%2$@)</string>
     <key>profile</key>
@@ -2884,8 +2629,6 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>Du måste logga in för att ge ett betyg</string>
     <key>rating_no_ratings</key>
     <string>Inga betyg</string>
-    <key>rating_submitted</key>
-    <string>Ditt betyg har skickats.</string>
     <key>rating_thank_you</key>
     <string>Tack för betyget!</string>
     <key>rating_title</key>
@@ -2900,8 +2643,6 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>Aktivera mitt pass</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>Lås upp den fullständiga lyssningsupplevelsen</string>
-    <key>referrals_claim_guest_pass_banner_title</key>
-    <string>Gör anspråk på ditt %1$@ gästpass för Plus</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>Detta erbjudande gäller endast nya medlemmar. Medlemskapet förnyas automatiskt som ett årligt betalmedlemskap för %1$@.</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2918,17 +2659,11 @@ Om du behöver inspiration så kan du Upptäcka nya podcasts nedan.</string>
     <string>Detta erbjudande är inte tillgängligt</string>
     <key>referrals_share_guest_pass</key>
     <string>Dela gästpass</string>
-    <key>referrals_share_no_guest_pass_message</key>
-    <string>Tack för att du delar Pocket Casts! Vi meddelar dig när du har fler gästpass att ge bort.</string>
-    <key>referrals_share_no_guest_pass_title</key>
-    <string>Du har delat ut alla dina gästpass.</string>
     <key>referrals_share_pass_long_message</key>
     <string>Hej!
 
 Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare. Den är fullspäckad med unika funktioner som bokmärken, mappar och annat som du inte hittar någon annanstans. Jag tror att du också kommer att älska den!
 </string>
-    <key>referrals_share_pass_message</key>
-    <string>Hej! Använd länken nedan för att göra anspråk på ditt %1$@ gästpass för Pocket Casts Plus och ta del av podcasts på alla dina enheter.</string>
     <key>referrals_share_pass_subject</key>
     <string>%1$@ gästpass för Pocket Casts Plus.</string>
     <key>referrals_tip_message</key>
@@ -2945,8 +2680,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>UPPDATERINGEN MISSLYCKADES :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>UPPDATERAR FILER</string>
-    <key>refresh_control_release_to_refresh</key>
-    <string>SLÄPP FÖR ATT UPPDATERA</string>
     <key>refresh_control_sync_failed</key>
     <string>SYNKRONISERINGEN MISSLYCKADES :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2981,8 +2714,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Ta bort från Nästa</string>
     <key>remove_up_next</key>
     <string>Ta bort Nästa</string>
-    <key>renew_subscription</key>
-    <string>Förnya din prenumeration</string>
     <key>restore</key>
     <string>Återställ</string>
     <key>restore_folders</key>
@@ -3015,8 +2746,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Senaste sökningar</string>
     <key>search_results</key>
     <string>%1$@ av %2$@</string>
-    <key>search_results_empty_action</key>
-    <string>Ge oss feedback</string>
     <key>search_results_empty_message</key>
     <string>Prova en ny sökning eller att lägga till en podcastflödes-URL</string>
     <key>search_results_empty_title</key>
@@ -3109,8 +2838,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Om</string>
     <key>settings_allow_collection_first_party</key>
     <string>Tillåt oss att samla in analyser.</string>
-    <key>settings_allow_collection_third_party</key>
-    <string>Tillåt oss att använda betrodda tjänster från tredje part för att samla in anonyma data.</string>
     <key>settings_analytics</key>
     <string>Analys</string>
     <key>settings_appearance</key>
@@ -3159,12 +2886,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Arkivera avsnitt efter en viss tid. Nedladdningarna tas bort när avsnittet har arkiverats.</string>
     <key>settings_auto_download</key>
     <string>Automatisk nedladdning</string>
-    <key>settings_auto_downloads_filters_selected_format</key>
-    <string>%1$@ filter valda</string>
-    <key>settings_auto_downloads_filters_selected_singular</key>
-    <string>1 filter valt</string>
-    <key>settings_auto_downloads_no_filters_selected</key>
-    <string>Inga filter valda</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>Inga spellistor valda</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -3179,16 +2900,12 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>%1$@ podcasts valda</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>1 podcast vald</string>
-    <key>settings_auto_downloads_subtitle_filters</key>
-    <string>Ladda ner de avsnitt som är överst i ett filter</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>Ladda automatiskt ner nya avsnitt, spara avsnitt från shower du har börjar följa nyligen och hantera din lagring genom att sätta en gräns för hur många avsnitt som sparas.</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>Ladda ner de populäraste avsnitten i en spellista.</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>Ladda ner avsnitt tillagda i Nästa.</string>
-    <key>settings_badge_filter_header</key>
-    <string>FILTERANTAL FÖR AVSNITT</string>
     <key>settings_badge_new_since_opened</key>
     <string>Nya sedan appen öppnades</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -3201,8 +2918,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Spela upp ett bekräftelseljud när ett bokmärke har skapats med dina hörlurar.</string>
     <key>settings_change_avatar</key>
     <string>Ändra profilbild</string>
-    <key>settings_collect_information</key>
-    <string>Samla information</string>
     <key>settings_collect_information_additional_information</key>
     <string>Att tillåta oss att samla in analyser hjälper oss att bygga en bättre app. Vi förstår om du föredrar att inte dela denna information.</string>
     <key>settings_connection_status</key>
@@ -3327,10 +3042,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Publicera kapitelrubriker</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>Om detta är aktiverat kommer kapitelrubriker att skickas över Bluetooth och andra anslutna enheter istället för avsnittsrubriken.</string>
-    <key>settings_general_remote_skips_chapters</key>
-    <string>Hoppa över kapitel med fjärrkontroll</string>
-    <key>settings_general_remote_skips_chapters_subtitle</key>
-    <string>Om du har aktiverat detta, och avsnittet du lyssnar på har flera kapitel, så kan du hoppa till nästa kapitel genom att trycka på rätt knapp på din bil eller dina hörlurar.</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>Vill du ändra så att inga av dina befintliga podcasts grupperas?</string>
     <key>settings_general_row_action</key>
@@ -3367,12 +3078,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Anpassa åtgärder som utförs med de vanligaste hörlurskontrollerna.</string>
     <key>settings_help</key>
     <string>Hjälp och feedback</string>
-    <key>settings_import_export</key>
-    <string>Importera/exportera</string>
-    <key>settings_in_filters_plural_format</key>
-    <string>Inkluderad i %1$@ filter</string>
-    <key>settings_in_filters_singular</key>
-    <string>Ingår i 1 filter</string>
     <key>settings_in_menu</key>
     <string>I MENY</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3383,24 +3088,16 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Inaktiva avsnitt är avsnitt som du inte har spelat upp eller laddat ner under den ovan angivna tidsperioden. Nedladdningar tas bort när avsnittet arkiveras.</string>
     <key>settings_next_action</key>
     <string>Nästa åtgärd</string>
-    <key>settings_not_in_filters</key>
-    <string>Ingår inte i några filter</string>
     <key>settings_not_in_smart_playlists</key>
     <string>Ingår Inte I några smarta spellistor</string>
     <key>settings_notifications</key>
     <string>Aviseringar</string>
-    <key>settings_notifications_filter_count</key>
-    <string>Filterantal</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>Antal för smart spellista</string>
     <key>settings_notifications_subtitle</key>
     <string>Du blir meddelad när ett nytt avsnitt släpps. Det är också användbart för att förbättra tillförlitligheten av automatisk nedladdning.</string>
-    <key>settings_opml</key>
-    <string>Importera/exportera OPML</string>
     <key>settings_play_speed</key>
     <string>Uppspelningshastighet</string>
-    <key>settings_plus_pricing_format</key>
-    <string>%1$@ per månad/%2$@ per år</string>
     <key>settings_previous_action</key>
     <string>Föregående åtgärd</string>
     <key>settings_privacy</key>
@@ -3409,8 +3106,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Plats i kön</string>
     <key>settings_read_privacy_policy</key>
     <string>Läs integritetspolicy</string>
-    <key>settings_select_filter_singular</key>
-    <string>Välj filter</string>
     <key>settings_select_filters_plural</key>
     <string>Välj filter</string>
     <key>settings_select_playlist_singular</key>
@@ -3419,8 +3114,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Välj spellistor</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>Välj smarta spellistor</string>
-    <key>settings_shortcuts_filter_open_filter</key>
-    <string>Öppna filter</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>Öppna spellista</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3437,8 +3130,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Tillgängliga genvägar</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>Aktiverade genvägar</string>
-    <key>settings_siri_shortcuts_specific_filter</key>
-    <string>Genväg till ett specifikt filter</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>Genväg till en specifik podcast</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3499,8 +3190,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>ANVÄNDNING</string>
     <key>settings_storage_usage_footer_device</key>
     <string>Detta kan skilja sig från det lagringsutrymme som visas i dina %1$@-inställningar. Din enhet hanterar cachelagrade data automatiskt och frigör utrymme när det behövs.</string>
-    <key>settings_third_party_analytics</key>
-    <string>Analyser från tredje part</string>
     <key>settings_title</key>
     <string>Podcastinställningar</string>
     <key>settings_trim_level</key>
@@ -3555,8 +3244,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Dela avsnitt</string>
     <key>share_episode_at</key>
     <string>Dela avsnitt vid %1$@</string>
-    <key>share_episode_title</key>
-    <string>Dela avsnitt</string>
     <key>share_instagram_stories</key>
     <string>Berättelser</string>
     <key>share_list_subscribing</key>
@@ -3567,8 +3254,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Dela podcast</string>
     <key>share_podcast_private_not_available</key>
     <string>Delning är inte tillgängligt för privata podcasts</string>
-    <key>share_podcast_title</key>
-    <string>Dela podcast</string>
     <key>share_podcasts_all_selected</key>
     <string>ALLA HAR VALTS</string>
     <key>share_podcasts_create_list</key>
@@ -3591,8 +3276,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Visningsnamn</string>
     <key>share_profile_edit</key>
     <string>Redigera profil</string>
-    <key>share_profile_edit_photo_and_name</key>
-    <string>Redigera foto och namn</string>
     <key>share_profile_followed_podcasts</key>
     <string>Följda podcasts</string>
     <key>share_profile_name_description</key>
@@ -3647,8 +3330,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>Jag har glömt mitt lösenord</string>
     <key>sign_in_hide_password_label</key>
     <string>Visa lösenord</string>
-    <key>sign_in_message</key>
-    <string>Spara dina podcastprenumerationer i molnet och synkronisera ditt lyssningsförlopp med andra enheter.</string>
     <key>sign_in_password_prompt</key>
     <string>Lösenord</string>
     <key>sign_in_prompt</key>
@@ -3749,8 +3430,6 @@ Här är ett %1$@ gästpass för Pocket Casts Plus – min favoritpodcastspelare
     <string>ANSLUT</string>
     <key>sonos_connect_prompt</key>
     <string>Anslut till Sonos</string>
-    <key>sonos_connecting</key>
-    <string>ANSLUTER …</string>
     <key>sonos_connection_failed_account_link</key>
     <string>Det går för närvarande inte att länka Pocket Casts-kontot. Försök igen senare.</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3881,22 +3560,10 @@ Din e-postadress, ditt lösenord eller annan känslig information delas aldrig.<
     <string>Smarta mappar</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>Använd dessa mappar</string>
-    <key>support_watch_help_message</key>
-    <string>Om du har problem med Pocket Casts Watch-appen kan vi skicka dina bärbara loggar för att hjälpa dig. Om du vill att vi ska göra det, öppna Pocket Casts på din klocka.</string>
-    <key>support_watch_help_opened_app</key>
-    <string>Jag har öppnat Watch-appen</string>
-    <key>support_watch_help_send_without_log</key>
-    <string>Skicka utan Watch-loggar</string>
-    <key>support_watch_help_title</key>
-    <string>Behöver du hjälp med Watch-appen?</string>
     <key>supporter</key>
     <string>Supporter</string>
     <key>supporter_contributions</key>
     <string>Supporterbidrag</string>
-    <key>supporter_contributions_subtitle</key>
-    <string>Kontrollera bidragsinformation</string>
-    <key>supporter_payment_canceled</key>
-    <string>Supporter: Avbruten</string>
     <key>sync_account_error</key>
     <string>Kontrollera ditt användarnamn och lösenord.</string>
     <key>sync_account_login</key>
@@ -3931,8 +3598,6 @@ Din e-postadress, ditt lösenord eller annan känslig information delas aldrig.<
     <string>Standard ljust</string>
     <key>theme_light_contrast</key>
     <string>Ljus kontrast</string>
-    <key>theme_radioactivity</key>
-    <string>Radioaktivitet</string>
     <key>theme_rose</key>
     <string>Rosé</string>
     <key>time_format_never</key>
@@ -4001,8 +3666,6 @@ Din e-postadress, ditt lösenord eller annan känslig information delas aldrig.<
     <string>Visa föräldralösa avsnitt</string>
     <key>try_again</key>
     <string>Försök igen</string>
-    <key>try_it_now</key>
-    <string>Prova nu</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>Det uppstod ett problem och du har blivit utloggad.
 Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</string>
@@ -4020,20 +3683,10 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Din nästa favorit finns här någonstans.</string>
     <key>tv_banner_discover_more_title</key>
     <string>Du har inte sett hälften än.</string>
-    <key>tv_create_account_come_back</key>
-    <string>När du har skapat ditt konto, kom tillbaka och logga in</string>
-    <key>tv_create_account_modal_step_create</key>
-    <string>Skapa ditt konto</string>
-    <key>tv_create_account_modal_step_log_in</key>
-    <string>TV:n kommer att logga in dig</string>
-    <key>tv_create_account_modal_step_scan</key>
-    <string>Skanna QR-koden</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>Skapa ett gratis konto för att följa podcasts, bygga din Nästa och fortsätta där du slutade på vilken enhet som helst.</string>
     <key>tv_create_account_modal_title</key>
     <string>Dina podcasts förtjänar ett hem</string>
-    <key>tv_create_account_qr_instruction</key>
-    <string>Öppna kameran och peka på denna QR-kod.</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>Om du blir tillfrågad, bekräfta koden nedan</string>
     <key>tv_create_account_step_create</key>
@@ -4042,8 +3695,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Logga in med ditt konto</string>
     <key>tv_create_account_step_scan</key>
     <string>Skanna QR-koden eller gå till %1$@</string>
-    <key>tv_create_account_subtitle</key>
-    <string>Skanna denna kod för att komma igång på din telefon, det tar bara en minut.</string>
     <key>tv_create_account_title</key>
     <string>Skapa ditt gratis konto</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -4054,14 +3705,8 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Gå till podcasten</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>Spela det senaste avsnittet</string>
-    <key>tv_discover_play_episode</key>
-    <string>Spela upp avsnitt</string>
-    <key>tv_discover_row_failed_to_load_title</key>
-    <string>Hämtningen misslyckades</string>
     <key>tv_episode_archived</key>
     <string>Arkiverad</string>
-    <key>tv_episode_info</key>
-    <string>Avsnittsinformation</string>
     <key>tv_episode_marked_as_played</key>
     <string>Markera som spelad</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -4090,20 +3735,14 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Bläddra i kategorier</string>
     <key>tv_home_failed_to_load_title</key>
     <string>Inläsningen av startsidan misslyckades</string>
-    <key>tv_home_featured_section_title</key>
-    <string>Utvalt på Pocket Casts</string>
     <key>tv_home_keep_listening_title</key>
     <string>Fortsätt där du slutade</string>
     <key>tv_home_new_releases</key>
     <string>Nya släpp</string>
-    <key>tv_home_recently_played</key>
-    <string>Senast spelade</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>Älskad av lyssnare av %1$@</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>Du gillar nog de här</string>
-    <key>tv_home_trending_section_title</key>
-    <string>Vad alla lyssnar på den här veckan</string>
     <key>tv_home_video_section_title</key>
     <string>Gjord för TV</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -4116,14 +3755,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Uppspelningshastighet inställ på %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>Trimma ner tystnad</string>
-    <key>tv_player_trim_silence_mad_max</key>
-    <string>Mad Max</string>
-    <key>tv_player_trim_silence_medium</key>
-    <string>Medium</string>
-    <key>tv_player_trim_silence_mild</key>
-    <string>Mild</string>
-    <key>tv_player_trim_silence_off</key>
-    <string>Av</string>
     <key>tv_player_trim_silence_set</key>
     <string>Trimma ner tystnad: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -4132,8 +3763,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Volymökning av</string>
     <key>tv_player_volume_boost_on</key>
     <string>Volymökning på</string>
-    <key>tv_playlist_detail_episode_count</key>
-    <string>%1$@ avsnitt</string>
     <key>tv_playlist_detail_play_all</key>
     <string>Spela alla avsnitt</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -4162,8 +3791,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Bygg en manuellt eller låt smarta regler sortera åt dig.</string>
     <key>tv_playlists_empty_title</key>
     <string>Dina spellistor live här</string>
-    <key>tv_podcast_detail_about</key>
-    <string>Om</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>Alla avsnitt</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -4232,8 +3859,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Populäraste resultat</string>
     <key>tv_search_searching</key>
     <string>Söker ...</string>
-    <key>tv_search_type_something</key>
-    <string>Skriv något …</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>Skanna QR-koden nedan eller öppna URL:en på din telefon för att komma åt integritetspolicyn.</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -4252,14 +3877,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Prenumeration</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>Skanna QR-koden nedan eller öppna URL:en på din telefon för att komma åt användarvillkoren.</string>
-    <key>tv_sign_in_enter_code</key>
-    <string>eller ange följande kod</string>
-    <key>tv_sign_in_enter_code_go_url</key>
-    <string>går till [%1$@](%2$@)</string>
-    <key>tv_sign_in_enter_code_in_url</key>
-    <string>eller ange denna kod i [%1$@](%2$@)</string>
-    <key>tv_sign_in_subtitle</key>
-    <string>Öppna kameran och peka på denna QR-kod</string>
     <key>tv_sign_in_title</key>
     <string>Logga in i Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -4288,8 +3905,6 @@ Tryck på knappen nedan för att logga in på ditt Pocket Casts-konto igen.</str
     <string>Lägg till avsnitt i Nästa så spelas de upp i ordning, ett efter ett</string>
     <key>tv_up_next_empty_title</key>
     <string>Inget köat</string>
-    <key>tv_user_profile_actions</key>
-    <string>Användarinställningar</string>
     <key>tv_user_sign_in_login_type</key>
     <string>Inloggningstyp</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -4454,8 +4069,6 @@ Appen kan vara så enkel eller svår att använda som du själv vill att den ska
     <string>Effekter</string>
     <key>watch_episode_details</key>
     <string>Avsnittsinformation</string>
-    <key>watch_main_menu</key>
-    <string>Huvudmeny</string>
     <key>watch_no_episodes</key>
     <string>Inga avsnitt</string>
     <key>watch_no_filters</key>

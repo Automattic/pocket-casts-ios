@@ -59,10 +59,6 @@ class AppCoordinator {
         setupSignOutObservation()
     }
 
-    func signIn() {
-        state = .welcome
-    }
-
     /// Logs the user out and removes all local data and cache, returning to the signed-out
     /// experience. Unlike iOS, tvOS keeps nothing locally once signed out.
     func logout() {

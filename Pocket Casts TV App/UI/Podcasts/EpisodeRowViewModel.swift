@@ -44,14 +44,6 @@ class EpisodeRowViewModel: Identifiable {
         return episode.displayableTitle()
     }
 
-    var displaySubTitle: String {
-        return episode.subTitle()
-    }
-
-    var displayInfo: String {
-        return episode.displayableInfo()
-    }
-
     var displayDate: String {
         return DateFormatHelper.shared.tinyLocalizedFormat(episode.publishedDate).localizedUppercase
     }
@@ -62,16 +54,6 @@ class EpisodeRowViewModel: Identifiable {
 
     var timeLeft: String {
         return episode.displayableTimeLeft()
-    }
-
-    var currentPodcastTintColor: Color? {
-        if let podcast {
-            return Color(ColorManager.darkThemeTint(for: podcast))
-        } else if let episode = episode as? UserEpisode, episode.imageColor > 0 {
-            return Color(AppTheme.userEpisodeColor(number: Int(episode.imageColor)))
-        } else {
-            return Color(AppTheme.userEpisodeColor(number: 1))
-        }
     }
 
     var podcastUuid: String? {
@@ -222,35 +204,5 @@ enum EpisodeUpNextActions {
             playbackManager.addToUpNext(episode: episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
         }
         ToastManager.shared.show(L10n.tvEpisodeWillPlayLast)
-    }
-}
-
-@Observable
-class MockEpisodeRowViewModel: Identifiable {
-
-    let episode: Episode
-    let podcast: Podcast?
-
-    init(episode: Episode, podcast: Podcast?) {
-        self.episode = episode
-        self.podcast = podcast
-    }
-
-    static func == (lhs: MockEpisodeRowViewModel, rhs: MockEpisodeRowViewModel) -> Bool {
-        return lhs.episode.uuid == rhs.episode.uuid
-    }
-
-    var id: String { episode.uuid }
-
-    var displayTitle: String {
-        return episode.displayableTitle()
-    }
-
-    var displayDate: String {
-        return episode.shortPublishedDate()
-    }
-
-    var displayDuration: String {
-        return episode.duration.formatted()
     }
 }

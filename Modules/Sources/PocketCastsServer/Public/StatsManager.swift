@@ -226,28 +226,6 @@ public class StatsManager {
 
     // MARK: - Private Helpers
 
-    private func parse(double: AnyObject?) -> Double {
-        if let number = double as? Double {
-            return number
-        }
-        if let number = double as? Int {
-            return Double(number)
-        }
-
-        return 0
-    }
-
-    private func parse(integer: AnyObject?) -> Int64 {
-        if let number = integer as? Int64 {
-            return number
-        }
-        if let number = integer as? Int {
-            return Int64(number)
-        }
-
-        return 0
-    }
-
     private func timeForKey(_ key: String) -> TimeInterval {
         UserDefaults.standard.double(forKey: key)
     }

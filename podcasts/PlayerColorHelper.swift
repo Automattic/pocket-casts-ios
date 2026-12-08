@@ -1,5 +1,7 @@
 import Foundation
 import PocketCastsDataModel
+import PocketCastsUtils
+import SwiftUI
 import UIKit
 
 struct PlayerColorHelper {
@@ -21,7 +23,7 @@ struct PlayerColorHelper {
                                        episode: BaseEpisode? = PlaybackManager.shared.currentEpisode) -> UIColor {
         guard let podcastColor = tint(for: episode, with: theme) else { return UIColor.white }
 
-        return ThemeColor.playerHighlight01(podcastColor: podcastColor)
+        return ThemeColor.playerHighlight01(podcastColor: theme.isDark ? readableOnDarkBackground(podcastColor) : podcastColor)
     }
 
     static func playerHighlightColor02(for theme: Theme.ThemeType = Theme.shared.activeTheme,
@@ -64,6 +66,16 @@ struct PlayerColorHelper {
         guard let podcastColor = tint(for: episode, with: theme) else { return UIColor.white }
 
         return ThemeColor.podcastInteractive05(podcastColor: podcastColor)
+    }
+
+    private static func readableOnDarkBackground(_ color: UIColor) -> UIColor {
+        let background = Color(hex: "#404040")
+        var result = color
+        for whiteAmount in stride(from: 0.05, through: 1, by: 0.05) {
+            if Color(uiColor: result).contrast(with: background) >= 4.5 { break }
+            result = UIColor.calculateColor(orgColor: color, overlayColor: UIColor.white.withAlphaComponent(whiteAmount))
+        }
+        return result
     }
 
     private static func tint(for episode: BaseEpisode?, with theme: Theme.ThemeType) -> UIColor? {

@@ -1,15 +1,14 @@
 
 import UIKit
 
-protocol AutoScrollCollectionViewDelegate: UICollectionView {
-    var timer: Timer? { get set }
-    func initializeAutoScrollTimer()
-    func scrolltoNextItem()
-    func stopAutoScrollTimer()
-}
-
-class ThemeableCollectionView: UICollectionView, AutoScrollCollectionViewDelegate {
+class ThemeableCollectionView: UICollectionView {
     var style: ThemeStyle = .primaryUi04 {
+        didSet {
+            updateColor()
+        }
+    }
+
+    var themeOverride: Theme.ThemeType? {
         didSet {
             updateColor()
         }
@@ -29,7 +28,7 @@ class ThemeableCollectionView: UICollectionView, AutoScrollCollectionViewDelegat
     }
 
     private func updateColor() {
-        backgroundColor = AppTheme.colorForStyle(style)
+        backgroundColor = AppTheme.colorForStyle(style, themeOverride: themeOverride)
         indicatorStyle = AppTheme.indicatorStyle()
     }
 

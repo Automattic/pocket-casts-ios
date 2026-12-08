@@ -841,10 +841,6 @@ class EpisodeDataManager {
         save(fields: fields, values: values, dbQueue: dbQueue)
     }
 
-    func saveEpisode(downloadUrl: String, episodeUuid: String, dbQueue: GRDBQueue) {
-        save(fieldName: "downloadUrl", value: downloadUrl, episodeUuid: episodeUuid, dbQueue: dbQueue)
-    }
-
     func saveEpisode(starredModified: Int64, episodeUuid: String, dbQueue: GRDBQueue) {
         save(fieldName: "starredModified", value: starredModified, episodeUuid: episodeUuid, dbQueue: dbQueue)
     }
@@ -877,21 +873,6 @@ class EpisodeDataManager {
                 try db.executeUpdate("DELETE FROM \(DataManager.episodeTableName) WHERE podcast_id = ?", values: [podcastId])
             } catch {
                 FileLog.shared.addMessage("EpisodeDataManager.deleteAllEpisodesInPodcast error: \(error)")
-            }
-        }
-    }
-
-    func markAllSynced(episodes: [Episode], dbQueue: GRDBQueue) {
-        if episodes.isEmpty {
-            return
-        }
-
-        dbQueue.write { db in
-            do {
-                let ids = episodes.map({"\($0.id)"})
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET playingStatusModified = 0, playedUpToModified = 0, durationModified = 0, keepEpisodeModified = 0, archivedModified = 0 WHERE id IN (\(ids.joined(separator: ",")))", values: nil)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.markAllSynced error: \(error)")
             }
         }
     }

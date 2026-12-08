@@ -37,7 +37,7 @@ protocol SwipeHandler: AnyObject {
     var swipeSourceType: SwipeSourceType { get }
 
     func archivingRemovesFromList() -> Bool
-    func actionPerformed(willBeRemoved: Bool)
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String)
     func deleteRequested(uuid: String)
     func share(episode: Episode, at: IndexPath)
     func addToManualPlaylist(episode: Episode, at: IndexPath)
@@ -66,29 +66,29 @@ enum SwipeActionsHelper {
         }
 
         if PlaybackManager.shared.inUpNext(episode: episode) {
-            let removeFromUpNextAction = TableSwipeAction(indexPath: indexPath, title: L10n.removeFromUpNext, removesFromList: false, backgroundColor: ThemeColor.support05(), icon: UIImage(named: "episode-removenext"), tableView: tableView, hidesWhenSelected: true, handler: { _ -> Bool in
+            let removeFromUpNextAction = TableSwipeAction(indexPath: indexPath, title: L10n.removeFromUpNext, removesFromList: false, backgroundColor: ThemeColor.support05(), icon: UIImage(named: "episode-removenext"), tableView: tableView, handler: { _ -> Bool in
                 if let loadedEpisode = DataManager.shared.findBaseEpisode(uuid: storedUuid) {
                     PlaybackManager.shared.removeIfPlayingOrQueued(episode: loadedEpisode, fireNotification: true, userInitiated: true)
-                    Self.performAction(.upNextRemove, handler: swipeHandler, willBeRemoved: false)
+                    Self.performAction(.upNextRemove, handler: swipeHandler, willBeRemoved: false, episodeUuid: storedUuid)
                 }
 
                 return true
             })
             tableSwipeActions.addAction(removeFromUpNextAction)
         } else {
-            let addTopAction = TableSwipeAction(indexPath: indexPath, title: L10n.playNext, removesFromList: false, backgroundColor: ThemeColor.support04(), icon: UIImage(named: "list_playnext"), tableView: tableView, hidesWhenSelected: true, handler: { _ -> Bool in
+            let addTopAction = TableSwipeAction(indexPath: indexPath, title: L10n.playNext, removesFromList: false, backgroundColor: ThemeColor.support04(), icon: UIImage(named: "list_playnext"), tableView: tableView, handler: { _ -> Bool in
                 if let loadedEpisode = DataManager.shared.findBaseEpisode(uuid: storedUuid) {
                     PlaybackManager.shared.addToUpNext(episode: loadedEpisode, ignoringQueueLimit: true, toTop: true, userInitiated: true)
-                    Self.performAction(.upNextAddTop, handler: swipeHandler, willBeRemoved: false)
+                    Self.performAction(.upNextAddTop, handler: swipeHandler, willBeRemoved: false, episodeUuid: storedUuid)
                 }
 
                 return true
             })
 
-            let addBottomAction = TableSwipeAction(indexPath: indexPath, title: L10n.playLast, removesFromList: false, backgroundColor: ThemeColor.support03(), icon: UIImage(named: "list_playlast"), tableView: tableView, hidesWhenSelected: true, handler: { _ -> Bool in
+            let addBottomAction = TableSwipeAction(indexPath: indexPath, title: L10n.playLast, removesFromList: false, backgroundColor: ThemeColor.support03(), icon: UIImage(named: "list_playlast"), tableView: tableView, handler: { _ -> Bool in
                 if let loadedEpisode = DataManager.shared.findBaseEpisode(uuid: storedUuid) {
                     PlaybackManager.shared.addToUpNext(episode: loadedEpisode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
-                    Self.performAction(.upNextAddBottom, handler: swipeHandler, willBeRemoved: false)
+                    Self.performAction(.upNextAddBottom, handler: swipeHandler, willBeRemoved: false, episodeUuid: storedUuid)
                 }
 
                 return true
@@ -116,7 +116,7 @@ enum SwipeActionsHelper {
         } else if episode is UserEpisode {
             let deleteAction = TableSwipeAction(indexPath: indexPath, title: L10n.delete, removesFromList: false, backgroundColor: ThemeColor.support05(), icon: UIImage(named: "delete"), tableView: tableView, handler: { _ -> Bool in
                 swipeHandler.deleteRequested(uuid: storedUuid)
-                Self.performAction(.delete, handler: swipeHandler, willBeRemoved: true)
+                Self.performAction(.delete, handler: swipeHandler, willBeRemoved: true, episodeUuid: storedUuid)
                 return true
             })
             tableSwipeActions.addAction(deleteAction)
@@ -125,7 +125,7 @@ enum SwipeActionsHelper {
             let unarchiveAction = TableSwipeAction(indexPath: indexPath, title: L10n.unarchive, removesFromList: true, backgroundColor: ThemeColor.support06(), icon: UIImage(named: "list_unarchive"), tableView: tableView, handler: { _ -> Bool in
                 if let loadedEpisode = DataManager.shared.findEpisode(uuid: storedUuid) {
                     EpisodeManager.unarchiveEpisode(episode: loadedEpisode, fireNotification: true)
-                    Self.performAction(.unarchive, handler: swipeHandler, willBeRemoved: true)
+                    Self.performAction(.unarchive, handler: swipeHandler, willBeRemoved: true, episodeUuid: storedUuid)
                 }
 
                 return true
@@ -136,7 +136,7 @@ enum SwipeActionsHelper {
             let archiveAction = TableSwipeAction(indexPath: indexPath, title: L10n.archive, removesFromList: willBeRemoved, backgroundColor: ThemeColor.support06(), icon: UIImage(named: "list_archive"), tableView: tableView, handler: { _ -> Bool in
                 if let loadedEpisode = DataManager.shared.findEpisode(uuid: storedUuid) {
                     EpisodeManager.archiveEpisode(episode: loadedEpisode, fireNotification: true)
-                    Self.performAction(.archive, handler: swipeHandler, willBeRemoved: willBeRemoved)
+                    Self.performAction(.archive, handler: swipeHandler, willBeRemoved: willBeRemoved, episodeUuid: storedUuid)
                 }
 
                 return true
@@ -145,17 +145,17 @@ enum SwipeActionsHelper {
         }
 
         if let episode = episode as? Episode {
-            let shareAction = TableSwipeAction(indexPath: indexPath, title: L10n.share, removesFromList: false, backgroundColor: ThemeColor.support03(), icon: UIImage(named: "podcast-share"), tableView: tableView, hidesWhenSelected: true, handler: { indexPath -> Bool in
+            let shareAction = TableSwipeAction(indexPath: indexPath, title: L10n.share, removesFromList: false, backgroundColor: ThemeColor.support03(), icon: UIImage(named: "podcast-share"), tableView: tableView, handler: { indexPath -> Bool in
                     swipeHandler.share(episode: episode, at: indexPath)
-                    Self.performAction(.share, handler: swipeHandler, willBeRemoved: false)
+                    Self.performAction(.share, handler: swipeHandler, willBeRemoved: false, episodeUuid: storedUuid)
                 return true
             })
             tableSwipeActions.addAction(shareAction)
 
             if swipeHandler.swipeSourceType.canAddEpisodeToManualPlaylist {
-                let shareAction = TableSwipeAction(indexPath: indexPath, title: L10n.playlistManualAddEpisodes, removesFromList: false, backgroundColor: addToPlaylistSwipeBackground, icon: UIImage(named: "playlist-add-episode"), tableView: tableView, hidesWhenSelected: true, handler: { indexPath -> Bool in
+                let shareAction = TableSwipeAction(indexPath: indexPath, title: L10n.playlistManualAddEpisodes, removesFromList: false, backgroundColor: addToPlaylistSwipeBackground, icon: UIImage(named: "playlist-add-episode"), tableView: tableView, handler: { indexPath -> Bool in
                     swipeHandler.addToManualPlaylist(episode: episode, at: indexPath)
-                    Self.performAction(.addToManualPlaylist, handler: swipeHandler, willBeRemoved: false)
+                    Self.performAction(.addToManualPlaylist, handler: swipeHandler, willBeRemoved: false, episodeUuid: storedUuid)
                     return true
                 })
                 tableSwipeActions.addAction(shareAction)
@@ -169,7 +169,7 @@ enum SwipeActionsHelper {
         return tableSwipeActions
     }
 
-    fileprivate static func performAction(_ action: SwipeActions, handler: SwipeHandler, willBeRemoved: Bool) {
+    fileprivate static func performAction(_ action: SwipeActions, handler: SwipeHandler, willBeRemoved: Bool, episodeUuid: String) {
         let source = handler.swipeSource
         var properties = ["action": action, "source": source] as [String: Any]
         let playlistSourceType = switch handler.swipeSourceType {
@@ -189,7 +189,7 @@ enum SwipeActionsHelper {
             return
         }
 
-        handler.actionPerformed(willBeRemoved: willBeRemoved)
+        handler.actionPerformed(willBeRemoved: willBeRemoved, episodeUuid: episodeUuid)
     }
 
     fileprivate enum SwipeActions: String, AnalyticsDescribable {
@@ -232,7 +232,7 @@ fileprivate extension TableSwipeAction {
     static func removeAction(indexPath: IndexPath, tableView: UITableView, swipeHandler: SwipeHandler, episode: Episode) -> TableSwipeAction {
         return TableSwipeAction(indexPath: indexPath, title: L10n.delete, removesFromList: true, backgroundColor: ThemeColor.support05(), icon: UIImage(named: "delete"), tableView: tableView, handler: { _ -> Bool in
             swipeHandler.removeFromManualPlaylist(episode: episode, at: indexPath)
-            SwipeActionsHelper.performAction(.removeFromManualPlaylist, handler: swipeHandler, willBeRemoved: false)
+            SwipeActionsHelper.performAction(.removeFromManualPlaylist, handler: swipeHandler, willBeRemoved: false, episodeUuid: episode.uuid)
             return true
         })
     }

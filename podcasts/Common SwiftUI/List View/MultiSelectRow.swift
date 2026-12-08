@@ -10,6 +10,9 @@ struct MultiSelectRow<Content: View>: View {
     /// Whether the select button should appear in its selected state
     let selected: Bool
 
+    /// The spoken label of the select button
+    let selectButtonLabel: String
+
     /// The row content to wrap
     let content: () -> Content
 
@@ -18,14 +21,18 @@ struct MultiSelectRow<Content: View>: View {
 
     @ScaledMetricWithMaxSize(relativeTo: .body, maxSize: .xxLarge) private var multiSelectButtonSize = 24
     @ScaledMetricWithMaxSize(relativeTo: .body, maxSize: .xxLarge) private var checkSize = 20
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private let selectButtonSpacing = 15.0
 
     private let style = Style()
 
     var body: some View {
+        let selectButtonInset = showSelectButton ? multiSelectButtonSize + selectButtonSpacing : 0
+
         content()
-            .offset(x: showSelectButton ? multiSelectButtonSize + selectButtonSpacing : 0)
+            .padding(.leading, dynamicTypeSize.isAccessibilitySize ? selectButtonInset : 0)
+            .offset(x: dynamicTypeSize.isAccessibilitySize ? 0 : selectButtonInset)
             .overlay(alignment: .leading) {
                 if showSelectButton {
                     buttonView.buttonize {
@@ -33,6 +40,8 @@ struct MultiSelectRow<Content: View>: View {
                     } customize: { config in
                         config.label.applyButtonEffect(isPressed: config.isPressed)
                     }
+                    .accessibilityLabel(selectButtonLabel)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityTransition(.move(edge: .leading).combined(with: .opacity))
                 }
             }
@@ -62,7 +71,7 @@ struct MultiSelectRow<Content: View>: View {
         ZStack {
             Circle().fill(style.tint)
 
-            Image("discover_tick")
+            Image(decorative: "discover_tick")
                 .resizable()
                 .aspectRatio(contentMode: .fit)
                 .frame(height: checkSize)
@@ -100,7 +109,7 @@ struct MultiSelectRow_Previews: PreviewProvider {
                     }
                 }.buttonStyle(.borderedProminent)
 
-                MultiSelectRow(showSelectButton: visible, selected: selected) {
+                MultiSelectRow(showSelectButton: visible, selected: selected, selectButtonLabel: "Hello World") {
                     HStack {
                         Text("Hello World")
                     }

@@ -93,19 +93,3 @@ class OnboardingHostingViewController<Content>: UIHostingController<Content>, UI
         viewModel?.didDismiss(type: .swipe)
     }
 }
-
-class OnboardingModalHostingViewController<Content>: BottomSheetSwiftUIWrapper<Content>, AnalyticsSourceProvider where Content: View {
-    var analyticsSource: AnalyticsSource { .onboarding }
-    var viewModel: OnboardingModel?
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        viewModel?.didAppear()
-    }
-
-    override func viewWillDisappear(_ animated: Bool) {
-        super.viewWillDisappear(animated)
-
-        viewModel?.didDismiss(type: .viewDisappearing)
-    }
-}

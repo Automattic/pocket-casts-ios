@@ -121,7 +121,6 @@ class ImportViewModel: OnboardingModel {
     }
 }
 
-
 extension ImportViewModel {
     static func make(in navigationController: UINavigationController? = nil, source: String? = nil, showSubtitle: Bool = true) -> UIViewController {
         let viewModel = ImportViewModel()
@@ -139,20 +138,6 @@ extension ImportViewModel {
         return navigationController == nil ? navController : controller
     }
 }
-
-// MARK: - Landing View
-extension ImportViewModel {
-    func didSelect(_ importsource: ImportSource) {
-        guard let navigationController else { return }
-        OnboardingFlow.shared.track(.onboardingImportAppSelected, properties: ["app": importsource.id])
-
-        let controller = ImportHostingController(rootView: ImportDetailsView(importSource: importsource, viewModel: self).setupDefaultEnvironment())
-        controller.viewModel = self
-
-        navigationController.pushViewController(controller, animated: true)
-    }
-}
-
 
 // MARK: - Details
 extension ImportViewModel {
