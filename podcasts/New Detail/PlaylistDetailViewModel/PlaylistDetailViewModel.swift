@@ -219,6 +219,9 @@ class PlaylistDetailViewModel: ObservableObject {
             return
         }
         operationQueue.cancelAllOperations()
+        if isManualPlaylist, !shouldShowArchived {
+            archivedEpisodesCount += 1
+        }
         var newData = episodes
         newData.remove(at: index)
         let changeSetTuple = buildChangeSet(source: episodes, newData: newData)
