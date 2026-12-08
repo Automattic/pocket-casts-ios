@@ -43,8 +43,6 @@
     <string>Aflevering afspelen</string>
     <key>accessibility_follow_podcast</key>
     <string>%1$@ volgen</string>
-    <key>accessibility_hide_filter_details</key>
-    <string>Tik om filtergegevens te verbergen</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>Tik hierop om naar de hoofdpagina met podcastinformatie te gaan</string>
     <key>accessibility_hint_star</key>
@@ -67,8 +65,6 @@
     <string>Afspeelsnelheid %1$@ keer</string>
     <key>accessibility_playlist_add_episode</key>
     <string>Aflevering toevoegen</string>
-    <key>accessibility_playlist_color</key>
-    <string>Kleur van playlist %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>Afbeelding van playlist</string>
     <key>accessibility_plus_only</key>
@@ -81,10 +77,6 @@
     <string>Verwijder %1$@ uit recente zoekopdrachten</string>
     <key>accessibility_select_episode</key>
     <string>Aflevering selecteren</string>
-    <key>accessibility_show_filter_details</key>
-    <string>Tik om filtergegevens te bekijken</string>
-    <key>accessibility_sign_in</key>
-    <string>Tik om account te bekijken of in te stellen</string>
     <key>accessibility_sort_and_options</key>
     <string>Sorteren en opties</string>
     <key>accessibility_up_next_list</key>
@@ -93,14 +85,8 @@
     <string>Account</string>
     <key>account_change_email</key>
     <string>E-mail wijzigen</string>
-    <key>account_completion_nudge</key>
-    <string>Bijna klaar!</string>
-    <key>account_completion_nudge_msg</key>
-    <string>Rond je betaling af om het upgraden van je account te voltooien.</string>
     <key>account_created</key>
     <string>Account aangemaakt.</string>
-    <key>account_creation_complete</key>
-    <string>Volledig account</string>
     <key>account_delete_account</key>
     <string>Account verwijderen</string>
     <key>account_delete_account_conf</key>
@@ -117,8 +103,6 @@
     <string>Account verwijderen?</string>
     <key>account_details_free_account</key>
     <string>Gratis account</string>
-    <key>account_details_listened_for</key>
-    <string>%1$@ geluisterd</string>
     <key>account_details_plus_title</key>
     <string>Til je podcast-ervaring naar het volgende niveau met exclusieve toegang tot functies en aanpassingsmogelijkheden.</string>
     <key>account_login</key>
@@ -131,8 +115,6 @@
     <string>Privacybeleid</string>
     <key>account_registration_failed</key>
     <string>Registratie mislukt, probeer het later nogmaals</string>
-    <key>account_select_type</key>
-    <string>Accounttype selecteren</string>
     <key>account_sign_out</key>
     <string>Afmelden</string>
     <key>account_sign_out_alert_message</key>
@@ -153,12 +135,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Aanmelden mislukt. Probeer het nog eens.</string>
     <key>account_title</key>
     <string>Pocket Casts-account</string>
-    <key>account_upgraded</key>
-    <string>Accountupgrade uitgevoerd</string>
-    <key>account_welcome</key>
-    <string>Welkom bij Pocket Casts!</string>
-    <key>account_welcome_plus</key>
-    <string>Welkom bij Pocket Casts Plus!</string>
     <key>add_bookmark</key>
     <string>Bladwijzer toevoegen</string>
     <key>add_bookmark_subtitle</key>
@@ -173,12 +149,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Als je Wachtrij Hierna leeg is en je begint naar een aflevering te luisteren, zal Automatisch afspelen afleveringen van die serie of lijst blijven afspelen.</string>
     <key>announcement_autoplay_title</key>
     <string>Automatisch afspelen is nu beschikbaar!</string>
-    <key>announcement_bookmarks_description</key>
-    <string>Je kan nu tijdstempels van afleveringen opslaan in het actiemenu van de speler of door een koptelefoon-actie.</string>
-    <key>announcement_bookmarks_title</key>
-    <string>De bladwijzers zijn er!</string>
-    <key>announcement_bookmarks_title_beta</key>
-    <string>Doe mee met de bètatests voor bladwijzers!</string>
     <key>announcement_deselect_chapters_free</key>
     <string>Neem een Plus-abonnement om waar mogelijk hoofdstukken van afleveringen automatisch voor te selecteren en over te slaan bij aflevering waarbij dit kan.</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -307,10 +277,6 @@ Download de app voor de volledige ervaring!</string>
     <string>Nieuwste aflevering</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>Nieuwste aflevering per programma</string>
-    <key>auto_download_off_subtitle</key>
-    <string>Schakel het automatisch downloaden van afleveringen in dit filter in</string>
-    <key>auto_download_on_plural_format</key>
-    <string>De eerste %1$@ afleveringen in dit filter worden automatisch gedownload</string>
     <key>auto_download_prompt_first</key>
     <string>Eerste</string>
     <key>auto_restart_sleep_timer</key>
@@ -375,8 +341,6 @@ Download de app voor de volledige ervaring!</string>
     <string>Titel</string>
     <key>bookmark_transcript_adding</key>
     <string>Transcriptie toevoegen ...</string>
-    <key>bookmark_transcript_captured</key>
-    <string>Transcriptie vastgelegd</string>
     <key>bookmark_updated_notification</key>
     <string>Bladwijzer %1$@ bijgewerkt</string>
     <key>bookmarks</key>
@@ -385,10 +349,6 @@ Download de app voor de volledige ervaring!</string>
     <string>%1$@ bladwijzers</string>
     <key>bookmarks_count_singular</key>
     <string>1 bladwijzer</string>
-    <key>bookmarks_early_access_locked_message</key>
-    <string>Ontgrendel deze functie en nog veel meer met Pocket Casts %1$@ en sla tijdstempels op van je favoriete afleveringen. Binnenkort beschikbaar voor %2$@-abonnees.</string>
-    <key>bookmarks_locked_message</key>
-    <string>Ontgrendel deze functie en nog veel meer met Pocket Casts %1$@ en sla tijdstempels op van je favoriete afleveringen.</string>
     <key>bookmarks_player_tip_message</key>
     <string>Behoud het onderdeel dat je wilde</string>
     <key>bookmarks_player_tip_title</key>
@@ -581,8 +541,6 @@ Laat ons eerst helpen</string>
     <string>Opties voor deelbare media</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ van %2$@. %3$@</string>
-    <key>clips_start_time_accessibility_label</key>
-    <string>Begin clip</string>
     <key>clips_whats_new_button_title</key>
     <string>Duidelijk</string>
     <key>clips_whats_new_message</key>
@@ -603,28 +561,12 @@ Laat ons eerst helpen</string>
     <string>Kopieer</string>
     <key>create_account</key>
     <string>Account aanmaken</string>
-    <key>create_account_app_store_error_message</key>
-    <string>Pocket Casts ondervindt problemen met het verbinden met de App Store. Controleer je verbinding en probeer het nogmaals.</string>
-    <key>create_account_app_store_error_title</key>
-    <string>Kan geen contact maken met de App Store</string>
-    <key>create_account_find_out_more_plus</key>
-    <string>Meer informatie over Pocket Casts Plus</string>
-    <key>create_account_free_account_type</key>
-    <string>Standaard</string>
-    <key>create_account_free_details</key>
-    <string>Bijna alles</string>
-    <key>create_account_free_price</key>
-    <string>Gratis</string>
-    <key>create_account_plus_details</key>
-    <string>Alles ontgrendeld</string>
     <key>create_audio_clip_description</key>
     <string>.m4a audiobestand aanmaken</string>
     <key>create_audio_clip_title</key>
     <string>Audiobestand aanmaken</string>
     <key>create_clip</key>
     <string>Clip maken</string>
-    <key>create_filter</key>
-    <string>Filter aanmaken</string>
     <key>create_up_next_snapshot</key>
     <string>Snapshot maken</string>
     <key>creator_pick_modal_description</key>
@@ -722,10 +664,6 @@ Je kunt op elk moment de verbinding met Instellingen verbreken.</string>
     <string>Ontdek</string>
     <key>discover_all_categories</key>
     <string>Alle categorieën</string>
-    <key>discover_all_episodes</key>
-    <string>Alle afleveringen</string>
-    <key>discover_all_podcasts</key>
-    <string>Alle podcasts</string>
     <key>discover_browse_by_category</key>
     <string>Door categorieën bladeren</string>
     <key>discover_browse_by_category_art</key>
@@ -808,8 +746,6 @@ Je kunt op elk moment de verbinding met Instellingen verbreken.</string>
     <string>Aflevering afspelen</string>
     <key>discover_play_trailer</key>
     <string>Trailer afspelen</string>
-    <key>discover_podcast_network</key>
-    <string>%1$@ netwerk</string>
     <key>discover_popular</key>
     <string>Populair</string>
     <key>discover_popular_in</key>
@@ -890,10 +826,6 @@ Je kunt op elk moment de verbinding met Instellingen verbreken.</string>
     <string>Verenigde Staten van Amerika</string>
     <key>discover_region_worldwide</key>
     <string>Wereldwijd</string>
-    <key>discover_search_error_msg</key>
-    <string>Voer minimaal 2 tekens in.</string>
-    <key>discover_search_error_title</key>
-    <string>Lengte beperkt</string>
     <key>discover_search_failed</key>
     <string>Zoekopdracht mislukt</string>
     <key>discover_search_failed_msg</key>
@@ -916,8 +848,6 @@ Je kunt op elk moment de verbinding met Instellingen verbreken.</string>
     <string>Downloaden</string>
     <key>download_all</key>
     <string>Alles downloaden</string>
-    <key>download_data_warning</key>
-    <string>Downloaden verbruikt data.</string>
     <key>download_data_warning_with_settings_link</key>
     <string>Deze download maakt gebruik van mobiele data. Je kan deze waarschuwing uitschakelen in [Instellingen](%@).</string>
     <key>download_episode_plural_format</key>
@@ -1153,16 +1083,12 @@ waar je naar hebt geluisterd was
     <string>Aflevering</string>
     <key>episode_count_plural_format</key>
     <string>%1$@ afleveringen</string>
-    <key>episode_description_title</key>
-    <string>Beschrijving van aflevering</string>
     <key>episode_detail_add</key>
     <string>Toevoegen</string>
     <key>episode_details_title</key>
     <string>Details</string>
     <key>episode_filter_by_duration_label</key>
     <string>Filteren op duur</string>
-    <key>episode_filter_no_episodes_msg</key>
-    <string>Het wordt ofwel tijd om te vieren dat je deze lijst hebt afgerond of om je filterinstellingen te bewerken om er meer te krijgen.</string>
     <key>episode_filter_no_episodes_title</key>
     <string>Geen afleveringen</string>
     <key>episode_indicator_bonus</key>
@@ -1217,12 +1143,6 @@ waar je naar hebt geluisterd was
     <string>Shuffle je wachtrij</string>
     <key>feature_marketing_watch_playback</key>
     <string>Apps voor Wear OS en Apple Watch</string>
-    <key>feedback_continue_with_mail</key>
-    <string>Standaard mail-app openen</string>
-    <key>feedback_mail_not_configured_msg</key>
-    <string>Om een debug-bijlage te verzenden, moet de Apple Mail-app geconfigureerd zijn op je telefoon. Wat wil je doen?</string>
-    <key>feedback_mail_not_configured_title</key>
-    <string>Mail niet geconfigureerd</string>
     <key>file_upload_add_file</key>
     <string>Bestand toevoegen</string>
     <key>file_upload_add_image</key>
@@ -1261,56 +1181,18 @@ waar je naar hebt geluisterd was
     <string>Geen bestanden geüpload</string>
     <key>files_sort</key>
     <string>Bestanden sorteren</string>
-    <key>filter_auto_add_subtitle</key>
-    <string>Nieuwe podcasts waarop je je abonneert, worden automatisch toegevoegd</string>
-    <key>filter_auto_add_subtitle_new</key>
-    <string>Nieuwe podcasts die je volgt, worden automatisch toegevoegd</string>
-    <key>filter_chips_all_podcasts</key>
-    <string>Al je podcasts</string>
     <key>filter_chips_duration</key>
     <string>Duur</string>
     <key>filter_choose_podcasts</key>
     <string>Podcasts kiezen</string>
-    <key>filter_create_add_more</key>
-    <string>Voeg meer criteria toe om je filter verder te verfijnen.</string>
-    <key>filter_create_filter_by</key>
-    <string>FILTEREN OP</string>
-    <key>filter_create_instructions</key>
-    <string>Selecteer je filtercriteria met deze knoppen om een bijgewerkte intelligente playlist met afleveringen te maken.</string>
     <key>filter_create_no_episodes</key>
     <string>Geen overeenkomende afleveringen</string>
-    <key>filter_create_no_episodes_description_explanation</key>
-    <string>De geselecteerde criteria komen niet overeen met afleveringen in je abonnementen.</string>
-    <key>filter_create_no_episodes_description_explanation_new</key>
-    <string>De geselecteerde criteria komen niet overeen met afleveringen in je podcasts</string>
-    <key>filter_create_no_episodes_description_prompt</key>
-    <string>Kies andere criteria of sla dit filter op als je denkt dat het overeenkomt met toekomstige afleveringen.</string>
-    <key>filter_create_podcasts_all_podcasts</key>
-    <string>Alle podcasts</string>
-    <key>filter_create_preview</key>
-    <string>VOORBEELD BEKIJKEN</string>
-    <key>filter_create_save</key>
-    <string>Filter opslaan</string>
-    <key>filter_details</key>
-    <string>Filtergegevens</string>
-    <key>filter_details_color_icon</key>
-    <string>KLEUR EN PICTOGRAM</string>
-    <key>filter_details_color_selection</key>
-    <string>Kleurenselectie</string>
-    <key>filter_details_icon_selection</key>
-    <string>Pictogramselectie</string>
-    <key>filter_details_name</key>
-    <string>NAAM</string>
     <key>filter_download_status</key>
     <string>Downloadstatus</string>
     <key>filter_episode_status</key>
     <string>Status van aflevering</string>
     <key>filter_longer_than_label</key>
     <string>Langer dan</string>
-    <key>filter_manual_add_subtitle</key>
-    <string>Nieuwe podcasts waarop je je abonneert, worden niet automatisch toegevoegd</string>
-    <key>filter_manual_add_subtitle_new</key>
-    <string>Nieuwe podcasts die je volgt, worden niet automatisch toegevoegd</string>
     <key>filter_media_type</key>
     <string>Type media</string>
     <key>filter_media_type_audio</key>
@@ -1323,8 +1205,6 @@ waar je naar hebt geluisterd was
     <string>Als je zou filteren op afleveringen die langer zijn dan %1$@, maar korter zijn dan %2$@, dan veroorzaakt dit een scheur in ons ruimte-tijd-continuüm. Sorry.</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>Ja, maar ook weer niet</string>
-    <key>filter_options</key>
-    <string>Filteropties</string>
     <key>filter_release_date</key>
     <string>Uitgavedatum</string>
     <key>filter_release_date_anytime</key>
@@ -1353,10 +1233,6 @@ waar je naar hebt geluisterd was
     <string>Nieuwe uitgaven</string>
     <key>filters_new_filter_button</key>
     <string>+ Nieuwe filter</string>
-    <key>filters_tip_view_description</key>
-    <string>Maak slimme filters aan om je afleveringen te organiseren. Filter op duur, uitgavedatum, mediatype en meer.</string>
-    <key>filters_tip_view_title</key>
-    <string>Organiseer je afleveringen</string>
     <key>folder</key>
     <string>Map</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1421,20 +1297,8 @@ waar je naar hebt geluisterd was
     <string>Een lijst met podcasts die verwijderd zijn uit een map dankzij synchronisatie.</string>
     <key>follow</key>
     <string>Volgen</string>
-    <key>free_trial_detail_label</key>
-    <string>Nu geen betaling - Annuleer wanneer je wilt</string>
-    <key>free_trial_duration_free</key>
-    <string>%1$@ GRATIS</string>
-    <key>free_trial_duration_free_trial</key>
-    <string>%1$@ GRATIS PROEFVERSIE</string>
-    <key>free_trial_pricing_terms</key>
-    <string>%1$@ gratis, daarna %2$@</string>
-    <key>free_trial_start_and_subscribe_button</key>
-    <string>Probeer de gratis proefversie en abonneer je</string>
     <key>free_trial_start_button</key>
     <string>Gratis proefversie starten</string>
-    <key>free_trial_title_label</key>
-    <string>Probeer Plus met %1$@ gratis</string>
     <key>funding</key>
     <string>Financiering</string>
     <key>funny_conf_msg</key>
@@ -1481,8 +1345,6 @@ waar je naar hebt geluisterd was
     <string>Duidelijk</string>
     <key>group_episodes</key>
     <string>Afleveringen groeperen</string>
-    <key>hang_on</key>
-    <string>Wacht!</string>
     <key>history_clear_all</key>
     <string>Alles wissen</string>
     <key>history_clear_all_details</key>
@@ -1519,8 +1381,6 @@ waar je naar hebt geluisterd was
     <string>Je bent klaar. Wijzig details, klik op Opslaan en speel af!</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@ per maand</string>
-    <key>iap_product_weekly_pricing_format</key>
-    <string>%1$@/week</string>
     <key>import</key>
     <string>Importeren</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1647,10 +1507,6 @@ podcasts mee</string>
     <string>Je podcasts, altijd gesynchroniseerd. Houd je bibliotheek veilig en geniet van Pocket Casts op internet en desktop.</string>
     <key>login_landing_title</key>
     <string>Maak een Pocket Casts-account</string>
-    <key>login_subtitle</key>
-    <string>Maak een account aan om je luisterervaring te synchroniseren op al je apparaten.</string>
-    <key>login_title</key>
-    <string>Ontdek je volgende nieuwe favoriete podcast</string>
     <key>logs</key>
     <string>Logs</string>
     <key>logs_no_email_account_configured</key>
@@ -1839,8 +1695,6 @@ podcasts mee</string>
     <string>Ontgrendel exclusieve functies zoals mappen, bladwijzers en meer met Plus!</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>Verbeter je podcastbeleving</string>
-    <key>notifications_permissions_action</key>
-    <string>Meldingen toestaan</string>
     <key>notifications_permissions_body</key>
     <string>Meldingen zijn de beste manier om op de hoogte te blijven van nieuwe afleveringen, aanbevelingen te krijgen voor nieuwe shows en tips over Pocket Casts.</string>
     <key>notifications_permissions_needs_action</key>
@@ -1935,25 +1789,14 @@ podcasts mee</string>
     <string>Ondersteunerstatus blijft actief tot %1$@. Je kan alleen nog luisteren naar afleveringen die vóór deze datum zijn uitgegeven.</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>Ondersteunerstatus blijft actief tot %1$@. Daarna kan je deze podcast niet meer afspelen.</string>
-    <key>paid_podcast_generic_error</key>
-    <string>Kan info niet laden</string>
-    <key>paid_podcast_manage</key>
-    <string>Beheren</string>
     <key>paid_podcast_next_episode_format</key>
     <string>Nieuwe aflevering %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>Uitgegeven op %1$@</string>
-    <key>paid_podcast_signin_prompt_msg</key>
-    <string>AANMELDEN VOOR
-UPDATES</string>
-    <key>paid_podcast_signin_prompt_title</key>
-    <string>Aanmelden voor nieuwe afleveringen</string>
     <key>paid_podcast_subscription_ended</key>
     <string>BEËINDIGD: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>EINDIGT: %1$@</string>
-    <key>paid_podcast_supporter_only_msg</key>
-    <string>Feed alleen voor ondersteuners</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>Door je uit te schrijven voor al deze podcasts worden alle gedownloade bestanden die ze bevatten verwijderd. Weet je het zeker?</string>
     <key>patron</key>
@@ -1962,16 +1805,10 @@ UPDATES</string>
     <string>Geloof je in wat we doen en wil je ons steunen?</string>
     <key>patron_description</key>
     <string>Word een Pocket Casts Patron en help ons de best mogelijke podcast-ervaring te kunnen blijven leveren.</string>
-    <key>patron_feature_early_access</key>
-    <string>Vroegtijdige toegang tot functies</string>
-    <key>patron_feature_everything_in_plus</key>
-    <string>Alles in Plus</string>
     <key>patron_feature_profile_badge</key>
     <string>Profielbadge voor ondersteuners</string>
     <key>patron_feature_profile_icons</key>
     <string>Speciale app-pictogrammen voor Pocket Casts</string>
-    <key>patron_purchase_promo_title</key>
-    <string>Word Patron-lid en profiteer van alle Pocket Casts-functies</string>
     <key>patron_subscribe_to</key>
     <string>Abonneren op Patron</string>
     <key>patron_thank_you</key>
@@ -2211,8 +2048,6 @@ Dat is waar we voor staan!</string>
     <string>%1$@ artwork</string>
     <key>player_chapter_count</key>
     <string>%1$@ van %2$@</string>
-    <key>player_decrement_time</key>
-    <string>Duur van afname</string>
     <key>player_effects_trim_silence_details</key>
     <string>Vermindert de duur van een aflevering door stilte in gesprekken weg te filteren.</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2237,24 +2072,14 @@ Dat is waar we voor staan!</string>
     <string>Apparaatopslag is vol</string>
     <key>player_error_short_playback_error</key>
     <string>Afspelen mislukt, probeer het nog eens</string>
-    <key>player_increment_time</key>
-    <string>Duur van toename</string>
     <key>player_mark_as_played_confirmation</key>
     <string>Deze aflevering markeren als afgespeeld?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>Het verplaatst zich van Hierna naar je geschiedenis.</string>
-    <key>player_options_play_all_message</key>
-    <string>Hierdoor wordt je huidige wachtrij Hierna gewist.</string>
-    <key>player_options_play_episode_singular</key>
-    <string>1 aflevering afspelen</string>
-    <key>player_options_play_episodes_plural</key>
-    <string>%1$@ afleveringen afspelen</string>
     <key>player_options_shortcut_on_player</key>
     <string>SNELKOPPELING IN SPELER</string>
     <key>player_route_selection</key>
     <string>Routeselectie</string>
-    <key>player_share_header</key>
-    <string>LINK DELEN NAAR</string>
     <key>player_show_notes_title</key>
     <string>Details</string>
     <key>player_user_episode_download_error</key>
@@ -2325,16 +2150,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string> Alle afleveringen zijn gearchiveerd. Toevoegen of dearchiveren om af te spelen.</string>
     <key>playlist_options</key>
     <string>Opties voor playlists</string>
-    <key>playlist_play_all_option_save_queue</key>
-    <string>Huidige wachtrij opslaan</string>
-    <key>playlist_play_all_picker_message</key>
-    <string>Je huidige Hierna wordt vervangen wanneer je deze afspeellijst afspeelt. Sla het eerst op om het te behouden.</string>
-    <key>playlist_play_all_picker_title</key>
-    <string>Je Hierna-wachtrij opslaan?</string>
-    <key>playlist_play_all_replace_picker_message</key>
-    <string>Hierdoor wordt je huidige wachtrij Hierna gewist en wordt deze afspeellijst afgespeeld.</string>
-    <key>playlist_play_all_replace_picker_title</key>
-    <string>Huidige Hierna vervangen?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>Vervangen en afspelen</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2357,8 +2172,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Het wordt ofwel tijd om te vieren dat je deze lijst hebt afgerond of om je regels te bewerken om er meer te krijgen.</string>
     <key>playlist_smart_preview_description</key>
     <string>Stel slimme regels in om automatisch afleveringen aan je intelligente playlist toe te voegen.</string>
-    <key>playlist_smart_preview_enabled_rules</key>
-    <string>Ingeschakelde regels</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>Meer regels</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2375,8 +2188,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Playlists</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>Schakel het automatisch downloaden van afleveringen in deze playlist in</string>
-    <key>playlists_auto_download_on_plural_format</key>
-    <string>De eerste %1$@ afleveringen in deze playlist worden automatisch gedownload</string>
     <key>playlists_default_new_playlist</key>
     <string>Nieuwe playlist</string>
     <key>playlists_delete</key>
@@ -2413,18 +2224,12 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Maak een account aan of meld je aan om je toegang tot Pocket Casts Plus te verzilveren.</string>
     <key>plus_account_trial_details</key>
     <string>Wanneer je proefperiode afgelopen is, kan je nog altijd profiteren van de geweldige voordelen van je normale account. Veel plezier met podcasten!</string>
-    <key>plus_button_title_unlock_all</key>
-    <string>Ontgrendel alle functies</string>
     <key>plus_cancel_terms</key>
     <string>Kan op elk moment worden opgezegd</string>
     <key>plus_champion</key>
     <string>Pocket Casts-kampioen</string>
-    <key>plus_champion_message</key>
-    <string>Hartstikke bedankt dat je al vanaf het begin bij Pocket Casts bent. Je bent een kampioen!</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@ GB cloud-opslagruimte</string>
-    <key>plus_discount_yearly_membership</key>
-    <string>50%% korting op je eerste jaar</string>
     <key>plus_error_already_registered</key>
     <string>Je hebt al een Pocket Casts Plus-account</string>
     <key>plus_error_already_registered_details</key>
@@ -2463,64 +2268,22 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>De eeuwige dank van iedereen bij Pocket Casts</string>
     <key>plus_feature_librofm</key>
     <string>Gratis audioboek van Libro.fm </string>
-    <key>plus_feature_slumber</key>
-    <string>1 jaar lang exclusieve content van Slumber Studios</string>
-    <key>plus_feature_slumber_new</key>
-    <string>Droom met content van Slumber Studios</string>
-    <key>plus_feature_themes_icons</key>
-    <string>Extra thema's en pictogrammen</string>
     <key>plus_features</key>
     <string>FUNCTIES VAN PLUS</string>
     <key>plus_free_membership_format</key>
     <string>%1$@ Gratis Proefversie</string>
-    <key>plus_marketing_bookmarks_title</key>
-    <string>Bladwijzers</string>
-    <key>plus_marketing_desktop_apps_title</key>
-    <string>Desktop- en web-apps</string>
-    <key>plus_marketing_folders_and_bookmarks_title</key>
-    <string>Mappen en bladwijzers</string>
-    <key>plus_marketing_folders_description</key>
-    <string>Maak mappen aan om je podcastverzameling te sorteren.</string>
-    <key>plus_marketing_folders_title</key>
-    <string>Mappen</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>Gegenereerde transcripties</string>
-    <key>plus_marketing_hide_ads_description</key>
-    <string>Een advertentievrije ervaring die je meer biedt van wat je leuk vindt en minder van wat je niet leuk vindt</string>
-    <key>plus_marketing_hide_ads_title</key>
-    <string>Advertenties verbergen</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Bekijk meer informatie over Pocket Casts Plus</string>
-    <key>plus_marketing_main_description</key>
-    <string>Tegelijkertijd persoonlijk zijn en gedeeld worden. Upload je persoonlijke audiobestanden naar onze cloudservers, krijg toegang tot je account via onze online speler en pas de app naar je eigen voorkeuren aan.</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Geen banneradvertenties</string>
-    <key>plus_marketing_subtitle</key>
-    <string>Krijg toegang tot exclusieve functies en aanpassingsmogelijkheden</string>
-    <key>plus_marketing_themes_icons_title</key>
-    <string>Thema's en pictogrammen</string>
     <key>plus_marketing_title</key>
     <string>Alles wat je geweldig vindt aan Pocket Casts en meer</string>
-    <key>plus_marketing_up_next_shuffle</key>
-    <string>Hierna shuffelen</string>
-    <key>plus_marketing_updated_cloud_storage_description</key>
-    <string>Wanneer je je bestanden naar een cloudopslag uploadt, zijn ze overal beschikbaar</string>
-    <key>plus_marketing_updated_desktop_apps_description</key>
-    <string>Luister overal met onze apps voor Windows en macOS en de online apps</string>
-    <key>plus_marketing_updated_folders_description</key>
-    <string>Organiseer je podcasts in mappen en synchroniseer ze op al je apparaten.</string>
-    <key>plus_marketing_watch_playback_title</key>
-    <string>Apple Watch- en Wear OS-apps</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ per maand</string>
     <key>plus_payment_canceled</key>
     <string>Betaling geannuleerd</string>
-    <key>plus_payment_frequency_best_value</key>
-    <string>Beste koop</string>
-    <key>plus_per_month</key>
-    <string>per maand</string>
-    <key>plus_price_per_month</key>
-    <string>%1$@ / maandelijks</string>
     <key>plus_promo_paragraph</key>
     <string>Neem Pocket Casts Plus om deze functie en nog veel meer te ontgrendelen!</string>
     <key>plus_promotion_expired</key>
@@ -2531,26 +2294,16 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Code al gebruikt</string>
     <key>plus_purchase_failed</key>
     <string>Het lijkt erop dat er een probleem is opgetreden bij het verwerken van je betaling. Probeer het opnieuw.</string>
-    <key>plus_purchase_promo_title</key>
-    <string>Word Plus-lid en profiteer van alle Pocket Casts-functies</string>
-    <key>plus_required_feature</key>
-    <string>Voor deze functie is Pocket Casts plus vereist</string>
-    <key>plus_select_payment_frequency</key>
-    <string>Selecteer betaalfrequentie</string>
     <key>plus_skip</key>
     <string>Overslaan</string>
     <key>plus_start_my_free_trial</key>
     <string>Mijn gratis proefversie starten</string>
-    <key>plus_start_trial_duration_price</key>
-    <string>Probeer %1$@, vervolgens %2$@</string>
     <key>plus_subscribe_to</key>
     <string>Abonneren op Plus</string>
     <key>plus_subscription_apple</key>
     <string>Je abonnement wordt beheerd door de Apple App Store</string>
     <key>plus_subscription_apple_details</key>
     <string>Om je abonnement te annuleren, moet je het annuleren via Instellingen.</string>
-    <key>plus_subscription_expiration</key>
-    <string>PLUS VERLOOPT OVER %1$@</string>
     <key>plus_subscription_google</key>
     <string>Het lijkt erop alsof je je via een Android-apparaat hebt geabonneerd op Pocket Casts Plus</string>
     <key>plus_subscription_google_details</key>
@@ -2565,8 +2318,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Kan niet laden</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@ per jaar</string>
-    <key>pocket_casts_logo</key>
-    <string>Pocket Casts logo</string>
     <key>pocket_casts_newsletter</key>
     <string>Pocket Casts-nieuwsbrief</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2690,8 +2441,6 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>%1$@ verwijderd van %2$@</string>
     <key>podcast_season_format</key>
     <string>Seizoen %1$@</string>
-    <key>podcast_share_episode</key>
-    <string>Link naar aflevering delen</string>
     <key>podcast_share_episode_error_msg</key>
     <string>Je hebt geen apps geïnstalleerd die dit bestand kunnen openen</string>
     <key>podcast_share_error_msg</key>
@@ -2736,8 +2485,6 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>Updates beëindigd: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>Updates eindigen: %1$@</string>
-    <key>podcast_upload_confirmation</key>
-    <string>Nu uploaden!</string>
     <key>podcast_uploading</key>
     <string>Wordt geüpload... %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2812,8 +2559,6 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>Voorbeeld</string>
     <key>pricing_terms_after_discount</key>
     <string>Herhaaldelijke betalingen van %1$@ na %2$@ (%3$@)</string>
-    <key>pricing_terms_after_trial</key>
-    <string>daarna %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>Herhaaldelijke betalingen beginnen na je proefperiode van %1$@ (%2$@)</string>
     <key>profile</key>
@@ -2876,8 +2621,6 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>Je moet inloggen om een beoordeling achter te laten</string>
     <key>rating_no_ratings</key>
     <string>Geen beoordelingen</string>
-    <key>rating_submitted</key>
-    <string>Je beoordeling is ingediend!</string>
     <key>rating_thank_you</key>
     <string>Bedankt voor het beoordelen!</string>
     <key>rating_title</key>
@@ -2892,8 +2635,6 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>Activeer mijn pas</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>Ontgrendel de volledige luisterervaring</string>
-    <key>referrals_claim_guest_pass_banner_title</key>
-    <string>Claim je %1$@ gastenpas voor Plus</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>Deze aanbieding geldt alleen voor nieuwe leden. Lidmaatschap wordt automatisch verlengd met een betaald jaarlidmaatschap van %1$@.</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2910,17 +2651,11 @@ Als je op zoek bent naar inspiratie, probeer dan het tabblad Ontdekken.</string>
     <string>Deze aanbieding is niet geldig</string>
     <key>referrals_share_guest_pass</key>
     <string>Gastenpassen delen</string>
-    <key>referrals_share_no_guest_pass_message</key>
-    <string>Bedankt dat je Pocket Casts hebt gedeeld! We laten het je weten wanneer je meer passen kan weggeven.</string>
-    <key>referrals_share_no_guest_pass_title</key>
-    <string>Je hebt al je gastenpassen al uitgedeeld</string>
     <key>referrals_share_pass_long_message</key>
     <string>Hallo!
 
 Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspeler. Deze zit vol met unieke functies die je nergens anders vindt, zoals bladwijzers, mappen en meer. Jij zal er vast ook dol op zijn!
 </string>
-    <key>referrals_share_pass_message</key>
-    <string>Hallo! Gebruik de onderstaande link om je gastenpas van %1$@ voor Pocket Casts Plus te claimen en op al je devices naar podcasts te luisteren!</string>
     <key>referrals_share_pass_subject</key>
     <string>Gastenpas van %1$@ voor Pocket Casts Plus!</string>
     <key>referrals_tip_message</key>
@@ -2937,8 +2672,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>VERNIEUWEN MISLUKT :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>BESTANDEN WORDEN VERNIEUWD</string>
-    <key>refresh_control_release_to_refresh</key>
-    <string>UITGEVEN OM TE VERNIEUWEN</string>
     <key>refresh_control_sync_failed</key>
     <string>SYNCHRONISATIE MISLUKT :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2973,8 +2706,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Verwijderen uit Hierna</string>
     <key>remove_up_next</key>
     <string>Hierna verwijderen</string>
-    <key>renew_subscription</key>
-    <string>Verleng je abonnement</string>
     <key>restore</key>
     <string>Herstellen</string>
     <key>restore_folders</key>
@@ -3007,8 +2738,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Recente zoekopdrachten</string>
     <key>search_results</key>
     <string>%1$@ van %2$@</string>
-    <key>search_results_empty_action</key>
-    <string>Stuur ons feedback</string>
     <key>search_results_empty_message</key>
     <string>Probeer een nieuwe zoekopdracht of door een URL van een podcast-feed toe te voegen</string>
     <key>search_results_empty_title</key>
@@ -3101,8 +2830,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Over</string>
     <key>settings_allow_collection_first_party</key>
     <string>Sta ons toe om analytische gegevens te verzamelen.</string>
-    <key>settings_allow_collection_third_party</key>
-    <string>Sta ons toe om vertrouwde diensten van derden te gebruiken om anonieme gegevens te verzamelen.</string>
     <key>settings_analytics</key>
     <string>Analyses</string>
     <key>settings_appearance</key>
@@ -3151,12 +2878,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Archiveer afleveringen na ingestelde tijdslimieten. Downloads worden verwijderd wanneer de aflevering gearchiveerd is.</string>
     <key>settings_auto_download</key>
     <string>Automatisch downloaden</string>
-    <key>settings_auto_downloads_filters_selected_format</key>
-    <string>%1$@ filters geselecteerd</string>
-    <key>settings_auto_downloads_filters_selected_singular</key>
-    <string>1 filter geselecteerd</string>
-    <key>settings_auto_downloads_no_filters_selected</key>
-    <string>Geen filters geselecteerd</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>Geen playlists geselecteerd</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -3171,16 +2892,12 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>%1$@ podcasts geselecteerd</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>1 podcast geselecteerd</string>
-    <key>settings_auto_downloads_subtitle_filters</key>
-    <string>Download de bovenste afleveringen in een filter.</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>Download automatisch nieuwe afleveringen, sla afleveringen op van nieuwe shows die je volgt en beheer je opslag door een limiet in te stellen voor hoeveel afleveringen er tegelijkertijd kunnen worden opgeslagen.</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>Download de bovenste afleveringen in een playlist.</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>Download afleveringen die zijn toegevoegd aan Hierna.</string>
-    <key>settings_badge_filter_header</key>
-    <string>AANTAL AFLEVERINGFILTERS</string>
     <key>settings_badge_new_since_opened</key>
     <string>Nieuwe sinds de app werd geopend</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -3193,8 +2910,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Speel een bevestigingsgeluid op je koptelefoon af nadat een bladwijzer is aangemaakt.</string>
     <key>settings_change_avatar</key>
     <string>Avatar wijzigen</string>
-    <key>settings_collect_information</key>
-    <string>Gegevens verzamelen</string>
     <key>settings_collect_information_additional_information</key>
     <string>Wanneer we analytische gegevens mogen verzamelen, helpt dat ons met het verbeteren van de app. We begrijpen het als je deze gegevens liever niet deelt.</string>
     <key>settings_connection_status</key>
@@ -3319,10 +3034,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Hoofdstuktitels publiceren</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>Indien ingeschakeld worden hiermee hoofdstuktitels in plaats van de titel van de aflevering verzonden via Bluetooth en andere verbonden apparaten.</string>
-    <key>settings_general_remote_skips_chapters</key>
-    <string>Hoofdstukken op afstand overslaan</string>
-    <key>settings_general_remote_skips_chapters_subtitle</key>
-    <string>Wanneer deze optie is ingeschakeld en een aflevering hoofdstukken bevat, ga je door naar het volgende hoofdstuk wanneer je in je auto of met je koptelefoon op de knop om over te slaan drukt.</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>Wil je al je huidige podcasts veranderen zodat ze ook niet gegroepeerd worden?</string>
     <key>settings_general_row_action</key>
@@ -3359,12 +3070,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Pas de andere acties aan die via de vaakst voorkomende knoppen op koptelefoon.</string>
     <key>settings_help</key>
     <string>Hulp en feedback</string>
-    <key>settings_import_export</key>
-    <string>Importeren/exporteren</string>
-    <key>settings_in_filters_plural_format</key>
-    <string>Toegevoegd aan %1$@ filters</string>
-    <key>settings_in_filters_singular</key>
-    <string>Toegevoegd aan 1 filter</string>
     <key>settings_in_menu</key>
     <string>IN MENU</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3375,24 +3080,16 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Inactieve afleveringen zijn afleveringen die je niet hebt afgespeeld of gedownload in de tijd die je hierboven aangeeft. Downloads worden verwijderd wanneer de aflevering gearchiveerd is.</string>
     <key>settings_next_action</key>
     <string>Nieuwe actie</string>
-    <key>settings_not_in_filters</key>
-    <string>Niet toegevoegd aan filters</string>
     <key>settings_not_in_smart_playlists</key>
     <string>Niet inbegrepen in intelligente playlists</string>
     <key>settings_notifications</key>
     <string>Meldingen</string>
-    <key>settings_notifications_filter_count</key>
-    <string>Aantal filters</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>Aantal intelligente playlists</string>
     <key>settings_notifications_subtitle</key>
     <string>Geeft je een melding wanneer een nieuwe aflevering beschikbaar is. Ook nuttig voor het verbeteren van de betrouwbaarheid van automatische downloads.</string>
-    <key>settings_opml</key>
-    <string>OPML importeren/exporteren</string>
     <key>settings_play_speed</key>
     <string>Afspeelsnelheid</string>
-    <key>settings_plus_pricing_format</key>
-    <string>%1$@ per maand / %2$@ per jaar</string>
     <key>settings_previous_action</key>
     <string>Vorige actie</string>
     <key>settings_privacy</key>
@@ -3401,8 +3098,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Positie in wachtrij</string>
     <key>settings_read_privacy_policy</key>
     <string>Privacybeleid lezen</string>
-    <key>settings_select_filter_singular</key>
-    <string>Filter selecteren</string>
     <key>settings_select_filters_plural</key>
     <string>Filters selecteren</string>
     <key>settings_select_playlist_singular</key>
@@ -3411,8 +3106,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Playlists selecteren</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>Intelligente playlists selecteren</string>
-    <key>settings_shortcuts_filter_open_filter</key>
-    <string>Filter openen</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>Playlist openen</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3429,8 +3122,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Beschikbare snelkoppelingen</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>Snelkoppelingen inschakelen</string>
-    <key>settings_siri_shortcuts_specific_filter</key>
-    <string>Snelkoppeling naar een specifiek filter</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>Snelkoppeling naar een specifieke playlist</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3491,8 +3182,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Gebruik</string>
     <key>settings_storage_usage_footer_device</key>
     <string>Dit kan afwijken van de opslagruimte die wordt weergegeven in je %1$@ instellingen. Je apparaat beheert gecachete gegevens automatisch en maakt ze vrij wanneer dat nodig is.</string>
-    <key>settings_third_party_analytics</key>
-    <string>Analyses van derden</string>
     <key>settings_title</key>
     <string>Podcast-instellingen</string>
     <key>settings_trim_level</key>
@@ -3547,8 +3236,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Aflevering delen</string>
     <key>share_episode_at</key>
     <string>Aflevering delen om %1$@</string>
-    <key>share_episode_title</key>
-    <string>Aflevering delen</string>
     <key>share_instagram_stories</key>
     <string>Verhalen</string>
     <key>share_list_subscribing</key>
@@ -3559,8 +3246,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Podcast delen</string>
     <key>share_podcast_private_not_available</key>
     <string>Delen is niet beschikbaar voor privépodcasts.</string>
-    <key>share_podcast_title</key>
-    <string>Podcast delen</string>
     <key>share_podcasts_all_selected</key>
     <string>ALLES GESELECTEERD</string>
     <key>share_podcasts_create_list</key>
@@ -3583,8 +3268,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Weergavenaam</string>
     <key>share_profile_edit</key>
     <string>Profiel bewerken</string>
-    <key>share_profile_edit_photo_and_name</key>
-    <string>Foto en naam bewerken</string>
     <key>share_profile_followed_podcasts</key>
     <string>Gevolgde podcasts</string>
     <key>share_profile_name_description</key>
@@ -3639,8 +3322,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Ik ben mijn wachtwoord vergeten</string>
     <key>sign_in_hide_password_label</key>
     <string>Wachtwoord weergeven</string>
-    <key>sign_in_message</key>
-    <string>Sla je podcastafleveringen op in de cloud en synchroniseer je voortgang met andere apparaten.</string>
     <key>sign_in_password_prompt</key>
     <string>Wachtwoord</string>
     <key>sign_in_prompt</key>
@@ -3741,8 +3422,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>VERBINDEN</string>
     <key>sonos_connect_prompt</key>
     <string>Maak verbinding met Sonos</string>
-    <key>sonos_connecting</key>
-    <string>VERBINDEN...</string>
     <key>sonos_connection_failed_account_link</key>
     <string>Kan het Pocket Casts-account op dit moment niet koppelen. Probeer het later opnieuw.</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3873,22 +3552,10 @@ Je e-mailadres, wachtwoord en andere gevoelige gegevens worden nooit gedeeld.</s
     <string>Slimme mappen</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>Deze mappen gebruiken</string>
-    <key>support_watch_help_message</key>
-    <string>Als je problemen ondervindt met de Pocket Casts horloge-app, kunnen we jouw draagbare logboeken versturen om je beter te helpen. Om dit te doen moet je Pocket Casts op je horloge openen.</string>
-    <key>support_watch_help_opened_app</key>
-    <string>Ik heb de horloge-app geopend</string>
-    <key>support_watch_help_send_without_log</key>
-    <string>Versturen zonder horloge-logboeken</string>
-    <key>support_watch_help_title</key>
-    <string>Hulp nodig met de horloge-app?</string>
     <key>supporter</key>
     <string>Ondersteuner</string>
     <key>supporter_contributions</key>
     <string>Bijdragen van ondersteuner</string>
-    <key>supporter_contributions_subtitle</key>
-    <string>Bekijk je bijdragen voor meer informatie</string>
-    <key>supporter_payment_canceled</key>
-    <string>Ondersteuner: Geannuleerd</string>
     <key>sync_account_error</key>
     <string>Controleer je gebruikersnaam en wachtwoord</string>
     <key>sync_account_login</key>
@@ -3923,8 +3590,6 @@ Je e-mailadres, wachtwoord en andere gevoelige gegevens worden nooit gedeeld.</s
     <string>Standaard Licht</string>
     <key>theme_light_contrast</key>
     <string>Licht contrast</string>
-    <key>theme_radioactivity</key>
-    <string>Radioactiviteit</string>
     <key>theme_rose</key>
     <string>Rosé</string>
     <key>time_format_never</key>
@@ -3993,8 +3658,6 @@ Je e-mailadres, wachtwoord en andere gevoelige gegevens worden nooit gedeeld.</s
     <string>Bekijk niet-gekoppelde afleveringen</string>
     <key>try_again</key>
     <string>Probeer opnieuw</string>
-    <key>try_it_now</key>
-    <string>Probeer het nu</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>Er is een probleem opgetreden. Je bent uitgelogd.
 Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.</string>
@@ -4012,20 +3675,10 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Je volgende obsessie zit hier ergens.</string>
     <key>tv_banner_discover_more_title</key>
     <string>Je hebt nog lang niet alles gezien.</string>
-    <key>tv_create_account_come_back</key>
-    <string>Zodra je je account hebt aangemaakt, kom je terug en meld je je aan</string>
-    <key>tv_create_account_modal_step_create</key>
-    <string>Je account aanmaken</string>
-    <key>tv_create_account_modal_step_log_in</key>
-    <string>De tv zal je inloggen</string>
-    <key>tv_create_account_modal_step_scan</key>
-    <string>Scan de QR-code</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>Maak een gratis account aan om podcasts te volgen, je Hierna op te bouwen en op elk apparaat verder te gaan waar je gebleven was.</string>
     <key>tv_create_account_modal_title</key>
     <string>Je podcasts verdienen een thuis</string>
-    <key>tv_create_account_qr_instruction</key>
-    <string>Open de camera en wijs naar deze QR-code.</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>Bevestig de code hieronder indien hierom wordt gevraagd</string>
     <key>tv_create_account_step_create</key>
@@ -4034,8 +3687,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Log in bij je account.</string>
     <key>tv_create_account_step_scan</key>
     <string>Scan de QR-code of ga naar %1$@</string>
-    <key>tv_create_account_subtitle</key>
-    <string>Scan deze code om aan de slag te gaan op je telefoon, het duurt maar een minuut.</string>
     <key>tv_create_account_title</key>
     <string>Je gratis account aanmaken</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -4046,14 +3697,8 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Naar podcast</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>Nieuwste aflevering afspelen</string>
-    <key>tv_discover_play_episode</key>
-    <string>Aflevering afspelen</string>
-    <key>tv_discover_row_failed_to_load_title</key>
-    <string>Laden mislukt</string>
     <key>tv_episode_archived</key>
     <string>Gearchiveerd</string>
-    <key>tv_episode_info</key>
-    <string>Informatie over aflevering</string>
     <key>tv_episode_marked_as_played</key>
     <string>Markeren als afgespeeld</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -4082,20 +3727,14 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Door categorieën bladeren</string>
     <key>tv_home_failed_to_load_title</key>
     <string>Home kan niet worden geladen</string>
-    <key>tv_home_featured_section_title</key>
-    <string>Uitgelicht op Pocket Casts</string>
     <key>tv_home_keep_listening_title</key>
     <string>Verdergaan waar je gebleven was</string>
     <key>tv_home_new_releases</key>
     <string>Nieuwe releases</string>
-    <key>tv_home_recently_played</key>
-    <string>Recent afgespeeld</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>Geliefd bij luisteraars van %1$@</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>Je zult deze waarschijnlijk willen</string>
-    <key>tv_home_trending_section_title</key>
-    <string>Wat iedereen deze week doet</string>
     <key>tv_home_video_section_title</key>
     <string>Gemaakt voor tv</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -4108,14 +3747,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Afspeelsnelheid ingesteld op %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>Stiltes wegfilteren</string>
-    <key>tv_player_trim_silence_mad_max</key>
-    <string>Mad Max</string>
-    <key>tv_player_trim_silence_medium</key>
-    <string>Medium</string>
-    <key>tv_player_trim_silence_mild</key>
-    <string>Mild</string>
-    <key>tv_player_trim_silence_off</key>
-    <string>Uit</string>
     <key>tv_player_trim_silence_set</key>
     <string>Stiltes wegfilteren: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -4124,8 +3755,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Volumeboost uit</string>
     <key>tv_player_volume_boost_on</key>
     <string>Volumeboost aan</string>
-    <key>tv_playlist_detail_episode_count</key>
-    <string>%1$@ afleveringen</string>
     <key>tv_playlist_detail_play_all</key>
     <string>Alle afleveringen afspelen</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -4154,8 +3783,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Bouw er handmatig een of laat slimme regels het sorteren voor je doen.</string>
     <key>tv_playlists_empty_title</key>
     <string>Je afspeellijsten staan hier</string>
-    <key>tv_podcast_detail_about</key>
-    <string>Over</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>Alle afleveringen</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -4224,8 +3851,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Topresultaten</string>
     <key>tv_search_searching</key>
     <string>Zoeken ...</string>
-    <key>tv_search_type_something</key>
-    <string>Typ iets ...</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>Scan de onderstaande QR-code of open de URL op je telefoon om toegang te krijgen tot het Privacybeleid.</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -4244,14 +3869,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Abonnement</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>Scan de onderstaande QR-code of open de URL op je telefoon om toegang te krijgen tot de Gebruiksvoorwaarden.</string>
-    <key>tv_sign_in_enter_code</key>
-    <string>of voer de volgende code in</string>
-    <key>tv_sign_in_enter_code_go_url</key>
-    <string>naar [%1$@](%2$@)</string>
-    <key>tv_sign_in_enter_code_in_url</key>
-    <string>of voer deze code in [%1$@](%2$@)</string>
-    <key>tv_sign_in_subtitle</key>
-    <string>Open je camera en wijs naar deze QR-code</string>
     <key>tv_sign_in_title</key>
     <string>Log in bij Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -4280,8 +3897,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>Voeg afleveringen toe aan Hierna en ze worden in volgorde afgespeeld, van achter naar achter</string>
     <key>tv_up_next_empty_title</key>
     <string>Niets in de wachtrij geplaatst</string>
-    <key>tv_user_profile_actions</key>
-    <string>Gebruikersinstellingen</string>
     <key>tv_user_sign_in_login_type</key>
     <string>Inlogtype</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -4446,8 +4061,6 @@ Deze app kan zo eenvoudig of moeilijk te gebruiken zijn als je zelf maar wilt. D
     <string>Effecten</string>
     <key>watch_episode_details</key>
     <string>Informatie over aflevering</string>
-    <key>watch_main_menu</key>
-    <string>Hoofdmenu</string>
     <key>watch_no_episodes</key>
     <string>Geen afleveringen</string>
     <key>watch_no_filters</key>
