@@ -4691,7 +4691,6 @@
 				BDD3018A1EFB9356004A9972 /* Embed Watch Content */,
 				40BF0B3F241F55FE003E3ABD /* Embed Frameworks */,
 				9AB645172D51388400A842C8 /* Embed App Clips */,
-				C716FF45296F2BE3006B787D /* Modify Plist */,
 			);
 			buildRules = (
 			);
@@ -5368,6 +5367,7 @@
 			outputPaths = (
 				"$(BUILT_PRODUCTS_DIR)/../DerivedSources/ApiCredentials.swift",
 				"$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleService-Info.plist",
+				"$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h",
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
@@ -5394,26 +5394,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "make generate_code\n";
-		};
-		C716FF45296F2BE3006B787D /* Modify Plist */ = {
-			isa = PBXShellScriptBuildPhase;
-			alwaysOutOfDate = 1;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-				"${TARGET_BUILD_DIR}/${INFOPLIST_PATH}",
-			);
-			name = "Modify Plist";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "$SRCROOT/scripts/build-phases/post-build-update-plist.sh\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -6673,6 +6653,8 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -7758,6 +7740,8 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -8039,6 +8023,8 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -8063,6 +8049,8 @@
 					"$(PROJECT_DIR)",
 				);
 				INFOPLIST_FILE = "podcasts/podcasts-Info.plist";
+				INFOPLIST_PREFIX_HEADER = "$(BUILT_PRODUCTS_DIR)/../DerivedSources/GoogleSignInURLSchemes.h";
+				INFOPLIST_PREPROCESS = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

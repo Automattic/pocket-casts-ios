@@ -119,7 +119,7 @@
 			<key>CFBundleURLName</key>
 			<string>GoogleSignIn</string>
 			<key>CFBundleURLSchemes</key>
-			<array/>
+			<array>GOOGLE_SIGN_IN_URL_SCHEMES</array>
 		</dict>
 	</array>
 	<key>CFBundleVersion</key>
