@@ -8,6 +8,7 @@
 - On iPad, show Effects, Sleep Timer and Share from the Now Playing shelf in popovers next to their buttons [#5834](https://github.com/Automattic/pocket-casts-ios/pull/5834)
 - Fix hard-to-read links and progress bar colors in the player on podcasts with dark, saturated colors [#5828](https://github.com/Automattic/pocket-casts-ios/pull/5828)
 - Fix a rare crash that could happen when the playing episode changed while the app was syncing or working in the background [#5827](https://github.com/Automattic/pocket-casts-ios/pull/5827)
+- Fix fingerprint files for transcripts staying on your device after an episode's download is removed [#5829](https://github.com/Automattic/pocket-casts-ios/pull/5829)
 - Fade out the top of the episode details in the full screen player instead of cutting off the text [#5810](https://github.com/Automattic/pocket-casts-ios/pull/5810)
 - Fix a crash when opening the player while an episode or file with non-square artwork is playing [#5821](https://github.com/Automattic/pocket-casts-ios/pull/5821)
 - Update Up Next to use native swipe actions, like the other episode lists [#5815](https://github.com/Automattic/pocket-casts-ios/pull/5815)
@@ -44,6 +45,7 @@
 - Fix the transcript's auto-generated notice being cut off at the largest text sizes [#5776](https://github.com/Automattic/pocket-casts-ios/pull/5776)
 - Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
 - Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
+- Opening a Pocket Casts database export no longer replaces your podcasts and settings [#5845](https://github.com/Automattic/pocket-casts-ios/pull/5845)
 
 8.26.1
 -----
