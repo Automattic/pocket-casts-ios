@@ -284,6 +284,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// and wait for the badge write to land before signalling the background task as complete
     case updateBadgeAfterBackgroundRefresh
 
+    /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
+    case efficientUpNextSaves
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -479,6 +482,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .roundDiscountToFifty:
             true
         case .updateBadgeAfterBackgroundRefresh:
+            true
+        case .efficientUpNextSaves:
             true
         }
     }
