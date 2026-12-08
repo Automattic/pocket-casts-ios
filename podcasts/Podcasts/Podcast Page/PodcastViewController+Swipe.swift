@@ -32,7 +32,7 @@ extension PodcastViewController: SwipeHandler {
         !(podcast?.showArchived ?? false)
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         guard let podcast else { return }
 
         loadLocalEpisodes(podcast: podcast, animated: true)

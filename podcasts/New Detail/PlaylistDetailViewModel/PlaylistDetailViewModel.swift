@@ -212,6 +212,19 @@ class PlaylistDetailViewModel: ObservableObject {
         delete(episodes: [uuid])
     }
 
+    /// Removes the episode's row right away, without waiting for the playlist query.
+    func removeFromList(episodeUuid uuid: String) {
+        guard !isSearching, let index = episodes.firstIndex(where: { $0.episode.uuid == uuid }) else {
+            reloadEpisodeList()
+            return
+        }
+        operationQueue.cancelAllOperations()
+        var newData = episodes
+        newData.remove(at: index)
+        let changeSetTuple = buildChangeSet(source: episodes, newData: newData)
+        onChange(changeSetTuple.1, true, changeSetTuple.0)
+    }
+
     func move(episode: ListEpisode, toIndex index: Int) {
         dataManager.moveEpisode(episode.episode.uuid, in: playlist, to: index)
     }
