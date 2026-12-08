@@ -775,7 +775,12 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     func play(playlist: EpisodeFilter) {
         let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), limit: ServerSettings.autoAddToUpNextLimit(), shouldShowArchived: playlist.showArchivedEpisodes)
-        let playlistEpisodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil)
+        play(playlist: playlist, episodes: DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil))
+    }
+
+    /// Plays `episodes`, the playlist's episodes in order, without querying the playlist again.
+    func play(playlist: EpisodeFilter, episodes: [Episode]) {
+        let playlistEpisodes = Self.upNextLimited(episodes)
         if playlist.manual {
             let archivedEpisodes = playlistEpisodes.filter(\.archived)
             EpisodeManager.bulkUnarchive(episodes: archivedEpisodes, trackEvent: false)
@@ -797,16 +802,22 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// Plays every episode of `playlist`, or resumes the current playback when the Up Next queue
     /// already matches it. Returns `false` without playing anything when a non-empty Up Next queue
     /// would be replaced, so the caller can confirm the replacement before playback starts.
-    func playIfSafe(playlist: EpisodeFilter, episodeIDs: [String]) -> Bool {
-        guard isPlaylistDifferentFromUpNext(playlistEpisodeIDs: episodeIDs) else {
+    func playIfSafe(playlist: EpisodeFilter, episodes: [Episode]) -> Bool {
+        guard isPlaylistDifferentFromUpNext(playlistEpisodeIDs: Self.upNextLimited(episodes).map(\.uuid)) else {
             resumeIfPaused()
             return true
         }
         guard queue.upNextCount() == 0 else {
             return false
         }
-        play(playlist: playlist)
+        play(playlist: playlist, episodes: episodes)
         return true
+    }
+
+    /// The episodes that Play All adds to Up Next, capped at the auto-add limit like the playlist query.
+    private static func upNextLimited(_ episodes: [Episode]) -> [Episode] {
+        let limit = ServerSettings.autoAddToUpNextLimit()
+        return limit > 0 ? Array(episodes.prefix(limit)) : episodes
     }
 
     /// Whether playing `playlistEpisodeIDs` would change the current Up Next queue or the episode being played.

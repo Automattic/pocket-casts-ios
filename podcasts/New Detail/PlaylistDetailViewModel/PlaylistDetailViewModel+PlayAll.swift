@@ -3,8 +3,13 @@ import PocketCastsDataModel
 import PocketCastsUtils
 
 extension PlaylistDetailViewModel {
+    /// The loaded playlist episodes, including while a search shows only some of them.
+    var episodesToPlay: [Episode] {
+        (isSearching ? tempEpisodes : episodes).map(\.episode)
+    }
+
     func playAllEpisodes() {
-        PlaybackManager.shared.play(playlist: playlist)
+        PlaybackManager.shared.play(playlist: playlist, episodes: episodesToPlay)
     }
 
     func saveUpNextAndPlay() {

@@ -64,7 +64,7 @@ class PlaylistDetailViewModel: ObservableObject {
     private var artworkLoadingTask: Task<Void, Never>?
     private let imageManager: ImageManager
     private let onChange: (StagedChangeset<DataSourceValue>, Bool, Bool) -> Void
-    private var tempEpisodes: [ListEpisode] = []
+    private(set) var tempEpisodes: [ListEpisode] = []
     private let artworkImagesLimit = 4
 
     private lazy var operationQueue: OperationQueue = {
