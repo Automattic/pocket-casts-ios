@@ -1167,6 +1167,15 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let length = storage.length
 
         storage.beginEditing()
+        // A cue can start partway through a paragraph. Keep the part of that
+        // paragraph read in earlier cues filled too, so the fill never steps back.
+        if let firstWord = currentCueWords.first, firstWord.characterRange.location < length {
+            let cueStart = firstWord.characterRange.location
+            let paragraphStart = (storage.string as NSString).paragraphRange(for: NSRange(location: cueStart, length: 0)).location
+            if paragraphStart < cueStart {
+                storage.addAttribute(.foregroundColor, value: highlightColor, range: NSRange(location: paragraphStart, length: cueStart - paragraphStart))
+            }
+        }
         for (wordIndex, word) in currentCueWords.enumerated() where NSMaxRange(word.characterRange) <= length {
             let color = wordIndex <= index ? highlightColor : upcomingColor
             storage.addAttribute(.foregroundColor, value: color, range: word.characterRange)
