@@ -705,8 +705,16 @@ class ImageManager {
     }
 
     @MainActor
-    static func setUpMemoryStorage() {
+    static func setupManager() {
         KingfisherManager.shared.cache = ImageCache(memoryStorage: memoryStorage, diskStorage: ImageCache.default.diskStorage)
+        KingfisherManager.shared.defaultOptions.append(.requestModifier(userAgentModifier))
+    }
+
+    /// Sends the Pocket Casts User-Agent on artwork requests, instead of the system default.
+    static let userAgentModifier = AnyModifier { request in
+        var request = request
+        request.addUserAgent()
+        return request
     }
 
     class func sizeFor(imageSize: PodcastThumbnailSize) -> Int {
