@@ -1,4 +1,3 @@
-import PocketCastsServer
 import UserNotifications
 
 class NotificationService: UNNotificationServiceExtension {
@@ -53,7 +52,7 @@ class NotificationService: UNNotificationServiceExtension {
             return URL(fileURLWithPath: imagePath)
         }
 
-        let imageUrl = ServerHelper.imageUrl(podcastUuid: podcastUuid, size: 280)
+        guard let imageUrl = URL(string: "https://static.pocketcasts.com/discover/images/280/\(podcastUuid).jpg") else { return nil }
 
         do {
             let imageData = try Data(contentsOf: imageUrl)
