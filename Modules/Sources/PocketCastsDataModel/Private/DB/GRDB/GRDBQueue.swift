@@ -49,12 +49,4 @@ public final class GRDBQueue {
             return pageCount > 0 ? Double(freelistCount) / Double(pageCount) : 0
         }
     }
-
-    func close() {
-        do {
-            try dbPool.close()
-        } catch {
-            logger?.log(error: error, context: [:])
-        }
-    }
 }

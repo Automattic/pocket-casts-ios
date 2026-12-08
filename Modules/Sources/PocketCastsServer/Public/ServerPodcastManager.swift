@@ -12,13 +12,6 @@ public class ServerPodcastManager: NSObject {
         return queue
     }()
 
-    lazy var importerQueue: OperationQueue = {
-        let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-
-        return queue
-    }()
-
     private let urlConnection = URLConnection(handler: URLSession.shared)
 
     // MARK: - Podcast add functions
