@@ -774,8 +774,12 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     func play(playlist: EpisodeFilter) {
+        play(playlist: playlist, episodes: queryEpisodes(for: playlist))
+    }
+
+    private func queryEpisodes(for playlist: EpisodeFilter) -> [Episode] {
         let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), limit: ServerSettings.autoAddToUpNextLimit(), shouldShowArchived: playlist.showArchivedEpisodes)
-        play(playlist: playlist, episodes: DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil))
+        return DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil)
     }
 
     /// Plays `episodes`, the playlist's episodes in order, without querying the playlist again.
@@ -802,7 +806,9 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// Plays every episode of `playlist`, or resumes the current playback when the Up Next queue
     /// already matches it. Returns `false` without playing anything when a non-empty Up Next queue
     /// would be replaced, so the caller can confirm the replacement before playback starts.
-    func playIfSafe(playlist: EpisodeFilter, episodes: [Episode]) -> Bool {
+    /// Pass `nil` for `episodes` to query the playlist.
+    func playIfSafe(playlist: EpisodeFilter, episodes: [Episode]?) -> Bool {
+        let episodes = episodes ?? queryEpisodes(for: playlist)
         guard isPlaylistDifferentFromUpNext(playlistEpisodeIDs: Self.upNextLimited(episodes).map(\.uuid)) else {
             resumeIfPaused()
             return true

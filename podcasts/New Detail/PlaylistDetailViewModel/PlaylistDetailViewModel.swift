@@ -60,11 +60,11 @@ class PlaylistDetailViewModel: ObservableObject {
     private(set) var hasCachedHeader = false
     private(set) var archivedEpisodesCount: Int = 0
 
-    private var searchTerm: String = ""
+    private(set) var searchTerm: String = ""
     private var artworkLoadingTask: Task<Void, Never>?
     private let imageManager: ImageManager
     private let onChange: (StagedChangeset<DataSourceValue>, Bool, Bool) -> Void
-    private(set) var tempEpisodes: [ListEpisode] = []
+    private var tempEpisodes: [ListEpisode] = []
     private let artworkImagesLimit = 4
 
     private lazy var operationQueue: OperationQueue = {
