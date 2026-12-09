@@ -113,7 +113,7 @@ class Theme: ObservableObject {
     /// `titleFontDesign` for SwiftUI
     var titleDesign: Font.Design? { usesSoftStyle ? .rounded : usesSerifText ? .serif : nil }
 
-    func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 2.5 : radius }
+    func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 3.5 : radius }
 
     private static let customAccentKey = "customAccentColor"
 
