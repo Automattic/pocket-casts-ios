@@ -260,9 +260,7 @@ enum XcodeSupport {
             ),
             .xcodeTarget(
                 XcodeTargetNames.notificationExtension,
-                dependencies: [
-                    "PocketCastsServer",
-                ]
+                dependencies: []
             ),
             .xcodeTarget(
                 XcodeTargetNames.podcastsIntents,
