@@ -119,17 +119,15 @@ class HomeGridDataHelper {
         }
 
         // sort the grid items based on the supplied sort order
-        gridItems.sort { item1, item2 in
-            switch orderedBy {
-            case .dateAddedNewestToOldest:
-                return dateAddedSort(item1: item1, item2: item2)
-            case .titleAtoZ:
-                return titleSort(item1: item1, item2: item2)
-            case .episodeDateNewestToOldest, .recentlyPlayed:
-                return latestEpisodeSort(item1: item1, item2: item2, sortedPodcasts: sortedPodcasts)
-            case .custom:
-                return customSort(item1: item1, item2: item2)
-            }
+        switch orderedBy {
+        case .dateAddedNewestToOldest:
+            gridItems.sort(by: dateAddedSort)
+        case .titleAtoZ:
+            gridItems.sort(by: titleSort)
+        case .episodeDateNewestToOldest, .recentlyPlayed:
+            latestEpisodeSort(&gridItems, sortedPodcasts: sortedPodcasts)
+        case .custom:
+            gridItems.sort(by: customSort)
         }
 
         return gridItems
@@ -157,26 +155,25 @@ class HomeGridDataHelper {
     }
 
     // this function relies on sortedPodcasts already being in latest episode sort order, and then uses that to also figure out where a folder should be based on it's top sorted podcast
-    class func latestEpisodeSort(item1: HomeGridItem, item2: HomeGridItem, sortedPodcasts: [Podcast]) -> Bool {
-        let index1 = indexOfItemInSortedList(item: item1, sortedPodcasts: sortedPodcasts)
-        let index2 = indexOfItemInSortedList(item: item2, sortedPodcasts: sortedPodcasts)
-
-        // Sort empty folders by the title, to keep consistency with the web player
-        if let folder1 = item1.folder, let folder2 = item2.folder, index1 == nil, index2 == nil {
-            return PodcastSorter.titleSort(title1: folder1.name, title2: folder2.name)
-        } else {
-            return index1 ?? Int.max < index2 ?? Int.max
-        }
-    }
-
-    // In the case of a `nil` value, this mean an empty folder
-    private class func indexOfItemInSortedList(item: HomeGridItem, sortedPodcasts: [Podcast]) -> Int? {
-        if let podcast = item.podcast {
-            return sortedPodcasts.firstIndex(of: podcast) ?? 0
+    class func latestEpisodeSort(_ gridItems: inout [HomeGridItem], sortedPodcasts: [Podcast]) {
+        var positions: [HomeGridItem.ID: Int] = [:]
+        for (index, podcast) in sortedPodcasts.enumerated().reversed() {
+            positions[.podcast(podcast.uuid)] = index
+            if let folderUuid = podcast.folderUuid {
+                positions[.folder(folderUuid)] = index
+            }
         }
 
-        guard let folderUuid = item.folder?.uuid else { return 0 }
+        gridItems.sort { item1, item2 in
+            let position1 = positions[item1.id]
+            let position2 = positions[item2.id]
 
-        return sortedPodcasts.firstIndex { $0.folderUuid == folderUuid }
+            // Sort empty folders by the title, to keep consistency with the web player
+            if let folder1 = item1.folder, let folder2 = item2.folder, position1 == nil, position2 == nil {
+                return PodcastSorter.titleSort(title1: folder1.name, title2: folder2.name)
+            }
+
+            return position1 ?? Int.max < position2 ?? Int.max
+        }
     }
 }

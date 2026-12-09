@@ -32,7 +32,7 @@ extension DownloadsViewController: SwipeHandler {
         true
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         if willBeRemoved {
             reloadEpisodes()
         }

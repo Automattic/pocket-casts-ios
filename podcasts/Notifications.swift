@@ -13,8 +13,11 @@ extension NSNotification.Name {
     /// When the episode artwork is loaded
     static let episodeEmbeddedArtworkLoaded = NSNotification.Name(rawValue: "PCEpisodeEmbeddedArtworkLoaded")
 
-    static let tableViewReorderWillBegin = NSNotification.Name("TableView.ReorderWillBegin")
-    static let tableViewReorderDidEnd = NSNotification.Name("TableView.ReorderDidEnd")
+    /// When artwork that wasn't cached finishes downloading
+    static let artworkDownloaded = NSNotification.Name("Artwork.Downloaded")
+
+    static let upNextReorderWillBegin = NSNotification.Name("UpNext.ReorderWillBegin")
+    static let upNextReorderDidEnd = NSNotification.Name("UpNext.ReorderDidEnd")
 
     static let whatsNewDismissed = NSNotification.Name("WhatsNew.Dismissed")
 }

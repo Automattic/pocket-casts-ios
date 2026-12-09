@@ -207,6 +207,8 @@ class SleepTimerViewController: SimpleNotificationsViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+
+        handleView.isHidden = modalPresentationStyle == .popover
         addCustomObserver(Constants.Notifications.playbackProgress, selector: #selector(progressUpdated))
         addCustomObserver(Constants.Notifications.themeChanged, selector: #selector(updateColors))
 

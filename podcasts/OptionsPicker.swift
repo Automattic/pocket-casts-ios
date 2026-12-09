@@ -48,8 +48,17 @@ class OptionsPicker {
     /// Presents the options using a native, self-sizing sheet from the given
     /// view controller. The sheet's height is adjusted to fit the available
     /// options, capped at the screen height.
-    func present(from presentingViewController: UIViewController) {
+    /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this view instead.
+    func present(from presentingViewController: UIViewController, popoverAnchor: UIView? = nil) {
         guard let optionsController else { return }
+        if let popoverAnchor {
+            optionsController.configureForPopoverPresentation()
+            let backgroundColor = optionsController.view.backgroundColor
+            presentingViewController.presentAsPopover(optionsController, from: popoverAnchor, backgroundColor: backgroundColor, onDismiss: { [weak self] in
+                self?.controllerDidAnimateOut(optionChosen: false)
+            })
+            return
+        }
         optionsController.modalPresentationStyle = .formSheet
         if let sheet = optionsController.sheetPresentationController {
             optionsController.configureForSheetPresentation()

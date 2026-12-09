@@ -13,7 +13,7 @@ struct PocketCastsTVApp: App {
         DataLossSimulator.simulateIfRequested()
 
         AnalyticsSetup.setupIfNeeded()
-        ImageManager.setUpMemoryStorage()
+        ImageManager.setupManager()
     }
 
     var body: some Scene {

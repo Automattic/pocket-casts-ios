@@ -2,10 +2,6 @@ import PocketCastsDataModel
 import SwiftUI
 
 struct NameFolderView: View {
-    enum Field: Hashable {
-        case name
-    }
-
     @EnvironmentObject var theme: Theme
 
     @ObservedObject var model: FolderModel

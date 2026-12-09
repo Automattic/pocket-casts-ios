@@ -2,21 +2,6 @@ import Foundation
 
 public enum UploadedSort: Int32, CaseIterable, Codable {
     case newestToOldest = 0, oldestToNewest = 1, titleAtoZ = 2, titleZtoA = 3, shortestToLongest = 4, longestToShortest = 5
-
-    public enum Old: Int {
-        case newestToOldest = 0, oldestToNewest = 1, titleAtoZ = 2
-    }
-
-    public init(old: Old) {
-        switch old {
-        case .newestToOldest:
-            self = .newestToOldest
-        case .oldestToNewest:
-            self = .oldestToNewest
-        case .titleAtoZ:
-            self = .titleAtoZ
-        }
-    }
 }
 
 public enum AutoDownloadStatus: Int32 {
@@ -179,23 +164,6 @@ public enum AutoArchiveAfterTime: TimeInterval {
 }
 
 extension AutoArchiveAfterPlayed {
-    public init?(time: AutoArchiveAfterTime) {
-        switch time {
-        case .never:
-            self = .never
-        case .afterPlaying:
-            self = .afterPlaying
-        case .after1Day:
-            self = .after24Hours
-        case .after2Days:
-            self = .after2Days
-        case .after1Week:
-            self = .after1Week
-        case .after2Weeks, .after30Days, .after90Days:
-            return nil
-        }
-    }
-
     public var time: AutoArchiveAfterTime {
         switch self {
             case .never:
@@ -213,27 +181,6 @@ extension AutoArchiveAfterPlayed {
 }
 
 extension AutoArchiveAfterInactive {
-    public init?(time: AutoArchiveAfterTime) {
-        switch time {
-        case .never:
-            self = .never
-        case .after1Day:
-            self = .after24Hours
-        case .after2Days:
-            self = .after2Days
-        case .after1Week:
-            self = .after1Week
-        case .after2Weeks:
-            self = .after2Weeks
-        case .after30Days:
-            self = .after30Days
-        case .after90Days:
-            self = .after3Months
-        case .afterPlaying:
-            return nil
-        }
-    }
-
     public var time: AutoArchiveAfterTime {
         switch self {
             case .never:

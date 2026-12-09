@@ -31,7 +31,7 @@ extension StarredViewController: SwipeHandler {
         false
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         refreshEpisodesFromDatabase(animated: true)
     }
 

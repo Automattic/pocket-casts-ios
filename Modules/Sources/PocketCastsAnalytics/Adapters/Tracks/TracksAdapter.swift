@@ -11,11 +11,6 @@ import UIKit
 public class TracksAdapter: AnalyticsAdapter {
     private let userDefaults: UserDefaults
 
-    /// Returns a UUID id to use if the user is in a logged out state
-    private var anonymousUUID: String {
-        AnonymousUUID.generate(userDefaults: userDefaults)
-    }
-
     private let trackerTask: Task<TracksTracker, Never>
 
     public init(

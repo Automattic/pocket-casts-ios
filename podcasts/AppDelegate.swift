@@ -33,7 +33,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         ImageManager.readDisplayScale()
-        ImageManager.setUpMemoryStorage()
+        ImageManager.setupManager()
 
         #if DEBUG
         QALaunchHooks.prepareForLaunch()
@@ -111,6 +111,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ImageManager.shared.removeUnrequestedPodcastImages()
             ImageManager.shared.updatePodcastImagesIfRequired()
             WidgetHelper.shared.cleanupAppGroupImages()
+            FingerprintTimingManager.removeOrphanedFiles()
             SiriShortcutsManager.shared.setup()
 
             DownloadManager.shared.startAllQueued()
