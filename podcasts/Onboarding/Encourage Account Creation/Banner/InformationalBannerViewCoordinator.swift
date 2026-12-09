@@ -51,7 +51,7 @@ class InformationalBannerViewCoordinator {
     }
 
     func presentLoginFlow() {
-        NavigationManager.shared.navigateTo(NavigationManager.onboardingFlow,
+        NavigationManager.shared.navigateTo(.onboardingFlow,
                                                    data: ["flow": OnboardingFlow.Flow.loggedOut,
                                                           "source": PlusUpgradeViewSource.encourageAccountCreation])
         Analytics.track(.informationalBannerViewCreateAccountTap, properties: ["source": viewModel.bannerType.rawValue.lowerSnakeCased()])

@@ -4,64 +4,73 @@ import UIKit
 import PocketCastsUtils
 
 class NavigationManager {
-    static let podcastPageKey = "podcastPage"
+    enum Place: String {
+        case podcastPage = "podcastPage"
+        case folderPage = "folderPage"
+        case episodePage = "episodePage"
+        case podcastList = "podcastList"
+        case discoverPage = "discoverPage"
+        case discoverNetworksPage = "discoverNetworksPage"
+        case filterPage = "filterPage"
+        case filterAdd = "filterPageAdd"
+        case uploadedPage = "uploadedPage"
+        case filesPage = "filesPage"
+        case subscriptionCancelledAcknowledgePage = "subscriptionCancelledAcknowledgePage"
+        case subscriptionRequiredPage = "subscriptionRequiredPage"
+        case showPlusMarketingPage = "showPlusMarketingPage"
+        case showPrivacyPolicyPage = "showPrivacyPage"
+        case showTermsOfUsePage = "showTermsOfUsePage"
+        case showWhatsNewPage = "showWhatsNewPage"
+        case settingsAppearance = "appearancePage"
+        case settingsProfile = "profilePage"
+        case settingsHeadphone = "headphoneSettings"
+        case settingsRedeemGuestPass = "redeemGuestPassPage"
+        case showPromotionPage = "showPromotionPage"
+        case showPromotionFinishedPage = "showPromotionFinishedPage"
+        case supporterSignIn = "supporterSignIn"
+        case supporterBundlePage = "supporterBundlePage"
+        case openUrlInSafariVC = "openSafariVCUrlPage"
+        case endOfYearStories = "endOfYearStories"
+        case onboardingFlow = "onboardingFlow"
+        case settingsGeneral = "generalSettingsPage"
+        case upNextPage = "upNextPage"
+        case signUpPage = "signUpPage"
+        case settingsPage = "settingsPage"
+        case featurePage = "featurePage"
+        case manualPlaylistsChooser = "manualPlaylistsChooser"
+        case deviceApprovePage = "deviceApprovePage"
+    }
+
     static let podcastKey = "podcast"
     /// Optional `PodcastScreenSource` saying where the podcast page is being opened from
     static let podcastSourceKey = "podcastSource"
 
-    static let folderPageKey = "folderPage"
     static let folderKey = "folder"
     static let popToRootViewController = "popToRootViewController"
 
-    static let episodePageKey = "episodePage"
     static let episodeUuidKey = "episode"
     static let episodeTimestamp = "episodeTimestamp"
 
-    static let podcastListPageKey = "podcastList"
-    static let discoverPageKey = "discoverPage"
     static let discoverCategoryKey = "discoverCategory"
     static let discoverListKey = "discoverList"
-    static let discoverNetworksPageKey = "discoverNetworksPage"
 
-    static let filterPageKey = "filterPage"
     static let filterUuidKey = "filterUuid"
 
-    static let filterAddKey = "filterPageAdd"
-
-    static let uploadedPageKey = "uploadedPage"
     static let uploadFileKey = "uploadFile"
 
-    static let filesPageKey = "filesPage"
+    static let subscriptionUpgradeVCKey = "subscriptionUpgradeVC"
 
-    static let subscriptionCancelledAcknowledgePageKey = "subscrptionCancelledAcknowledgePage"
-
-    static let subscriptionUpgradeVCKey = "subscrptionUpgradeVC"
-    static let subscriptionRequiredPageKey = "subscrptionRequiredPage"
-
-    static let showPlusMarketingPageKey = "showPlusMarketingPage"
-    static let showPromotionPageKey = "showPromotionPage"
     static let promotionInfoKey = "promotionInfoKey"
-    static let showPromotionFinishedPageKey = "showPromotionFinishedPage"
 
-    static let supporterSignInKey = "supporterSignInKey"
     static let supporterPodcastInfo = "supporterPodcastInfo"
-    static let supporterBundlePageKey = "suppoerterBundlePage"
     static let supporterBundleUuid = "supporterBundleUuid"
 
-    static let showPrivacyPolicyPageKey = "showPrivacyPage"
-    static let showTermsOfUsePageKey = "showTermsOfUsePage"
-
-    static let showWhatsNewPageKey = "showWhatsNewPage"
     static let whatsNewInfoKey = "WhatsNewInfo"
 
-    static let openUrlInSafariVCKey = "openSafariVCUrlPage"
     static let safariVCUrlKey = "safariVCUrlKey"
 
-    static let settingsPageKey = "settingsPage"
     static let settingsRowKey = "settingsRow"
-    static let settingsAppearanceKey = "appearancePage"
     static let settingsAppearanceShowThemeKey = "appearanceShowThemeKey"
-    static let settingsProfileKey = "profilePage"
     static let profileRowKey = "profileRow"
     static let profileRowStatsKey = "stats"
     static let profileRowDownloadsKey = "downloads"
@@ -71,28 +80,16 @@ class NavigationManager {
     static let profileRowListeningHistoryKey = "history"
     static let profileRowHelpKey = "help"
     static let profileRowEndOfYearKey = "playback"
-    static let settingsHeadphoneKey = "headphoneSettings"
-    static let settingsRedeemGuestPassKey = "redeemGuestPassPage"
     static let redeemGuestPassURLKey = "redeemGuestPassURLKey"
 
     static let analyticsSourceKey = "analyticsSourceKey"
 
-    static let deviceApprovePageKey = "deviceApprovePageKey"
     static let deviceApproveCodeKey = "deviceApproveCodeKey"
 
-    static let endOfYearStories = "endOfYearStories"
-    static let onboardingFlow = "onboardingFlow"
-
-    static let settingsGeneralKey = "generalSettingsPage"
     static let settingsGeneralRowKey = "generalSettingsRow"
 
-    static let upNextPageKey = "upNextPage"
-    static let signUpPageKey = "signUpPage"
-
-    static let featurePageKey = "featurePageKey"
     static let featureKey = "featureKey"
 
-    static let manualPlaylistsChooserKey = "manualPlaylistsChooserKey"
     static let manualPlaylistsChooserEpisodeKey = "manualPlaylistsChooserEpisodeKey"
     static let manualPlaylistsChooserRootKey = "manualPlaylistsChooserRootKey"
     static let manualPlaylistsChooserSourceKey = "manualPlaylistsChooserSourceKey"
@@ -102,12 +99,12 @@ class NavigationManager {
     private weak var mainController: NavigationProtocol?
     var miniPlayer: MiniPlayerViewController?
 
-    private var lastNavKey = ""
+    private var lastNavPlace: Place?
     private var lastNavData: NSDictionary?
 
     // MARK: - Navigation
 
-    func navigateTo(_ place: String, data: NSDictionary? = nil, animated: Bool = true) {
+    func navigateTo(_ place: Place, data: NSDictionary? = nil, animated: Bool = true) {
         performNavigation(place, data: data, animated: animated)
     }
 
@@ -119,11 +116,12 @@ class NavigationManager {
         mainController?.dismissPresentedViewController(completion: completion)
     }
 
-    private func performNavigation(_ place: String, data: NSDictionary?, animated: Bool) {
-        lastNavKey = place
+    private func performNavigation(_ place: Place, data: NSDictionary?, animated: Bool) {
+        lastNavPlace = place
         lastNavData = data
 
-        if place == NavigationManager.podcastPageKey {
+        switch place {
+        case .podcastPage:
             guard let data else { return }
 
             let source = data[NavigationManager.podcastSourceKey] as? PodcastScreenSource ?? .unknown
@@ -150,82 +148,79 @@ class NavigationManager {
             } else if let searchResult = data[NavigationManager.podcastKey] as? PodcastFolderSearchResult {
                 mainController?.navigateTo(podcast: searchResult, source: source)
             }
-        } else if place == NavigationManager.folderPageKey {
+        case .folderPage:
             guard let data else { return }
 
             if let folder = data[NavigationManager.folderKey] as? Folder {
                 mainController?.navigateToFolder(folder, popToRootViewController: (data[NavigationManager.popToRootViewController] as? Bool) ?? true)
             }
-        } else if place == NavigationManager.episodePageKey {
+        case .episodePage:
             guard let data, let uuid = data[NavigationManager.episodeUuidKey] as? String else { return }
 
             mainController?.navigateToEpisode(uuid, podcastUuid: data[NavigationManager.podcastKey] as? String, timestamp: data[NavigationManager.episodeTimestamp] as? TimeInterval)
-        } else if place == NavigationManager.podcastListPageKey {
+        case .podcastList:
             mainController?.navigateToPodcastList(animated)
-        } else if place == NavigationManager.discoverPageKey {
+        case .discoverPage:
             navigateToDiscover(data: data, animated: animated)
-        } else if place == NavigationManager.discoverNetworksPageKey {
+        case .discoverNetworksPage:
             mainController?.navigateToDiscoverNetworks(animated)
-        } else if place == NavigationManager.filterPageKey {
+        case .filterPage:
             if let data, let filterUuid = data[NavigationManager.filterUuidKey] as? String, let filter = DataManager.shared.findPlaylist(uuid: filterUuid) {
                 mainController?.navigateToFilter(filter, animated: animated)
             } else {
                 mainController?.navigateToFilter(nil, animated: animated)
             }
-        } else if place == NavigationManager.filterAddKey {
+        case .filterAdd:
             mainController?.navigateToAddFilter()
-        } else if place == NavigationManager.uploadedPageKey {
+        case .uploadedPage:
             if let data, let fileURL = data[NavigationManager.uploadFileKey] as? URL {
                 mainController?.navigateToAddCustom(fileURL)
             }
-        } else if place == NavigationManager.filesPageKey {
+        case .filesPage:
             mainController?.navigateToFiles()
-        } else if place == NavigationManager.subscriptionCancelledAcknowledgePageKey {
+        case .subscriptionCancelledAcknowledgePage:
             mainController?.showSubscriptionCancelledAcknowledge()
-        } else if place == NavigationManager.subscriptionRequiredPageKey {
+        case .subscriptionRequiredPage:
             if let data, let rootVC = data[NavigationManager.subscriptionUpgradeVCKey] as? UIViewController {
                 let source = (data["source"] as? PlusUpgradeViewSource) ?? .unknown
                 let context = data["context"] as? OnboardingFlow.Context
                 let flow = data["flow"] as? OnboardingFlow.Flow
                 mainController?.showSubscriptionRequired(rootVC, source: source, context: context, flow: flow ?? .plusUpsell)
             }
-        } else if place == NavigationManager.showPlusMarketingPageKey {
+        case .showPlusMarketingPage:
             mainController?.showPlusMarketingPage()
-        } else if place == NavigationManager.showPrivacyPolicyPageKey {
+        case .showPrivacyPolicyPage:
             mainController?.showPrivacyPolicy()
-        } else if place == NavigationManager.showTermsOfUsePageKey {
+        case .showTermsOfUsePage:
             mainController?.showTermsOfUse()
-        } else if place == NavigationManager.showWhatsNewPageKey {
+        case .showWhatsNewPage:
             if let data, let whatsNewInfo = data[NavigationManager.whatsNewInfoKey] as? WhatsNewInfo {
                 mainController?.showWhatsNew(whatsNewInfo: whatsNewInfo)
             }
-        } else if place == NavigationManager.settingsAppearanceKey {
+        case .settingsAppearance:
             var showThemeSelection = false
             if let data, let showThemeSelectionValue = data[NavigationManager.settingsAppearanceShowThemeKey] as? Bool {
                 showThemeSelection = showThemeSelectionValue
             }
             mainController?.showSettingsAppearance(showThemeSelection: showThemeSelection)
-        } else if place == NavigationManager.settingsProfileKey {
+        case .settingsProfile:
             navigateToProfile(data: data, animated: animated)
-        }
-        else if place == NavigationManager.settingsHeadphoneKey {
+        case .settingsHeadphone:
             mainController?.showHeadphoneSettings()
-        }
-        else if place == NavigationManager.settingsRedeemGuestPassKey {
+        case .settingsRedeemGuestPass:
             guard let data, let url = data[NavigationManager.redeemGuestPassURLKey] as? URL else {
                 return
             }
             mainController?.showRedeemGuestPass(url: url)
-        }
-        else if place == NavigationManager.showPromotionPageKey {
+        case .showPromotionPage:
             var promoCode: String?
             if let data, let promoString = data[NavigationManager.promotionInfoKey] as? String {
                 promoCode = promoString
             }
             mainController?.showPromotionPage(promoCode: promoCode)
-        } else if place == NavigationManager.showPromotionFinishedPageKey {
+        case .showPromotionFinishedPage:
             mainController?.showPromotionFinishedAcknowledge()
-        } else if place == NavigationManager.supporterSignInKey {
+        case .supporterSignIn:
             if let data {
                 if let podcastInfo = data[NavigationManager.supporterPodcastInfo] as? PodcastInfo {
                     mainController?.showSupporterSignIn(podcastInfo: podcastInfo)
@@ -233,40 +228,40 @@ class NavigationManager {
                     mainController?.showSupporterSignIn(bundleUuid: bundleUuid)
                 }
             }
-        } else if place == NavigationManager.supporterBundlePageKey {
+        case .supporterBundlePage:
             var bundleUuid: String?
             if let data, let uuid = data[NavigationManager.supporterBundleUuid] as? String {
                 bundleUuid = uuid
             }
             mainController?.showSupporterBundleDetails(bundleUuid: bundleUuid)
-        } else if place == NavigationManager.openUrlInSafariVCKey {
+        case .openUrlInSafariVC:
             if let data, let urlString = data[NavigationManager.safariVCUrlKey] as? String {
                 mainController?.showInSafariViewController(urlString: urlString)
             }
-        } else if place == NavigationManager.endOfYearStories {
+        case .endOfYearStories:
             mainController?.showEndOfYearStories()
-        } else if place == NavigationManager.onboardingFlow {
+        case .onboardingFlow:
             let flow: OnboardingFlow.Flow? = data?["flow"] as? OnboardingFlow.Flow
             let source = data?["source"] as? PlusUpgradeViewSource
             mainController?.showOnboardingFlow(flow: flow, source: source)
-        } else if place == NavigationManager.settingsGeneralKey {
+        case .settingsGeneral:
             mainController?.showGeneralSettings(row: data?[NavigationManager.settingsGeneralRowKey] as? GeneralSettingsViewController.TableRow)
-        } else if place == NavigationManager.upNextPageKey {
+        case .upNextPage:
             mainController?.navigateToUpNext(true)
-        } else if place == NavigationManager.signUpPageKey {
+        case .signUpPage:
             mainController?.showSignUp()
-        } else if place == NavigationManager.settingsPageKey {
+        case .settingsPage:
             let row = data?[NavigationManager.settingsRowKey] as? SettingsViewController.TableRow
             mainController?.showSettings(row: row)
-        } else if place == NavigationManager.featurePageKey {
+        case .featurePage:
             navigateToFeature(data: data, animated: animated)
-        } else if place == NavigationManager.manualPlaylistsChooserKey {
+        case .manualPlaylistsChooser:
             if let episode = data?[NavigationManager.manualPlaylistsChooserEpisodeKey] as? Episode {
                 let root = data?[NavigationManager.manualPlaylistsChooserRootKey] as? UIViewController
                 let source = data?[NavigationManager.manualPlaylistsChooserSourceKey] as? String ?? "swipe"
                 mainController?.presentManualPlaylistsChooser(for: episode, rootViewController: root, source: source)
             }
-        } else if place == NavigationManager.deviceApprovePageKey {
+        case .deviceApprovePage:
             guard let data else { return }
             let code = data[NavigationManager.deviceApproveCodeKey] as? String
 
@@ -346,6 +341,6 @@ class NavigationManager {
 
 extension NavigationManager {
     func showUpsellView(from controller: UIViewController, source: PlusUpgradeViewSource, context: OnboardingFlow.Context? = nil, flow: OnboardingFlow.Flow = .plusUpsell) {
-        navigateTo(Self.subscriptionRequiredPageKey, data: [Self.subscriptionUpgradeVCKey: controller, "source": source, "flow": flow, "context": context ?? [:]])
+        navigateTo(.subscriptionRequiredPage, data: [Self.subscriptionUpgradeVCKey: controller, "source": source, "flow": flow, "context": context ?? [:]])
     }
 }

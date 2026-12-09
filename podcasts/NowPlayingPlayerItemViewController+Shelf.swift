@@ -505,7 +505,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         guard let episode = PlaybackManager.shared.currentEpisode else { return }
 
         NavigationManager.shared.navigateTo(
-            NavigationManager.manualPlaylistsChooserKey,
+            .manualPlaylistsChooser,
             data: [
                 NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
                 NavigationManager.manualPlaylistsChooserSourceKey: "shelf"
@@ -518,13 +518,13 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     #if !APPCLIP
     private func goToFiles() {
-        NavigationManager.shared.navigateTo(NavigationManager.filesPageKey, data: nil)
+        NavigationManager.shared.navigateTo(.filesPage, data: nil)
     }
 
     private func goToPodcast() {
         guard let episode = PlaybackManager.shared.currentEpisode as? Episode else { return }
 
-        NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: episode.podcastUuid, NavigationManager.podcastSourceKey: PodcastScreenSource.bottomShelf])
+        NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: episode.podcastUuid, NavigationManager.podcastSourceKey: PodcastScreenSource.bottomShelf])
     }
 
     private func markPlayed() {

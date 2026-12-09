@@ -228,7 +228,7 @@ class ManualPlaylistsChooserViewController: PCViewController {
                            rootVC.presentedViewController != nil {
                             rootVC.dismiss(animated: true) {
                                 NavigationManager.shared.navigateTo(
-                                    NavigationManager.filterPageKey,
+                                    .filterPage,
                                     data: [
                                         NavigationManager.filterUuidKey: playlist.uuid
                                     ]
@@ -236,7 +236,7 @@ class ManualPlaylistsChooserViewController: PCViewController {
                             }
                         } else {
                             NavigationManager.shared.navigateTo(
-                                NavigationManager.filterPageKey,
+                                .filterPage,
                                 data: [
                                     NavigationManager.filterUuidKey: playlist.uuid
                                 ]

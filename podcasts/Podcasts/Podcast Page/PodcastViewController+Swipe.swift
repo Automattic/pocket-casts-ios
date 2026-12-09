@@ -46,7 +46,7 @@ extension PodcastViewController: SwipeHandler {
 
     func addToManualPlaylist(episode: Episode, at: IndexPath) {
         NavigationManager.shared.navigateTo(
-            NavigationManager.manualPlaylistsChooserKey,
+            .manualPlaylistsChooser,
             data: [
                 NavigationManager.manualPlaylistsChooserEpisodeKey: episode
             ]

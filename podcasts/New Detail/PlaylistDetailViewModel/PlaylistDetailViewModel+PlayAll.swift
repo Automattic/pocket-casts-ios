@@ -33,7 +33,7 @@ extension PlaylistDetailViewModel {
                         actions: [
                             .init(title: L10n.bookmarkAddedButtonTitle) {
                                 NavigationManager.shared.navigateTo(
-                                    NavigationManager.filterPageKey
+                                    .filterPage
                                 )
                             }
                         ]

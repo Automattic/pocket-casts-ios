@@ -134,7 +134,7 @@ extension UpNextViewController {
         )
         let presentModal: () -> Void = { [weak self] in
             NavigationManager.shared.navigateTo(
-                NavigationManager.manualPlaylistsChooserKey,
+                .manualPlaylistsChooser,
                 data: [
                     NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
                     NavigationManager.manualPlaylistsChooserRootKey: self as Any

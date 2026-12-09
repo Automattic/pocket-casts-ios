@@ -21,7 +21,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
             addPodcastBtn.buttonTitle = L10n.podcastGridDiscoverPodcasts
             addPodcastBtn.buttonTapped = {
                 Analytics.track(.podcastsListDiscoverButtonTapped)
-                NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey, data: nil)
+                NavigationManager.shared.navigateTo(.discoverPage, data: nil)
             }
         }
     }

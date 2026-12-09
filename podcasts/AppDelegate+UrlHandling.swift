@@ -58,7 +58,7 @@ extension AppDelegate {
                     }
                 })
             } else if type.conforms(to: .audio) || type.conforms(to: .movie) {
-                NavigationManager.shared.navigateTo(NavigationManager.uploadedPageKey, data: [NavigationManager.uploadFileKey: url])
+                NavigationManager.shared.navigateTo(.uploadedPage, data: [NavigationManager.uploadFileKey: url])
             }
         } else {
             // check to see what the scheme is we support itpc, http, feed & our own pktc
@@ -91,7 +91,7 @@ extension AppDelegate {
                     AnalyticsHelper.forceTouchMarkPlayed()
                 }
             } else if shortcut == "discover" {
-                NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey, data: nil)
+                NavigationManager.shared.navigateTo(.discoverPage, data: nil)
                 AnalyticsHelper.forceTouchDiscover()
             }
 
@@ -102,7 +102,7 @@ extension AppDelegate {
         JLRoutes.global().addRoute("/shortcuts/filter/:filterId") { parameters -> Bool in
             guard let playlistId = parameters["filterId"] as? String, let playlist = DataManager.shared.findPlaylist(uuid: playlistId) else { return false }
 
-            NavigationManager.shared.navigateTo(NavigationManager.filterPageKey, data: [NavigationManager.filterUuidKey: playlist.uuid])
+            NavigationManager.shared.navigateTo(.filterPage, data: [NavigationManager.filterUuidKey: playlist.uuid])
             AnalyticsHelper.forceTouchTopFilter()
 
             return true
@@ -112,7 +112,7 @@ extension AppDelegate {
         JLRoutes.global().addRoute("/shortcuts/podcast/:podcastUuid") { parameters -> Bool in
             guard let podcastUuid = parameters["podcastUuid"] as? String, let podcast = DataManager.shared.findPodcast(uuid: podcastUuid) else { return false }
 
-            NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcast])
+            NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcast])
             AnalyticsHelper.forceTouchPodcast()
 
             return true
@@ -158,7 +158,7 @@ extension AppDelegate {
             if let pathComponents = paramDict[JLRouteWildcardComponentsKey] as? [String], let itemID = pathComponents.first {
                 data = [NavigationManager.discoverListKey: itemID]
             }
-            NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey, data: data)
+            NavigationManager.shared.navigateTo(.discoverPage, data: data)
 
             return true
         }
@@ -204,7 +204,7 @@ extension AppDelegate {
                             self?.hideProgressDialog()
 
                             if success {
-                                NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: uuid])
+                                NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: uuid])
                             } else {
                                 SJUIUtils.showAlert(title: L10n.error, message: L10n.errorGeneralPodcastNotFound, from: SceneHelper.rootViewController())
                             }
@@ -247,9 +247,9 @@ extension AppDelegate {
             } else {
                 Analytics.track(.widgetInteraction, properties: ["action": "episode"])
                 if let episode = baseEpisode as? Episode {
-                    NavigationManager.shared.navigateTo(NavigationManager.episodePageKey, data: [NavigationManager.episodeUuidKey: episode.uuid])
+                    NavigationManager.shared.navigateTo(.episodePage, data: [NavigationManager.episodeUuidKey: episode.uuid])
                 } else if baseEpisode is UserEpisode {
-                    NavigationManager.shared.navigateTo(NavigationManager.filesPageKey, data: nil)
+                    NavigationManager.shared.navigateTo(.filesPage, data: nil)
                 }
             }
             return true
@@ -304,7 +304,7 @@ extension AppDelegate {
                 promoCode = pathComponents[0]
             }
 
-            NavigationManager.shared.navigateTo(NavigationManager.showPromotionPageKey, data: [NavigationManager.promotionInfoKey: promoCode as Any])
+            NavigationManager.shared.navigateTo(.showPromotionPage, data: [NavigationManager.promotionInfoKey: promoCode as Any])
             return true
         }
 
@@ -322,13 +322,13 @@ extension AppDelegate {
                     if let bundle = SubscriptionHelper.bundleSubscription(forPodcastUuid: uuid) {
                         bundleUuid = bundle.bundleUuid
                     }
-                    NavigationManager.shared.navigateTo(NavigationManager.supporterBundlePageKey, data: [NavigationManager.supporterBundleUuid: bundleUuid as Any])
+                    NavigationManager.shared.navigateTo(.supporterBundlePage, data: [NavigationManager.supporterBundleUuid: bundleUuid as Any])
                 } else {
                     var podcastInfo = PodcastInfo()
                     podcastInfo.uuid = uuid
                     podcastInfo.title = podcastTitle
 
-                    NavigationManager.shared.navigateTo(NavigationManager.supporterSignInKey, data: [NavigationManager.supporterPodcastInfo: podcastInfo])
+                    NavigationManager.shared.navigateTo(.supporterSignIn, data: [NavigationManager.supporterPodcastInfo: podcastInfo])
                 }
             }
             return true
@@ -342,9 +342,9 @@ extension AppDelegate {
                 if SyncManager.isUserLoggedIn() {
                     RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
                     ApiServerHandler.shared.retrieveSubscriptionStatus()
-                    NavigationManager.shared.navigateTo(NavigationManager.supporterBundlePageKey, data: [NavigationManager.supporterBundleUuid: uuid])
+                    NavigationManager.shared.navigateTo(.supporterBundlePage, data: [NavigationManager.supporterBundleUuid: uuid])
                 } else {
-                    NavigationManager.shared.navigateTo(NavigationManager.supporterSignInKey, data: [NavigationManager.supporterBundleUuid: uuid])
+                    NavigationManager.shared.navigateTo(.supporterSignIn, data: [NavigationManager.supporterBundleUuid: uuid])
                 }
             }
             return true
@@ -363,7 +363,7 @@ extension AppDelegate {
             if showFromMiniPlayer {
                 self?.miniPlayer()?.showUpNext(from: source)
             } else {
-                NavigationManager.shared.navigateTo(NavigationManager.upNextPageKey)
+                NavigationManager.shared.navigateTo(.upNextPage)
             }
 
             return true
@@ -409,42 +409,42 @@ extension AppDelegate {
     func setupOnboardingRoutes() {
         JLRoutes.global().addRoute("/settings/themes") {[weak self] _ -> Bool in
             guard self != nil else { return false }
-            NavigationManager.shared.navigateTo(NavigationManager.settingsAppearanceKey, data: [NavigationManager.settingsAppearanceShowThemeKey: true])
+            NavigationManager.shared.navigateTo(.settingsAppearance, data: [NavigationManager.settingsAppearanceShowThemeKey: true])
             return true
         }
 
         JLRoutes.global().addRoute("/signup") {[weak self] _ -> Bool in
             guard self != nil else { return false }
             if SyncManager.isUserLoggedIn() {
-                NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey)
+                NavigationManager.shared.navigateTo(.settingsProfile)
             } else {
-                NavigationManager.shared.navigateTo(NavigationManager.signUpPageKey)
+                NavigationManager.shared.navigateTo(.signUpPage)
             }
             return true
         }
 
         JLRoutes.global().addRoute("/settings/import") {[weak self] _ -> Bool in
             guard self != nil else { return false }
-            NavigationManager.shared.navigateTo(NavigationManager.settingsPageKey, data: [NavigationManager.settingsRowKey: SettingsViewController.TableRow.importSteps])
+            NavigationManager.shared.navigateTo(.settingsPage, data: [NavigationManager.settingsRowKey: SettingsViewController.TableRow.importSteps])
             return true
         }
 
         JLRoutes.global().addRoute("/settings/storage-and-data") {[weak self] _ -> Bool in
             guard self != nil else { return false }
-            NavigationManager.shared.navigateTo(NavigationManager.settingsPageKey, data: [NavigationManager.settingsRowKey: SettingsViewController.TableRow.storageAndDataUse])
+            NavigationManager.shared.navigateTo(.settingsPage, data: [NavigationManager.settingsRowKey: SettingsViewController.TableRow.storageAndDataUse])
             return true
         }
 
         JLRoutes.global().addRoute("/filters") {[weak self] _ -> Bool in
             guard self != nil else { return false }
-            NavigationManager.shared.navigateTo(NavigationManager.filterPageKey)
+            NavigationManager.shared.navigateTo(.filterPage)
             return true
         }
 
         JLRoutes.global().addRoute("/upsell") { parameters -> Bool in
             guard let viewController = SceneHelper.rootViewController() else { return false }
             let source = PlusUpgradeViewSource(routeParameters: parameters)
-            NavigationManager.shared.navigateTo(NavigationManager.subscriptionRequiredPageKey, data: ["source": source, NavigationManager.subscriptionUpgradeVCKey: viewController])
+            NavigationManager.shared.navigateTo(.subscriptionRequiredPage, data: ["source": source, NavigationManager.subscriptionUpgradeVCKey: viewController])
             return true
         }
     }
@@ -457,7 +457,7 @@ extension AppDelegate {
             else {
                 return false
             }
-            NavigationManager.shared.navigateTo(NavigationManager.featurePageKey, data: [NavigationManager.featureKey: feature])
+            NavigationManager.shared.navigateTo(.featurePage, data: [NavigationManager.featureKey: feature])
             return true
         }
     }
@@ -468,10 +468,10 @@ extension AppDelegate {
                   let pathComponents = parameters[JLRouteWildcardComponentsKey] as? [String],
                   let row = pathComponents.first
             else {
-                NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [:])
+                NavigationManager.shared.navigateTo(.settingsProfile, data: [:])
                 return true
             }
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: row])
+            NavigationManager.shared.navigateTo(.settingsProfile, data: [NavigationManager.profileRowKey: row])
             return true
         }
     }
@@ -483,7 +483,7 @@ extension AppDelegate {
             }
             let userCode = parameters["user_code"] as? String
 
-            NavigationManager.shared.navigateTo(NavigationManager.deviceApprovePageKey, data: [NavigationManager.deviceApproveCodeKey: userCode as Any])
+            NavigationManager.shared.navigateTo(.deviceApprovePage, data: [NavigationManager.deviceApproveCodeKey: userCode as Any])
             return true
         }
     }
@@ -494,7 +494,7 @@ extension AppDelegate {
                 return true
             }
 
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey,
+            NavigationManager.shared.navigateTo(.settingsProfile, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey,
                                                                                              NavigationManager.analyticsSourceKey: Playback2026Analytics.Source.deepLink.rawValue])
             return true
         }
@@ -538,7 +538,7 @@ extension AppDelegate {
                     let podcastHeader = PodcastHeader(uuid: String(uuid))
                     DispatchQueue.main.async {
                         self.hideProgressDialog()
-                        NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcastHeader])
+                        NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcastHeader])
                     }
 
                     return
@@ -565,7 +565,7 @@ extension AppDelegate {
 
                     DispatchQueue.main.async {
                         self.hideProgressDialog()
-                        NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcastHeader])
+                        NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcastHeader])
                     }
                 } else if let episodeUuid = item.episodeHeader?.uuid, let podcastUuid = item.podcastHeader?.uuid {
                     let timestamp = item.fromTime?.toDouble()

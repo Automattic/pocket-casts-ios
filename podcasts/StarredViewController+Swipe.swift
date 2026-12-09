@@ -43,7 +43,7 @@ extension StarredViewController: SwipeHandler {
 
     func addToManualPlaylist(episode: PocketCastsDataModel.Episode, at: IndexPath) {
         NavigationManager.shared.navigateTo(
-            NavigationManager.manualPlaylistsChooserKey,
+            .manualPlaylistsChooser,
             data: [
                 NavigationManager.manualPlaylistsChooserEpisodeKey: episode
             ]
