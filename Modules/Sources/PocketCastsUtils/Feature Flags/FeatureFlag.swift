@@ -293,6 +293,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Set the Classic theme in the Pocket Casts typeface
     case pocketCastsFont
 
+    /// Give the Rosé theme rounded titles and softer artwork corners
+    case roseSoftStyle
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -492,6 +495,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .paperTheme:
             BuildEnvironment.current == .debug
         case .pocketCastsFont:
+            BuildEnvironment.current == .debug
+        case .roseSoftStyle:
             BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
             true

@@ -15,7 +15,7 @@ class SmallPagedListSummaryViewController: DiscoverPeekViewController, GridLayou
 
     @IBOutlet var titleLabel: ThemeableLabel! {
         didSet {
-            titleLabel.font = .font(ofSize: 22, weight: .bold, scalingWith: .title1, design: Theme.shared.headlineFontDesign)
+            titleLabel.font = .font(ofSize: 22, weight: .bold, scalingWith: .title1, design: Theme.shared.titleFontDesign)
             titleLabel.adjustsFontForContentSizeCategory = true
             titleLabel.numberOfLines = 2
         }

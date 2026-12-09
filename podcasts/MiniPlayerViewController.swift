@@ -181,7 +181,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
         playPauseBtn.translatesAutoresizingMaskIntoConstraints = false
         skipFwdBtn.translatesAutoresizingMaskIntoConstraints = false
 
-        podcastArtwork.layer.cornerRadius = 6
+        podcastArtwork.layer.cornerRadius = Theme.shared.artworkCornerRadius(6)
         podcastArtwork.layer.masksToBounds = true
 
         playPauseBtn.useSymbolImage(pointSize: 30)
@@ -480,7 +480,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
             buttonWidth = 40
             podcastArtworkWidthConstraint.constant = 40
             podcastArtworkHeightConstraint.constant = 40
-            podcastArtwork.layer.cornerRadius = 8
+            podcastArtwork.layer.cornerRadius = Theme.shared.artworkCornerRadius(8)
             episodeTitleLabel?.font = .font(ofSize: 12, weight: .medium, scalingWith: .footnote, design: Theme.shared.headlineFontDesign, maxSizeCategory: .extraExtraLarge)
 
             largeInfoStack.insertArrangedSubview(titleVibrancy, at: 0)

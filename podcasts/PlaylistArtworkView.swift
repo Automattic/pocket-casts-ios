@@ -60,7 +60,7 @@ struct PlaylistArtworkView: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .clipShape(RoundedRectangle(cornerRadius: theme.artworkCornerRadius(cornerRadius)))
             .id(Theme.paperBlackAndWhiteArtwork)
         }
         .accessibilityElement(children: .combine)

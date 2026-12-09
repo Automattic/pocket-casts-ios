@@ -24,14 +24,14 @@ class PodcastGridCell: UICollectionViewCell {
     }
 
     private func setup() {
-        containerView.layer.cornerRadius = 4
+        containerView.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
         containerView.layer.masksToBounds = true
 
         shadowView.layer.shadowColor = UIColor.black.cgColor
         shadowView.layer.shadowOffset = CGSize(width: 0, height: 1)
         shadowView.layer.shadowOpacity = 0.1
         shadowView.layer.shadowRadius = 2
-        shadowView.layer.cornerRadius = 4
+        shadowView.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
     }
 
     func populateFrom(podcast: Podcast, badgeType: BadgeType, libraryType: LibraryType, isPlayed: Bool = false) {
@@ -75,7 +75,7 @@ class PodcastGridCell: UICollectionViewCell {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        shadowView.layer.shadowPath = UIBezierPath(rect: bounds).cgPath
+        shadowView.layer.shadowPath = UIBezierPath(roundedRect: bounds, cornerRadius: Theme.shared.usesSoftStyle ? shadowView.layer.cornerRadius : 0).cgPath
     }
 
     private func setImage() {

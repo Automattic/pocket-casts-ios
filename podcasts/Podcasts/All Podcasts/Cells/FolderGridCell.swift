@@ -14,14 +14,14 @@ class FolderGridCell: UICollectionViewCell {
     func populateFrom(folder: Folder, badgeType: BadgeType, libraryType: LibraryType) {
         folderPreview.populateFromAsync(folder: folder)
 
-        containerView.layer.cornerRadius = 4
+        containerView.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
         containerView.layer.masksToBounds = true
 
         shadowView.layer.shadowColor = UIColor.black.cgColor
         shadowView.layer.shadowOffset = CGSize(width: 0, height: 1)
         shadowView.layer.shadowOpacity = 0.1
         shadowView.layer.shadowRadius = 2
-        shadowView.layer.cornerRadius = 4
+        shadowView.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
 
         badgeView.populateFrom(folder: folder, badgeType: badgeType)
     }

@@ -21,7 +21,7 @@ class ShowNotesFormatter {
             "background-color: \(cssBgColor);" +
             "color: \(textColor.hexString());" +
             "margin: 8px 16px; word-wrap: break-word; } " +
-            (Theme.shared.usesSerifText ? "body { font-family: ui-serif; } " : "") +
+            (Theme.shared.usesSerifText ? "body { font-family: ui-serif; } body::first-letter { float: left; font-size: 3.4em; line-height: 0.85; font-weight: 700; padding: 3px 6px 0 0; } " : "") +
             (UIFont.usesPocketCastsFont ? UIFont.pocketCastsFontCSS + "body { font-family: PocketCasts, -apple-system; } " : "") +
             "pre { white-space: pre-wrap; } " +
             "a { color:\(tintColor.hexString()); text-decoration:underline; } " +

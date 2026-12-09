@@ -26,7 +26,7 @@ class DiscoverFeaturedView: ThemeableView {
     @IBOutlet var podcastTitle: ThemeableLabel! {
         didSet {
             podcastTitle.style = .contrast01
-            podcastTitle.font = .font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
+            podcastTitle.font = .font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.titleFontDesign)
             podcastTitle.adjustsFontForContentSizeCategory = true
             podcastTitle.numberOfLines = 3
         }

@@ -76,25 +76,25 @@ class PodcastImageView: UIView {
             shadowView?.layer.shadowOffset = CGSize(width: 0, height: 1)
             shadowView?.layer.shadowOpacity = 0.1
             shadowView?.layer.shadowRadius = 8
-            shadowView?.layer.cornerRadius = 8
+            shadowView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(8)
 
-            imageView?.layer.cornerRadius = 8
+            imageView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(8)
         case .detail:
             shadowView?.layer.shadowColor = UIColor.black.withAlphaComponent(0.2).cgColor
             shadowView?.layer.shadowOffset = CGSize(width: 0, height: 2)
             shadowView?.layer.shadowOpacity = 1
             shadowView?.layer.shadowRadius = 10
-            shadowView?.layer.cornerRadius = 8
+            shadowView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(8)
 
-            imageView?.layer.cornerRadius = 8
+            imageView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(8)
         default:
             shadowView?.layer.shadowColor = UIColor.black.cgColor
             shadowView?.layer.shadowOffset = CGSize(width: 0, height: 1)
             shadowView?.layer.shadowOpacity = 0.1
             shadowView?.layer.shadowRadius = 2
-            shadowView?.layer.cornerRadius = 4
+            shadowView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
 
-            imageView?.layer.cornerRadius = 4
+            imageView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
         }
     }
 
@@ -111,12 +111,12 @@ class PodcastImageView: UIView {
             CATransaction.setCompletionBlock { [weak self] in
                 guard let self else { return }
 
-                shadowView.layer.shadowPath = UIBezierPath(rect: self.bounds).cgPath
+                shadowView.layer.shadowPath = shadowPath(for: self.bounds)
             }
 
             let pathAnimation = CABasicAnimation(keyPath: "shadowPath")
             pathAnimation.duration = animation.duration
-            pathAnimation.toValue = UIBezierPath(rect: bounds).cgPath
+            pathAnimation.toValue = shadowPath(for: bounds)
             pathAnimation.isRemovedOnCompletion = false
             pathAnimation.timingFunction = animation.timingFunction
             pathAnimation.fillMode = CAMediaTimingFillMode.forwards
@@ -124,8 +124,13 @@ class PodcastImageView: UIView {
 
             CATransaction.commit()
         } else {
-            shadowView.layer.shadowPath = UIBezierPath(rect: bounds).cgPath
+            shadowView.layer.shadowPath = shadowPath(for: bounds)
         }
+    }
+
+    private func shadowPath(for rect: CGRect) -> CGPath {
+        let radius = Theme.shared.usesSoftStyle ? shadowView?.layer.cornerRadius ?? 0 : 0
+        return UIBezierPath(roundedRect: rect, cornerRadius: radius).cgPath
     }
 
     func clearArtwork() {

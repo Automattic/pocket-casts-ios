@@ -161,6 +161,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        updateDateline()
 
         navigationController?.navigationBar.shadowImage = UIImage()
         loadBannerAd()
@@ -195,6 +196,20 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
 
         addCustomObserver(Constants.Notifications.tappedOnSelectedTab, selector: #selector(checkForScrollTap(_:)))
         addCustomObserver(Constants.Notifications.searchRequested, selector: #selector(searchRequested))
+        addCustomObserver(UIApplication.significantTimeChangeNotification, selector: #selector(updateDateline))
+    }
+
+    /// Paper dates its front page, like a newspaper
+    @objc private func updateDateline() {
+        guard #available(iOS 26.0, *) else { return }
+        guard Theme.shared.usesSerifText else {
+            navigationItem.attributedSubtitle = nil
+            return
+        }
+
+        var dateline = AttributedString(Date.now.formatted(.dateTime.weekday(.wide).month(.wide).day().year()))
+        dateline.uiKit.font = UIFont.italicSystemFont(ofSize: 12).withDesign(.serif)
+        navigationItem.attributedSubtitle = dateline
     }
 
     @objc private func subscriptionStatusDidChange() {
@@ -572,6 +587,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
 
     override func handleThemeChanged() {
         super.handleThemeChanged()
+        updateDateline()
         podcastsCollectionView.reloadData()
         updateBottomFadeColor()
     }

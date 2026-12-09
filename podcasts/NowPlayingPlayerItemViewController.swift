@@ -73,7 +73,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             episodeName.style = .playerContrast01
             episodeName.adjustsFontForContentSizeCategory = true
-            episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
+            episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.titleFontDesign)
         }
     }
 
@@ -84,7 +84,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             podcastName.style = .playerContrast02
             podcastName.adjustsFontForContentSizeCategory = true
-            podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
+            podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle, design: Theme.shared.titleFontDesign)
 
             let tapGesture = UITapGestureRecognizer(target: self, action: #selector(podcastNameTapped))
             podcastName.addGestureRecognizer(tapGesture)
@@ -101,7 +101,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             chapterName.style = .playerContrast01
             chapterName.adjustsFontForContentSizeCategory = true
-            chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
+            chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.titleFontDesign)
 
             let tapGesture = UITapGestureRecognizer(target: self, action: #selector(chapterNameTapped))
             chapterName.addGestureRecognizer(tapGesture)
@@ -532,7 +532,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     }
 
     private var artworkCornerRadius: CGFloat {
-        LiquidGlass.isEnabled ? 16 : 8
+        Theme.shared.artworkCornerRadius(LiquidGlass.isEnabled ? 16 : 8)
     }
 
     /// Puts the artwork in an aspect-fitting inner view (so `cornerRadius` rounds
@@ -589,7 +589,8 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     }
 
     override func themeDidChange() {
-        let design = Theme.shared.headlineFontDesign
+        artworkImageView.layer.cornerRadius = artworkCornerRadius
+        let design = Theme.shared.titleFontDesign
         episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: design)
         podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle, design: design)
         chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: design)

@@ -103,11 +103,22 @@ class Theme: ObservableObject {
 
     var headlineFontDesign: UIFontDescriptor.SystemDesign { usesSerifText ? .serif : .default }
 
+    /// Rosé rounds its large titles and softens the corners of artwork
+    var usesSoftStyle: Bool { activeTheme == .rosé && FeatureFlag.roseSoftStyle.enabled }
+
+    /// The design of the large titles, which Rosé changes on top of the headlines Paper does
+    var titleFontDesign: UIFontDescriptor.SystemDesign { usesSoftStyle ? .rounded : headlineFontDesign }
+
+    func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 2.5 : radius }
+
     #if !os(tvOS)
     /// The font of navigation bar titles, for the themes that don't use the system's
     var navigationTitleFont: UIFont? {
         if usesSerifText {
             return UIFont.systemFont(ofSize: 19, weight: .bold).withDesign(.serif)
+        }
+        if usesSoftStyle {
+            return UIFont.systemFont(ofSize: 17, weight: .bold).withDesign(.rounded)
         }
         return UIFont.pocketCasts(ofSize: 17, weight: .semibold)
     }

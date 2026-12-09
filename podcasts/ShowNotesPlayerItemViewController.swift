@@ -10,7 +10,7 @@ import WebKit
 class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurrency SFSafariViewControllerDelegate, WKNavigationDelegate {
     @IBOutlet var episodeTitle: UILabel! {
         didSet {
-            episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
+            episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.titleFontDesign)
             episodeTitle.adjustsFontForContentSizeCategory = true
             episodeTitle.numberOfLines = 0
         }
@@ -129,7 +129,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
     }
 
     override func themeDidChange() {
-        episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
+        episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.titleFontDesign)
         updateColors()
     }
 
