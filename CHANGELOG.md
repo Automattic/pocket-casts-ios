@@ -1,6 +1,7 @@
 8.28
 -----
 
+- Fix several refreshes running at the same time when notifications arrive close together [#5862](https://github.com/Automattic/pocket-casts-ios/pull/5862)
 
 8.27
 -----
