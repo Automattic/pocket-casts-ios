@@ -525,6 +525,7 @@ platform :ios do
     lint_localizations
     update_metadata_on_app_store_connect(with_release_notes: false)
     update_metadata_on_app_store_connect_tvos(with_release_notes: false)
+    update_app_clip_default_experience_on_app_store_connect(version: release_version)
 
     # Bump the build code
     UI.message 'Bumping build code...'
