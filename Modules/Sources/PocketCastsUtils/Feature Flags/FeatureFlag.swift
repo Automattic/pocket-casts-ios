@@ -296,6 +296,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Give the Rosé theme rounded titles and softer artwork corners
     case roseSoftStyle
 
+    /// Let the user pick their own accent color on top of any theme
+    case customAccentColor
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -497,6 +500,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .pocketCastsFont:
             BuildEnvironment.current == .debug
         case .roseSoftStyle:
+            BuildEnvironment.current == .debug
+        case .customAccentColor:
             BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
             true

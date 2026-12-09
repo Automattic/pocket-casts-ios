@@ -134,6 +134,14 @@ def write_theme_value(hex_val, opacity, token_name, file_path, theme_name)
   File.write(file_path, "    private static let #{token_name}#{theme_name}: UIColor = #{literal} #{comment}\n", mode: 'a')
 end
 
+# The tokens that carry a theme's accent, which a custom accent color replaces
+ACCENT_TOKENS = %w[
+  primaryIcon01 primaryIcon01Active primaryIcon02Selected primaryIcon03Active primaryText02Selected
+  primaryField03Active primaryInteractive01 primaryInteractive01Hover primaryInteractive01Active
+  primaryInteractive01Disabled primaryInteractive02Hover primaryInteractive02Active secondaryIcon01
+  secondaryInteractive01 secondaryInteractive01Hover secondaryInteractive01Active support01
+].freeze
+
 File.truncate(file_path_colors, 0) if File.exist?(file_path_colors)
 File.truncate(file_path_styles, 0) if File.exist?(file_path_styles)
 
@@ -265,8 +273,16 @@ all_token_names.each do |token|
         }
     }\n\n"
               else
+                accent = ''
+                if ACCENT_TOKENS.include?(token)
+                  alpha = token.end_with?('Disabled') ? '.withAlphaComponent(0.5)' : ''
+                  accent = "
+        if let accent = Theme.customAccent(for: theme) {
+            return accent#{alpha}
+        }"
+                end
                 "    static func #{token}(for theme: Theme.ThemeType? = nil) -> UIColor {
-        let theme = theme ?? Theme.shared.activeTheme
+        let theme = theme ?? Theme.shared.activeTheme#{accent}
         switch theme {
         case .light:
             return ThemeColor.#{token}Light

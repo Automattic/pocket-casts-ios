@@ -5,12 +5,13 @@ import UIKit
 class AppearanceViewController: PCViewController, UITableViewDataSource, UITableViewDelegate, IconSelectorCellDelegate {
     private let switchCellId = "SwitchCell"
     private let disclosureCellId = "DisclosureCell"
+    private let accentColorCellId = "AccentColorCell"
     private let buttonCellId = "ButtonCell"
     private let iconSelectorCellId = "IconSelectorCell"
     private let plusLockedInfoCellId = "PlusLockedCell"
 
     private enum TableRow {
-        case themeOption, lightTheme, darkTheme, blackAndWhiteArtwork, pocketCastsFont, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tabBarMinimizing
+        case themeOption, lightTheme, darkTheme, blackAndWhiteArtwork, pocketCastsFont, accentColor, resetAccentColor, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tabBarMinimizing
     }
 
     private var tableData = [[TableRow]]()
@@ -19,6 +20,7 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         didSet {
             settingsTable.register(UINib(nibName: "SwitchCell", bundle: nil), forCellReuseIdentifier: switchCellId)
             settingsTable.register(UINib(nibName: "DisclosureCell", bundle: nil), forCellReuseIdentifier: disclosureCellId)
+            settingsTable.register(UINib(nibName: "DisclosureCell", bundle: nil), forCellReuseIdentifier: accentColorCellId)
             settingsTable.register(UINib(nibName: "ButtonCell", bundle: nil), forCellReuseIdentifier: buttonCellId)
             settingsTable.register(UINib(nibName: "IconSelectorCell", bundle: nil), forCellReuseIdentifier: iconSelectorCellId)
             settingsTable.register(UINib(nibName: "PlusLockedInfoCell", bundle: nil), forCellReuseIdentifier: plusLockedInfoCellId)
@@ -128,6 +130,15 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             cell.cellSecondaryLabel.text = Theme.preferredDarkTheme().description
 
             return cell
+        case .accentColor, .resetAccentColor:
+            let cell = tableView.dequeueReusableCell(withIdentifier: accentColorCellId, for: indexPath) as! DisclosureCell
+            let isPicker = rowType == .accentColor
+            cell.cellLabel.text = isPicker ? L10n.appearanceAccentColor : L10n.appearanceAccentColorReset
+            cell.cellSecondaryLabel.text = nil
+            cell.disclosureImage.image = UIImage(systemName: "circle.fill")?.withTintColor(ThemeColor.primaryInteractive01(), renderingMode: .alwaysOriginal)
+            cell.disclosureImage.isHidden = !isPicker
+
+            return cell
         case .blackAndWhiteArtwork:
             let cell = tableView.dequeueReusableCell(withIdentifier: switchCellId, for: indexPath) as! SwitchCell
             cell.cellLabel.text = L10n.appearancePaperBlackAndWhiteArtwork
@@ -179,6 +190,10 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         if row == .refreshArtwork {
             SJUIUtils.showAlert(title: L10n.appearanceRefreshAllArtworkConfTitle, message: L10n.appearanceRefreshAllArtworkConfMsg, from: self)
             refreshAllPodcastArtwork()
+        } else if row == .accentColor {
+            presentAccentColorPicker()
+        } else if row == .resetAccentColor {
+            Theme.customAccentColor = nil
         } else if row == .lightTheme {
             presentThemePicker(selectedTheme: Theme.preferredLightTheme()) { theme in
                 Theme.setPreferredLightTheme(theme, systemIsDark: Theme.systemIsDark)
@@ -188,6 +203,15 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
                 Theme.setPreferredDarkTheme(theme, systemIsDark: Theme.systemIsDark, userInitiated: true)
             }
         }
+    }
+
+    private func presentAccentColorPicker() {
+        let picker = UIColorPickerViewController()
+        picker.title = L10n.appearanceAccentColor
+        picker.supportsAlpha = false
+        picker.selectedColor = Theme.customAccentColor ?? ThemeColor.primaryInteractive01()
+        picker.delegate = self
+        present(picker, animated: true)
     }
 
     func presentThemePicker(selectedTheme: Theme.ThemeType, persistThemeChange: @escaping (Theme.ThemeType) -> Void) {
@@ -310,6 +334,12 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         if FeatureFlag.pocketCastsFont.enabled, uses(.classic) {
             themeRows.append(.pocketCastsFont)
         }
+        if FeatureFlag.customAccentColor.enabled {
+            themeRows.append(.accentColor)
+            if Theme.customAccentColor != nil {
+                themeRows.append(.resetAccentColor)
+            }
+        }
         if !themeRows.isEmpty {
             newTableData.insert(themeRows, at: 1)
         }
@@ -362,6 +392,16 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
 
     func iconSelectorPresentingVC() -> UIViewController {
         self
+    }
+}
+
+// MARK: - UIColorPickerViewControllerDelegate
+
+extension AppearanceViewController: UIColorPickerViewControllerDelegate {
+    func colorPickerViewController(_ viewController: UIColorPickerViewController, didSelect color: UIColor, continuously: Bool) {
+        guard !continuously else { return }
+
+        Theme.customAccentColor = color
     }
 }
 

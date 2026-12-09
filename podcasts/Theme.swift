@@ -111,6 +111,34 @@ class Theme: ObservableObject {
 
     func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 2.5 : radius }
 
+    private static let customAccentKey = "customAccentColor"
+
+    /// The picked accent as it's shown on light and on dark themes, cached because every theme color reads it
+    private static var customAccents = loadCustomAccents()
+
+    private static func loadCustomAccents() -> (onLight: UIColor, onDark: UIColor)? {
+        guard FeatureFlag.customAccentColor.enabled, let hex = UserDefaults.standard.string(forKey: customAccentKey) else { return nil }
+
+        let color = UIColor(hex: hex)
+        return (color.legible(on: .white), color.legible(on: .black))
+    }
+
+    /// The color picked in place of the theme's accent
+    static var customAccentColor: UIColor? {
+        get { UserDefaults.standard.string(forKey: customAccentKey).map { UIColor(hex: $0) } }
+        set {
+            UserDefaults.standard.set(newValue?.hexString(), forKey: customAccentKey)
+            customAccents = loadCustomAccents()
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
+    static func customAccent(for theme: ThemeType) -> UIColor? {
+        guard let customAccents else { return nil }
+        return theme.isDark ? customAccents.onDark : customAccents.onLight
+    }
+
     #if !os(tvOS)
     /// The font of navigation bar titles, for the themes that don't use the system's
     var navigationTitleFont: UIFont? {
@@ -276,5 +304,34 @@ class Theme: ObservableObject {
         }
 
         return Theme.systemIsDark ? Theme.preferredDarkTheme() : Theme.preferredLightTheme()
+    }
+}
+
+private extension UIColor {
+    /// The color, shaded until it stands out enough from the background to be read as a control
+    func legible(on background: UIColor) -> UIColor {
+        let isLightBackground = background.luminance > 0.5
+        var color = self
+        for step in 1...20 {
+            let lighter = max(color.luminance, background.luminance) + 0.05
+            let darker = min(color.luminance, background.luminance) + 0.05
+            if lighter / darker >= 3 { break }
+
+            color = blended(toward: isLightBackground ? 0 : 1, amount: CGFloat(step) / 20)
+        }
+        return color
+    }
+
+    private func blended(toward target: CGFloat, amount: CGFloat) -> UIColor {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return UIColor(red: red + (target - red) * amount, green: green + (target - green) * amount, blue: blue + (target - blue) * amount, alpha: alpha)
+    }
+
+    private var luminance: CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
     }
 }
