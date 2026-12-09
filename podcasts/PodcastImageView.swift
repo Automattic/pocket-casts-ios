@@ -92,9 +92,11 @@ class PodcastImageView: UIView {
             shadowView?.layer.shadowOffset = CGSize(width: 0, height: 1)
             shadowView?.layer.shadowOpacity = 0.1
             shadowView?.layer.shadowRadius = 2
-            shadowView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
+            // Softer than 4, but short of the badges many shows print in the corners
+            let radius: CGFloat = Theme.shared.usesSoftStyle ? 7 : 4
+            shadowView?.layer.cornerRadius = radius
 
-            imageView?.layer.cornerRadius = Theme.shared.artworkCornerRadius(4)
+            imageView?.layer.cornerRadius = radius
         }
     }
 

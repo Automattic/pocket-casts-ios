@@ -53,7 +53,7 @@ struct DiscoverNetworksListRowView: View {
         HStack(alignment: .center) {
             Text(model.title)
                 .foregroundStyle(theme.primaryText01)
-                .font(size: 22, style: .title, weight: .bold)
+                .font(size: 22, style: .title, weight: .bold, design: theme.titleDesign)
                 .lineLimit(2)
             Spacer()
             if model.showsShowAll {
@@ -165,6 +165,7 @@ struct NetworkArtworkView: View {
         if let url {
             KFImage(url)
                 .placeholder { _ in placeholder }
+                .imageModifier(PaperArtworkModifier())
                 .targetCache(ImageManager.shared.discoverCache)
                 .fade(duration: 0.25)
                 .resizable()

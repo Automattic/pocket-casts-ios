@@ -85,6 +85,19 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
 
     var searchController: PCSearchBarController!
 
+    private lazy var mastheadRule: UIView = {
+        let rule = UIView()
+        rule.translatesAutoresizingMaskIntoConstraints = false
+        searchController.view.addSubview(rule)
+        NSLayoutConstraint.activate([
+            rule.leadingAnchor.constraint(equalTo: searchController.view.leadingAnchor, constant: 16),
+            rule.trailingAnchor.constraint(equalTo: searchController.view.trailingAnchor, constant: -16),
+            rule.bottomAnchor.constraint(equalTo: searchController.view.bottomAnchor),
+            rule.heightAnchor.constraint(equalToConstant: 1)
+        ])
+        return rule
+    }()
+
     lazy var searchResultsController = SearchResultsViewController(source: .podcastsList, showLocalResults: true)
 
     var resultsControllerDelegate: SearchResultsDelegate {
@@ -103,6 +116,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         updateNavigationButtons()
         title = L10n.podcastsPlural
         setupSearchBar()
+        updateMasthead()
         setupRefreshControl()
 
         podcastsCollectionView.prefetchDataSource = self
@@ -197,6 +211,12 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         addCustomObserver(Constants.Notifications.tappedOnSelectedTab, selector: #selector(checkForScrollTap(_:)))
         addCustomObserver(Constants.Notifications.searchRequested, selector: #selector(searchRequested))
         addCustomObserver(UIApplication.significantTimeChangeNotification, selector: #selector(updateDateline))
+    }
+
+    /// Paper rules off its front page below the search field
+    private func updateMasthead() {
+        mastheadRule.isHidden = !Theme.shared.usesSerifText
+        mastheadRule.backgroundColor = ThemeColor.primaryText01()
     }
 
     /// Paper dates its front page, like a newspaper
@@ -588,6 +608,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     override func handleThemeChanged() {
         super.handleThemeChanged()
         updateDateline()
+        updateMasthead()
         podcastsCollectionView.reloadData()
         updateBottomFadeColor()
     }

@@ -2,6 +2,7 @@ import Foundation
 import PocketCastsServer
 import PocketCastsUtils
 import Combine
+import SwiftUI
 import UIKit
 
 extension ThemeType {
@@ -108,6 +109,9 @@ class Theme: ObservableObject {
 
     /// The design of the large titles, which Rosé changes on top of the headlines Paper does
     var titleFontDesign: UIFontDescriptor.SystemDesign { usesSoftStyle ? .rounded : headlineFontDesign }
+
+    /// `titleFontDesign` for SwiftUI
+    var titleDesign: Font.Design? { usesSoftStyle ? .rounded : usesSerifText ? .serif : nil }
 
     func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 2.5 : radius }
 

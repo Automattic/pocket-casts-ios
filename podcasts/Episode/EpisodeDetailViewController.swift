@@ -24,7 +24,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
     @IBOutlet var podcastImage: PodcastImageView!
     @IBOutlet var episodeName: ThemeableLabel! {
         didSet {
-            episodeName.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2)
+            episodeName.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.titleFontDesign)
             episodeName.adjustsFontForContentSizeCategory = true
         }
     }

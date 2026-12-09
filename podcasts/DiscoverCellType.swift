@@ -104,36 +104,8 @@ enum DiscoverCellType: CaseIterable {
                 cell.contentConfiguration = UIViewControllerContentConfiguration(parentViewController: parentViewController, viewController: vc)
             }
 
-            let opensPage = item.cellType == .categoriesSelector || item.cellType == .featuredSummary
-            DiscoverSectionRule.update(in: cell, isVisible: Theme.shared.usesSerifText && !opensPage)
-
             vc.registerDiscoverDelegate(delegate)
             vc.populateFrom(item: item.model.item, region: item.model.region, category: item.model.selectedCategory)
         }
-    }
-}
-
-/// The hairline Paper draws between Discover's sections
-private final class DiscoverSectionRule: UIView {
-    static func update(in cell: UICollectionViewCell, isVisible: Bool) {
-        let existing = cell.subviews.compactMap { $0 as? DiscoverSectionRule }.first
-        guard isVisible else {
-            existing?.removeFromSuperview()
-            return
-        }
-
-        let rule = existing ?? DiscoverSectionRule()
-        rule.backgroundColor = ThemeColor.primaryUi05()
-        if existing == nil {
-            rule.translatesAutoresizingMaskIntoConstraints = false
-            cell.addSubview(rule)
-            NSLayoutConstraint.activate([
-                rule.topAnchor.constraint(equalTo: cell.topAnchor),
-                rule.leadingAnchor.constraint(equalTo: cell.safeAreaLayoutGuide.leadingAnchor, constant: 16),
-                rule.trailingAnchor.constraint(equalTo: cell.safeAreaLayoutGuide.trailingAnchor, constant: -16),
-                rule.heightAnchor.constraint(equalToConstant: 1)
-            ])
-        }
-        cell.bringSubviewToFront(rule)
     }
 }
