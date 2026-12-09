@@ -134,7 +134,10 @@ struct PodcastHeaderView: View {
         if let font = UIFont.pocketCasts(ofSize: 22, weight: .bold) {
             return .custom(font.fontName, size: 22, relativeTo: .title2)
         }
-        return .system(.title2, design: theme.usesSerifText ? .serif : theme.usesSoftStyle ? .rounded : .default)
+        if let serifFace = UIFont.serifFace {
+            return .custom(serifFace, size: 22, relativeTo: .title2)
+        }
+        return .system(.title2, design: theme.titleDesign ?? .default)
     }
 
     private var podcastTitle: some View {
