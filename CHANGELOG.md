@@ -4,6 +4,7 @@
 8.26.2
 -----
 - Fix the alternate app icons looking soft, with a doubled glass edge, on iOS 26 and later [#5859](https://github.com/Automattic/pocket-casts-ios/pull/5859)
+- Fix choosing Default in the app icon settings switching to a copy of the icon without the Liquid Glass look [#5860](https://github.com/Automattic/pocket-casts-ios/pull/5860)
 
 8.26.1
 -----
