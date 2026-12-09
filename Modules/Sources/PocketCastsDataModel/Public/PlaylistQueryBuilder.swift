@@ -267,7 +267,10 @@ public class PlaylistQueryBuilder {
             queryString += " \(searchClause) (UPPER(episode.title) LIKE '%\(safeSearchTerm)%' ESCAPE '\\'"
             queryString += " OR UPPER(podcast.title) LIKE '%\(safeSearchTerm)%'  ESCAPE '\\')"
         }
-        if let sort = add(sortFor: sortType), clause != .episodeCount, clause != .allEpisodeCount {
+        if var sort = add(sortFor: sortType), clause != .episodeCount, clause != .allEpisodeCount {
+            if !playlist.manual, matchesFewEpisodes(playlist), FeatureFlag.efficientPlaylistQueries.enabled {
+                sort = sort.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate")
+            }
             queryString += " \(sort) "
         }
         if limit > 0 { queryString += " LIMIT \(limit)" }

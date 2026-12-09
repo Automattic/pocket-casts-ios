@@ -268,7 +268,7 @@ public enum FeatureFlag: String, CaseIterable {
     /// turning it off in Remote Config (`storekit2_purchases`) goes back to StoreKit 1 on the next launch
     case storeKit2Purchases
 
-    /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
+    /// Count smart playlists, list the episodes of those that match few episodes and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
     case efficientPlaylistQueries
 
     /// When a podcast is followed, send a HEAD request for its newest episode to update the episode's file type and size
