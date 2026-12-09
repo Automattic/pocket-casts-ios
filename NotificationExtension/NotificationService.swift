@@ -52,6 +52,9 @@ class NotificationService: UNNotificationServiceExtension {
             return URL(fileURLWithPath: imagePath)
         }
 
+        // Hardcoded on purpose: ServerHelper.imageUrl lives in PocketCastsServer, and linking that
+        // module into this extension adds its size and memory cost to a process with a tight memory limit.
+        // Keep in sync with ServerHelper.imageUrl(podcastUuid:size:).
         guard let imageUrl = URL(string: "https://static.pocketcasts.com/discover/images/280/\(podcastUuid).jpg") else { return nil }
 
         do {
