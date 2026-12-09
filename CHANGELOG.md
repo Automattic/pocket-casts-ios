@@ -1,5 +1,6 @@
 8.27
 -----
+- Add a Tint Widget Artwork option in Settings > Appearance to tint widget artwork when your Home Screen uses the Clear or Tinted style [#5858](https://github.com/Automattic/pocket-casts-ios/pull/5858)
 - Show widget artwork in full colour in the Clear and Tinted appearances [#5857](https://github.com/Automattic/pocket-casts-ios/pull/5857)
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
 - Keep pinned messages at the top of What’s New [#5737](https://github.com/Automattic/pocket-casts-ios/pull/5737)
