@@ -19,6 +19,7 @@ public struct JSONDecodableURLTask<Response: Decodable> {
         var request = URLRequest(url: url)
         request.httpMethod = "GET"
         request.cachePolicy = cachePolicy
+        request.addUserAgent()
 
         return try await perform(request: request)
     }

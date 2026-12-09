@@ -35,7 +35,6 @@ public protocol ServerSyncDelegate {
 
     func uniqueAppId() -> String
     func appVersion() -> String
-    func privateUserAgent() -> String
     func minTimeBetweenProgressSaves() -> Double
     func production() -> Bool
 }
