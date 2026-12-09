@@ -135,8 +135,9 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             let isPicker = rowType == .accentColor
             cell.cellLabel.text = isPicker ? L10n.appearanceAccentColor : L10n.appearanceAccentColorReset
             cell.cellSecondaryLabel.text = nil
-            cell.disclosureImage.image = UIImage(systemName: "circle.fill")?.withTintColor(ThemeColor.primaryInteractive01(), renderingMode: .alwaysOriginal)
-            cell.disclosureImage.isHidden = !isPicker
+            cell.disclosureImage.isHidden = true
+            let swatch = UIImage(systemName: "circle.fill", withConfiguration: UIImage.SymbolConfiguration(pointSize: 22))
+            cell.accessoryView = isPicker ? UIImageView(image: swatch?.withTintColor(ThemeColor.primaryInteractive01(), renderingMode: .alwaysOriginal)) : nil
 
             return cell
         case .blackAndWhiteArtwork:

@@ -124,7 +124,7 @@ class Theme: ObservableObject {
         guard FeatureFlag.customAccentColor.enabled, let hex = UserDefaults.standard.string(forKey: customAccentKey) else { return nil }
 
         let color = UIColor(hex: hex)
-        return (color.legible(on: .white), color.legible(on: .black))
+        return (color.legible(on: .white), color.legible(on: UIColor(hex: "#292B2E")))
     }
 
     /// The color picked in place of the theme's accent
@@ -312,14 +312,14 @@ class Theme: ObservableObject {
 }
 
 private extension UIColor {
-    /// The color, shaded until it stands out enough from the background to be read as a control
+    /// The color, shaded until text in it can be read on the background
     func legible(on background: UIColor) -> UIColor {
         let isLightBackground = background.luminance > 0.5
         var color = self
         for step in 1...20 {
             let lighter = max(color.luminance, background.luminance) + 0.05
             let darker = min(color.luminance, background.luminance) + 0.05
-            if lighter / darker >= 3 { break }
+            if lighter / darker >= 4.5 { break }
 
             color = blended(toward: isLightBackground ? 0 : 1, amount: CGFloat(step) / 20)
         }
