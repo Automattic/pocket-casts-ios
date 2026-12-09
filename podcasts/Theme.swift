@@ -185,9 +185,9 @@ class Theme: ObservableObject {
 
     private static let paperBlackAndWhiteArtworkKey = "paperBlackAndWhiteArtwork"
 
-    /// Whether the Paper theme prints artwork in black and white
+    /// Whether the Paper theme prints artwork in black and white, which is opt-in
     static var paperBlackAndWhiteArtwork: Bool {
-        get { UserDefaults.standard.object(forKey: paperBlackAndWhiteArtworkKey) as? Bool ?? true }
+        get { UserDefaults.standard.bool(forKey: paperBlackAndWhiteArtworkKey) }
         set {
             UserDefaults.standard.set(newValue, forKey: paperBlackAndWhiteArtworkKey)
             shared.objectWillChange.send()
