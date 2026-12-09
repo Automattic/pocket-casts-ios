@@ -108,10 +108,10 @@ class Theme: ObservableObject {
     var usesSoftStyle: Bool { activeTheme == .rosé && FeatureFlag.roseSoftStyle.enabled }
 
     /// The design of the large titles, which Rosé changes on top of the headlines Paper does
-    var titleFontDesign: UIFontDescriptor.SystemDesign { usesSoftStyle ? .rounded : headlineFontDesign }
+    var titleFontDesign: UIFontDescriptor.SystemDesign { usesSoftStyle ? .serif : headlineFontDesign }
 
     /// `titleFontDesign` for SwiftUI
-    var titleDesign: Font.Design? { usesSoftStyle ? .rounded : usesSerifText ? .serif : nil }
+    var titleDesign: Font.Design? { usesSoftStyle || usesSerifText ? .serif : nil }
 
     func artworkCornerRadius(_ radius: CGFloat) -> CGFloat { usesSoftStyle ? radius * 3.5 : radius }
 
@@ -146,11 +146,8 @@ class Theme: ObservableObject {
     #if !os(tvOS)
     /// The font of navigation bar titles, for the themes that don't use the system's
     var navigationTitleFont: UIFont? {
-        if usesSerifText {
+        if usesSerifText || usesSoftStyle {
             return UIFont.systemFont(ofSize: 19, weight: .bold).withDesign(.serif)
-        }
-        if usesSoftStyle {
-            return UIFont.systemFont(ofSize: 17, weight: .bold).withDesign(.rounded)
         }
         return UIFont.pocketCasts(ofSize: 17, weight: .semibold)
     }
@@ -183,6 +180,7 @@ class Theme: ObservableObject {
 
     private func updateTypeface() {
         #if !os(tvOS)
+        UIFont.serifFace = usesSoftStyle ? "Didot-Bold" : nil
         UIFont.usesPocketCastsFont = FeatureFlag.pocketCastsFont.enabled && activeTheme == .classic && Theme.classicUsesPocketCastsFont
         #endif
     }

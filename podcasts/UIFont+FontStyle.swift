@@ -8,6 +8,9 @@ extension UIFont {
     /// Whether the app's font helpers use Retina, the Pocket Casts typeface, in place of the system font. Set by `Theme`.
     static var usesPocketCastsFont = false
 
+    /// The face that stands in for the system serif, or `nil` for New York. Set by `Theme`.
+    static var serifFace: String?
+
     private static let pocketCastsFaces = ["Book", "Medium", "Bold", "Black"]
 
     /// The font files aren't in the repository, so a build without them keeps the system font
@@ -88,6 +91,9 @@ extension UIFont {
     }
 
     func withDesign(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
+        if design == .serif, let serifFace = UIFont.serifFace, let font = UIFont(name: serifFace, size: pointSize) {
+            return font
+        }
         guard let descriptor = fontDescriptor.withDesign(design) else { return self }
         return UIFont(descriptor: descriptor, size: pointSize)
     }
@@ -132,6 +138,10 @@ public extension Font {
 
         if design == nil, let font = UIFont.pocketCasts(ofSize: scaledSize, weight: weight.UIFontWeight) {
             return .custom(font.fontName, fixedSize: scaledSize)
+        }
+
+        if design == .serif, let serifFace = UIFont.serifFace {
+            return .custom(serifFace, fixedSize: scaledSize)
         }
 
         return .system(size: scaledSize, weight: weight, design: design)
