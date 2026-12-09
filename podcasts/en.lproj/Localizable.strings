@@ -280,6 +280,15 @@
 /* Label for letting the user choose a theme for iOS dark mode. */
 "appearance_dark_theme" = "Dark Theme";
 
+/* Section header for the appearance settings related to widgets. */
+"appearance_widgets_header" = "Widgets";
+
+/* Toggle that controls whether widget artwork is tinted when the Home Screen uses the Clear or Tinted style (iOS 18 and later). */
+"appearance_tint_widget_artwork" = "Tint Widget Artwork";
+
+/* Subtitle explaining the tint widget artwork toggle. */
+"appearance_tint_widget_artwork_footer" = "When your Home Screen uses the Clear or Tinted style, tint the artwork in Pocket Casts widgets to match instead of showing it in full colour.";
+
 /* Section header for the appearance settings related to the tab bar. */
 "appearance_tab_bar_header" = "Tab Bar";
 

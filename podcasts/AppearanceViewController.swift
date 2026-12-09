@@ -1,5 +1,6 @@
 import PocketCastsServer
 import UIKit
+import WidgetKit
 
 class AppearanceViewController: PCViewController, UITableViewDataSource, UITableViewDelegate, IconSelectorCellDelegate {
     private let switchCellId = "SwitchCell"
@@ -9,7 +10,7 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
     private let plusLockedInfoCellId = "PlusLockedCell"
 
     private enum TableRow {
-        case themeOption, lightTheme, darkTheme, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tabBarMinimizing
+        case themeOption, lightTheme, darkTheme, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tintWidgetArtwork, tabBarMinimizing
     }
 
     private var tableData = [[TableRow]]()
@@ -103,6 +104,15 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             cell.cellSwitch.isOn = Settings.darkUpNextTheme
             cell.cellSwitch.removeTarget(self, action: nil, for: .valueChanged)
             cell.cellSwitch.addTarget(self, action: #selector(darkUpNextToggled(_:)), for: .valueChanged)
+
+            return cell
+
+        case .tintWidgetArtwork:
+            let cell = tableView.dequeueReusableCell(withIdentifier: switchCellId, for: indexPath) as! SwitchCell
+            cell.cellLabel.text = L10n.appearanceTintWidgetArtwork
+            cell.cellSwitch.isOn = Settings.tintWidgetArtwork
+            cell.cellSwitch.removeTarget(self, action: nil, for: .valueChanged)
+            cell.cellSwitch.addTarget(self, action: #selector(tintWidgetArtworkToggled(_:)), for: .valueChanged)
 
             return cell
 
@@ -208,6 +218,8 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             return SettingsTableHeader(frame: headerFrame, title: L10n.appearanceArtworkHeader)
         case .darkUpNextTheme:
             return SettingsTableHeader(frame: headerFrame, title: L10n.upNext)
+        case .tintWidgetArtwork:
+            return SettingsTableHeader(frame: headerFrame, title: L10n.appearanceWidgetsHeader)
         case .tabBarMinimizing:
             return SettingsTableHeader(frame: headerFrame, title: L10n.appearanceTabBarHeader)
         default:
@@ -221,6 +233,8 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             L10n.appearanceEmbeddedArtworkSubtitle
         case .darkUpNextTheme:
             L10n.settingsUpNextDarkModeFooter
+        case .tintWidgetArtwork:
+            L10n.appearanceTintWidgetArtworkFooter
         case .tabBarMinimizing:
             L10n.appearanceTabBarMinimizingFooter
         default: nil
@@ -264,6 +278,12 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         Settings.loadEmbeddedImages = sender.isOn
     }
 
+    @objc private func tintWidgetArtworkToggled(_ sender: UISwitch) {
+        Settings.tintWidgetArtwork = sender.isOn
+        WidgetCenter.shared.reloadAllTimelines()
+        Settings.trackValueToggled(.settingsAppearanceTintWidgetArtworkToggled, enabled: sender.isOn)
+    }
+
     @objc private func tabBarMinimizingToggled(_ sender: UISwitch) {
         Settings.tabBarMinimizingEnabled = sender.isOn
         NavigationManager.shared.miniPlayer?.applyTabBarMinimizingPreference()
@@ -273,9 +293,9 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
     private func updateTableAndData() {
         var newTableData: [[TableRow]]
         if Settings.shouldFollowSystemTheme {
-            newTableData = [[.themeOption, .lightTheme, .darkTheme], [.appIcon], [.refreshArtwork, .embeddedArtwork], [.darkUpNextTheme]]
+            newTableData = [[.themeOption, .lightTheme, .darkTheme], [.appIcon], [.refreshArtwork, .embeddedArtwork], [.darkUpNextTheme], [.tintWidgetArtwork]]
         } else {
-            newTableData = [[.themeOption, .lightTheme], [.appIcon], [.refreshArtwork, .embeddedArtwork], [.darkUpNextTheme]]
+            newTableData = [[.themeOption, .lightTheme], [.appIcon], [.refreshArtwork, .embeddedArtwork], [.darkUpNextTheme], [.tintWidgetArtwork]]
         }
 
         // The tab bar's minimize-on-scroll behavior only exists on iOS 26's Liquid Glass tab bar.

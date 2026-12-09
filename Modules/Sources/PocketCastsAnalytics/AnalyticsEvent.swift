@@ -658,6 +658,7 @@ public enum AnalyticsEvent: String {
     case settingsAppearanceUseEmbeddedArtworkToggled
     case settingsAppearanceUseDarkUpNextToggled
     case settingsAppearanceTabBarMinimizingToggled
+    case settingsAppearanceTintWidgetArtworkToggled
 
     // MARK: - Settings: Auto Archive
 

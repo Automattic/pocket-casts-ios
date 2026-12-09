@@ -20,6 +20,16 @@ extension Image {
     }
 
     @ViewBuilder
+    func backwardWidgetArtworkRenderingMode() -> some View {
+        if #available(iOS 18.0, *) {
+            self.widgetAccentedRenderingMode(CommonWidgetHelper.tintsArtwork ? .accentedDesaturated : .fullColor)
+        }
+        else {
+            self
+        }
+    }
+
+    @ViewBuilder
     func backwardWidgetAccentedDesaturatedRenderingMode() -> some View {
         if #available(iOS 18.0, *) {
             self.widgetAccentedRenderingMode(.accentedDesaturated)

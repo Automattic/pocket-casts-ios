@@ -13,6 +13,10 @@ enum CommonWidgetHelper {
         return appIcon
     }
 
+    static var tintsArtwork: Bool {
+        UserDefaults(suiteName: SharedConstants.GroupUserDefaults.groupContainerId)?.bool(forKey: SharedConstants.GroupUserDefaults.tintWidgetArtwork) ?? false
+    }
+
     static func loadNowPlayingEpisode() -> WidgetEpisode? {
         guard let sharedDefaults = UserDefaults(suiteName: SharedConstants.GroupUserDefaults.groupContainerId),
               let upNextData = sharedDefaults.object(forKey: SharedConstants.GroupUserDefaults.upNextItems) as? Data,

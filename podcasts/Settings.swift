@@ -1105,6 +1105,11 @@ class Settings: NSObject {
         set { Constants.UserDefaults.appearance.tabBarMinimizingEnabled.save(newValue) }
     }
 
+    static var tintWidgetArtwork: Bool {
+        get { SharedConstants.GroupUserDefaults.defaults.bool(forKey: SharedConstants.GroupUserDefaults.tintWidgetArtwork) }
+        set { SharedConstants.GroupUserDefaults.defaults.set(newValue, forKey: SharedConstants.GroupUserDefaults.tintWidgetArtwork) }
+    }
+
     static var skipBackTime: Int {
         get {
             ServerSettings.skipBackTime()
