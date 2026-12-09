@@ -1,6 +1,10 @@
 8.27
 -----
 
+8.26.2
+-----
+- Fix the alternate app icons looking soft, with a doubled glass edge, on iOS 26 and later [#5859](https://github.com/Automattic/pocket-casts-ios/pull/5859)
+
 8.26.1
 -----
 - Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
