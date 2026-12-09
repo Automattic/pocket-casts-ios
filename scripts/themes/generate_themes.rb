@@ -180,6 +180,9 @@ CSV.foreach(ARGV[0], encoding: 'bom|utf-8') do |row|
   high_contrast_dark_hex_value = row[20]
   high_contrast_dark_opacity = row[21]
 
+  paper_hex_value = row[22]
+  paper_opacity = row[23]
+
   unless token_name.nil? || token_name == ' ' || token_name == 'Token' || light_hex_value.nil? || dark_hex_value.nil?
     token_name = token_name.gsub('$', '').split('-').collect(&:capitalize).join.uncapitalize
     all_token_names << token_name
@@ -201,6 +204,7 @@ CSV.foreach(ARGV[0], encoding: 'bom|utf-8') do |row|
                       'ContrastLight')
     write_theme_value(high_contrast_dark_hex_value, high_contrast_dark_opacity, token_name, file_path_colors,
                       'ContrastDark')
+    write_theme_value(paper_hex_value, paper_opacity, token_name, file_path_colors, 'Paper')
 
     index += 1
   end
@@ -230,6 +234,8 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight(podcastColor: podcastColor)
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark(podcastColor: podcastColor)
+        case .paper:
+            return ThemeColor.#{token}Paper(podcastColor: podcastColor)
         }
     }\n\n"
               elsif token.start_with?('filterU') || token.start_with?('filterI') || token.start_with?('filterT')
@@ -254,6 +260,8 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight(filterColor: filterColor)
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark(filterColor: filterColor)
+        case .paper:
+            return ThemeColor.#{token}Paper(filterColor: filterColor)
         }
     }\n\n"
               else
@@ -278,6 +286,8 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark
+        case .paper:
+            return ThemeColor.#{token}Paper
         }
     }\n\n"
               end

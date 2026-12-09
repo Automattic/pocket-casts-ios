@@ -21,6 +21,8 @@ class ShowNotesFormatter {
             "background-color: \(cssBgColor);" +
             "color: \(textColor.hexString());" +
             "margin: 8px 16px; word-wrap: break-word; } " +
+            (Theme.shared.usesSerifText ? "body { font-family: ui-serif; } " : "") +
+            (UIFont.usesPocketCastsFont ? UIFont.pocketCastsFontCSS + "body { font-family: PocketCasts, -apple-system; } " : "") +
             "pre { white-space: pre-wrap; } " +
             "a { color:\(tintColor.hexString()); text-decoration:underline; } " +
             "h1,h2,h3,h4,h5,h6 { font-weight: normal; padding: 0; } " +

@@ -73,7 +73,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             episodeName.style = .playerContrast01
             episodeName.adjustsFontForContentSizeCategory = true
-            episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle)
+            episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
         }
     }
 
@@ -84,7 +84,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             podcastName.style = .playerContrast02
             podcastName.adjustsFontForContentSizeCategory = true
-            podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle)
+            podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
 
             let tapGesture = UITapGestureRecognizer(target: self, action: #selector(podcastNameTapped))
             podcastName.addGestureRecognizer(tapGesture)
@@ -101,7 +101,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 #endif
             chapterName.style = .playerContrast01
             chapterName.adjustsFontForContentSizeCategory = true
-            chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle)
+            chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: Theme.shared.headlineFontDesign)
 
             let tapGesture = UITapGestureRecognizer(target: self, action: #selector(chapterNameTapped))
             chapterName.addGestureRecognizer(tapGesture)
@@ -589,6 +589,10 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     }
 
     override func themeDidChange() {
+        let design = Theme.shared.headlineFontDesign
+        episodeName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: design)
+        podcastName.font = .font(ofSize: 14, weight: .medium, scalingWith: .largeTitle, design: design)
+        chapterName.font = .font(ofSize: 18, weight: .semibold, scalingWith: .largeTitle, design: design)
         lastShelfLoadState = ShelfLoadState()
         update(notification: nil)
     }

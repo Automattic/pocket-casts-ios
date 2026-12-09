@@ -130,10 +130,17 @@ struct PodcastHeaderView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 24
     @ScaledMetric(relativeTo: .largeTitle) private var iconRounding = 32
 
+    private var titleFont: Font {
+        if let font = UIFont.pocketCasts(ofSize: 22, weight: .bold) {
+            return .custom(font.fontName, size: 22, relativeTo: .title2)
+        }
+        return .system(.title2, design: theme.usesSerifText ? .serif : .default)
+    }
+
     private var podcastTitle: some View {
         HStack(spacing: 0) {
             Text(viewModel.podcast.title ?? "")
-                .font(.title2).bold()
+                .font(titleFont).bold()
                 .fixedSize(horizontal: false, vertical: true)
             Image("chevron-small-down")
                 .resizable()

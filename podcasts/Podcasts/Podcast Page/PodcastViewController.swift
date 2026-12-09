@@ -555,6 +555,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         view.backgroundColor = ThemeColor.primaryUi01()
         reloadData()
         navTitleLabel.textColor = ThemeColor.primaryText01()
+        navTitleLabel.font = Theme.shared.navigationTitleFont ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
     }
 
     override func handleThemeChanged() {

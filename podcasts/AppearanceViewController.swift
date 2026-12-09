@@ -1,4 +1,5 @@
 import PocketCastsServer
+import PocketCastsUtils
 import UIKit
 
 class AppearanceViewController: PCViewController, UITableViewDataSource, UITableViewDelegate, IconSelectorCellDelegate {
@@ -9,7 +10,7 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
     private let plusLockedInfoCellId = "PlusLockedCell"
 
     private enum TableRow {
-        case themeOption, lightTheme, darkTheme, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tabBarMinimizing
+        case themeOption, lightTheme, darkTheme, blackAndWhiteArtwork, pocketCastsFont, appIcon, refreshArtwork, embeddedArtwork, plusCallout, darkUpNextTheme, tabBarMinimizing
     }
 
     private var tableData = [[TableRow]]()
@@ -125,6 +126,22 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             let cell = tableView.dequeueReusableCell(withIdentifier: disclosureCellId, for: indexPath) as! DisclosureCell
             cell.cellLabel.text = L10n.appearanceDarkTheme
             cell.cellSecondaryLabel.text = Theme.preferredDarkTheme().description
+
+            return cell
+        case .blackAndWhiteArtwork:
+            let cell = tableView.dequeueReusableCell(withIdentifier: switchCellId, for: indexPath) as! SwitchCell
+            cell.cellLabel.text = L10n.appearancePaperBlackAndWhiteArtwork
+            cell.cellSwitch.isOn = Theme.paperBlackAndWhiteArtwork
+            cell.cellSwitch.removeTarget(self, action: nil, for: .valueChanged)
+            cell.cellSwitch.addTarget(self, action: #selector(blackAndWhiteArtworkToggled(_:)), for: .valueChanged)
+
+            return cell
+        case .pocketCastsFont:
+            let cell = tableView.dequeueReusableCell(withIdentifier: switchCellId, for: indexPath) as! SwitchCell
+            cell.cellLabel.text = L10n.appearanceClassicPocketCastsFont
+            cell.cellSwitch.isOn = Theme.classicUsesPocketCastsFont
+            cell.cellSwitch.removeTarget(self, action: nil, for: .valueChanged)
+            cell.cellSwitch.addTarget(self, action: #selector(pocketCastsFontToggled(_:)), for: .valueChanged)
 
             return cell
         case .appIcon:
@@ -260,6 +277,14 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         Settings.trackValueToggled(.settingsAppearanceFollowSystemThemeToggled, enabled: sender.isOn)
     }
 
+    @objc private func blackAndWhiteArtworkToggled(_ sender: UISwitch) {
+        Theme.paperBlackAndWhiteArtwork = sender.isOn
+    }
+
+    @objc private func pocketCastsFontToggled(_ sender: UISwitch) {
+        Theme.classicUsesPocketCastsFont = sender.isOn
+    }
+
     @objc private func loadEmbeddedArtToggled(_ sender: UISwitch) {
         Settings.loadEmbeddedImages = sender.isOn
     }
@@ -278,6 +303,17 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
             newTableData = [[.themeOption, .lightTheme], [.appIcon], [.refreshArtwork, .embeddedArtwork], [.darkUpNextTheme]]
         }
 
+        var themeRows = [TableRow]()
+        if uses(.paper) {
+            themeRows.append(.blackAndWhiteArtwork)
+        }
+        if FeatureFlag.pocketCastsFont.enabled, uses(.classic) {
+            themeRows.append(.pocketCastsFont)
+        }
+        if !themeRows.isEmpty {
+            newTableData.insert(themeRows, at: 1)
+        }
+
         // The tab bar's minimize-on-scroll behavior only exists on iOS 26's Liquid Glass tab bar.
         if LiquidGlass.isEnabled {
             newTableData.append([.tabBarMinimizing])
@@ -289,6 +325,15 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
 
         tableData = newTableData
         settingsTable.reloadData()
+    }
+
+    /// Whether the theme is the one in use, or one the app can switch to
+    private func uses(_ theme: Theme.ThemeType) -> Bool {
+        var themes = [Theme.shared.activeTheme, Theme.preferredLightTheme()]
+        if Settings.shouldFollowSystemTheme {
+            themes.append(Theme.preferredDarkTheme())
+        }
+        return themes.contains(theme)
     }
 
     private func refreshAllPodcastArtwork() {

@@ -19,7 +19,7 @@ class DiscoverPodcastTableCell: ThemeableCell {
 
     @IBOutlet var podcastTitle: UILabel! {
         didSet {
-            podcastTitle.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
+            podcastTitle.font = .font(ofSize: 15, weight: .medium, scalingWith: .subheadline, design: Theme.shared.headlineFontDesign)
             podcastTitle.adjustsFontForContentSizeCategory = true
             podcastTitle.numberOfLines = 0
         }

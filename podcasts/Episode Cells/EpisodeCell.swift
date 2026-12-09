@@ -9,7 +9,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     @IBOutlet var episodeImage: PodcastImageView!
     @IBOutlet var episodeTitle: ThemeableLabel! {
         didSet {
-            episodeTitle.font = UIFont.font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
+            updateTitleFont()
         }
     }
     @IBOutlet var statusIndicator: UIImageView!
@@ -684,6 +684,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     // Handle theme change
     override func handleThemeDidChange() {
+        updateTitleFont()
+
         let theme = themeOverride ?? Theme.shared.activeTheme
         guard lastAppliedTheme != theme else { return }
         lastAppliedTheme = theme
@@ -692,6 +694,12 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         selectTickImageView.backgroundColor = ThemeColor.primaryInteractive01(for: theme)
         selectTickImageView.tintColor = ThemeColor.primaryInteractive02(for: theme)
         starIndicator.image = EpisodeCell.starIndicatorImage(for: theme)
+    }
+
+    private func updateTitleFont() {
+        informationLabel?.font = UIFont.font(ofSize: 13, scalingWith: .footnote)
+        dayName?.font = UIFont.font(ofSize: 11, weight: .semibold, scalingWith: .footnote)
+        episodeTitle.font = UIFont.font(ofSize: 15, weight: Theme.shared.usesSerifText ? .bold : .medium, scalingWith: .subheadline, design: Theme.shared.headlineFontDesign)
     }
 
     private func updateSize() {

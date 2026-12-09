@@ -6,21 +6,28 @@ import UIKit
 
 extension ThemeType {
     static var displayOrder: [ThemeType] {
-        [.light, .dark, .rosé, .extraDark, .indigo, .contrastDark, .contrastLight, .electric, .classic]
+        let themes: [ThemeType] = [.light, .dark, .rosé, .extraDark, .indigo, .contrastDark, .contrastLight, .electric, .classic]
+        return FeatureFlag.paperTheme.enabled ? themes + [.paper] : themes
+    }
+
+    /// The theme to use for a saved value, which may be Paper when it's no longer offered.
+    init(saved: Old) {
+        let theme = ThemeType(old: saved)
+        self = theme == .paper && !FeatureFlag.paperTheme.enabled ? .light : theme
     }
 
     var isDark: Bool {
         switch self {
         case .dark, .extraDark, .electric, .contrastDark:
             return true
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .classic, .indigo, .rosé, .contrastLight, .paper:
             return false
         }
     }
 
     var isPlusOnly: Bool {
         switch self {
-        case .electric, .classic:
+        case .electric, .classic, .paper:
             return true
         default:
             return false
@@ -47,6 +54,8 @@ extension ThemeType {
             return L10n.themeLightContrast
         case .contrastDark:
             return L10n.themeDarkContrast
+        case .paper:
+            return L10n.themePaper
         }
     }
 
@@ -74,6 +83,9 @@ extension ThemeType {
             return "contrastLightThemeAbstract"
         case .contrastDark:
             return "contrastDarkThemeAbstract"
+        // Paper draws its own thumbnail
+        case .paper:
+            return "lightThemeAbstract"
         }
     }
 }
@@ -86,6 +98,65 @@ class Theme: ObservableObject {
 
     typealias ThemeType = PocketCastsServer.ThemeType
 
+    /// Paper sets headlines and reading text in a serif, like a printed page
+    var usesSerifText: Bool { activeTheme == .paper }
+
+    var headlineFontDesign: UIFontDescriptor.SystemDesign { usesSerifText ? .serif : .default }
+
+    #if !os(tvOS)
+    /// The font of navigation bar titles, for the themes that don't use the system's
+    var navigationTitleFont: UIFont? {
+        if usesSerifText {
+            return UIFont.systemFont(ofSize: 19, weight: .bold).withDesign(.serif)
+        }
+        return UIFont.pocketCasts(ofSize: 17, weight: .semibold)
+    }
+    #endif
+
+    /// Paper's player is a light page, while every other theme's player is dark
+    static var usesLightPlayer: Bool { shared.activeTheme == .paper }
+
+    /// The theme for the player controls that otherwise take the dark colors
+    static var playerThemeOverride: ThemeType { usesLightPlayer ? .paper : .dark }
+
+    static var playerForegroundColor: UIColor { usesLightPlayer ? ThemeColor.playerContrast01(for: .paper) : .white }
+
+    #if !os(tvOS)
+    static var playerStatusBarStyle: UIStatusBarStyle { usesLightPlayer ? .darkContent : .lightContent }
+    #endif
+
+    private static let classicPocketCastsFontKey = "classicPocketCastsFont"
+
+    /// Whether the Classic theme is set in the Pocket Casts typeface
+    static var classicUsesPocketCastsFont: Bool {
+        get { UserDefaults.standard.object(forKey: classicPocketCastsFontKey) as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: classicPocketCastsFontKey)
+            shared.updateTypeface()
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
+    private func updateTypeface() {
+        #if !os(tvOS)
+        UIFont.usesPocketCastsFont = FeatureFlag.pocketCastsFont.enabled && activeTheme == .classic && Theme.classicUsesPocketCastsFont
+        #endif
+    }
+
+    private static let paperBlackAndWhiteArtworkKey = "paperBlackAndWhiteArtwork"
+
+    /// Whether the Paper theme prints artwork in black and white
+    static var paperBlackAndWhiteArtwork: Bool {
+        get { UserDefaults.standard.object(forKey: paperBlackAndWhiteArtworkKey) as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: paperBlackAndWhiteArtworkKey)
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastImageReCacheRequired)
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
     @Published var activeTheme: ThemeType {
         willSet {
             // There's a SwiftUI bug (last checked in SwiftUI 3, iOS 15.4) where if this variable changes while the app is backgrounded, the events aren't correctly sent so here we manually fire a will change if our app isn't active
@@ -96,6 +167,7 @@ class Theme: ObservableObject {
         }
         didSet {
             UserDefaults.standard.set(activeTheme.old.rawValue, forKey: Theme.themeKey)
+            updateTypeface()
 
             // if the user is changing from or to the radioactive theme, we need to clear our memory cache because processing is applied to these images
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastImageReCacheRequired)
@@ -109,7 +181,8 @@ class Theme: ObservableObject {
         if savedTheme == 0 && UserDefaults.standard.object(forKey: Constants.UserDefaults.shouldFollowSystemThemeKey) == nil {
             Settings.shouldFollowSystemTheme = true
         }
-        activeTheme = ThemeType(old: ThemeType.Old(rawValue: savedTheme) ?? .light)
+        activeTheme = ThemeType(saved: ThemeType.Old(rawValue: savedTheme) ?? .light)
+        updateTypeface()
 
         NotificationCenter.default.addObserver(self, selector: #selector(systemThemeDidChange(_:)), name: Constants.Notifications.systemThemeMayHaveChanged, object: nil)
     }
@@ -137,7 +210,7 @@ class Theme: ObservableObject {
 
         guard let oldTheme = ThemeType.Old(rawValue: savedType) else { return .dark }
 
-        let themeType = ThemeType(old: oldTheme)
+        let themeType = ThemeType(saved: oldTheme)
 
         return themeType
     }
@@ -159,7 +232,7 @@ class Theme: ObservableObject {
 
         guard let oldTheme = ThemeType.Old(rawValue: savedType) else { return .light }
 
-        let themeType = ThemeType(old: oldTheme)
+        let themeType = ThemeType(saved: oldTheme)
 
         return themeType
     }

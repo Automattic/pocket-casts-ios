@@ -1,5 +1,52 @@
+import CoreText
 import UIKit
 import SwiftUI
+
+// MARK: - Pocket Casts Font
+
+extension UIFont {
+    /// Whether the app's font helpers use Retina, the Pocket Casts typeface, in place of the system font. Set by `Theme`.
+    static var usesPocketCastsFont = false
+
+    private static let pocketCastsFaces = ["Book", "Medium", "Bold", "Black"]
+
+    /// The font files aren't in the repository, so a build without them keeps the system font
+    private static let pocketCastsFontURLs: [String: URL] = {
+        var urls = [String: URL]()
+        for face in pocketCastsFaces {
+            guard let url = Bundle.main.url(forResource: "Retina-\(face)", withExtension: "ttf") else { continue }
+
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+            urls[face] = url
+        }
+        return urls
+    }()
+
+    private static func pocketCastsFace(for weight: UIFont.Weight) -> String {
+        if weight.rawValue >= UIFont.Weight.heavy.rawValue { return "Black" }
+        if weight.rawValue >= UIFont.Weight.bold.rawValue { return "Bold" }
+        if weight.rawValue >= UIFont.Weight.medium.rawValue { return "Medium" }
+        return "Book"
+    }
+
+    /// Retina in the given weight, or `nil` when it isn't in use
+    static func pocketCasts(ofSize size: CGFloat, weight: UIFont.Weight) -> UIFont? {
+        guard usesPocketCastsFont else { return nil }
+
+        let face = pocketCastsFace(for: weight)
+        guard pocketCastsFontURLs[face] != nil else { return nil }
+
+        return UIFont(name: "Retina\(face)-Regular", size: size)
+    }
+
+    /// Declares Retina to a web view, which can't see the fonts the app registers
+    static let pocketCastsFontCSS: String = ["Book", "Bold"].compactMap { face in
+        guard let url = pocketCastsFontURLs[face], let data = try? Data(contentsOf: url) else { return nil }
+
+        let weight = face == "Bold" ? "600 900" : "100 500"
+        return "@font-face { font-family: 'PocketCasts'; font-weight: \(weight); src: url(data:font/ttf;base64,\(data.base64EncodedString())) format('truetype'); } "
+    }.joined()
+}
 
 extension UIFont {
     /// Returns a dynamically sizing font with a custom TextStyle and Weight, and is scaled based off the default size category (large)
@@ -26,9 +73,10 @@ extension UIFont {
     static func font(ofSize size: CGFloat,
                      weight: UIFont.Weight = .regular,
                      scalingWith style: UIFont.TextStyle,
+                     design: UIFontDescriptor.SystemDesign = .default,
                      maxSizeCategory: UIContentSizeCategory = .accessibilityExtraExtraExtraLarge) -> UIFont {
         // Get the basic system font for the given size and weight that we can scale from
-        let font = systemFont(ofSize: size, weight: weight)
+        let font = pocketCasts(ofSize: size, weight: weight) ?? systemFont(ofSize: size, weight: weight).withDesign(design)
 
         // Setup the metrics for the font style we'll scale with
         let metrics = UIFontMetrics(forTextStyle: style)
@@ -37,6 +85,11 @@ extension UIFont {
         let maxPointSize = metrics.scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: maxSizeCategory))
 
         return metrics.scaledFont(for: font, maximumPointSize: maxPointSize)
+    }
+
+    func withDesign(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
+        guard let descriptor = fontDescriptor.withDesign(design) else { return self }
+        return UIFont(descriptor: descriptor, size: pointSize)
     }
 
     /// Calculates the point size for a font style with the specified size category
@@ -76,6 +129,10 @@ public extension Font {
 
         // Scale the point size to the current size category, then limit it to the maximum point size
         let scaledSize = min(maxPointSize, metrics.scaledValue(for: size, compatibleWith: sizeCategory.traitCollection))
+
+        if design == nil, let font = UIFont.pocketCasts(ofSize: scaledSize, weight: weight.UIFontWeight) {
+            return .custom(font.fontName, fixedSize: scaledSize)
+        }
 
         return .system(size: scaledSize, weight: weight, design: design)
     }
@@ -130,6 +187,21 @@ private extension ContentSizeCategory {
             return .accessibilityExtraExtraLarge
         @unknown default:
             return .large
+        }
+    }
+}
+
+private extension Font.Weight {
+    var UIFontWeight: UIFont.Weight {
+        switch self {
+        case .black, .heavy:
+            return .heavy
+        case .bold:
+            return .bold
+        case .semibold, .medium:
+            return .medium
+        default:
+            return .regular
         }
     }
 }
