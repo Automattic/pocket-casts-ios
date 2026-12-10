@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix pull to refresh showing "Refresh complete" without refreshing when you retry right after a failed refresh or sync [#5830](https://github.com/Automattic/pocket-casts-ios/pull/5830)
 
 8.27
 -----
