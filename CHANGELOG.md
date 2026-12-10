@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 
 8.27
 -----
