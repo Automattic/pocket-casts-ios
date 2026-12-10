@@ -1,10 +1,10 @@
 8.28
 -----
+- Fix played and archived episodes not showing as played or archived in search results [#5866](https://github.com/Automattic/pocket-casts-ios/pull/5866)
 
 
 8.27
 -----
-- Fix played and archived episodes not showing as played or archived in search results [#5866](https://github.com/Automattic/pocket-casts-ios/pull/5866)
 - Translate the episode search field when adding episodes to a playlist [#5875](https://github.com/Automattic/pocket-casts-ios/pull/5875)
 - Fix rank numbers in Discover's ranked lists being hidden behind the artwork in right-to-left layouts [#5876](https://github.com/Automattic/pocket-casts-ios/pull/5876)
 - Fix widgets showing a negative time left when the playback position is past the episode's duration [#5872](https://github.com/Automattic/pocket-casts-ios/pull/5872)
