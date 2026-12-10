@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the smart playlist rules at the largest text sizes: text stops growing at a size that suits a form, values are no longer cut off, and the Create smart playlist button scrolls with the rules so more of them fit on screen [#5814](https://github.com/Automattic/pocket-casts-ios/pull/5814)
 
 8.27
 -----
