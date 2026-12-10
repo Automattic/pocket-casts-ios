@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the upgrade screen showing the same error more than once after retrying while offline [#5285](https://github.com/Automattic/pocket-casts-ios/pull/5285)
 
 8.27
 -----
