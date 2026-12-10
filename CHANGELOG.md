@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the smart playlist option overflowing the New playlist sheet at the largest text sizes, and let the sheet scroll so Create playlist can be reached with the keyboard open [#5734](https://github.com/Automattic/pocket-casts-ios/pull/5734)
 
 8.27
 -----
