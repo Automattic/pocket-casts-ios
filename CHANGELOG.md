@@ -1,6 +1,6 @@
 8.28
 -----
-
+- On iPad, keep the tab bar and mini player when selecting episodes on a podcast page or playlist, so the screen no longer jumps [#5841](https://github.com/Automattic/pocket-casts-ios/pull/5841)
 
 8.27
 -----

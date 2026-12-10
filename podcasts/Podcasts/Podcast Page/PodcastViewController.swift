@@ -148,7 +148,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
-            setHidesEnclosingTabBar(isMultiSelectEnabled, animated: false)
+            updateHidesEnclosingTabBar()
             // For non-episode cells we don't enable editing. It needs to be for Bookmarks and already if for You Might Like.
             if currentViewMode == .episodes {
                 self.episodesTable.beginUpdates()
@@ -501,6 +501,17 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         if FeatureFlag.podcastFeedUpdate.enabled, let refreshControl = refreshController?.refreshControl, refreshControl.isRefreshing {
             refreshControl.endRefreshing()
         }
+    }
+
+    override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
+        super.viewWillTransition(to: size, with: coordinator)
+        coordinator.animate(alongsideTransition: nil) { [weak self] _ in
+            self?.updateHidesEnclosingTabBar()
+        }
+    }
+
+    private func updateHidesEnclosingTabBar() {
+        setHidesEnclosingTabBar(isMultiSelectEnabled && view.window?.traitCollection.horizontalSizeClass != .regular, animated: false)
     }
 
     override func viewDidLayoutSubviews() {
