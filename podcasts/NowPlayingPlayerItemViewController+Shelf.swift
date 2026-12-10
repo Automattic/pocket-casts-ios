@@ -317,7 +317,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         AnalyticsEpisodeHelper.shared.currentSource = analyticsSource
 
         if episode.downloaded(pathFinder: DownloadManager.shared) {
-            let confirmation = OptionsPicker(title: L10n.podcastDetailsRemoveDownload)
+            let confirmation = OptionsPicker.forPlayer(title: L10n.podcastDetailsRemoveDownload, themeOverride: nil)
             let yesAction = OptionAction(label: L10n.remove, icon: nil) {
                 self.deleteDownloadedFile()
                 Toast.show(L10n.playerEpisodeWasRemoved)
