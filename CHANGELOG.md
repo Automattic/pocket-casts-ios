@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix show notes and transcripts not loading offline for downloaded episodes [#5836](https://github.com/Automattic/pocket-casts-ios/pull/5836)
 
 8.27
 -----
