@@ -231,7 +231,7 @@ class NotificationsHelper: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         FileLog.shared.addMessage("[Notifications] push notification received with deep link to:\(destinationURLString)")
-        DispatchQueue.main.async {
+        MainActor.runOrDispatch {
             let _ = UIApplication.shared.delegate?.application?(UIApplication.shared, open: url)
         }
         completionHandler()
