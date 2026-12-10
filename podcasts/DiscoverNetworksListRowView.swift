@@ -24,22 +24,27 @@ struct DiscoverNetworksListRowView: View {
     var body: some View {
         VStack(spacing: 8) {
             header
-            ScrollView(.horizontal) {
-                LazyHStack(alignment: .top, spacing: 16) {
-                    ForEach(Array(model.visibleNetworks.enumerated()), id: \.offset) { _, network in
-                        Button {
-                            model.show(network: network)
-                        } label: {
-                            DiscoverNetworkCard(network: network, size: adjustedCardSize)
+            if model.isLoading {
+                LoadingView()
+                    .frame(maxHeight: .infinity)
+            } else {
+                ScrollView(.horizontal) {
+                    LazyHStack(alignment: .top, spacing: 16) {
+                        ForEach(Array(model.visibleNetworks.enumerated()), id: \.offset) { _, network in
+                            Button {
+                                model.show(network: network)
+                            } label: {
+                                DiscoverNetworkCard(network: network, size: adjustedCardSize)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .padding(.horizontal, 16)
+                    .scrollTargetLayout()
                 }
-                .padding(.horizontal, 16)
-                .scrollTargetLayout()
+                .scrollIndicators(.hidden)
+                .scrollTargetBehavior(.viewAligned)
             }
-            .scrollIndicators(.hidden)
-            .scrollTargetBehavior(.viewAligned)
             Rectangle()
                 .foregroundColor(theme.primaryUi05)
                 .frame(height: 1)

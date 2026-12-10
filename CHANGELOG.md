@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Show a loading spinner in Discover's lists while they load, instead of a title above a blank space [#5779](https://github.com/Automattic/pocket-casts-ios/pull/5779)
 
 8.27
 -----

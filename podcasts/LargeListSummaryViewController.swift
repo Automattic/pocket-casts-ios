@@ -207,10 +207,12 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
         }
 
         divider.isHidden = true
+        isLoading = true
 
         switch item.cellType() {
         case .largeListWithPodcast:
             serverHandler.discoverPodcastCollection(source: source, authenticated: item.authenticated, completion: { [weak self] podcastCollection in
+                DispatchQueue.main.async { self?.isLoading = false }
                 guard let strongSelf = self, let discoverPodcast = podcastCollection?.podcasts else { return }
 
                 strongSelf.appendPodcasts(discoverPodcast, item: item)
@@ -225,6 +227,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
             })
         default:
             serverHandler.discoverPodcastList(source: source, authenticated: item.authenticated, completion: { [weak self] podcastList in
+                DispatchQueue.main.async { self?.isLoading = false }
                 guard let strongSelf = self, let discoverPodcast = podcastList?.podcasts else { return }
 
                 strongSelf.appendPodcasts(discoverPodcast, item: item)

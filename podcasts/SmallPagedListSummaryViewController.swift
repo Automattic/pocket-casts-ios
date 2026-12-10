@@ -241,8 +241,10 @@ class SmallPagedListSummaryViewController: DiscoverPeekViewController, GridLayou
         self.item = item
         self.category = category
         titleLabel.text = delegate?.replaceRegionName(string: title)
+        isLoading = true
 
         serverHandler.discoverPodcastList(source: source, authenticated: item.authenticated, completion: { [weak self] podcastList in
+            DispatchQueue.main.async { self?.isLoading = false }
             guard let strongSelf = self, let discoverPodcast = podcastList?.podcasts else { return }
             for podcast in discoverPodcast {
                 strongSelf.podcasts.append(podcast)
