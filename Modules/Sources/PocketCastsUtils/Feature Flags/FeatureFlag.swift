@@ -299,6 +299,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Let the user pick their own accent color on top of any theme
     case customAccentColor
 
+    /// Let a Focus mode switch the theme
+    case focusThemes
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -502,6 +505,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .roseSoftStyle:
             BuildEnvironment.current == .debug
         case .customAccentColor:
+            BuildEnvironment.current == .debug
+        case .focusThemes:
             BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
             true

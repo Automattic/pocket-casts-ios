@@ -185,6 +185,26 @@ class Theme: ObservableObject {
         #endif
     }
 
+    private static let focusThemeKey = "focusTheme"
+
+    /// The theme a Focus filter asks for, which wins over the user's own while that Focus is on
+    static var focusTheme: ThemeType? {
+        get {
+            guard FeatureFlag.focusThemes.enabled,
+                  let saved = UserDefaults.standard.object(forKey: focusThemeKey) as? Int,
+                  let old = ThemeType.Old(rawValue: saved) else { return nil }
+
+            let theme = ThemeType(saved: old)
+            return theme.isPlusOnly && !SubscriptionHelper.hasActiveSubscription() ? nil : theme
+        }
+        set {
+            guard UserDefaults.standard.object(forKey: focusThemeKey) as? Int != newValue?.old.rawValue else { return }
+
+            UserDefaults.standard.set(newValue?.old.rawValue, forKey: focusThemeKey)
+            shared.toggleTheme()
+        }
+    }
+
     private static let paperBlackAndWhiteArtworkKey = "paperBlackAndWhiteArtwork"
 
     /// Whether the Paper theme prints artwork in black and white, which is opt-in
@@ -301,6 +321,8 @@ class Theme: ObservableObject {
     }
 
     private func toggledThemed() -> ThemeType {
+        if let focusTheme = Theme.focusTheme { return focusTheme }
+
         guard Settings.shouldFollowSystemTheme else {
             return Theme.preferredLightTheme()
         }
