@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 
 8.27
 -----
@@ -125,8 +125,6 @@
 - Fix a crash when VoiceOver or another accessibility service reads the player's progress slider while the playback time is negative or unknown [#5561](https://github.com/Automattic/pocket-casts-ios/pull/5561)
 - [tvOS] Fix playlist rows refresh when showing details [#5630](https://github.com/Automattic/pocket-casts-ios/pull/5630)
 - [tvOS] Refresh podcasts when returning to the app after 1 minute or more away [#5629](https://github.com/Automattic/pocket-casts-ios/pull/5629)
-- Save new episodes much faster after a refresh in large libraries [#5572](https://github.com/Automattic/pocket-casts-ios/pull/5572)
-- Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 
 8.24
 -----
