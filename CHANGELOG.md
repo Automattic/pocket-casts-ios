@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the intro carousel artwork running under the progress bars on iPad [#5882](https://github.com/Automattic/pocket-casts-ios/pull/5882)
 
 8.27
 -----
