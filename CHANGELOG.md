@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix unarchived episodes being archived again after the next sync when "Archive played episodes" or an episode limit is set [#5694](https://github.com/Automattic/pocket-casts-ios/pull/5694)
 
 8.27
 -----
@@ -71,7 +71,6 @@
 8.26.1
 -----
 - Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
-- Fix unarchived episodes being archived again after the next sync when "Archive played episodes" or an episode limit is set [#5694](https://github.com/Automattic/pocket-casts-ios/pull/5694)
 
 8.26
 -----
