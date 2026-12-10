@@ -193,7 +193,7 @@ private extension SearchResultCell {
             .allowsHitTesting(false)
             Spacer()
             if episodeIsAvailable {
-                if isPlayed {
+                if played {
                     Image("list_played", bundle: nil)
                         .resizable()
                         .renderingMode(.template)
