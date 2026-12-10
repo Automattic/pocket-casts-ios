@@ -189,7 +189,9 @@ class SleepTimerViewController: SimpleNotificationsViewController {
         super.viewDidLoad()
         self.view.translatesAutoresizingMaskIntoConstraints = false
         view.maximumContentSizeCategory = .extraExtraLarge
-        overrideUserInterfaceStyle = .dark
+        if LiquidGlass.isEnabled {
+            overrideUserInterfaceStyle = .dark
+        }
         updateColors()
         NotificationCenter.default.addObserver(self, selector: #selector(dismissIfNeeded), name: UIApplication.didBecomeActiveNotification, object: nil)
         setupButtonsForDynamicType()

@@ -196,7 +196,10 @@ class EffectsViewController: SimpleNotificationsViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.translatesAutoresizingMaskIntoConstraints = false
-        overrideUserInterfaceStyle = .dark
+        if LiquidGlass.isEnabled {
+            overrideUserInterfaceStyle = .dark
+            alignDividersWithText()
+        }
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: EffectsViewController, _) in
             controller.updateSize()
@@ -214,6 +217,13 @@ class EffectsViewController: SimpleNotificationsViewController {
         }
 
         setPreferredSize()
+    }
+
+    private func alignDividersWithText() {
+        for divider in [divider1, dividerTwo].compactMap({ $0 }) {
+            divider.superview?.constraints.first { $0.firstItem === divider && $0.firstAttribute == .leading }?.isActive = false
+            divider.leadingAnchor.constraint(equalTo: trimSilenceLbl.leadingAnchor).isActive = true
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {

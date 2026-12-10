@@ -8,7 +8,8 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
             actionsTable.backgroundView = nil
 
             actionsTable.separatorColor = LiquidGlass.isEnabled ? .separator : AppTheme.tableDividerColor(for: .dark)
-            actionsTable.directionalLayoutMargins = .init(top: 0, leading: 0.5, bottom: 0, trailing: 0.5)
+            let inset: CGFloat = LiquidGlass.isEnabled ? 0.5 : 0
+            actionsTable.directionalLayoutMargins = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
             actionsTable.indicatorStyle = AppTheme.indicatorStyle()
 
             actionsTable.rowHeight = UITableView.automaticDimension
@@ -74,7 +75,9 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
         Analytics.track(.playerShelfOverflowMenuShown)
 
-        overrideUserInterfaceStyle = .dark
+        if LiquidGlass.isEnabled {
+            overrideUserInterfaceStyle = .dark
+        }
         reloadActions()
         updateColors()
 
