@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the Playlists tab keeping the old episode count after a smart rule edit [#5495](https://github.com/Automattic/pocket-casts-ios/pull/5495)
 
 8.27
 -----
