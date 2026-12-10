@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix unarchived episodes being archived again after the next sync when "Archive played episodes" or an episode limit is set [#5694](https://github.com/Automattic/pocket-casts-ios/pull/5694)
 
 8.27
 -----
