@@ -43,6 +43,8 @@
     <string>Reproducción del episodio</string>
     <key>accessibility_follow_podcast</key>
     <string>Seguir %1$@</string>
+    <key>accessibility_hide_filter_details</key>
+    <string>Toca para ocultar la información del filtro</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>Pulsa para navegar a la página de información del podcast principal</string>
     <key>accessibility_hint_star</key>
@@ -65,6 +67,8 @@
     <string>Velocidad de reproducción x %1$@</string>
     <key>accessibility_playlist_add_episode</key>
     <string>Añadir episodio</string>
+    <key>accessibility_playlist_color</key>
+    <string>Color de la playlist %1$@</string>
     <key>accessibility_playlist_image</key>
     <string>Imagen de la playlist</string>
     <key>accessibility_plus_only</key>
@@ -77,6 +81,10 @@
     <string>Quitar %1$@ de las búsquedas recientes</string>
     <key>accessibility_select_episode</key>
     <string>Seleccionar episodio</string>
+    <key>accessibility_show_filter_details</key>
+    <string>Toca para mostrar la información del filtro</string>
+    <key>accessibility_sign_in</key>
+    <string>Toca para ver o configurar la cuenta</string>
     <key>accessibility_sort_and_options</key>
     <string>Clasificación y opciones</string>
     <key>accessibility_unfollow_podcast</key>
@@ -87,8 +95,14 @@
     <string>Cuenta</string>
     <key>account_change_email</key>
     <string>Cambiar correo electrónico</string>
+    <key>account_completion_nudge</key>
+    <string>¡Ya casi has acabado!</string>
+    <key>account_completion_nudge_msg</key>
+    <string>Finaliza el pago para que tu cuenta se acabe de actualizar.</string>
     <key>account_created</key>
     <string>Cuenta creada</string>
+    <key>account_creation_complete</key>
+    <string>Completar cuenta</string>
     <key>account_delete_account</key>
     <string>Borrar cuenta</string>
     <key>account_delete_account_conf</key>
@@ -105,6 +119,8 @@
     <string>¿Borrar cuenta?</string>
     <key>account_details_free_account</key>
     <string>Cuenta gratuita</string>
+    <key>account_details_listened_for</key>
+    <string>Escuchado durante %1$@</string>
     <key>account_details_plus_title</key>
     <string>Lleva tu experiencia con los pódcast al siguiente nivel con acceso exclusivo a funciones y opciones de personalización.</string>
     <key>account_login</key>
@@ -117,6 +133,8 @@
     <string>Política de Privacidad</string>
     <key>account_registration_failed</key>
     <string>Se ha producido un error en el registro, inténtalo de nuevo más tarde</string>
+    <key>account_select_type</key>
+    <string>Seleccionar tipo de cuenta</string>
     <key>account_sign_out</key>
     <string>Salir</string>
     <key>account_sign_out_alert_message</key>
@@ -137,6 +155,12 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>No se ha podido iniciar sesión. Inténtalo de nuevo.</string>
     <key>account_title</key>
     <string>Cuenta de Pocket Casts</string>
+    <key>account_upgraded</key>
+    <string>Cuenta mejorada</string>
+    <key>account_welcome</key>
+    <string>¡Te damos la bienvenida a Pocket Casts!</string>
+    <key>account_welcome_plus</key>
+    <string>¡Te damos la bienvenida a Pocket Casts Plus!</string>
     <key>add_bookmark</key>
     <string>Añadir marcador</string>
     <key>add_bookmark_subtitle</key>
@@ -151,6 +175,12 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Si empiezas a escuchar un episodio y no tienes más en cola, la reproducción automática seguirá reproduciendo episodios de ese programa o lista.</string>
     <key>announcement_autoplay_title</key>
     <string>¡Ya puedes disfrutar de la reproducción automática!</string>
+    <key>announcement_bookmarks_description</key>
+    <string>Ya puedes guardar las marcas de tiempo de los episodios desde el menú de acciones del reproductor o con una acción de los auriculares.</string>
+    <key>announcement_bookmarks_title</key>
+    <string>¡Ya están aquí los marcadores!</string>
+    <key>announcement_bookmarks_title_beta</key>
+    <string>¡Únete a nosotros en las pruebas beta de marcadores!</string>
     <key>announcement_deselect_chapters_free</key>
     <string>Suscríbete a Plus y podrás preseleccionar y omitir capítulos automáticamente en los episodios compatibles.</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -279,6 +309,10 @@ Descarga la aplicación para disfrutar de la experiencia completa.</string>
     <string>último episodio</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>Episodio más reciente por programa</string>
+    <key>auto_download_off_subtitle</key>
+    <string>Activa la descarga automática de episodios para este filtro</string>
+    <key>auto_download_on_plural_format</key>
+    <string>Se descargarán automáticamente los %1$@ primeros episodios para este filtro</string>
     <key>auto_download_prompt_first</key>
     <string>Primero</string>
     <key>auto_restart_sleep_timer</key>
@@ -345,6 +379,8 @@ Descarga la aplicación para disfrutar de la experiencia completa.</string>
     <string>Título</string>
     <key>bookmark_transcript_adding</key>
     <string>Añadiendo transcripción…</string>
+    <key>bookmark_transcript_captured</key>
+    <string>Transcripción capturada</string>
     <key>bookmark_updated_notification</key>
     <string>Se ha actualizado el marcador "%1$@"</string>
     <key>bookmarks</key>
@@ -353,6 +389,10 @@ Descarga la aplicación para disfrutar de la experiencia completa.</string>
     <string>%1$@ marcadores</string>
     <key>bookmarks_count_singular</key>
     <string>1 marcador</string>
+    <key>bookmarks_early_access_locked_message</key>
+    <string>Desbloquea esta función y muchas más con Pocket Casts %1$@ y guarda las marcas de tiempo de tus episodios favoritos. Disponible para %2$@ suscriptores próximamente.</string>
+    <key>bookmarks_locked_message</key>
+    <string>Desbloquea esta función y muchas más con Pocket Casts %1$@ y guarda las marcas de tiempo de tus episodios favoritos.</string>
     <key>bookmarks_player_tip_message</key>
     <string>Conserva la parte que querías</string>
     <key>bookmarks_player_tip_title</key>
@@ -545,6 +585,8 @@ Deja que te ayudemos</string>
     <string>Opciones de medios para compartir</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ formato %2$@ de %3$@</string>
+    <key>clips_start_time_accessibility_label</key>
+    <string>Inicio del clip</string>
     <key>clips_whats_new_button_title</key>
     <string>De acuerdo</string>
     <key>clips_whats_new_message</key>
@@ -565,12 +607,28 @@ Deja que te ayudemos</string>
     <string>Copiar</string>
     <key>create_account</key>
     <string>Crear cuenta</string>
+    <key>create_account_app_store_error_message</key>
+    <string>Pocket Casts tiene problemas para conectarse al App Store. Comprueba tu conexión e inténtalo de nuevo.</string>
+    <key>create_account_app_store_error_title</key>
+    <string>No se puede contactar con el App Store</string>
+    <key>create_account_find_out_more_plus</key>
+    <string>Más información sobre Pocket Casts Plus</string>
+    <key>create_account_free_account_type</key>
+    <string>Normal</string>
+    <key>create_account_free_details</key>
+    <string>Acceso a casi todo</string>
+    <key>create_account_free_price</key>
+    <string>Gratis</string>
+    <key>create_account_plus_details</key>
+    <string>Todo desbloqueado</string>
     <key>create_audio_clip_description</key>
     <string>Crear un archivo de audio .m4a</string>
     <key>create_audio_clip_title</key>
     <string>Crear archivo de audio</string>
     <key>create_clip</key>
     <string>Crear clip</string>
+    <key>create_filter</key>
+    <string>Crear filtro</string>
     <key>create_up_next_snapshot</key>
     <string>Crear instantánea</string>
     <key>creator_pick_modal_description</key>
@@ -653,7 +711,7 @@ Puedes desconectarte en cualquier momento desde Ajustes.</string>
     <key>device_shake_sleep_timer</key>
     <string>El temporizador de suspensión se reinició porque se agitó el dispositivo</string>
     <key>discount_offer_claim_button</key>
-    <string>Consigue un %1$@ de descuento</string>
+    <string>Conseguir un descuento del %1$@</string>
     <key>discount_offer_description</key>
     <string>%1$@ de descuento durante %2$@</string>
     <key>discount_offer_limited_time_badge</key>
@@ -668,6 +726,10 @@ Puedes desconectarte en cualquier momento desde Ajustes.</string>
     <string>Descubrir</string>
     <key>discover_all_categories</key>
     <string>Todas las categorías</string>
+    <key>discover_all_episodes</key>
+    <string>Todos los episodios</string>
+    <key>discover_all_podcasts</key>
+    <string>Todos los pódcast</string>
     <key>discover_browse_by_category</key>
     <string>Buscar por categoría</string>
     <key>discover_browse_by_category_art</key>
@@ -750,6 +812,8 @@ Puedes desconectarte en cualquier momento desde Ajustes.</string>
     <string>Reproducir episodio</string>
     <key>discover_play_trailer</key>
     <string>Reproducir tráiler</string>
+    <key>discover_podcast_network</key>
+    <string>Red %1$@</string>
     <key>discover_popular</key>
     <string>Populares</string>
     <key>discover_popular_in</key>
@@ -830,6 +894,10 @@ Puedes desconectarte en cualquier momento desde Ajustes.</string>
     <string>Estados Unidos</string>
     <key>discover_region_worldwide</key>
     <string>Todo el mundo</string>
+    <key>discover_search_error_msg</key>
+    <string>Introduce como mínimo 2 caracteres.</string>
+    <key>discover_search_error_title</key>
+    <string>Longitud errónea</string>
     <key>discover_search_failed</key>
     <string>Se ha producido un error al buscar</string>
     <key>discover_search_failed_msg</key>
@@ -852,6 +920,8 @@ Puedes desconectarte en cualquier momento desde Ajustes.</string>
     <string>Descargar</string>
     <key>download_all</key>
     <string>Descargar todo</string>
+    <key>download_data_warning</key>
+    <string>La descarga utilizará datos.</string>
     <key>download_data_warning_with_settings_link</key>
     <string>Esta descarga utilizará datos móviles. Puedes desactivar esta advertencia en [Configuración](%@).</string>
     <key>download_episode_plural_format</key>
@@ -1087,12 +1157,16 @@ que has escuchado dura
     <string>Episodio</string>
     <key>episode_count_plural_format</key>
     <string>%1$@ episodios</string>
+    <key>episode_description_title</key>
+    <string>Descripción del episodio</string>
     <key>episode_detail_add</key>
     <string>Añadir</string>
     <key>episode_details_title</key>
     <string>Detalles</string>
     <key>episode_filter_by_duration_label</key>
     <string>Filtrar por duración</string>
+    <key>episode_filter_no_episodes_msg</key>
+    <string>Llegados aquí, puedes celebrar que la lista está terminada o modificar la configuración de los filtros para encontrar más episodios.</string>
     <key>episode_filter_no_episodes_title</key>
     <string>No hay episodios</string>
     <key>episode_indicator_bonus</key>
@@ -1147,6 +1221,12 @@ que has escuchado dura
     <string>Reproducir la cola aleatoriamente</string>
     <key>feature_marketing_watch_playback</key>
     <string>Aplicaciones para Wear OS y Apple Watch</string>
+    <key>feedback_continue_with_mail</key>
+    <string>Abrir la aplicación de correo predeterminada</string>
+    <key>feedback_mail_not_configured_msg</key>
+    <string>Para enviar un archivo adjunto y corregir errores de programación, debes configurar la aplicación Mail de Apple en tu móvil. ¿Qué prefieres hacer?</string>
+    <key>feedback_mail_not_configured_title</key>
+    <string>No se ha configurado Mail</string>
     <key>file_upload_add_file</key>
     <string>Añadir archivo</string>
     <key>file_upload_add_image</key>
@@ -1185,18 +1265,56 @@ que has escuchado dura
     <string>No se ha subido ningún archivo</string>
     <key>files_sort</key>
     <string>Ordenar archivos</string>
+    <key>filter_auto_add_subtitle</key>
+    <string>Los nuevos podcasts a los que te suscribas se añadirán automáticamente</string>
+    <key>filter_auto_add_subtitle_new</key>
+    <string>Los podcasts nuevos que sigas se añadirán automáticamente</string>
+    <key>filter_chips_all_podcasts</key>
+    <string>Todos tus podcasts</string>
     <key>filter_chips_duration</key>
     <string>Duración</string>
     <key>filter_choose_podcasts</key>
     <string>Elegir podcasts</string>
+    <key>filter_create_add_more</key>
+    <string>Añade más parámetros para terminar de acotar tu filtro.</string>
+    <key>filter_create_filter_by</key>
+    <string>FILTRAR POR</string>
+    <key>filter_create_instructions</key>
+    <string>Selecciona los filtros con estos botones para crear una playlist de episodios inteligente y actualizada.</string>
     <key>filter_create_no_episodes</key>
     <string>No hay episodios que coincidan</string>
+    <key>filter_create_no_episodes_description_explanation</key>
+    <string>Los parámetros que has elegido no coinciden con ningún episodio en tus suscripciones</string>
+    <key>filter_create_no_episodes_description_explanation_new</key>
+    <string>Los criterios que has elegido no coinciden con ningún episodio de tus podcasts</string>
+    <key>filter_create_no_episodes_description_prompt</key>
+    <string>Selecciona otros parámetros o guarda este filtro si crees que coincidirá con algún episodio más adelante.</string>
+    <key>filter_create_podcasts_all_podcasts</key>
+    <string>Todos los podcasts</string>
+    <key>filter_create_preview</key>
+    <string>VISTA PREVIA</string>
+    <key>filter_create_save</key>
+    <string>Guardar filtro</string>
+    <key>filter_details</key>
+    <string>Información sobre el filtro</string>
+    <key>filter_details_color_icon</key>
+    <string>COLOR E ICONO</string>
+    <key>filter_details_color_selection</key>
+    <string>Selector de color</string>
+    <key>filter_details_icon_selection</key>
+    <string>Selector de icono</string>
+    <key>filter_details_name</key>
+    <string>NOMBRE</string>
     <key>filter_download_status</key>
     <string>Estado de la descarga</string>
     <key>filter_episode_status</key>
     <string>Estado del episodio</string>
     <key>filter_longer_than_label</key>
     <string>Más de</string>
+    <key>filter_manual_add_subtitle</key>
+    <string>Los nuevos podcasts a los que te suscribas no se añadirán automáticamente</string>
+    <key>filter_manual_add_subtitle_new</key>
+    <string>Los podcasts nuevos que sigas no se añadirán automáticamente</string>
     <key>filter_media_type</key>
     <string>Tipo de archivo multimedia</string>
     <key>filter_media_type_audio</key>
@@ -1209,6 +1327,8 @@ que has escuchado dura
     <string>Filtrar los episodios más largos de %1$@ pero más cortos de %2$@ provocaría una fisura en nuestro continuo espacio-tiempo. Lo sentimos.</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>Sí, pero en realidad no</string>
+    <key>filter_options</key>
+    <string>Opciones de filtro</string>
     <key>filter_release_date</key>
     <string>Fecha de publicación</string>
     <key>filter_release_date_anytime</key>
@@ -1237,6 +1357,10 @@ que has escuchado dura
     <string>Novedades</string>
     <key>filters_new_filter_button</key>
     <string>Añadir nuevo filtro</string>
+    <key>filters_tip_view_description</key>
+    <string>Crea filtros inteligentes para organizar tus episodios. Filtra por duración, fecha de lanzamiento, tipo de medio y más.</string>
+    <key>filters_tip_view_title</key>
+    <string>Organiza tus episodios</string>
     <key>folder</key>
     <string>Carpeta</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1301,8 +1425,20 @@ que has escuchado dura
     <string>Se ha eliminado una lista de pódcast de las carpetas como resultado de una sincronización.</string>
     <key>follow</key>
     <string>Seguir</string>
+    <key>free_trial_detail_label</key>
+    <string>Sin pago por adelantado. Cancela en cualquier momento</string>
+    <key>free_trial_duration_free</key>
+    <string>%1$@ GRATIS</string>
+    <key>free_trial_duration_free_trial</key>
+    <string>PRUEBA GRATUITA DE %1$@</string>
+    <key>free_trial_pricing_terms</key>
+    <string>%1$@ gratis, luego %2$@</string>
+    <key>free_trial_start_and_subscribe_button</key>
+    <string>Iniciar prueba gratuita y suscribirse</string>
     <key>free_trial_start_button</key>
     <string>Iniciar prueba gratuita</string>
+    <key>free_trial_title_label</key>
+    <string>Prueba Plus durante %1$@ gratis</string>
     <key>funding</key>
     <string>Financiación</string>
     <key>funny_conf_msg</key>
@@ -1349,6 +1485,8 @@ que has escuchado dura
     <string>Entendido</string>
     <key>group_episodes</key>
     <string>Agrupar episodios</string>
+    <key>hang_on</key>
+    <string>¡Espera!</string>
     <key>history_clear_all</key>
     <string>Vaciar todo</string>
     <key>history_clear_all_details</key>
@@ -1385,6 +1523,8 @@ que has escuchado dura
     <string>Ya está, terminado. Cambia los datos que quieras, pulsa guardar y ya puedes reproducirlos.</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@/mes</string>
+    <key>iap_product_weekly_pricing_format</key>
+    <string>%1$@ a la semana</string>
     <key>import</key>
     <string>Importar</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1511,6 +1651,10 @@ pódcast contigo</string>
     <string>Tus podcasts, siempre sincronizados. Mantén tu biblioteca a salvo, y disfruta de Pocket Casts en la web y en el escritorio.</string>
     <key>login_landing_title</key>
     <string>Crea tu cuenta de Pocket Casts</string>
+    <key>login_subtitle</key>
+    <string>Crea una cuenta para sincronizar tu experiencia auditiva en todos tus dispositivos.</string>
+    <key>login_title</key>
+    <string>Descubre tu próximo pódcast favorito</string>
     <key>logs</key>
     <string>Registros</string>
     <key>logs_no_email_account_configured</key>
@@ -1699,6 +1843,8 @@ pódcast contigo</string>
     <string>Consigue funciones exclusivas como las carpetas, los marcadores y mucho más con Plus.</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>Mejora tu experiencia de podcasts</string>
+    <key>notifications_permissions_action</key>
+    <string>Permitir notificaciones</string>
     <key>notifications_permissions_body</key>
     <string>Las notificaciones son la mejor manera de estar al tanto de los nuevos episodios y de obtener recomendaciones de nuevos programas y consejos sobre Pocket Casts.</string>
     <key>notifications_permissions_needs_action</key>
@@ -1793,14 +1939,25 @@ pódcast contigo</string>
     <string>El estado del seguidor permanecerá activo hasta el %1$@. Solo podrás escuchar los episodios que se publiquen antes de esta fecha.</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>El estado del seguidor permanecerá activo hasta el %1$@. Después de esta fecha, no podrás reproducir este podcast.</string>
+    <key>paid_podcast_generic_error</key>
+    <string>No se puede cargar la información</string>
+    <key>paid_podcast_manage</key>
+    <string>Gestionar</string>
     <key>paid_podcast_next_episode_format</key>
     <string>Siguiente episodio: %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>Publicado: %1$@</string>
+    <key>paid_podcast_signin_prompt_msg</key>
+    <string>INICIA SESIÓN PARA
+ACTUALIZACIONES</string>
+    <key>paid_podcast_signin_prompt_title</key>
+    <string>Inicia sesión para descubrir nuevos episodios</string>
     <key>paid_podcast_subscription_ended</key>
     <string>HA FINALIZADO: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>FINALIZA: %1$@</string>
+    <key>paid_podcast_supporter_only_msg</key>
+    <string>Feed solo para seguidores</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>Al darte de baja de todos estos podcasts se borrarán los archivos descargados que tengan, ¿seguro que quieres continuar?</string>
     <key>patron</key>
@@ -1809,10 +1966,16 @@ pódcast contigo</string>
     <string>¿Confías en nuestro trabajo y quieres mostrarnos tu apoyo?</string>
     <key>patron_description</key>
     <string>Conviértete en miembro Patron de Pocket Casts y ayúdanos a continuar ofreciendo la mejor experiencia de pódcast posible.</string>
+    <key>patron_feature_early_access</key>
+    <string>Acceso anticipado a las funciones</string>
+    <key>patron_feature_everything_in_plus</key>
+    <string>Todas las funciones con Plus</string>
     <key>patron_feature_profile_badge</key>
     <string>Insignia de perfil de miembro de pago</string>
     <key>patron_feature_profile_icons</key>
     <string>Iconos especiales de la aplicación Pocket Casts</string>
+    <key>patron_purchase_promo_title</key>
+    <string>Conviértete en miembro Patron y disfruta de todas las funciones de Pocket Casts</string>
     <key>patron_subscribe_to</key>
     <string>Suscribirse a Patron</string>
     <key>patron_thank_you</key>
@@ -1827,20 +1990,6 @@ pódcast contigo</string>
     <string>Desbloqueando</string>
     <key>pause</key>
     <string>Pausa</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Despídete de los banners publicitarios y más con Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Sube tus archivos con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Organiza tus podcasts con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Consigue iconos exclusivos de aplicaciones con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Consigue temas exclusivos con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Reproduce tus episodios de forma aleatoria con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Escucha desde tu reloj con Pocket Casts Plus, y mucho más</string>
     <key>pcasts_import_message</key>
     <string>Esto sustituirá tus podcasts y ajustes por el contenido de este archivo, y Pocket Casts se cerrará.</string>
     <key>pcasts_import_title</key>
@@ -1999,9 +2148,9 @@ pódcast contigo</string>
     <key>playback_2026_banner_description</key>
     <string>Descubre tus estadísticas de escucha, qué tipo de oyente eres y mucho más.</string>
     <key>playback_2026_banner_title</key>
-    <string>¡%1$@ ya está aquí!</string>
+    <string>%1$@ está aquí.</string>
     <key>playback_2026_sheet_button</key>
-    <string>Ver Mi %1$@</string>
+    <string>Ver mi %1$@</string>
     <key>playback_2026_sheet_description</key>
     <string>Lo que has escuchado. Los pódcasts que te han encantado. Y lo que te distingue como oyente. Tu año en Pocket Casts ya está aquí.</string>
     <key>playback_effect_all_podcasts</key>
@@ -2052,6 +2201,8 @@ pódcast contigo</string>
     <string>Carátula de %1$@</string>
     <key>player_chapter_count</key>
     <string>%1$@ de %2$@</string>
+    <key>player_decrement_time</key>
+    <string>Tiempo de disminución</string>
     <key>player_effects_trim_silence_details</key>
     <string>Reduce la duración de un episodio al recortar el silencio en las conversaciones.</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2076,14 +2227,24 @@ pódcast contigo</string>
     <string>Almacenamiento del dispositivo completo</string>
     <key>player_error_short_playback_error</key>
     <string>La reproducción ha fallado, inténtalo de nuevo</string>
+    <key>player_increment_time</key>
+    <string>Tiempo adicional</string>
     <key>player_mark_as_played_confirmation</key>
     <string>¿Marcar este episodio como reproducido?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>Se moverá de A continuación a tu historial.</string>
+    <key>player_options_play_all_message</key>
+    <string>Esto borrará la lista de A continuación actual.</string>
+    <key>player_options_play_episode_singular</key>
+    <string>Reproducir 1 episodio</string>
+    <key>player_options_play_episodes_plural</key>
+    <string>Reproducir %1$@ episodios</string>
     <key>player_options_shortcut_on_player</key>
     <string>ACCESO DIRECTO EN EL REPRODUCTOR</string>
     <key>player_route_selection</key>
     <string>Selector de ruta</string>
+    <key>player_share_header</key>
+    <string>COMPARTIR ENLACE DE</string>
     <key>player_show_notes_title</key>
     <string>Detalles</string>
     <key>player_user_episode_download_error</key>
@@ -2156,6 +2317,16 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Todos los episodios archivados. Añadir o desarchivar para reproducir.</string>
     <key>playlist_options</key>
     <string>Opciones de la playlist</string>
+    <key>playlist_play_all_option_save_queue</key>
+    <string>Guardar cola actual</string>
+    <key>playlist_play_all_picker_message</key>
+    <string>Tu Up Next se reemplazará cuando reproduzcas esta playlist. Guárdalo primero para conservarlo.</string>
+    <key>playlist_play_all_picker_title</key>
+    <string>¿Quieres guardar la cola de Up Next?</string>
+    <key>playlist_play_all_replace_picker_message</key>
+    <string>Esto borrará la cola actual de Up Next y empezará a reproducirse esta playlist.</string>
+    <key>playlist_play_all_replace_picker_title</key>
+    <string>¿Reemplazar Up Next actual?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>Reemplazar y reproducir</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2178,6 +2349,8 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Llegados aquí, puedes celebrar que la lista está terminada o modificar las reglas para encontrar más episodios.</string>
     <key>playlist_smart_preview_description</key>
     <string>Configura «Reglas inteligentes» para añadir automáticamente episodios a tu playlist inteligente.</string>
+    <key>playlist_smart_preview_enabled_rules</key>
+    <string>Reglas activadas</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>Más normas</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2194,6 +2367,8 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Playlists</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>Habilita la descarga automática de episodios en esta playlist</string>
+    <key>playlists_auto_download_on_plural_format</key>
+    <string>Se descargarán automáticamente los %1$@ primeros episodios de esta playlist</string>
     <key>playlists_default_new_playlist</key>
     <string>Nueva playlist</string>
     <key>playlists_delete</key>
@@ -2230,66 +2405,82 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Crea una cuenta o inicia sesión para conseguir acceso a Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>Cuando termine la prueba, podrás seguir disfrutando de todas las ventajas de tu cuenta habitual. ¡Disfruta de los podcasts!</string>
-    <key>plus_cancel_terms</key>
-    <string>Se puede cancelar en cualquier momento</string>
+    <key>plus_button_title_unlock_all</key>
+    <string>Disfruta de todas las funciones</string>
     <key>plus_champion</key>
     <string>Campeón de Pocket Casts</string>
+    <key>plus_champion_message</key>
+    <string>Gracias por apoyar Pocket Casts desde el principio. Eres un auténtico campeón.</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@ GB de almacenamiento en la nube</string>
+    <key>plus_discount_yearly_membership</key>
+    <string>50%% de descuento en tu primer año</string>
     <key>plus_error_already_registered</key>
     <string>Ya tienes una cuenta de Pocket Casts Plus</string>
     <key>plus_error_already_registered_details</key>
     <string>Gracias por tu apoyo, pero lamentablemente esto significa que no puedes participar en esta promoción.</string>
     <key>plus_expiration_format</key>
     <string>Caduca %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Guarda tus fragmentos favoritos de cualquier episodio y vuelve a ellos.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Escucha podcasts en más lugares con nuestras aplicaciones para Windows, macOS y web.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Muéstrate tal y como eres. Iconos y temas exclusivos para nuestros suscriptores.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Organiza tus podcasts en carpetas y mantenlos sincronizados en todos tus dispositivos.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Consigue 1 año de contenido premium de Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Sube tus archivos de audio al almacenamiento en la nube para que estén disponibles desde cualquier lugar.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Deja el teléfono y sal a correr.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Marcadores</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Aplicaciones web y para ordenador</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Temas e iconos adicionales</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Carpetas</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Sueña con Slumber Studios</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 GB de almacenamiento</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Reproducción de Apple Watch y Wear OS</string>
     <key>plus_feature_gratitude</key>
     <string>El eterno agradecimiento del equipo de Pocket Casts</string>
     <key>plus_feature_librofm</key>
     <string>Audiolibro gratuito de Libro.fm</string>
+    <key>plus_feature_slumber</key>
+    <string>Un año de contenido exclusivo de Slumber Studios</string>
+    <key>plus_feature_slumber_new</key>
+    <string>Contenido de Sueña con Slumber Studios</string>
+    <key>plus_feature_themes_icons</key>
+    <string>Temas e iconos adicionales</string>
     <key>plus_features</key>
     <string>FUNCIONES PLUS</string>
     <key>plus_free_membership_format</key>
     <string>Prueba gratuita de %1$@</string>
+    <key>plus_marketing_bookmarks_title</key>
+    <string>Marcadores</string>
+    <key>plus_marketing_desktop_apps_title</key>
+    <string>Aplicaciones web y para ordenador</string>
+    <key>plus_marketing_folders_and_bookmarks_title</key>
+    <string>Carpetas y marcadores</string>
+    <key>plus_marketing_folders_description</key>
+    <string>Crea carpetas para organizar tu colección de podcast.</string>
+    <key>plus_marketing_folders_title</key>
+    <string>Carpetas</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>Transcripciones generadas</string>
+    <key>plus_marketing_hide_ads_description</key>
+    <string>Experiencia sin anuncios que te da más de lo que te encanta y menos de lo que te desagrada</string>
+    <key>plus_marketing_hide_ads_title</key>
+    <string>Ocultar anuncios</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Más información sobre Pocket Casts Plus</string>
+    <key>plus_marketing_main_description</key>
+    <string>Personal y organizado, todo al mismo tiempo. Sube tus archivos de audio personales a nuestros servidores en la nube, accede a tu cuenta a través de nuestro reproductor web y personaliza la aplicación.</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Sin anuncios de banner</string>
-    <key>plus_marketing_title</key>
-    <string>Todo lo que te encanta de Pocket Casts y mucho más</string>
+    <key>plus_marketing_subtitle</key>
+    <string>Obtén acceso a funciones y opciones de personalización exclusivas</string>
+    <key>plus_marketing_themes_icons_title</key>
+    <string>Temas e iconos</string>
+    <key>plus_marketing_up_next_shuffle</key>
+    <string>Reproducción aleatoria</string>
+    <key>plus_marketing_updated_cloud_storage_description</key>
+    <string>Carga tus archivos en el almacenamiento en la nube para poder acceder a ellos desde cualquier lugar</string>
+    <key>plus_marketing_updated_desktop_apps_description</key>
+    <string>Escucha pódcast en más lugares con nuestras aplicaciones para Windows, macOS y web</string>
+    <key>plus_marketing_updated_folders_description</key>
+    <string>Organiza tus pódcast en carpetas y mantenlos sincronizados en todos tus dispositivos.</string>
+    <key>plus_marketing_watch_playback_title</key>
+    <string>Aplicaciones para Apple Watch y Wear OS</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ al mes</string>
     <key>plus_payment_canceled</key>
     <string>Pago cancelado</string>
+    <key>plus_payment_frequency_best_value</key>
+    <string>Mejor valor</string>
+    <key>plus_per_month</key>
+    <string>al mes</string>
+    <key>plus_price_per_month</key>
+    <string>%1$@ / mes</string>
     <key>plus_promo_paragraph</key>
     <string>Consigue Pocket Casts Plus para desbloquear esta función y muchas otras más.</string>
     <key>plus_promotion_expired</key>
@@ -2300,16 +2491,26 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Este código ya se ha utilizado</string>
     <key>plus_purchase_failed</key>
     <string>Parece que se ha producido un error al procesar el pago. Inténtalo de nuevo.</string>
+    <key>plus_purchase_promo_title</key>
+    <string>Conviértete en miembro Plus y disfruta de todas las funciones de Pocket Casts</string>
+    <key>plus_required_feature</key>
+    <string>Esta función requiere Pocket Casts Plus</string>
+    <key>plus_select_payment_frequency</key>
+    <string>Seleccionar frecuencia de pago</string>
     <key>plus_skip</key>
     <string>Omitir</string>
     <key>plus_start_my_free_trial</key>
     <string>Empezar mi prueba gratuita</string>
+    <key>plus_start_trial_duration_price</key>
+    <string>Prueba durante %1$@ y, después, paga %2$@</string>
     <key>plus_subscribe_to</key>
     <string>Suscribirse a Plus</string>
     <key>plus_subscription_apple</key>
     <string>La suscripción se gestiona a través del App Store de Apple </string>
     <key>plus_subscription_apple_details</key>
     <string>Para cancelar la suscripción, deberás hacerlo a través de los Ajustes.</string>
+    <key>plus_subscription_expiration</key>
+    <string>PLUS CADUCA EL %1$@</string>
     <key>plus_subscription_google</key>
     <string>Parece que te has suscrito a Pocket Casts Plus desde un dispositivo Android</string>
     <key>plus_subscription_google_details</key>
@@ -2324,6 +2525,8 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>No se puede cargar</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@ al año</string>
+    <key>pocket_casts_logo</key>
+    <string>Logotipo de Pocket Casts</string>
     <key>pocket_casts_newsletter</key>
     <string>Boletín de noticias de Pocket Casts</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2447,6 +2650,8 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Se ha eliminado %1$@ de %2$@</string>
     <key>podcast_season_format</key>
     <string>Temporada %1$@</string>
+    <key>podcast_share_episode</key>
+    <string>Compartir enlace al episodio</string>
     <key>podcast_share_episode_error_msg</key>
     <string>No tienes ninguna aplicación instalada que acepte este tipo de archivo</string>
     <key>podcast_share_error_msg</key>
@@ -2491,6 +2696,8 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Las actualizaciones terminaron: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>Las actualizaciones terminan: %1$@</string>
+    <key>podcast_upload_confirmation</key>
+    <string>Subir ahora</string>
     <key>podcast_uploading</key>
     <string>Subiendo... %1$@</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2565,6 +2772,8 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Vista previa</string>
     <key>pricing_terms_after_discount</key>
     <string>Pagos recurrentes en %1$@ tras %2$@ (%3$@)</string>
+    <key>pricing_terms_after_trial</key>
+    <string>luego %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>Los pagos recurrentes comenzarán una vez terminada tu prueba gratuita de %1$@ (%2$@)</string>
     <key>profile</key>
@@ -2629,6 +2838,8 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Debes acceder para dejar una valoración</string>
     <key>rating_no_ratings</key>
     <string>Sin valoraciones</string>
+    <key>rating_submitted</key>
+    <string>Tu puntuación se ha enviado.</string>
     <key>rating_thank_you</key>
     <string>¡Gracias por la valoración!</string>
     <key>rating_title</key>
@@ -2643,6 +2854,8 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Activar mi pase</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>Desbloquea la experiencia auditiva completa</string>
+    <key>referrals_claim_guest_pass_banner_title</key>
+    <string>Solicita tu pase de invitado de %1$@ a Plus</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>Esta oferta es solo para nuevos miembros. La suscripción se renovará automáticamente a una suscripción anual de pago en %1$@.</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2659,17 +2872,21 @@ Si quieres nuevas ideas, ve a la pestaña Descubrir.</string>
     <string>Esta oferta no está disponible</string>
     <key>referrals_share_guest_pass</key>
     <string>Compartir pase de invitado</string>
+    <key>referrals_share_no_guest_pass_message</key>
+    <string>Muchas gracias por compartir Pocket Casts. Te avisaremos cuando tengas más pases para regalar.</string>
+    <key>referrals_share_no_guest_pass_title</key>
+    <string>Has compartido todos tus pases de invitado.</string>
     <key>referrals_share_pass_long_message</key>
     <string>Hola:
 
 Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor de podcast favorito. Cuenta con funciones únicas como los marcadores, las carpetas y muchas más que no encontrarás en otras plataformas. Creemos que a ti también te encantará.
 </string>
+    <key>referrals_share_pass_message</key>
+    <string>¡Hola! Utiliza el siguiente enlace para solicitar tu pase de invitado de %1$@ para Pocket Casts Plus y disfrutar de podcasts en todos tus dispositivos.</string>
     <key>referrals_share_pass_subject</key>
     <string>Pase de invitado de %1$@ para Pocket Casts Plus.</string>
     <key>referrals_tip_message</key>
     <string>Regala %1$@ de Pocket Casts Plus.</string>
-    <key>referrals_tip_title</key>
-    <string>Tienes %1$@ pases para compartir</string>
     <key>refresh_control_fetching_episodes</key>
     <string>BUSCANDO NUEVOS EPISODIOS DE PODCAST</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -2680,6 +2897,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>SE HA PRODUCIDO UN ERROR AL ACTUALIZAR :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>ACTUALIZANDO LOS ARCHIVOS</string>
+    <key>refresh_control_release_to_refresh</key>
+    <string>SUELTA PARA ACTUALIZAR</string>
     <key>refresh_control_sync_failed</key>
     <string>SE HA PRODUCIDO UN ERROR AL SINCRONIZAR :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2714,6 +2933,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Eliminar de la lista de A continuación</string>
     <key>remove_up_next</key>
     <string>Eliminar de A continuación</string>
+    <key>renew_subscription</key>
+    <string>Renovar la suscripción</string>
     <key>restore</key>
     <string>Restaurar</string>
     <key>restore_folders</key>
@@ -2746,6 +2967,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Búsquedas recientes</string>
     <key>search_results</key>
     <string>%1$@ de %2$@</string>
+    <key>search_results_empty_action</key>
+    <string>Envíanos comentarios</string>
     <key>search_results_empty_message</key>
     <string>Prueba una nueva búsqueda o añade una URL de feed de podcast</string>
     <key>search_results_empty_title</key>
@@ -2838,6 +3061,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Acerca de</string>
     <key>settings_allow_collection_first_party</key>
     <string>Permítenos recopilar análisis.</string>
+    <key>settings_allow_collection_third_party</key>
+    <string>Permítenos utilizar servicios de terceros de confianza para recopilar datos anónimos.</string>
     <key>settings_analytics</key>
     <string>Análisis</string>
     <key>settings_appearance</key>
@@ -2886,6 +3111,12 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Archiva los episodios en cuanto se cumpla el límite de tiempo establecido. Las descargas se eliminan cuando el episodio se archiva.</string>
     <key>settings_auto_download</key>
     <string>Descarga automática</string>
+    <key>settings_auto_downloads_filters_selected_format</key>
+    <string>%1$@ filtros seleccionados</string>
+    <key>settings_auto_downloads_filters_selected_singular</key>
+    <string>1 filtro seleccionado</string>
+    <key>settings_auto_downloads_no_filters_selected</key>
+    <string>No se ha seleccionado ningún filtro</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>No hay playlists seleccionadas</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -2900,12 +3131,16 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>%1$@ podcasts seleccionados</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>1 podcast seleccionado</string>
+    <key>settings_auto_downloads_subtitle_filters</key>
+    <string>Descarga los mejores episodios en un filtro.</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>Descarga automáticamente nuevos episodios, guarda episodios de programas que hayas seguido recientemente y gestiona tu almacenamiento estableciendo un límite en el número de episodios guardados.</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>Descarga los mejores episodios en una playlist.</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>Descarga los episodios añadidos a la lista de A continuación.</string>
+    <key>settings_badge_filter_header</key>
+    <string>RECUENTO DEL FILTRO DE EPISODIOS</string>
     <key>settings_badge_new_since_opened</key>
     <string>Nuevos episodios desde que se abrió la aplicación</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -2918,6 +3153,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Reproduce un sonido de confirmación al crear un marcador con los auriculares.</string>
     <key>settings_change_avatar</key>
     <string>Cambiar avatar</string>
+    <key>settings_collect_information</key>
+    <string>Recopilar información</string>
     <key>settings_collect_information_additional_information</key>
     <string>Si nos permites recopilar análisis podremos mejorar la aplicación. Entendemos que prefieras no compartir esta información.</string>
     <key>settings_connection_status</key>
@@ -3042,6 +3279,10 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Publicar título de capítulos</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>Si esta opción está activada, se enviará el título de los capítulos (en lugar del título de episodio) a través de Bluetooth y otros dispositivos conectados.</string>
+    <key>settings_general_remote_skips_chapters</key>
+    <string>El control remoto permite saltar los capítulos</string>
+    <key>settings_general_remote_skips_chapters_subtitle</key>
+    <string>Cuando el botón del salto está activado y un episodio tiene capítulos, al pulsarlo en el coche o los auriculares permite saltar al siguiente capítulo.</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>¿Quieres cambiar todos tus podcasts actuales para que no se agrupen?</string>
     <key>settings_general_row_action</key>
@@ -3078,6 +3319,12 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Personaliza las acciones que llevan a cabo los controles más habituales de los auriculares.</string>
     <key>settings_help</key>
     <string>Ayuda y comentarios</string>
+    <key>settings_import_export</key>
+    <string>Importar / Exportar</string>
+    <key>settings_in_filters_plural_format</key>
+    <string>Se ha incluido en %1$@ filtros</string>
+    <key>settings_in_filters_singular</key>
+    <string>Se ha incluido en 1 filtro</string>
     <key>settings_in_menu</key>
     <string>EN EL MENÚ</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3088,16 +3335,24 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Los episodios inactivos son aquellos que no has reproducido o descargado en el tiempo que especificaste anteriormente. Las descargas se eliminan cuando el episodio se archiva.</string>
     <key>settings_next_action</key>
     <string>Acción siguiente</string>
+    <key>settings_not_in_filters</key>
+    <string>No se incluyen en ningún filtro</string>
     <key>settings_not_in_smart_playlists</key>
     <string>No incluido en ninguna playlist inteligente</string>
     <key>settings_notifications</key>
     <string>Avisos</string>
+    <key>settings_notifications_filter_count</key>
+    <string>Recuento de filtros</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>Número de playlists inteligentes</string>
     <key>settings_notifications_subtitle</key>
     <string>Te avisa cuando hay un nuevo episodio disponible. También es útil para mejorar la fiabilidad de las descargas automáticas.</string>
+    <key>settings_opml</key>
+    <string>Importar / Exportar OPML</string>
     <key>settings_play_speed</key>
     <string>Velocidad de reproducción</string>
+    <key>settings_plus_pricing_format</key>
+    <string>%1$@ al mes / %2$@ al año</string>
     <key>settings_previous_action</key>
     <string>Acción anterior</string>
     <key>settings_privacy</key>
@@ -3106,6 +3361,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Posición en la cola</string>
     <key>settings_read_privacy_policy</key>
     <string>Leer la política de privacidad</string>
+    <key>settings_select_filter_singular</key>
+    <string>Seleccionar filtro</string>
     <key>settings_select_filters_plural</key>
     <string>Seleccionar filtros</string>
     <key>settings_select_playlist_singular</key>
@@ -3114,6 +3371,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Seleccionar playlists</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>Seleccionar playlists inteligentes</string>
+    <key>settings_shortcuts_filter_open_filter</key>
+    <string>Abrir filtro</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>Abrir playlist</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3130,6 +3389,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Accesos directos disponibles</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>Accesos directos activados</string>
+    <key>settings_siri_shortcuts_specific_filter</key>
+    <string>Acceso directo a un filtro concreto</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>Acceso directo a una playlist concreta</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3190,6 +3451,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>USO</string>
     <key>settings_storage_usage_footer_device</key>
     <string>Esto puede diferir del almacenamiento que se muestra en los ajustes de %1$@. Tu dispositivo gestiona automáticamente los datos almacenados en caché y libera espacio cuando lo necesita.</string>
+    <key>settings_third_party_analytics</key>
+    <string>Análisis de terceros</string>
     <key>settings_title</key>
     <string>Ajustes del podcast</string>
     <key>settings_trim_level</key>
@@ -3244,6 +3507,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Compartir episodio</string>
     <key>share_episode_at</key>
     <string>Compartir episodio en %1$@</string>
+    <key>share_episode_title</key>
+    <string>Compartir episodio</string>
     <key>share_instagram_stories</key>
     <string>Historias</string>
     <key>share_list_subscribing</key>
@@ -3254,6 +3519,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Compartir podcast</string>
     <key>share_podcast_private_not_available</key>
     <string>Los podcasts privados no se pueden compartir</string>
+    <key>share_podcast_title</key>
+    <string>Compartir pódcast</string>
     <key>share_podcasts_all_selected</key>
     <string>TODO SELECCIONADO</string>
     <key>share_podcasts_create_list</key>
@@ -3276,6 +3543,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Nombre visible</string>
     <key>share_profile_edit</key>
     <string>Editar perfil</string>
+    <key>share_profile_edit_photo_and_name</key>
+    <string>Editar foto y nombre</string>
     <key>share_profile_followed_podcasts</key>
     <string>Podcasts seguidos</string>
     <key>share_profile_name_description</key>
@@ -3330,6 +3599,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>He olvidado mi contraseña</string>
     <key>sign_in_hide_password_label</key>
     <string>Mostrar contraseña</string>
+    <key>sign_in_message</key>
+    <string>Guarda tus suscripciones a podcasts en la nube y sincroniza tu progreso con otros dispositivos.</string>
     <key>sign_in_password_prompt</key>
     <string>Contraseña</string>
     <key>sign_in_prompt</key>
@@ -3430,6 +3701,8 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>CONECTAR</string>
     <key>sonos_connect_prompt</key>
     <string>Conectar con Sonos</string>
+    <key>sonos_connecting</key>
+    <string>CONECTANDO…</string>
     <key>sonos_connection_failed_account_link</key>
     <string>En este momento, no se puede vincular la cuenta de Pocket Casts. Inténtalo de nuevo más tarde.</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3530,8 +3803,6 @@ Nunca se compartirá tu dirección de correo electrónico, contraseña ni otra i
     <string>Preselección de capítulos: ve a donde te interesa</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>Modo aleatorio: la alegría de no elegir</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ por %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Ver todas las funciones de Plus</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3560,10 +3831,22 @@ Nunca se compartirá tu dirección de correo electrónico, contraseña ni otra i
     <string>Carpetas inteligentes</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>Usar estas carpetas</string>
+    <key>support_watch_help_message</key>
+    <string>Si tienes problemas con la aplicación para el Apple Watch de Pocket Casts, podemos enviar los registros de tu dispositivo para proporcionarte una mejor asistencia. Para ello, abre Pocket Casts en tu Apple Watch.</string>
+    <key>support_watch_help_opened_app</key>
+    <string>He abierto la aplicación para el Apple Watch</string>
+    <key>support_watch_help_send_without_log</key>
+    <string>Enviar sin los registros del Apple Watch</string>
+    <key>support_watch_help_title</key>
+    <string>¿Necesitas ayuda con la aplicación para el Apple Watch?</string>
     <key>supporter</key>
     <string>Seguidor</string>
     <key>supporter_contributions</key>
     <string>Contribuciones del seguidor</string>
+    <key>supporter_contributions_subtitle</key>
+    <string>Para más información, consulta las contribuciones</string>
+    <key>supporter_payment_canceled</key>
+    <string>Seguidor: cancelado</string>
     <key>sync_account_error</key>
     <string>Revisa tu nombre de usuario y contraseña.</string>
     <key>sync_account_login</key>
@@ -3598,6 +3881,8 @@ Nunca se compartirá tu dirección de correo electrónico, contraseña ni otra i
     <string>Predeterminado claro</string>
     <key>theme_light_contrast</key>
     <string>Contraste claro</string>
+    <key>theme_radioactivity</key>
+    <string>Radiactivo</string>
     <key>theme_rose</key>
     <string>Rosé</string>
     <key>time_format_never</key>
@@ -3666,6 +3951,8 @@ Nunca se compartirá tu dirección de correo electrónico, contraseña ni otra i
     <string>Ver episodios huérfanos</string>
     <key>try_again</key>
     <string>Intentar de nuevo</string>
+    <key>try_it_now</key>
+    <string>Probar ahora</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>Ha habido un problema y tu sesión se ha cerrado.
 Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</string>
@@ -3683,10 +3970,20 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Tu próxima obsesión está aquí en algún lugar.</string>
     <key>tv_banner_discover_more_title</key>
     <string>No has visto ni la mitad.</string>
+    <key>tv_create_account_come_back</key>
+    <string>Cuando hayas creado tu cuenta, vuelve y accede</string>
+    <key>tv_create_account_modal_step_create</key>
+    <string>Crear tu cuenta</string>
+    <key>tv_create_account_modal_step_log_in</key>
+    <string>El televisor iniciará tu sesión</string>
+    <key>tv_create_account_modal_step_scan</key>
+    <string>Escanear el código QR</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>Crea una cuenta gratuita para seguir podcasts, crear tu lista de "A continuación" y continuar justo donde lo dejaste, en cualquier dispositivo.</string>
     <key>tv_create_account_modal_title</key>
     <string>Tus podcasts merecen un hogar</string>
+    <key>tv_create_account_qr_instruction</key>
+    <string>Abre la cámara y señala este código QR.</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>Si se te pide, confirma el siguiente código</string>
     <key>tv_create_account_step_create</key>
@@ -3695,6 +3992,8 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Accede a tu cuenta</string>
     <key>tv_create_account_step_scan</key>
     <string>Escanea el código QR o ve a %1$@</string>
+    <key>tv_create_account_subtitle</key>
+    <string>Escanea este código para empezar en tu teléfono, solo tardarás un minuto.</string>
     <key>tv_create_account_title</key>
     <string>Crea tu cuenta gratuita</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -3705,8 +4004,14 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Ir al pódcast</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>Reproducir último episodio</string>
+    <key>tv_discover_play_episode</key>
+    <string>Reproducir episodio</string>
+    <key>tv_discover_row_failed_to_load_title</key>
+    <string>No se ha podido cargar</string>
     <key>tv_episode_archived</key>
     <string>Archivado</string>
+    <key>tv_episode_info</key>
+    <string>Información del episodio</string>
     <key>tv_episode_marked_as_played</key>
     <string>Marcado como reproducido</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -3735,14 +4040,20 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Ver categorías</string>
     <key>tv_home_failed_to_load_title</key>
     <string>No se ha podido cargar el inicio</string>
+    <key>tv_home_featured_section_title</key>
+    <string>Destacado en Pocket Casts</string>
     <key>tv_home_keep_listening_title</key>
     <string>Continuando donde lo dejaste</string>
     <key>tv_home_new_releases</key>
     <string>Versiones nuevas</string>
+    <key>tv_home_recently_played</key>
+    <string>Reproducido recientemente</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>Le encanta a los oyentes de %1$@</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>Seguramente te interese esto</string>
+    <key>tv_home_trending_section_title</key>
+    <string>Lo que está en boca de todos esta semana</string>
     <key>tv_home_video_section_title</key>
     <string>Hecho para la TV</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -3755,6 +4066,14 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Velocidad de reproducción definida en %1$@</string>
     <key>tv_player_trim_silence</key>
     <string>Recortar silencio</string>
+    <key>tv_player_trim_silence_mad_max</key>
+    <string>Máximo</string>
+    <key>tv_player_trim_silence_medium</key>
+    <string>Medio</string>
+    <key>tv_player_trim_silence_mild</key>
+    <string>Mínimo</string>
+    <key>tv_player_trim_silence_off</key>
+    <string>Desactivado</string>
     <key>tv_player_trim_silence_set</key>
     <string>Recortar silencio: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -3763,6 +4082,8 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Subir volumen desactivado</string>
     <key>tv_player_volume_boost_on</key>
     <string>Subir volumen activado</string>
+    <key>tv_playlist_detail_episode_count</key>
+    <string>%1$@ episodios</string>
     <key>tv_playlist_detail_play_all</key>
     <string>Reproducir todos los episodios</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -3791,6 +4112,8 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Crea una manualmente o deja que Reglas inteligentes la organice por ti.</string>
     <key>tv_playlists_empty_title</key>
     <string>Tus listas de reproducción en directo aquí</string>
+    <key>tv_podcast_detail_about</key>
+    <string>Acerca de</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>Todos los episodios</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -3859,6 +4182,8 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Resultados principales</string>
     <key>tv_search_searching</key>
     <string>Buscando...</string>
+    <key>tv_search_type_something</key>
+    <string>Escribe algo…</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>Escanea el siguiente código QR o abre la URL en tu teléfono para acceder a la política de privacidad.</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -3877,6 +4202,14 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Suscripción</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>Escanea el siguiente código QR o abre la URL en tu teléfono para acceder a las condiciones de uso.</string>
+    <key>tv_sign_in_enter_code</key>
+    <string>o introduce el siguiente código</string>
+    <key>tv_sign_in_enter_code_go_url</key>
+    <string>en [%1$@](%2$@)</string>
+    <key>tv_sign_in_enter_code_in_url</key>
+    <string>o introduce este código en [%1$@](%2$@)</string>
+    <key>tv_sign_in_subtitle</key>
+    <string>Abre la cámara y apunta a este código QR</string>
     <key>tv_sign_in_title</key>
     <string>Acceder a Pocket Casts</string>
     <key>tv_signing_in_subtitle</key>
@@ -3905,6 +4238,8 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Añade episodios a A continuación y se reproducirán en orden, una y otra vez</string>
     <key>tv_up_next_empty_title</key>
     <string>No hay nada en cola</string>
+    <key>tv_user_profile_actions</key>
+    <string>Ajustes del usuario</string>
     <key>tv_user_sign_in_login_type</key>
     <string>Tipo de acceso</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -3983,48 +4318,6 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Te avisaremos de la finalización del periodo de prueba.</string>
     <key>upgrade_account_title</key>
     <string>Tus podcasts, mejor que nunca</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>Ahorra un 50 %% de descuento en tu primer año</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Prueba gratuita de %1$@ Plus</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Obtener Pocket Casts Plus</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Ver todas las reseñas en la App Store</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>Puntuación: %1$@ (%2$@K reseñas)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>Soy usuario desde hace mucho tiempo y la cantidad de funcionalidades y personalización que obtienes con la versión gratuita es asombrosa. Me encanta que se sincronice entre dispositivos; de este modo, puedo empezar a escuchar un podcast en mi teléfono y luego seguir en un dispositivo Alexa. Es mi recomendación para cualquiera que escuche podcasts. También me encantan las estadísticas.</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8 años de excelencia y mejora continua</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>Soy usuario de Pocket Casts desde 2017.
-
-Esta es sin duda la mejor aplicación para escuchar podcasts. Tiene muchas funciones y se desarrolla activamente. Ha habido algunas quejas sobre el cambio de IU, pero la verdad es que yo no lo he notado demasiado.
-
-Esta aplicación puede ser tan sencilla o difícil de usar como tú quieras. Puedes instalarla automáticamente o puedes configurar temporizadores para saltar la música de la introducción y del final, entre otras funciones que quieras habilitar.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>La función de sincronización es mágica. No sé qué magia especial tiene esta aplicación, pero es mejor que cualquier otra que haya utilizado.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>Llevo usando esta aplicación 6 años o más; empecé en Android y ahora llevo casi un año en iOS. Funciona igual en ambas plataformas. Es fácil encontrar nuevos podcasts para escuchar; tiene una IU muy agradable. También puedes añadir podcasts por URL de feed de RSS. La aplicación Watch es funcional, pero yo la utilizo principalmente para reproducir/pausar. Puedes iniciar sesión con una cuenta para sincronizar todos los dispositivos, pero no es obligatorio.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC ha sido mi opción durante años. He probado otras aplicaciones de podcasts y siempre vuelvo a PC por su sencillez, IU y soporte. Merece la pena echarle un vistazo, sobre todo si te has cansado de tu actual aplicación de podcasts.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>La mejor aplicación de podcasts con diferencia</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>La aplicación de podcasts imprescindible</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>La mejor aplicación de podcasts</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Una aplicación fantástica</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>Funciona muy bien; es fácil encontrar o añadir nuevos podcasts</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Aplicación de podcasts favorita</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Descubre por qué la gente se ha pasado a Plus</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Sencillamente, la mejor forma de escuchar podcasts</string>
     <key>upgrade_to_plan</key>
     <string>Actualizar a %1$@</string>
     <key>upgrade_to_plus</key>
@@ -4069,6 +4362,8 @@ Esta aplicación puede ser tan sencilla o difícil de usar como tú quieras. Pue
     <string>Efectos</string>
     <key>watch_episode_details</key>
     <string>Información del episodio</string>
+    <key>watch_main_menu</key>
+    <string>Menú principal</string>
     <key>watch_no_episodes</key>
     <string>No hay episodios</string>
     <key>watch_no_filters</key>

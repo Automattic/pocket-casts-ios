@@ -43,6 +43,8 @@
     <string>エピソードの再生</string>
     <key>accessibility_follow_podcast</key>
     <string>%1$@ をフォロー</string>
+    <key>accessibility_hide_filter_details</key>
+    <string>タップしてフィルターの詳細を非表示</string>
     <key>accessibility_hint_player_navigate_to_podcast_label</key>
     <string>タップしてメインのポッドキャスト情報ページに移動します</string>
     <key>accessibility_hint_star</key>
@@ -65,6 +67,8 @@
     <string>再生速度%1$@倍</string>
     <key>accessibility_playlist_add_episode</key>
     <string>エピソードを追加</string>
+    <key>accessibility_playlist_color</key>
+    <string>プレイリストの色%1$@</string>
     <key>accessibility_playlist_image</key>
     <string>プレイリスト画像</string>
     <key>accessibility_plus_only</key>
@@ -77,6 +81,10 @@
     <string>最近の検索から%1$@を削除</string>
     <key>accessibility_select_episode</key>
     <string>エピソードを選択</string>
+    <key>accessibility_show_filter_details</key>
+    <string>タップしてフィルターの詳細を表示</string>
+    <key>accessibility_sign_in</key>
+    <string>タップして表示またはアカウントを開設</string>
     <key>accessibility_sort_and_options</key>
     <string>並び替えとオプション</string>
     <key>accessibility_unfollow_podcast</key>
@@ -87,8 +95,14 @@
     <string>アカウント</string>
     <key>account_change_email</key>
     <string>メールアドレスを変更</string>
+    <key>account_completion_nudge</key>
+    <string>あともう少しです。</string>
+    <key>account_completion_nudge_msg</key>
+    <string>支払を最終処理して、アカウントのアップグレードを完了します。</string>
     <key>account_created</key>
     <string>アカウントを作成済み</string>
+    <key>account_creation_complete</key>
+    <string>アカウントを完了</string>
     <key>account_delete_account</key>
     <string>アカウントを削除</string>
     <key>account_delete_account_conf</key>
@@ -105,6 +119,8 @@
     <string>アカウントを削除しますか ?</string>
     <key>account_details_free_account</key>
     <string>無料アカウント</string>
+    <key>account_details_listened_for</key>
+    <string>%1$@視聴しました</string>
     <key>account_details_plus_title</key>
     <string>専用の機能やカスタマイズオプションを使用して、あなたのポッドキャスト体験をさらなるレベルに引き上げることができます。</string>
     <key>account_login</key>
@@ -117,6 +133,8 @@
     <string>プライバシーポリシー</string>
     <key>account_registration_failed</key>
     <string>登録に失敗しました。後ほど、もう一度お試しください</string>
+    <key>account_select_type</key>
+    <string>アカウントタイプを選択</string>
     <key>account_sign_out</key>
     <string>ログアウト</string>
     <key>account_sign_out_alert_message</key>
@@ -137,6 +155,12 @@
     <string>ログインに失敗しました。 もう一度お試しください。</string>
     <key>account_title</key>
     <string>Pocket Casts アカウント</string>
+    <key>account_upgraded</key>
+    <string>アカウントをアップグレード済み</string>
+    <key>account_welcome</key>
+    <string>Pocket Casts へようこそ !</string>
+    <key>account_welcome_plus</key>
+    <string>Pocket Casts Plus へようこそ !</string>
     <key>add_bookmark</key>
     <string>ブックマークを追加</string>
     <key>add_bookmark_subtitle</key>
@@ -151,6 +175,12 @@
     <string>「次のエピソード」の待機リストが空の場合にエピソードの視聴を開始すると、自動再生機能により表示またはリストされているエピソードの再生が続行します。</string>
     <key>announcement_autoplay_title</key>
     <string>自動再生機能が登場</string>
+    <key>announcement_bookmarks_description</key>
+    <string>プレーヤーのアクションメニューから、またはヘッドフォンでアクションにより、エピソードのタイムスタンプを保存できるようになりました。</string>
+    <key>announcement_bookmarks_title</key>
+    <string>ブックマークはこちら !</string>
+    <key>announcement_bookmarks_title_beta</key>
+    <string>ブックマークのベータテストに参加してください !</string>
     <key>announcement_deselect_chapters_free</key>
     <string>今すぐ Plus に登録すると、チャプターに対応するどのエピソードでも、事前に選択したチャプターを自動でスキップできます。</string>
     <key>announcement_deselect_chapters_patron</key>
@@ -279,6 +309,10 @@
     <string>最新エピソード</string>
     <key>auto_download_limit_one_episode_show</key>
     <string>番組ごとの最新エピソード</string>
+    <key>auto_download_off_subtitle</key>
+    <string>有効化するとこのフィルターのエピソードを自動ダウンロードできます</string>
+    <key>auto_download_on_plural_format</key>
+    <string>このフィルターの最初の%1$@件のエピソードが自動的にダウンロードされます</string>
     <key>auto_download_prompt_first</key>
     <string>最初</string>
     <key>auto_restart_sleep_timer</key>
@@ -345,6 +379,8 @@
     <string>タイトル</string>
     <key>bookmark_transcript_adding</key>
     <string>トランスクリプトを追加中…</string>
+    <key>bookmark_transcript_captured</key>
+    <string>トランスクリプトをキャプチャしました</string>
     <key>bookmark_updated_notification</key>
     <string>ブックマーク「%1$@」を更新しました</string>
     <key>bookmarks</key>
@@ -353,6 +389,10 @@
     <string>%1$@件のブックマーク</string>
     <key>bookmarks_count_singular</key>
     <string>1件のブックマーク</string>
+    <key>bookmarks_early_access_locked_message</key>
+    <string>Pocket Casts %1$@ でこの機能やその他の機能のロックを解除し、お気に入りのエピソードのタイムスタンプを保存します。 %2$@ にご登録の方はまもなくご利用いただけるようになります。</string>
+    <key>bookmarks_locked_message</key>
+    <string>Pocket Casts %1$@ でこの機能やその他の機能のロックを解除し、お気に入りのエピソードのタイムスタンプを保存します。</string>
     <key>bookmarks_player_tip_message</key>
     <string>必要な部分を保存します</string>
     <key>bookmarks_player_tip_title</key>
@@ -545,6 +585,8 @@ Pocket Casts Plus</string>
     <string>共有可能メディアのオプション</string>
     <key>clips_shareable_media_item_a11y_label</key>
     <string>%1$@ 形式 %2$@ / %3$@</string>
+    <key>clips_start_time_accessibility_label</key>
+    <string>クリップの開始</string>
     <key>clips_whats_new_button_title</key>
     <string>OK</string>
     <key>clips_whats_new_message</key>
@@ -565,12 +607,28 @@ Pocket Casts Plus</string>
     <string>コピー</string>
     <key>create_account</key>
     <string>アカウントを作成</string>
+    <key>create_account_app_store_error_message</key>
+    <string>Pocket Casts は App Store への接続を確認できません。 接続を確認して、もう一度お試しください。</string>
+    <key>create_account_app_store_error_title</key>
+    <string>App Store に接続できません</string>
+    <key>create_account_find_out_more_plus</key>
+    <string>Pocket Casts Plus の詳細を確認</string>
+    <key>create_account_free_account_type</key>
+    <string>標準</string>
+    <key>create_account_free_details</key>
+    <string>ほぼすべて</string>
+    <key>create_account_free_price</key>
+    <string>無料</string>
+    <key>create_account_plus_details</key>
+    <string>すべてのロックを解除済み</string>
     <key>create_audio_clip_description</key>
     <string>.m4a 音声ファイルを作成</string>
     <key>create_audio_clip_title</key>
     <string>音声ファイルを作成</string>
     <key>create_clip</key>
     <string>クリップを作成</string>
+    <key>create_filter</key>
+    <string>フィルターを作成</string>
     <key>create_up_next_snapshot</key>
     <string>スナップショットを作成</string>
     <key>creator_pick_modal_description</key>
@@ -653,21 +711,25 @@ Pocket Casts Plus</string>
     <key>device_shake_sleep_timer</key>
     <string>端末がシェイクされたためスリープタイマーが再開しました</string>
     <key>discount_offer_claim_button</key>
-    <string>%1$@ オフを獲得</string>
+    <string>%1$@ 割引を利用</string>
     <key>discount_offer_description</key>
-    <string>%1$@ オフ（%2$@）</string>
+    <string>%1$@ 割引 (%2$@)</string>
     <key>discount_offer_limited_time_badge</key>
     <string>期間限定オファー</string>
     <key>discount_offer_period_price</key>
-    <string>~%1$@~ %2$@（%3$@）</string>
+    <string>~%1$@~ %2$@ (%3$@)</string>
     <key>discount_offer_product_badge</key>
-    <string>%1$@ オフ</string>
+    <string>%1$@ 割引</string>
     <key>discount_offer_upgrade_title</key>
-    <string>%2$@が%1$@ オフ（%3$@）</string>
+    <string>%2$@ が%1$@ 割引 (%3$@)</string>
     <key>discover</key>
     <string>ディスカバー</string>
     <key>discover_all_categories</key>
     <string>カテゴリー一覧</string>
+    <key>discover_all_episodes</key>
+    <string>すべてのエピソード</string>
+    <key>discover_all_podcasts</key>
+    <string>すべてのポッドキャスト</string>
     <key>discover_browse_by_category</key>
     <string>カテゴリー別に参照</string>
     <key>discover_browse_by_category_art</key>
@@ -750,6 +812,8 @@ Pocket Casts Plus</string>
     <string>エピソードを再生</string>
     <key>discover_play_trailer</key>
     <string>トレーラーを再生</string>
+    <key>discover_podcast_network</key>
+    <string>%1$@ネットワーク</string>
     <key>discover_popular</key>
     <string>人気</string>
     <key>discover_popular_in</key>
@@ -830,6 +894,10 @@ Pocket Casts Plus</string>
     <string>米国</string>
     <key>discover_region_worldwide</key>
     <string>全世界</string>
+    <key>discover_search_error_msg</key>
+    <string>2文字以上を入力してください。</string>
+    <key>discover_search_error_title</key>
+    <string>検索用語が短すぎます</string>
     <key>discover_search_failed</key>
     <string>検索に失敗</string>
     <key>discover_search_failed_msg</key>
@@ -852,6 +920,8 @@ Pocket Casts Plus</string>
     <string>ダウンロード</string>
     <key>download_all</key>
     <string>すべてをダウンロード</string>
+    <key>download_data_warning</key>
+    <string>ダウンロードするとデータが消費されます。</string>
     <key>download_data_warning_with_settings_link</key>
     <string>このダウンロードにはモバイルデータが使用されます。 [Settings](%@) でこの警告をオフにできます。</string>
     <key>download_episode_plural_format</key>
@@ -1087,12 +1157,16 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>エピソード</string>
     <key>episode_count_plural_format</key>
     <string>%1$@件のエピソード</string>
+    <key>episode_description_title</key>
+    <string>エピソードの説明</string>
     <key>episode_detail_add</key>
     <string>追加</string>
     <key>episode_details_title</key>
     <string>詳細</string>
     <key>episode_filter_by_duration_label</key>
     <string>再生時間でフィルター</string>
+    <key>episode_filter_no_episodes_msg</key>
+    <string>リストにあるすべてのエピソードを再生しました。フィルター設定を編集してさらに追加しますか ?</string>
     <key>episode_filter_no_episodes_title</key>
     <string>エピソードなし</string>
     <key>episode_indicator_bonus</key>
@@ -1147,6 +1221,12 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>キューをシャッフル</string>
     <key>feature_marketing_watch_playback</key>
     <string>Wear OS と Apple Watch 向けアプリ</string>
+    <key>feedback_continue_with_mail</key>
+    <string>デフォルトのメールアプリを開く</string>
+    <key>feedback_mail_not_configured_msg</key>
+    <string>デバッグ添付ファイルを送信するには、Apple Mail アプリをスマートフォンに設定する必要があります。 何がご希望ですか ?</string>
+    <key>feedback_mail_not_configured_title</key>
+    <string>メールが未設定</string>
     <key>file_upload_add_file</key>
     <string>ファイルを追加</string>
     <key>file_upload_add_image</key>
@@ -1185,18 +1265,56 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>アップロードされたファイルがありません</string>
     <key>files_sort</key>
     <string>ファイルを並び替え</string>
+    <key>filter_auto_add_subtitle</key>
+    <string>新たにフォローするポッドキャストは自動的に追加されます</string>
+    <key>filter_auto_add_subtitle_new</key>
+    <string>新たにフォローするポッドキャストは自動的に追加されます</string>
+    <key>filter_chips_all_podcasts</key>
+    <string>すべてのポッドキャスト</string>
     <key>filter_chips_duration</key>
     <string>時間</string>
     <key>filter_choose_podcasts</key>
     <string>ポッドキャストを選択</string>
+    <key>filter_create_add_more</key>
+    <string>条件をさらに追加してフィルターの絞り込みを完了します。</string>
+    <key>filter_create_filter_by</key>
+    <string>絞り込み条件</string>
+    <key>filter_create_instructions</key>
+    <string>これらのボタンを使用してフィルター条件を選択し、エピソードの最新のスマートプレイリストを作成します。</string>
     <key>filter_create_no_episodes</key>
     <string>一致するエピソードがありません</string>
+    <key>filter_create_no_episodes_description_explanation</key>
+    <string>選択した基準に一致する最新エピソードがサブスクリプションにありません</string>
+    <key>filter_create_no_episodes_description_explanation_new</key>
+    <string>選択した基準に一致する最新エピソードがポッドキャストにありません</string>
+    <key>filter_create_no_episodes_description_prompt</key>
+    <string>別の基準を選択してください。将来のエピソードと一致すると思われる場合はこのフィルターを保存してください。</string>
+    <key>filter_create_podcasts_all_podcasts</key>
+    <string>すべてのポッドキャスト</string>
+    <key>filter_create_preview</key>
+    <string>プレビュー</string>
+    <key>filter_create_save</key>
+    <string>フィルターを保存</string>
+    <key>filter_details</key>
+    <string>フィルターの詳細</string>
+    <key>filter_details_color_icon</key>
+    <string>色とアイコン</string>
+    <key>filter_details_color_selection</key>
+    <string>カラーセレクタ</string>
+    <key>filter_details_icon_selection</key>
+    <string>アイコンセレクタ</string>
+    <key>filter_details_name</key>
+    <string>名前</string>
     <key>filter_download_status</key>
     <string>ダウンロードのステータス</string>
     <key>filter_episode_status</key>
     <string>エピソードのステータス</string>
     <key>filter_longer_than_label</key>
     <string>次の再生時間より長い</string>
+    <key>filter_manual_add_subtitle</key>
+    <string>新たにフォローするポッドキャストは自動的に追加されません</string>
+    <key>filter_manual_add_subtitle_new</key>
+    <string>新たにフォローするポッドキャストは自動的に追加されません</string>
     <key>filter_media_type</key>
     <string>メディアの種類</string>
     <key>filter_media_type_audio</key>
@@ -1209,6 +1327,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>%1$@より長く%2$@より短いエピソードを絞り込むことは、時間の仕組みに逆らうことになるのでできません。 残念です。</string>
     <key>filter_option_episode_duration_error_title</key>
     <string>今一度ご確認ください</string>
+    <key>filter_options</key>
+    <string>フィルターオプション</string>
     <key>filter_release_date</key>
     <string>リリース日</string>
     <key>filter_release_date_anytime</key>
@@ -1237,6 +1357,10 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>新規リリース</string>
     <key>filters_new_filter_button</key>
     <string>+ 新規フィルター</string>
+    <key>filters_tip_view_description</key>
+    <string>スマートフィルターを作成してエピソードを整理します。 期間、リリース日、メディアタイプなどで絞り込みます。</string>
+    <key>filters_tip_view_title</key>
+    <string>エピソードを整理</string>
     <key>folder</key>
     <string>フォルダー</string>
     <key>folder_add_podcasts_plural_format</key>
@@ -1301,8 +1425,20 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>同期の結果としてフォルダーから削除されたポッドキャストのリスト。</string>
     <key>follow</key>
     <string>フォロー</string>
+    <key>free_trial_detail_label</key>
+    <string>無料でお試ししていつでもキャンセル可能</string>
+    <key>free_trial_duration_free</key>
+    <string>%1$@無料</string>
+    <key>free_trial_duration_free_trial</key>
+    <string>%1$@無料お試し</string>
+    <key>free_trial_pricing_terms</key>
+    <string>%1$@無料で以降 %2$@</string>
+    <key>free_trial_start_and_subscribe_button</key>
+    <string>無料お試しとサブスクリプションを開始</string>
     <key>free_trial_start_button</key>
     <string>無料お試しを開始する</string>
+    <key>free_trial_title_label</key>
+    <string>Plus が今なら%1$@無料</string>
     <key>funding</key>
     <string>資金調達</string>
     <key>funny_conf_msg</key>
@@ -1349,6 +1485,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>OK</string>
     <key>group_episodes</key>
     <string>エピソードをグループ化</string>
+    <key>hang_on</key>
+    <string>しばらくお待ちください。</string>
     <key>history_clear_all</key>
     <string>すべてクリア</string>
     <key>history_clear_all_details</key>
@@ -1385,6 +1523,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>これで操作は完了です。 必要に応じて詳細を変更し「保存」をクリックして再生してみましょう。</string>
     <key>iap_product_monthly_pricing_format</key>
     <string>%1$@/ 月</string>
+    <key>iap_product_weekly_pricing_format</key>
+    <string>%1$@ / 週</string>
     <key>import</key>
     <string>インポート</string>
     <key>import_instructions_apple_podcasts_steps</key>
@@ -1511,6 +1651,10 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ポッドキャストは常に同期されます。 ライブラリを安全に保ち、ウェブとデスクトップで Pocket Casts をお楽しみください。</string>
     <key>login_landing_title</key>
     <string>Pocket Casts アカウントを作成</string>
+    <key>login_subtitle</key>
+    <string>アカウントを作成すると、すべての端末で視聴内容を同期させることができます。</string>
+    <key>login_title</key>
+    <string>次のお気に入りのポッドキャストを見つける</string>
     <key>logs</key>
     <string>ログ</string>
     <key>logs_no_email_account_configured</key>
@@ -1699,6 +1843,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>Plus でフォルダーやブックマークなどの限定機能を利用しましょう !</string>
     <key>notifications_onboarding_upsell_title</key>
     <string>ポッドキャストゲームをレベルアップ</string>
+    <key>notifications_permissions_action</key>
+    <string>通知を許可</string>
     <key>notifications_permissions_body</key>
     <string>通知は、新しいエピソードを確認したり、新番組のおすすめ情報や Pocket Casts に関するヒントを得たりするのにぴったりの方法です。</string>
     <key>notifications_permissions_needs_action</key>
@@ -1793,14 +1939,25 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>サポーターステータスは%1$@まで有効です。 この日までにリリースされたエピソードのみ聴取できます。</string>
     <key>paid_podcast_cancel_msg_singular</key>
     <string>サポーターステータスは%1$@まで有効です。 その後はこのポッドキャストを再生できなくなります。</string>
+    <key>paid_podcast_generic_error</key>
+    <string>情報を読み込めません</string>
+    <key>paid_podcast_manage</key>
+    <string>管理</string>
     <key>paid_podcast_next_episode_format</key>
     <string>次のリリース予定日: %1$@</string>
     <key>paid_podcast_release_frequency_format</key>
     <string>リリース日: %1$@</string>
+    <key>paid_podcast_signin_prompt_msg</key>
+    <string>ログインして
+を表示更新</string>
+    <key>paid_podcast_signin_prompt_title</key>
+    <string>ログインして新しいエピソードを表示</string>
     <key>paid_podcast_subscription_ended</key>
     <string>終了日: %1$@</string>
     <key>paid_podcast_subscription_ends</key>
     <string>終了予定日: %1$@</string>
+    <key>paid_podcast_supporter_only_msg</key>
+    <string>サポーター限定フィード</string>
     <key>paid_podcast_unsubscribe_msg</key>
     <string>これらすべてのポッドキャストのフォローを解除すると、ダウンロードされたファイルは削除されます。よろしいですか ?</string>
     <key>patron</key>
@@ -1809,10 +1966,16 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>Pocket Casts のサービスにご賛同いただける皆さまのサポートをお待ちしています。</string>
     <key>patron_description</key>
     <string>優れたポッドキャスト体験を継続的に提供するには、Pocket Casts サポーターのご支援が必要です。</string>
+    <key>patron_feature_early_access</key>
+    <string>機能への早期アクセス</string>
+    <key>patron_feature_everything_in_plus</key>
+    <string>Plus の全機能</string>
     <key>patron_feature_profile_badge</key>
     <string>サポーターのプロフィールバッジ</string>
     <key>patron_feature_profile_icons</key>
     <string>特別な Pocket Casts アプリのアイコン</string>
+    <key>patron_purchase_promo_title</key>
+    <string>Patron のメンバーになると、すべての Pocket Casts 機能を利用できるようになります</string>
     <key>patron_subscribe_to</key>
     <string>Patron に登録</string>
     <key>patron_thank_you</key>
@@ -1827,20 +1990,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ロックを解除中</string>
     <key>pause</key>
     <string>一時停止</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Pocket Casts Plus でバナー広告などにさよならしましょう</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Pocket Casts Plus でファイルのアップロードなどを利用しましょう</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Pocket Casts Plus でポッドキャストの整理などを利用しましょう</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Pocket Casts Plus で専用アプリアイコンの取得などを利用しましょう</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Pocket Casts Plus で専用テーマの取得などを利用しましょう</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Pocket Casts Plus でエピソードのシャッフルなどを利用しましょう</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Pocket Casts Plus でスマートウォッチからの聴取などを利用しましょう</string>
     <key>pcasts_import_message</key>
     <string>これにより、ポッドキャストと設定がこのファイルの内容に置き換えられ、Pocket Casts が閉じます。</string>
     <key>pcasts_import_title</key>
@@ -1999,9 +2148,9 @@ Pocket Casts を最大限に活用しましょう。</string>
     <key>playback_2026_banner_description</key>
     <string>リスニング統計や、あなたがどんなリスナーかを確認できます。</string>
     <key>playback_2026_banner_title</key>
-    <string>%1$@が登場 !</string>
+    <string>%1$@ が登場 !</string>
     <key>playback_2026_sheet_button</key>
-    <string>自分の%1$@を表示</string>
+    <string>自分の %1$@を表示</string>
     <key>playback_2026_sheet_description</key>
     <string>あなたが聴いたコンテンツ。 お気に入りのポッドキャスト。 あなたならではのリスニングスタイル。 Pocket Casts でのあなたの1年間がここに。</string>
     <key>playback_effect_all_podcasts</key>
@@ -2052,6 +2201,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>%1$@のアートワーク</string>
     <key>player_chapter_count</key>
     <string>%1$@ / %2$@</string>
+    <key>player_decrement_time</key>
+    <string>巻き戻す時間幅</string>
     <key>player_effects_trim_silence_details</key>
     <string>会話の間にある沈黙時間をカットしてエピソードを短縮します。</string>
     <key>player_effects_trim_silence_progress</key>
@@ -2076,14 +2227,24 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>端末のストレージがいっぱいです</string>
     <key>player_error_short_playback_error</key>
     <string>再生できませんでした。もう一度お試しください</string>
+    <key>player_increment_time</key>
+    <string>早送りする時間幅</string>
     <key>player_mark_as_played_confirmation</key>
     <string>このエピソードを再生済みとしてマークしますか ?</string>
     <key>player_mark_as_played_confirmation_message</key>
     <string>「次のエピソード」から履歴に移動します。</string>
+    <key>player_options_play_all_message</key>
+    <string>この選択により、現在の次のエピソード待機リストの項目はクリアされます。</string>
+    <key>player_options_play_episode_singular</key>
+    <string>1件のエピソードを再生</string>
+    <key>player_options_play_episodes_plural</key>
+    <string>%1$@件のエピソードを再生</string>
     <key>player_options_shortcut_on_player</key>
     <string>プレーヤーのショートカット</string>
     <key>player_route_selection</key>
     <string>ルーティング端末セレクタ</string>
+    <key>player_share_header</key>
+    <string>リンクを共有</string>
     <key>player_show_notes_title</key>
     <string>詳細</string>
     <key>player_user_episode_download_error</key>
@@ -2156,6 +2317,16 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>全エピソードをアーカイブしました。 再生するには、追加またはアーカイブを解除してください。</string>
     <key>playlist_options</key>
     <string>プレイリストのオプション</string>
+    <key>playlist_play_all_option_save_queue</key>
+    <string>現在のキューを保存</string>
+    <key>playlist_play_all_picker_message</key>
+    <string>このプレイリストを再生すると、現在の「次のエピソード」が置き換えられます。 保持するには、まず保存します。</string>
+    <key>playlist_play_all_picker_title</key>
+    <string>「次のエピソード」のキューを保存しますか ?</string>
+    <key>playlist_play_all_replace_picker_message</key>
+    <string>これにより、現在の「次のエピソード」待機リストがクリアされ、このプレイリストの再生が開始されます。</string>
+    <key>playlist_play_all_replace_picker_title</key>
+    <string>現在の「次のエピソード」を置き換えますか ?</string>
     <key>playlist_play_all_sheet_button_title</key>
     <string>置換して再生</string>
     <key>playlist_play_all_sheet_description</key>
@@ -2178,6 +2349,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>リストにあるすべてのエピソードを再生しました。ルールを編集してさらに追加しますか ?</string>
     <key>playlist_smart_preview_description</key>
     <string>スマートルールを設定して、スマートプレイリストにエピソードを自動的に追加します。</string>
+    <key>playlist_smart_preview_enabled_rules</key>
+    <string>有効なルール</string>
     <key>playlist_smart_preview_more_rules</key>
     <string>その他のルール</string>
     <key>playlist_smart_rule_podcasts_header_subtitle_auto_add</key>
@@ -2194,6 +2367,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>プレイリスト</string>
     <key>playlists_auto_download_off_subtitle</key>
     <string>有効化すると、このプレイリストのエピソードを自動ダウンロードできます</string>
+    <key>playlists_auto_download_on_plural_format</key>
+    <string>このプレイリストの最初の%1$@件のエピソードが自動的にダウンロードされます</string>
     <key>playlists_default_new_playlist</key>
     <string>新しいプレイリスト</string>
     <key>playlists_delete</key>
@@ -2230,66 +2405,82 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>アカウントを作成するか、ログインして Pocket Casts Plus へアクセスしてください。</string>
     <key>plus_account_trial_details</key>
     <string>トライアルが終了しても、標準アカウントのすべてのメリットを受けることができます。 ポッドキャストをお楽しみください !</string>
-    <key>plus_cancel_terms</key>
-    <string>いつでもキャンセルできます</string>
+    <key>plus_button_title_unlock_all</key>
+    <string>すべての機能のロックを解除</string>
     <key>plus_champion</key>
     <string>Pocket Casts の真のサポーター</string>
+    <key>plus_champion_message</key>
+    <string>Pocket Casts を最初からご利用いただきありがとうございます。 あなたは真のサポーターです !</string>
     <key>plus_cloud_storage_limit_format</key>
     <string>%1$@GB のクラウドストレージ</string>
+    <key>plus_discount_yearly_membership</key>
+    <string>初年度は50%% オフ</string>
     <key>plus_error_already_registered</key>
     <string>お客様はすでに Pocket Casts Plus アカウントを保有しています</string>
     <key>plus_error_already_registered_details</key>
     <string>ご支援をありがとうございます。このプロモーションには残念ながらご参加いただけません。</string>
     <key>plus_expiration_format</key>
     <string>%1$@に期限切れ</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>どのエピソードでもお気に入りの部分を保存して、後で見返すことができます。</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Pocket Casts の Windows 版、macOS 版、ウェブ版アプリを使用して、さらに多くの場所で聴きましょう。</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>あなたの個性を表現しましょう。 購読者限定のアイコンとテーマです。</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>ポッドキャストをフォルダーに整理し、すべての端末間で同期させます。</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Slumber Studios のプレミアムコンテンツ1年分をご利用ください。</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>音声ファイルをクラウドストレージにアップロードしてどこからでも利用できるようにします。</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>スマートフォンを手放してランニングに出かけましょう。</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>ブックマーク</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>デスクトップアプリとウェブアプリ</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>追加のテーマとアイコン</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>フォルダー</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Slumber Studios でぐっすり眠る</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20GB のストレージ</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Apple Watch と Wear OS での再生</string>
     <key>plus_feature_gratitude</key>
     <string>Pocket Casts をお使いの皆さまに感謝の気持ちを込めて</string>
     <key>plus_feature_librofm</key>
     <string>Libro.fm の無料オーディオブック</string>
+    <key>plus_feature_slumber</key>
+    <string>Slumber Studios の限定コンテンツを1年間聴取可能</string>
+    <key>plus_feature_slumber_new</key>
+    <string>「Slumber Studios でぐっすり眠る」のコンテンツ</string>
+    <key>plus_feature_themes_icons</key>
+    <string>追加のテーマとアイコン</string>
     <key>plus_features</key>
     <string>Plus の機能</string>
     <key>plus_free_membership_format</key>
     <string>%1$@ の無料お試し</string>
+    <key>plus_marketing_bookmarks_title</key>
+    <string>ブックマーク</string>
+    <key>plus_marketing_desktop_apps_title</key>
+    <string>デスクトップアプリとウェブアプリ</string>
+    <key>plus_marketing_folders_and_bookmarks_title</key>
+    <string>フォルダーとブックマーク</string>
+    <key>plus_marketing_folders_description</key>
+    <string>フォルダーを作成してポッドキャストのコレクションを整理できます。</string>
+    <key>plus_marketing_folders_title</key>
+    <string>フォルダー</string>
     <key>plus_marketing_generated_transcripts</key>
     <string>生成されたトランスクリプト</string>
+    <key>plus_marketing_hide_ads_description</key>
+    <string>広告非表示の操作環境では気に入ったコンテンツを増やし、気に入らないコンテンツは減らすことができます</string>
+    <key>plus_marketing_hide_ads_title</key>
+    <string>広告を非表示</string>
     <key>plus_marketing_learn_more_button</key>
     <string>Pocket Casts Plus の詳細</string>
+    <key>plus_marketing_main_description</key>
+    <string>パーソナルにいろんな仲間とつながる。 個人的な音声ファイルをクラウドサーバーにアップロード。ウェブプレーヤーからアカウントにアクセスして、アプリを自分好みにカスタマイズしましょう。</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>バナー広告なし</string>
-    <key>plus_marketing_title</key>
-    <string>お気に入りの Pocket Casts の機能に加え、さらなる機能を利用できます</string>
+    <key>plus_marketing_subtitle</key>
+    <string>限定機能とカスタマイズオプションへのアクセス権を取得しましょう</string>
+    <key>plus_marketing_themes_icons_title</key>
+    <string>テーマとアイコン</string>
+    <key>plus_marketing_up_next_shuffle</key>
+    <string>次のシャッフル</string>
+    <key>plus_marketing_updated_cloud_storage_description</key>
+    <string>ファイルをクラウドストレージにアップロードしてどこからでも利用できるようにします</string>
+    <key>plus_marketing_updated_desktop_apps_description</key>
+    <string>Pocket Casts の Windows 版、macOS 版、ウェブ版アプリでさらに多くの場所で聞きましょう</string>
+    <key>plus_marketing_updated_folders_description</key>
+    <string>ポッドキャストをフォルダーに整理し、すべてのデバイス間で同期させます。</string>
+    <key>plus_marketing_watch_playback_title</key>
+    <string>Apple Watch アプリと Wear OS アプリ</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@/ 月</string>
     <key>plus_payment_canceled</key>
     <string>支払いをキャンセル済み</string>
+    <key>plus_payment_frequency_best_value</key>
+    <string>最もお得</string>
+    <key>plus_per_month</key>
+    <string>/月</string>
+    <key>plus_price_per_month</key>
+    <string>月額%1$@</string>
     <key>plus_promo_paragraph</key>
     <string>Pocket Casts Plus を取得してこれらの機能をフルに利用しましょう !</string>
     <key>plus_promotion_expired</key>
@@ -2300,16 +2491,26 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>使用済みコード</string>
     <key>plus_purchase_failed</key>
     <string>支払の処理で問題が発生したようです。 もう一度お試しください。</string>
+    <key>plus_purchase_promo_title</key>
+    <string>Plus のメンバーになると、すべての Pocket Casts 機能を利用できるようになります</string>
+    <key>plus_required_feature</key>
+    <string>この機能は Pocket Casts Plus が必要です</string>
+    <key>plus_select_payment_frequency</key>
+    <string>支払頻度を選択</string>
     <key>plus_skip</key>
     <string>スキップ</string>
     <key>plus_start_my_free_trial</key>
     <string>無料お試しを開始</string>
+    <key>plus_start_trial_duration_price</key>
+    <string>%1$@のお試し後、%2$@</string>
     <key>plus_subscribe_to</key>
     <string>Plus に登録</string>
     <key>plus_subscription_apple</key>
     <string>サブスクリプションは Apple App Store によって管理されます</string>
     <key>plus_subscription_apple_details</key>
     <string>サブスクリプションは「設定」からキャンセルする必要があります。</string>
+    <key>plus_subscription_expiration</key>
+    <string>Plus 契約はあと%1$@で期限切れです</string>
     <key>plus_subscription_google</key>
     <string>Android 端末から Pocket Casts Plus に登録したようです</string>
     <key>plus_subscription_google_details</key>
@@ -2324,6 +2525,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>読み込めません</string>
     <key>plus_yearly_frequency_pricing_format</key>
     <string>%1$@/ 年</string>
+    <key>pocket_casts_logo</key>
+    <string>Pocket Casts ロゴ</string>
     <key>pocket_casts_newsletter</key>
     <string>Pocket Casts ニュースレター</string>
     <key>pocket_casts_newsletter_description</key>
@@ -2447,6 +2650,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>%1$@ が %2$@ から削除されました</string>
     <key>podcast_season_format</key>
     <string>シーズン%1$@</string>
+    <key>podcast_share_episode</key>
+    <string>エピソードへのリンクを共有</string>
     <key>podcast_share_episode_error_msg</key>
     <string>このファイルを受け入れ可能なアプリがインストールされていません</string>
     <key>podcast_share_error_msg</key>
@@ -2491,6 +2696,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>更新終了日: %1$@</string>
     <key>podcast_updates_ends</key>
     <string>更新終了予定日: %1$@</string>
+    <key>podcast_upload_confirmation</key>
+    <string>今すぐアップロード</string>
     <key>podcast_uploading</key>
     <string>アップロードしています... %1$@が完了</string>
     <key>podcast_view_changes_tip_details</key>
@@ -2565,6 +2772,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>プレビュー</string>
     <key>pricing_terms_after_discount</key>
     <string>%2$@ (%3$@) 経過後に %1$@ の定期支払いが発生します</string>
+    <key>pricing_terms_after_trial</key>
+    <string>以降 %1$@</string>
     <key>pricing_terms_after_trial_long</key>
     <string>%1$@ のお試し期間 (%2$@) 後に定期支払いが発生します</string>
     <key>profile</key>
@@ -2629,6 +2838,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>評価を残すにはログインする必要があります</string>
     <key>rating_no_ratings</key>
     <string>評価なし</string>
+    <key>rating_submitted</key>
+    <string>評価を送信しました。</string>
     <key>rating_thank_you</key>
     <string>ご評価いただきありがとうございます !</string>
     <key>rating_title</key>
@@ -2643,6 +2854,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>パスを有効化</string>
     <key>referrals_claim_guest_pass_banner_detail</key>
     <string>リスニング体験をすべてご利用いただけます</string>
+    <key>referrals_claim_guest_pass_banner_title</key>
+    <string>Plus の%1$@のゲストパスを取得しましょう</string>
     <key>referrals_claim_guest_pass_detail</key>
     <string>このオファーは新規メンバーのみが対象です。 メンバーシップは%1$@の有料年間メンバーシップに自動的に更新されます。</string>
     <key>referrals_claim_guest_pass_title</key>
@@ -2659,17 +2872,21 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>このオファーは利用できません</string>
     <key>referrals_share_guest_pass</key>
     <string>ゲストパスを共有</string>
+    <key>referrals_share_no_guest_pass_message</key>
+    <string>Pocket Casts を共有いただきありがとうございます。 プレゼントできるパスが増えたらお知らせします。</string>
+    <key>referrals_share_no_guest_pass_title</key>
+    <string>ゲストパスをすべて共有しました !</string>
     <key>referrals_share_pass_long_message</key>
     <string>こんにちは。
 
 こちらは、私のお気に入りのポッドキャストプレイヤー、Pocket Casts Plus を利用できる%1$@のゲストパスです。 ブックマークやフォルダーなど、他にはないユニークな機能が満載です。 きっと気に入ってもらえると思います。
 </string>
+    <key>referrals_share_pass_message</key>
+    <string>こんにちは。 以下のリンクを使用して Pocket Casts Plus の%1$@のゲストパスを取得し、お使いの全端末でポッドキャストをお楽しみください !</string>
     <key>referrals_share_pass_subject</key>
     <string>Pocket Casts Plus の%1$@のゲストパス !</string>
     <key>referrals_tip_message</key>
     <string>Pocket Casts Plus を%1$@プレゼント !</string>
-    <key>referrals_tip_title</key>
-    <string>共有できるパスが%1$@個あります</string>
     <key>refresh_control_fetching_episodes</key>
     <string>新しいポッドキャストエピソードを検索しています</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -2680,6 +2897,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>再読み込みに失敗しました :(</string>
     <key>refresh_control_refreshing_files</key>
     <string>ファイルを再読み込みしています</string>
+    <key>refresh_control_release_to_refresh</key>
+    <string>リリースして再読み込み</string>
     <key>refresh_control_sync_failed</key>
     <string>同期に失敗しました :(</string>
     <key>refresh_control_syncing_podcasts</key>
@@ -2714,6 +2933,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>次のエピソードから削除</string>
     <key>remove_up_next</key>
     <string>次のエピソードを削除</string>
+    <key>renew_subscription</key>
+    <string>サブスクリプションを更新</string>
     <key>restore</key>
     <string>復元</string>
     <key>restore_folders</key>
@@ -2746,6 +2967,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>最近の検索</string>
     <key>search_results</key>
     <string>%1$@ / %2$@</string>
+    <key>search_results_empty_action</key>
+    <string>フィードバックを送信</string>
     <key>search_results_empty_message</key>
     <string>新しい検索を試すか、ポッドキャストフィードの URL を追加してください</string>
     <key>search_results_empty_title</key>
@@ -2838,6 +3061,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>アプリについて</string>
     <key>settings_allow_collection_first_party</key>
     <string>アナリティクスの収集を許可します。</string>
+    <key>settings_allow_collection_third_party</key>
+    <string>信頼できるサードパーティのサービスを使用した当社による匿名のデータ収集を許可します。</string>
     <key>settings_analytics</key>
     <string>アナリティクス</string>
     <key>settings_appearance</key>
@@ -2886,6 +3111,12 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>設定した制限時間後にエピソードをアーカイブ エピソードがアーカイブされるとダウンロードファイルは削除されます。</string>
     <key>settings_auto_download</key>
     <string>自動ダウンロード</string>
+    <key>settings_auto_downloads_filters_selected_format</key>
+    <string>%1$@件のフィルターを選択済み</string>
+    <key>settings_auto_downloads_filters_selected_singular</key>
+    <string>1件のフィルターを選択済み</string>
+    <key>settings_auto_downloads_no_filters_selected</key>
+    <string>選択済みフィルターなし</string>
     <key>settings_auto_downloads_no_playlists_selected</key>
     <string>プレイリストが選択されていません</string>
     <key>settings_auto_downloads_no_podcasts_selected</key>
@@ -2900,12 +3131,16 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>%1$@件のポッドキャストを選択済み</string>
     <key>settings_auto_downloads_podcasts_selected_singular</key>
     <string>1件のポッドキャストを選択済み</string>
+    <key>settings_auto_downloads_subtitle_filters</key>
+    <string>フィルターの上位エピソードをダウンロードします。</string>
     <key>settings_auto_downloads_subtitle_new_episodes</key>
     <string>新しいエピソードを自動でダウンロードしたり、新しくフォローした番組からエピソードを保存したり、保存するエピソード数に制限を設定してストレージを管理したりできます。</string>
     <key>settings_auto_downloads_subtitle_playlists</key>
     <string>プレイリストの上位エピソードをダウンロードします。</string>
     <key>settings_auto_downloads_subtitle_up_next</key>
     <string>次のエピソードに追加された項目をダウンロードします。</string>
+    <key>settings_badge_filter_header</key>
+    <string>エピソードのフィルター数</string>
     <key>settings_badge_new_since_opened</key>
     <string>アプリ開始後の新エピソード</string>
     <key>settings_badge_smart_playlist_header</key>
@@ -2918,6 +3153,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ヘッドフォンでブックマークを作成したら、確認音声を再生します。</string>
     <key>settings_change_avatar</key>
     <string>アバターを変更</string>
+    <key>settings_collect_information</key>
+    <string>情報を収集</string>
     <key>settings_collect_information_additional_information</key>
     <string>アナリティクスの収集を許可することで、より優れたアプリを構築できます。この情報を共有したくない場合は考慮されます。</string>
     <key>settings_connection_status</key>
@@ -3042,6 +3279,10 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>チャプタータイトルを投稿</string>
     <key>settings_general_publish_chapter_titles_subtitle</key>
     <string>オンの場合、エピソードのタイトルではなくチャプターのタイトルが Bluetooth とその他の接続済みの端末に送信されます。</string>
+    <key>settings_general_remote_skips_chapters</key>
+    <string>チャプターをリモートスキップ</string>
+    <key>settings_general_remote_skips_chapters_subtitle</key>
+    <string>チャプターがあるエピソードで有効化すると、自動車やヘッドフォンで「スキップ」ボタンを押したときに次のチャプターにスキップします。</string>
     <key>settings_general_remove_groups_apply_all</key>
     <string>既存ポッドキャストもグループ化されないように変更しますか ?</string>
     <key>settings_general_row_action</key>
@@ -3078,6 +3319,12 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>よく使用されるヘッドフォン操作で実行されるアクションをカスタマイズします。</string>
     <key>settings_help</key>
     <string>ヘルプ &amp; フィードバック</string>
+    <key>settings_import_export</key>
+    <string>インポート / エクスポート</string>
+    <key>settings_in_filters_plural_format</key>
+    <string>%1$@件のフィルターに含まれます</string>
+    <key>settings_in_filters_singular</key>
+    <string>1件のフィルターに含まれます</string>
     <key>settings_in_menu</key>
     <string>メニューに表示</string>
     <key>settings_in_smart_playlist_singular</key>
@@ -3088,16 +3335,24 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>非アクティブエピソードとは上記指定時間に再生またはダウンロードされていないエピソードです。 エピソードがアーカイブされるとダウンロードファイルは削除されます。</string>
     <key>settings_next_action</key>
     <string>次のアクション</string>
+    <key>settings_not_in_filters</key>
+    <string>どのフィルターにも含まれていません</string>
     <key>settings_not_in_smart_playlists</key>
     <string>どのスマートプレイリストにも含まれない</string>
     <key>settings_notifications</key>
     <string>通知</string>
+    <key>settings_notifications_filter_count</key>
+    <string>フィルター数</string>
     <key>settings_notifications_smart_playlist_count</key>
     <string>スマートプレイリスト数</string>
     <key>settings_notifications_subtitle</key>
     <string>新規エピソードが追加されたら通知します。 自動ダウンロードの信頼度向上にも貢献します。</string>
+    <key>settings_opml</key>
+    <string>OPML をインポート / エクスポート</string>
     <key>settings_play_speed</key>
     <string>再生速度</string>
+    <key>settings_plus_pricing_format</key>
+    <string>月額%1$@ / 年額%2$@</string>
     <key>settings_previous_action</key>
     <string>前のアクション</string>
     <key>settings_privacy</key>
@@ -3106,6 +3361,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>待機リストでの位置</string>
     <key>settings_read_privacy_policy</key>
     <string>個人情報保護方針を読む</string>
+    <key>settings_select_filter_singular</key>
+    <string>フィルターを選択</string>
     <key>settings_select_filters_plural</key>
     <string>フィルターを選択</string>
     <key>settings_select_playlist_singular</key>
@@ -3114,6 +3371,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>プレイリストを選択</string>
     <key>settings_select_smart_playlists_plural</key>
     <string>スマートプレイリストを選択</string>
+    <key>settings_shortcuts_filter_open_filter</key>
+    <string>フィルターを開く</string>
     <key>settings_shortcuts_filter_open_playlist</key>
     <string>プレイリストを開く</string>
     <key>settings_shortcuts_filter_play_all_episodes</key>
@@ -3130,6 +3389,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>利用可能なショートカット</string>
     <key>settings_siri_shortcuts_enabled</key>
     <string>有効化済みショートカット</string>
+    <key>settings_siri_shortcuts_specific_filter</key>
+    <string>特定のフィルターへのショートカット</string>
     <key>settings_siri_shortcuts_specific_playlist</key>
     <string>特定のポッドキャストへのショートカット</string>
     <key>settings_siri_shortcuts_specific_podcast</key>
@@ -3190,6 +3451,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>使用量</string>
     <key>settings_storage_usage_footer_device</key>
     <string>これは、%1$@ の設定に表示されるストレージとは異なる場合があります。 お使いの端末はキャッシュされたデータを自動的に管理し、必要に応じて解放します。</string>
+    <key>settings_third_party_analytics</key>
+    <string>サードパーティのアナリティクス</string>
     <key>settings_title</key>
     <string>ポッドキャストの設定</string>
     <key>settings_trim_level</key>
@@ -3244,6 +3507,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>エピソードを共有</string>
     <key>share_episode_at</key>
     <string>%1$@ でエピソードを共有</string>
+    <key>share_episode_title</key>
+    <string>エピソードを共有</string>
     <key>share_instagram_stories</key>
     <string>ストーリー</string>
     <key>share_list_subscribing</key>
@@ -3254,6 +3519,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ポッドキャストを共有</string>
     <key>share_podcast_private_not_available</key>
     <string>プライベートなポッドキャストでは共有できません</string>
+    <key>share_podcast_title</key>
+    <string>ポッドキャストを共有</string>
     <key>share_podcasts_all_selected</key>
     <string>すべて選択済み</string>
     <key>share_podcasts_create_list</key>
@@ -3276,6 +3543,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>表示名</string>
     <key>share_profile_edit</key>
     <string>プロフィールを編集</string>
+    <key>share_profile_edit_photo_and_name</key>
+    <string>写真と名前を編集</string>
     <key>share_profile_followed_podcasts</key>
     <string>フォロー中のポッドキャスト</string>
     <key>share_profile_name_description</key>
@@ -3330,6 +3599,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>パスワードを忘れた場合</string>
     <key>sign_in_hide_password_label</key>
     <string>パスワードを表示</string>
+    <key>sign_in_message</key>
+    <string>ポッドキャストのサブスクリプションをクラウドに保存して、他の端末と進捗を同期します。</string>
     <key>sign_in_password_prompt</key>
     <string>パスワード</string>
     <key>sign_in_prompt</key>
@@ -3430,6 +3701,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>接続</string>
     <key>sonos_connect_prompt</key>
     <string>Sonos に接続</string>
+    <key>sonos_connecting</key>
+    <string>接続しています...</string>
     <key>sonos_connection_failed_account_link</key>
     <string>現在、Pocket Casts アカウントとの接続に問題が生じています。 後ほど、もう一度お試しください。</string>
     <key>sonos_connection_failed_app_missing</key>
@@ -3530,8 +3803,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>チャプターを事前に選択: 選択したチャプターに移動します</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>シャッフル: 自動選出を楽しむことができます</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ / %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Plus のすべての機能を確認</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3560,10 +3831,22 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>スマートフォルダー</string>
     <key>suggested_folders_use_suggested_folders</key>
     <string>これらのフォルダーを使用</string>
+    <key>support_watch_help_message</key>
+    <string>Pocket Casts Watch アプリで問題が発生した場合は、ウェアラブルログを送信するとサポートの際に役立ちます。 これを行うには、Watch で Pocket Cast を開いてください。</string>
+    <key>support_watch_help_opened_app</key>
+    <string>Watch アプリを開きました</string>
+    <key>support_watch_help_send_without_log</key>
+    <string>Watch ログなしで送信</string>
+    <key>support_watch_help_title</key>
+    <string>Watch アプリのヘルプをお探しですか ?</string>
     <key>supporter</key>
     <string>サポーター</string>
     <key>supporter_contributions</key>
     <string>サポーターの寄付</string>
+    <key>supporter_contributions_subtitle</key>
+    <string>寄付の詳細を確認</string>
+    <key>supporter_payment_canceled</key>
+    <string>サポーター: キャンセル済み</string>
     <key>sync_account_error</key>
     <string>ユーザー名とパスワードを確認してください。</string>
     <key>sync_account_login</key>
@@ -3598,6 +3881,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>初期設定ライト</string>
     <key>theme_light_contrast</key>
     <string>ライトコントラスト</string>
+    <key>theme_radioactivity</key>
+    <string>放射能</string>
     <key>theme_rose</key>
     <string>ロゼ</string>
     <key>time_format_never</key>
@@ -3666,6 +3951,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>親が存在しないエピソードを表示</string>
     <key>try_again</key>
     <string>もう一度お試しください</string>
+    <key>try_it_now</key>
+    <string>今すぐお試しください</string>
     <key>tv_account_signed_out_alert_message</key>
     <string>問題が発生したため、ログアウトしました。
 下のボタンをタップして、Pocket Casts アカウントに再度ログインしてください。</string>
@@ -3683,10 +3970,20 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>こちらで次のお気に入りを見つけましょう。</string>
     <key>tv_banner_discover_more_title</key>
     <string>まだ半分も見ていませんよ。</string>
+    <key>tv_create_account_come_back</key>
+    <string>アカウントを作成したら、戻ってログインしてください</string>
+    <key>tv_create_account_modal_step_create</key>
+    <string>アカウントを作成</string>
+    <key>tv_create_account_modal_step_log_in</key>
+    <string>テレビでログインします</string>
+    <key>tv_create_account_modal_step_scan</key>
+    <string>QR コードをスキャン</string>
     <key>tv_create_account_modal_subtitle</key>
     <string>無料アカウントを作成すると、あらゆる端末でポッドキャストをフォローしたり、次のエピソードを設定したり、中断した場所から開始したりできます。</string>
     <key>tv_create_account_modal_title</key>
     <string>ポッドキャストにはホームが必要です</string>
+    <key>tv_create_account_qr_instruction</key>
+    <string>カメラを開き、この QR コードに向けます。</string>
     <key>tv_create_account_step_confirm_code</key>
     <string>求められた場合は、以下のコードを確認</string>
     <key>tv_create_account_step_create</key>
@@ -3695,6 +3992,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>アカウントにログイン</string>
     <key>tv_create_account_step_scan</key>
     <string>QR コードをスキャン、または %1$@ に移動</string>
+    <key>tv_create_account_subtitle</key>
+    <string>このコードをスキャンして、スマートフォンで開始できます。わずか1分で完了します。</string>
     <key>tv_create_account_title</key>
     <string>無料アカウントを作成</string>
     <key>tv_discover_failed_to_load_subtitle</key>
@@ -3705,8 +4004,14 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ポッドキャストに移動</string>
     <key>tv_discover_featured_play_latest_episode</key>
     <string>最新エピソードを再生</string>
+    <key>tv_discover_play_episode</key>
+    <string>エピソードを再生</string>
+    <key>tv_discover_row_failed_to_load_title</key>
+    <string>読み込みに失敗しました</string>
     <key>tv_episode_archived</key>
     <string>アーカイブしました</string>
+    <key>tv_episode_info</key>
+    <string>エピソード情報</string>
     <key>tv_episode_marked_as_played</key>
     <string>再生済みとしてマークしました</string>
     <key>tv_episode_marked_as_unplayed</key>
@@ -3735,14 +4040,20 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>カテゴリーを表示</string>
     <key>tv_home_failed_to_load_title</key>
     <string>ホームの読み込みに失敗しました</string>
+    <key>tv_home_featured_section_title</key>
+    <string>Pocket Casts で特集されました</string>
     <key>tv_home_keep_listening_title</key>
     <string>前回の続きから開始</string>
     <key>tv_home_new_releases</key>
     <string>新規リリース</string>
+    <key>tv_home_recently_played</key>
+    <string>最近再生済み</string>
     <key>tv_home_recommend_user_podcast_section_title</key>
     <string>%1$@ のリスナーから高い評価を得ています</string>
     <key>tv_home_recommended_for_you_title</key>
     <string>あなたにきっと必要なポッドキャスト</string>
+    <key>tv_home_trending_section_title</key>
+    <string>今週の人気ポッドキャスト</string>
     <key>tv_home_video_section_title</key>
     <string>テレビ向け</string>
     <key>tv_log_in_qr_code_error_title</key>
@@ -3755,6 +4066,14 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>再生速度を %1$@ に設定</string>
     <key>tv_player_trim_silence</key>
     <string>無音時間をカット</string>
+    <key>tv_player_trim_silence_mad_max</key>
+    <string>最大限</string>
+    <key>tv_player_trim_silence_medium</key>
+    <string>中</string>
+    <key>tv_player_trim_silence_mild</key>
+    <string>控えめ</string>
+    <key>tv_player_trim_silence_off</key>
+    <string>オフ</string>
     <key>tv_player_trim_silence_set</key>
     <string>無音時間をカット: %1$@</string>
     <key>tv_player_volume_boost</key>
@@ -3763,6 +4082,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ボリュームブースト: オフ</string>
     <key>tv_player_volume_boost_on</key>
     <string>ボリュームブースト: オン</string>
+    <key>tv_playlist_detail_episode_count</key>
+    <string>%1$@件のエピソード</string>
     <key>tv_playlist_detail_play_all</key>
     <string>すべてのエピソードを再生</string>
     <key>tv_playlist_download_rules_unsupported</key>
@@ -3791,6 +4112,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>手動で作成するか、スマートルールで並べ替えを行います。</string>
     <key>tv_playlists_empty_title</key>
     <string>プレイリストはこちらに表示されます</string>
+    <key>tv_podcast_detail_about</key>
+    <string>概要</string>
     <key>tv_podcast_detail_all_episodes</key>
     <string>すべてのエピソード</string>
     <key>tv_podcast_detail_archived_filter</key>
@@ -3859,6 +4182,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>上位の結果</string>
     <key>tv_search_searching</key>
     <string>検索中…</string>
+    <key>tv_search_type_something</key>
+    <string>入力してください…</string>
     <key>tv_settings_privacy_policy_qr_message</key>
     <string>以下の QR コードをスキャンするか、スマートフォンで URL を開いて、プライバシーポリシーにアクセスしてください。</string>
     <key>tv_settings_subscription_lifetime</key>
@@ -3877,6 +4202,14 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>サブスクリプション</string>
     <key>tv_settings_terms_of_use_qr_message</key>
     <string>以下の QR コードをスキャンするか、スマートフォンで URL を開いて、利用規約にアクセスしてください。</string>
+    <key>tv_sign_in_enter_code</key>
+    <string>または、次のコードを入力</string>
+    <key>tv_sign_in_enter_code_go_url</key>
+    <string>[%1$@](%2$@) に移動</string>
+    <key>tv_sign_in_enter_code_in_url</key>
+    <string>または [%1$@](%2$@) にこのコードを入力</string>
+    <key>tv_sign_in_subtitle</key>
+    <string>カメラを開き、この QR コードに向けます</string>
     <key>tv_sign_in_title</key>
     <string>Pocket Casts にログイン</string>
     <key>tv_signing_in_subtitle</key>
@@ -3905,6 +4238,8 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>エピソードを「次のエピソード」に追加すると、順番に再生されます</string>
     <key>tv_up_next_empty_title</key>
     <string>待機がありません</string>
+    <key>tv_user_profile_actions</key>
+    <string>ユーザー設定</string>
     <key>tv_user_sign_in_login_type</key>
     <string>ログインタイプ</string>
     <key>tv_user_sign_in_option_manual</key>
@@ -3983,48 +4318,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>お試し期間の終了をお知らせします。</string>
     <key>upgrade_account_title</key>
     <string>ポッドキャストをパワーアップ</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>初年度は50%% オフ。</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>%1$@ の Plus 無料トライアル</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Pocket Casts Plus を入手</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>App ストアのレビューをすべて見る</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>%1$@ 評価 (%2$@千件のレビュー)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>長い間愛用していますが、無料版の機能性とカスタマイズの多さには驚かされます。 端末間で同期されるので、スマートフォンで聴き始めたあとに Alexa 端末で続きを聴くことができるのも気に入っています。 ポッドキャストを聴く人全員におすすめのアプリです。 また、統計機能も気に入っています !</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8年間の卓越性と継続的な改善</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>2017年から Pocket Casts のユーザーです。
-
-Pocket Casts は間違いなく、ポッドキャストを聴くための最高のアプリです。 機能が豊富で、積極的な開発が行われています。 Ul の変更について不満の声があるようですが、私はあまり気になっていません。
-
-このアプリは自分の思いどおりにシンプルにも複雑にもできます。 すぐに使い始めることも、アウトロのスキップやイントロのタイマーを設定することも、その他の細かい機能を有効にすることも可能です。</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>同期機能は魔法のようです。 このアプリでどんな特別な魔法が使われているかはわかりませんが、今まで使ったどのアプリよりも優れています。</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>このアプリを6年以上使っています。使い始めたのは Android 版で、今は iOS 版を1年近く使っています。 両方のプラットフォームで同じように動作します。 新しいポッドキャストを簡単に見つけて再生できます。Ul が使いやすく、RSS フィードの URL でもポッドキャストを追加できます。 Watch アプリも便利ですが、私はほとんど再生や一時停止のために使っています。 端末間での同期にはアカウントでサインインする必要がありますが、そうしなくても使えます。</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC は長年のお気に入りです。他のポッドキャストアプリも試しましたが、PC はシンプルさ、Ul、サポートが優れているため、いつも PC に戻ってきます。 特に、今使っているポッドキャストアプリに飽きてしまった人は、PC をチェックする価値があります。</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>今までで一番のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>必須のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>最高のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>素晴らしいアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>使いやすく、新しいポッドキャストを簡単に見つけて再生できる</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>お気に入りのポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Plus にアップグレードした理由を見る</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>ポッドキャストを聴くのにまさに最適な方法</string>
     <key>upgrade_to_plan</key>
     <string>%1$@ にアップグレード</string>
     <key>upgrade_to_plus</key>
@@ -4069,6 +4362,8 @@ Pocket Casts は間違いなく、ポッドキャストを聴くための最高�
     <string>効果</string>
     <key>watch_episode_details</key>
     <string>エピソードの詳細</string>
+    <key>watch_main_menu</key>
+    <string>メインメニュー</string>
     <key>watch_no_episodes</key>
     <string>エピソードなし</string>
     <key>watch_no_filters</key>
