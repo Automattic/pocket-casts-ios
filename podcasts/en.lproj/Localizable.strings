@@ -6654,3 +6654,9 @@
 
 /* Title of a row in Appearance settings that goes back to the theme's own accent color */
 "appearance_accent_color_reset" = "Use Theme Color";
+
+/* Heading in the Paper theme above the grid of followed podcasts, below the newest episodes. */
+"paper_front_page_shows" = "Your Shows";
+
+/* Line under an episode title in the Paper theme, like a newspaper byline. %1$@ is the podcast name. */
+"paper_byline" = "By %1$@";

@@ -426,7 +426,10 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
         }
 
         episodeName.text = episode.displayableTitle()
-        podcastName.text = podcast.title
+        podcastName.text = Theme.shared.usesSerifText ? L10n.paperByline(podcast.title ?? "") : podcast.title
+        if Theme.shared.usesSerifText {
+            podcastName.font = UIFont.font(ofSize: 16, scalingWith: .callout, design: .serif).italic()
+        }
         updateArtwork()
 
         episodeInfo.text = DateFormatHelper.shared.longLocalizedFormat(episode.publishedDate) + " · " + episode.displayableTimeLeft()
@@ -795,6 +798,7 @@ private extension EpisodeDetailViewController {
 enum EpisodeDetailViewSource: String, AnalyticsDescribable {
     case bookmarks
     case discover
+    case frontPage = "front_page"
     case downloads
     case listeningHistory = "listening_history"
     case homeScreenWidget = "home_screen_widget"

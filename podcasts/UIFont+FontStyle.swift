@@ -90,6 +90,11 @@ extension UIFont {
         return metrics.scaledFont(for: font, maximumPointSize: maxPointSize)
     }
 
+    func italic() -> UIFont {
+        guard let descriptor = fontDescriptor.withSymbolicTraits(fontDescriptor.symbolicTraits.union(.traitItalic)) else { return self }
+        return UIFont(descriptor: descriptor, size: pointSize)
+    }
+
     func withDesign(_ design: UIFontDescriptor.SystemDesign) -> UIFont {
         if design == .serif, let serifFace = UIFont.serifFace, let font = UIFont(name: serifFace, size: pointSize) {
             return font

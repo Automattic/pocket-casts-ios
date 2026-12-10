@@ -14,6 +14,9 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
     /// Indicates whether the banner ad is currently animating to indicate to the collection view layout which size to use
     var isAnimatingBannerAd = false
 
+    /// The new episodes Paper runs above the library
+    var frontPageStories: [PaperStory] = []
+
     private var bannerTask: Task<Void, Never>? = nil
 
     @IBOutlet var addPodcastBtn: ThemeableButton! {
@@ -419,6 +422,29 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         bottomFadeView.setColor(ThemeColor.primaryUi02())
     }
 
+    /// Runs the stories right away, and again once any missing standfirsts arrive
+    private func updateFrontPage(_ stories: [PaperStory]) {
+        var stories = stories
+        for index in stories.indices {
+            let episode = DataManager.shared.findEpisode(uuid: stories[index].id)
+            stories[index].standfirst = episode.flatMap(PaperStandfirsts.shared.standfirst(for:))
+        }
+        if frontPageStories != stories {
+            frontPageStories = stories
+            podcastsCollectionView.reloadData()
+        }
+
+        for story in stories where story.standfirst == nil {
+            Task { [weak self] in
+                guard let standfirst = await PaperStandfirsts.shared.loadStandfirst(episodeUuid: story.id, podcastUuid: story.podcastUuid),
+                      let self, let index = frontPageStories.firstIndex(where: { $0.id == story.id }) else { return }
+
+                frontPageStories[index].standfirst = standfirst
+                podcastsCollectionView.reloadData()
+            }
+        }
+    }
+
     @objc func refreshGridItems() {
         refreshQueue.cancelAllOperations()
         refreshQueue.addOperation { [weak self] in
@@ -432,7 +458,11 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
                 newData = [HomeGridListItem.empty]
             }
 
+            let stories = Theme.shared.usesSerifText ? PaperStory.latest() : []
+
             DispatchQueue.main.sync {
+                defer { strongSelf.updateFrontPage(stories) }
+
                 if strongSelf.gridLayout != Settings.libraryType {
                     strongSelf.gridItems = newData
                     strongSelf.podcastsCollectionView.reloadData()
@@ -609,6 +639,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
         super.handleThemeChanged()
         updateDateline()
         updateMasthead()
+        refreshGridItems()
         podcastsCollectionView.reloadData()
         updateBottomFadeColor()
     }

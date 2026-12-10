@@ -223,12 +223,31 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
                         hostingController.view.alpha = 1
                     }
                 }
+            } else if !frontPageStories.isEmpty {
+                let hostingController = PCHostingController(rootView: frontPage())
+                hostingController.view.translatesAutoresizingMaskIntoConstraints = false
+                hostingController.view.backgroundColor = .clear
+
+                headerView.addSubview(hostingController.view)
+                NSLayoutConstraint.activate([
+                    hostingController.view.topAnchor.constraint(equalTo: headerView.topAnchor),
+                    hostingController.view.leadingAnchor.constraint(equalTo: headerView.leadingAnchor),
+                    hostingController.view.trailingAnchor.constraint(equalTo: headerView.trailingAnchor),
+                    hostingController.view.bottomAnchor.constraint(equalTo: headerView.bottomAnchor)
+                ])
             }
 
             return headerView
         }
 
         return UICollectionReusableView()
+    }
+
+    private func frontPage() -> some View {
+        PaperFrontPageView(stories: frontPageStories, horizontalPadding: max(16 - podcastsCollectionView.contentInset.left, 0)) { [weak self] story in
+            self?.present(EpisodeDetailViewController(episodeUuid: story.id, source: .frontPage), animated: true)
+        }
+        .environmentObject(Theme.shared)
     }
 
     private func bannerAdView(bannerAdModel: BannerAdModel) -> some View {
@@ -249,7 +268,11 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
     func collectionView(_ collectionView: UICollectionView, layout collectionViewLayout: UICollectionViewLayout, referenceSizeForHeaderInSection section: Int) -> CGSize {
 
         guard let bannerAdModel else {
-            return .zero
+            guard !frontPageStories.isEmpty else { return .zero }
+
+            let width = collectionView.bounds.width - collectionView.contentInset.left - collectionView.contentInset.right
+            let targetSize = CGSize(width: width, height: UIView.layoutFittingCompressedSize.height)
+            return UIHostingController(rootView: frontPage()).sizeThatFits(in: targetSize)
         }
 
         // Use a separate view because fetching the view from UICollectionView isn't allowed until view is part of window hierarchy.
