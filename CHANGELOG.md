@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix a newer playback position from another device sometimes being replaced by an older one after a refresh [#5771](https://github.com/Automattic/pocket-casts-ios/pull/5771)
 
 8.27
 -----
