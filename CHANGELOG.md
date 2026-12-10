@@ -19,6 +19,7 @@
 - Read Show Password or Hide Password for the password button on the Log in and Create Account screens in VoiceOver [#5960](https://github.com/Automattic/pocket-casts-ios/pull/5960)
 - Fix the badge on the #1 podcast in Discover's Show All lists reading "Anfang" (beginning) in German instead of meaning top-ranked [#5961](https://github.com/Automattic/pocket-casts-ios/pull/5961)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
+- Fix the upsell link offering a free trial of Plus to accounts that already have Plus [#5389](https://github.com/Automattic/pocket-casts-ios/pull/5389)
 
 8.27
 -----
@@ -208,7 +209,6 @@
 - Fix the empty playlist screen's message being truncated or misaligned [#5356](https://github.com/Automattic/pocket-casts-ios/pull/5356)
 - Fix tips losing their background and shadow on iOS 27, and stop showing the reorder tip when only the default playlists remain [#5329](https://github.com/Automattic/pocket-casts-ios/pull/5329)
 - Fix a crash in CarPlay when a podcast's artwork has no size [#5339](https://github.com/Automattic/pocket-casts-ios/pull/5339)
-- Fix the upsell link offering a free trial of Plus to accounts that already have Plus [#5389](https://github.com/Automattic/pocket-casts-ios/pull/5389)
 - Fix timestamps in an episode's show notes not being tappable on the episode details screen [#5337](https://github.com/Automattic/pocket-casts-ios/pull/5337)
 - Fix playback pausing itself and another app taking over Now Playing when connecting to CarPlay [#5338](https://github.com/Automattic/pocket-casts-ios/pull/5338)
 - Fix the Profile tab reading "Last refresh: in 0 seconds" right after refreshing. It now reads "now" [#5362](https://github.com/Automattic/pocket-casts-ios/pull/5362)
