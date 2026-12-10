@@ -37,12 +37,7 @@ public class DataManager {
     /// user seeing this means their data was wiped and a full resync is required.
     public let databaseWasCreated: Bool
 
-    public internal(set) static var shared: DataManager {
-        get { sharedStorage.withLockUnchecked { $0 } }
-        set { sharedStorage.withLockUnchecked { $0 = newValue } }
-    }
-
-    private static let sharedStorage = OSAllocatedUnfairLock(uncheckedState: DataManager())
+    public static let shared = DataManager()
 
     public static var logger: ErrorLogger?
 
@@ -979,15 +974,15 @@ public class DataManager {
     }
 
     public func playlistEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: false, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: false, dataManager: self, dbQueue: dbQueue)
     }
 
     public func playlistArchivedEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: true, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: true, dataManager: self, dbQueue: dbQueue)
     }
 
     public func allPlaylistEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?, includingArchivedEpisodes: Bool = false) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: includingArchivedEpisodes, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: includingArchivedEpisodes, dataManager: self, dbQueue: dbQueue)
     }
 
     public func playlistEpisodes(for playlist: EpisodeFilter, limit: Int? = nil, sortType: PlaylistSort? = nil) -> [Episode] {
@@ -997,7 +992,8 @@ public class DataManager {
             for: playlist,
             episodeUuidToAdd: nil,
             limit: limit,
-            sortType: sortType
+            sortType: sortType,
+            dataManager: self
         )
         return episodeManager.findPlaylistEpisodesWhere(query: query, arguments: nil, dbQueue: dbQueue)
     }
@@ -1020,7 +1016,7 @@ public class DataManager {
 
     @discardableResult
     public func add(episodes: [Episode], to playlist: EpisodeFilter) -> Bool {
-        playlistManager.add(episodes: episodes, to: playlist, dbQueue: dbQueue)
+        playlistManager.add(episodes: episodes, to: playlist, dataManager: self, dbQueue: dbQueue)
     }
 
     public func delete(playlist: EpisodeFilter) {
@@ -1208,19 +1204,19 @@ public class DataManager {
         let pushOnQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1 AND pushEnabled = 1"
         let totalQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1"
 
-        let pushOnCount = DataManager.shared.count(query: pushOnQuery, values: nil)
-        let totalCount = (DataManager.shared.count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
+        let pushOnCount = count(query: pushOnQuery, values: nil)
+        let totalCount = (count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
         if totalCount > 0, pushOnCount >= totalCount {
             podcast.pushEnabled = true
         } else {
             podcast.pushEnabled = false
         }
 
-        DataManager.shared.save(podcast: podcast)
+        save(podcast: podcast)
     }
 
     public func pushEnabledPodcastsCount() -> Int {
-        DataManager.shared.count(query: "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE pushEnabled = 1 AND subscribed = 1", values: nil)
+        count(query: "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE pushEnabled = 1 AND subscribed = 1", values: nil)
     }
 
     // MARK: - Up Next History Manager
