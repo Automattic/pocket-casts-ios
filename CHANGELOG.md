@@ -1,5 +1,6 @@
 8.27
 -----
+- Fix played and archived episodes not showing as played or archived in search results [#XXXX](https://github.com/Automattic/pocket-casts-ios/pull/XXXX)
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
 - Keep pinned messages at the top of What’s New [#5737](https://github.com/Automattic/pocket-casts-ios/pull/5737)
 - Remove an episode archived with a swipe from a playlist right away, instead of after the playlist reloads [#5847](https://github.com/Automattic/pocket-casts-ios/pull/5847)

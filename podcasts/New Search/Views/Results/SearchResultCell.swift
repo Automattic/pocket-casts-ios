@@ -31,28 +31,28 @@ struct SearchResultCell: View {
         self.action = action
     }
 
+    /// Played and archived state come from the local database, since the search result doesn't know them.
+    /// Rows with an add button keep their look, so the button doesn't appear disabled.
+    var isPlayed: Bool {
+        played || (!showEpisodeAddButton && model.isPlayed)
+    }
+
+    var isArchived: Bool {
+        model.episode?.state == .archived || (!showEpisodeAddButton && model.isArchived)
+    }
+
     var episodeStateIcon: String? {
-        guard let episode = model.episode, let state = episode.state else { return nil }
-        switch state {
-        case .normal:
-            return nil
-        case .archived:
-            return "list_archived"
-        case .unavailable:
+        if model.episode?.state == .unavailable {
             return "option-cross-circle"
         }
+        return isArchived ? "list_archived" : nil
     }
 
     var episodeStateText: String? {
-        guard let episode = model.episode, let state = episode.state else { return nil }
-        switch state {
-        case .normal:
-            return nil
-        case .archived:
-            return L10n.podcastArchived
-        case .unavailable:
+        if model.episode?.state == .unavailable {
             return L10n.podcastUnavailable
         }
+        return isArchived ? L10n.podcastArchived : nil
     }
 
     var body: some View {
@@ -193,7 +193,7 @@ private extension SearchResultCell {
             .allowsHitTesting(false)
             Spacer()
             if episodeIsAvailable {
-                if played {
+                if isPlayed {
                     Image("list_played", bundle: nil)
                         .resizable()
                         .renderingMode(.template)
@@ -238,7 +238,7 @@ private extension SearchResultCell {
                 }
             }
         }
-        .opacity(played || model.episode?.state?.isNormal == false ? 0.5 : 1.0)
+        .opacity(isPlayed || isArchived || model.episode?.state?.isNormal == false ? 0.5 : 1.0)
         .padding(.top, contentPadding.top)
         .padding(.leading, contentPadding.leading)
         .padding(.trailing, contentPadding.trailing)
