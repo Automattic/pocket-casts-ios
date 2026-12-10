@@ -43,6 +43,8 @@ struct NowPlayingWidgetEntryView: View {
                     Image(CommonWidgetHelper.loadAppIconName())
                         .resizable()
                         .backwardWidgetAccentedDesaturatedRenderingMode()
+                        // The icon images have rounded, transparent corners. Scale them past the widget's own corners.
+                        .scaleEffect(1.15)
                 }
                 .widgetURL(URL(string: "pktc://last_opened"))
                 .clearBackground()
