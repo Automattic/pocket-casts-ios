@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix an episode already in a playlist moving to the bottom when you add it again as part of a multi-selection [#5772](https://github.com/Automattic/pocket-casts-ios/pull/5772)
 
 8.27
 -----
