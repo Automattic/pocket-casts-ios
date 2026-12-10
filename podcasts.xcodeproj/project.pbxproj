@@ -6737,7 +6737,7 @@
 		3FD6E0552BFC790F003941C0 /* StagingDebug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Default AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = podcasts/podcastsDebug.entitlements;
@@ -7822,7 +7822,7 @@
 		BD69A01A2266A9E400168459 /* Prototype */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Default AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconPrototype;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = podcasts/podcasts.prototype.entitlements;
@@ -8103,7 +8103,7 @@
 		BDBD540F17019B2A0048C8C5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Default AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = podcasts/podcastsDebug.entitlements;
@@ -8127,7 +8127,7 @@
 		BDBD541017019B2A0048C8C5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
-				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Default AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
+				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_ENTITLEMENTS = podcasts/podcasts.entitlements;
