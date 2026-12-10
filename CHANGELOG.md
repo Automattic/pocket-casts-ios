@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Count smart playlists that include episodes that aren't downloaded faster in large libraries [#5750](https://github.com/Automattic/pocket-casts-ios/pull/5750)
 
 8.27
 -----
@@ -39,7 +39,6 @@
 - Show a playlist's artwork and episode count right away when you open it, while its episodes are still loading [#5768](https://github.com/Automattic/pocket-casts-ios/pull/5768)
 - Fix the mini player keeping the old title of a playing file after you rename it [#5763](https://github.com/Automattic/pocket-casts-ios/pull/5763)
 - Fix the Notifications settings showing New Episodes and other switches as On after notification permission is denied [#5766](https://github.com/Automattic/pocket-casts-ios/pull/5766)
-- Count smart playlists that include episodes that aren't downloaded faster in large libraries [#5750](https://github.com/Automattic/pocket-casts-ios/pull/5750)
 - Fix a crash that could happen when seeking while playing a downloaded episode with an effect such as Trim Silence turned on [#5745](https://github.com/Automattic/pocket-casts-ios/pull/5745)
 - Fix the back button covering the Name your folder title at the largest text sizes on iPhone Duo [#5672](https://github.com/Automattic/pocket-casts-ios/pull/5672)
 - Fix choosing Add Bookmark in Headphone Controls on a free account not showing the Plus upsell [#5718](https://github.com/Automattic/pocket-casts-ios/pull/5718)
