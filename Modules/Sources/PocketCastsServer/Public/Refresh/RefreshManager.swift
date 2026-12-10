@@ -16,6 +16,19 @@ public class RefreshManager {
         return queue
     }()
 
+    private let libraryRefresh = RefreshCoalescer { completion in
+        DispatchQueue.global().async {
+            let startDate = Date()
+            let podcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
+            RefreshManager.shared.refresh(podcasts: podcasts) { result in
+                if result != .failed {
+                    PushRefreshPolicy().recordRefresh(startedAt: startDate)
+                }
+                completion(result)
+            }
+        }
+    }
+
     // the watch has less resources than a phone, so be a bit more aggressive about not refreshing constantly
     #if os(watchOS)
         private static let minTimeBetweenRefreshes = 1.minute
@@ -40,7 +53,8 @@ public class RefreshManager {
     /// - Parameter podcast: a `Podcast` object
     public func refresh(podcast: Podcast, from episodeUuid: String) {
         podcast.forceRefreshEpisodeFrom = episodeUuid
-        refresh(podcasts: [podcast]) {
+        markRefreshStarted()
+        refresh(podcasts: [podcast]) { _ in
             if SyncManager.isUserLoggedIn() {
                 guard let episodes = ApiServerHandler.shared.retrieveEpisodeTaskSynchronouusly(podcastUuid: podcast.uuid) else { return }
 
@@ -52,8 +66,9 @@ public class RefreshManager {
 
     public func refresh(podcast: Podcast, from episodeUuid: String) async {
         podcast.forceRefreshEpisodeFrom = episodeUuid
+        markRefreshStarted()
         await withCheckedContinuation { continuation in
-            refresh(podcasts: [podcast]) {
+            refresh(podcasts: [podcast]) { _ in
                 if SyncManager.isUserLoggedIn() {
                     guard let episodes = ApiServerHandler.shared.retrieveEpisodeTaskSynchronouusly(podcastUuid: podcast.uuid) else { return }
 
@@ -80,20 +95,21 @@ public class RefreshManager {
             }
         }
 
-        refresh(podcasts: DataManager.shared.allPodcasts(includeUnsubscribed: false))
+        markRefreshStarted()
+        libraryRefresh.refresh(completion: nil)
+    }
+
+    private func markRefreshStarted() {
+        UserDefaults.standard.set(Date(), forKey: ServerConstants.UserDefaults.lastRefreshStartTime)
     }
 
     #if !os(watchOS)
-    private func refresh(podcasts: [Podcast], completion: (() -> Void)? = nil) {
-        UserDefaults.standard.set(Date(), forKey: ServerConstants.UserDefaults.lastRefreshStartTime)
-
+    private func refresh(podcasts: [Podcast], completion: @escaping (RefreshFetchResult) -> Void) {
         DispatchQueue.global().async { [weak self] in
             MainServerHandler.shared.refresh(podcasts: podcasts) { [weak self] refreshResponse in
                 guard let self else { return }
 
-                self.processPodcastRefreshResponse(refreshResponse) { _ in
-                    completion?()
-                }
+                self.processPodcastRefreshResponse(refreshResponse, completion: completion)
             }
         }
     }
@@ -104,18 +120,14 @@ public class RefreshManager {
     // if the refresh call uses a [weak self] the system kills the app.
     // I'm not entirely sure why that happens but removing the weak part fixes the issue.
     // We can safely remove this method once we remove support to watchOS 10.
-    private func refresh(podcasts: [Podcast], completion: (() -> Void)? = nil) {
-        UserDefaults.standard.set(Date(), forKey: ServerConstants.UserDefaults.lastRefreshStartTime)
-
+    private func refresh(podcasts: [Podcast], completion: @escaping (RefreshFetchResult) -> Void) {
         DispatchQueue.global().async { [self] in
             let watchOsMajorVersion = WKInterfaceDevice.current().systemVersion.split(separator: ".")[safe: 0]
 
             if watchOsMajorVersion == "10" {
                 // Let's not use [weak self] so the app is not killed
                 MainServerHandler.shared.refresh(podcasts: podcasts) { refreshResponse in
-                    self.processPodcastRefreshResponse(refreshResponse) { _ in
-                        completion?()
-                    }
+                    self.processPodcastRefreshResponse(refreshResponse, completion: completion)
                 }
 
                 return
@@ -124,23 +136,20 @@ public class RefreshManager {
             MainServerHandler.shared.refresh(podcasts: podcasts) { [weak self] refreshResponse in
                 guard let self else { return }
 
-                self.processPodcastRefreshResponse(refreshResponse) { _ in
-                    completion?()
-                }
+                self.processPodcastRefreshResponse(refreshResponse, completion: completion)
             }
         }
     }
     #endif
 
     public func refreshPodcasts(completion: @escaping (RefreshFetchResult) -> Void) {
-        DispatchQueue.global().async { [weak self] in
-            let podcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-            MainServerHandler.shared.refresh(podcasts: podcasts) { [weak self] refreshResponse in
-                guard let self else { return }
+        libraryRefresh.refresh(completion: completion)
+    }
 
-                self.processPodcastRefreshResponse(refreshResponse, completion: completion)
-            }
-        }
+    /// Refreshes the library for a push, unless the refresh isn't worth its cost. The completion
+    /// handler is called either way.
+    public func refreshPodcasts(forPushOfEpisode episodeUuid: String?, completion: @escaping (RefreshFetchResult) -> Void) {
+        libraryRefresh.refresh(onlyIf: { PushRefreshPolicy().isRefreshNeeded(forEpisode: episodeUuid) }, completion: completion)
     }
 
     public func cancelAllRefreshes() {
@@ -156,9 +165,11 @@ public class RefreshManager {
             return
         }
 
-        if let result = response.result {
-            let refreshOperation = RefreshOperation(result: result, completionHandler: completion)
-            refreshQueue.addOperation(refreshOperation)
+        guard let result = response.result else {
+            completion?(.failed)
+            return
         }
+
+        refreshQueue.addOperation(RefreshOperation(result: result, completionHandler: completion))
     }
 }

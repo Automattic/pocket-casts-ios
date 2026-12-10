@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Use less battery when many new episode notifications arrive close together: refreshes no longer overlap, and large libraries refresh less often [#5862](https://github.com/Automattic/pocket-casts-ios/pull/5862)
 
 8.27
 -----
