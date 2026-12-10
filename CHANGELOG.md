@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix a crash that could happen with Voice Boost on when playback stopped or moved to another episode [#5639](https://github.com/Automattic/pocket-casts-ios/pull/5639)
 
 8.27
 -----
