@@ -37,7 +37,8 @@ public class PlaylistQueryBuilder {
         searchTerm: String? = nil,
         limit: Int = 0,
         shouldShowArchived: Bool = false,
-        sortType: PlaylistSort? = nil
+        sortType: PlaylistSort? = nil,
+        dataManager: DataManager = .shared
     ) -> String {
 
         let sortType = sortType?.rawValue ?? playlist.sortType
@@ -231,7 +232,7 @@ public class PlaylistQueryBuilder {
             var queryValues = [QueryResult]()
             let addedUuid = add(episodeUuidToAdd: episodeUuidToAdd)
             queryValues.append(addedUuid)
-            queryValues.append(add(smartRulesFor: playlist))
+            queryValues.append(add(smartRulesFor: playlist, dataManager: dataManager))
             var stringifiedValues = queryValues.map({$0.value}).joined(separator: " ")
             PlaylistQueryBuilder.removeEmptyFilterGroups(from: &stringifiedValues)
 
@@ -676,7 +677,7 @@ public class PlaylistQueryBuilder {
         return excludesUnplayed || playlist.filterStarred
     }
 
-    private static func add(smartRulesFor playlist: EpisodeFilter) -> QueryResult {
+    private static func add(smartRulesFor playlist: EpisodeFilter, dataManager: DataManager) -> QueryResult {
         var queryString = ""
         var haveStartedWhere = false
 
@@ -718,6 +719,7 @@ public class PlaylistQueryBuilder {
 
         filterUnsubscribedPodcastsQuery(
             playlist: playlist,
+            dataManager: dataManager,
             queryString: &queryString,
             haveStartedWhere: &haveStartedWhere
         )
@@ -853,10 +855,11 @@ public class PlaylistQueryBuilder {
 
     private static func filterUnsubscribedPodcastsQuery(
         playlist: EpisodeFilter,
+        dataManager: DataManager,
         queryString: inout String,
         haveStartedWhere: inout Bool
     ) {
-        let unsubscribedUuids = DataManager.shared.allUnsubscribedPodcastUuids()
+        let unsubscribedUuids = dataManager.allUnsubscribedPodcastUuids()
         if !unsubscribedUuids.isEmpty {
             if haveStartedWhere { queryString += "AND " }
 
