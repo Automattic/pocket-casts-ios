@@ -7,7 +7,9 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
             actionsTable.isScrollEnabled = true
             actionsTable.backgroundView = nil
 
-            actionsTable.separatorColor = AppTheme.tableDividerColor(for: .dark)
+            actionsTable.separatorColor = LiquidGlass.isEnabled ? .separator : AppTheme.tableDividerColor(for: .dark)
+            let inset: CGFloat = LiquidGlass.isEnabled ? 0.5 : 0
+            actionsTable.directionalLayoutMargins = .init(top: 0, leading: inset, bottom: 0, trailing: inset)
             actionsTable.indicatorStyle = AppTheme.indicatorStyle()
 
             actionsTable.rowHeight = UITableView.automaticDimension
@@ -73,6 +75,9 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
         Analytics.track(.playerShelfOverflowMenuShown)
 
+        if LiquidGlass.isEnabled {
+            overrideUserInterfaceStyle = .dark
+        }
         reloadActions()
         updateColors()
 
@@ -113,7 +118,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
         actionsTable.isEditing = true
         isModalInPresentation = true
-        actionsTable.reloadData()
+        updateColors()
         actionsTable.isScrollEnabled = true
 
         sender.setTitle(L10n.done, for: .normal)
@@ -186,9 +191,10 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
     }
 
     @objc private func updateColors() {
-        view.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        actionsTable.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        headingView.backgroundColor = PlayerColorHelper.playerBackgroundColor02()
+        let isFullHeightSheet = actionsTable.isEditing && modalPresentationStyle != .popover
+        view.backgroundColor = LiquidGlass.isEnabled && isFullHeightSheet ? .systemBackground : PlayerColorHelper.sheetBackgroundColor
+        actionsTable.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        headingView.backgroundColor = PlayerColorHelper.sheetHeaderColor
         actionsTable.reloadData()
     }
 

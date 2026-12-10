@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Use the system dark sheet appearance for the player’s More Actions, Sleep Timer and Playback Effects menus on iOS 26 and later [#5869](https://github.com/Automattic/pocket-casts-ios/pull/5869)
 
 8.27
 -----

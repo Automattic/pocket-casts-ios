@@ -19,6 +19,14 @@ struct PlayerColorHelper {
         return ThemeColor.playerBackground02(podcastColor: podcastBackgroundColor, for: theme)
     }
 
+    static var sheetBackgroundColor: UIColor {
+        LiquidGlass.isEnabled ? .clear : playerBackgroundColor01()
+    }
+
+    static var sheetHeaderColor: UIColor {
+        LiquidGlass.isEnabled ? .clear : playerBackgroundColor02()
+    }
+
     static func playerHighlightColor01(for theme: Theme.ThemeType = Theme.shared.activeTheme,
                                        episode: BaseEpisode? = PlaybackManager.shared.currentEpisode) -> UIColor {
         guard let podcastColor = tint(for: episode, with: theme) else { return UIColor.white }
@@ -96,5 +104,13 @@ struct PlayerColorHelper {
         }
 
         return ColorManager.backgroundColor(for: parentPodcast)
+    }
+}
+
+extension UIView {
+    func applySystemSeparatorStyle() {
+        guard LiquidGlass.isEnabled else { return }
+        backgroundColor = .separator
+        constraints.first { $0.firstAttribute == .height }?.constant = 1 / max(traitCollection.displayScale, 2)
     }
 }
