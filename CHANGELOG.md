@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix a crash on iOS 26 when pressing play or pause on the lock screen, headphones or a car stereo [#5281](https://github.com/Automattic/pocket-casts-ios/pull/5281)
 
 8.27
 -----
