@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the Apple Watch app sometimes showing an out-of-date Up Next when the iPhone is the source [#5361](https://github.com/Automattic/pocket-casts-ios/pull/5361)
 
 8.27
 -----
