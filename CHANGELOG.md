@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the Discover carousels starting at the left in right-to-left languages: they now start at the right edge like Networks [#5560](https://github.com/Automattic/pocket-casts-ios/pull/5560)
 
 8.27
 -----
