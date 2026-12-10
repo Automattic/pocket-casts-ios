@@ -175,8 +175,8 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
                 if podcast?.episodeGrouping == PodcastGrouping.season.rawValue {
                     cell.button.isHidden = false
                     cell.button.isEnabled = !isMultiSelectEnabled
-                    cell.action = { [weak self] in
-                        self?.showOptionsFor(season: heading.sectionNumber)
+                    cell.action = { [weak self, weak cell] in
+                        self?.showOptionsFor(season: heading.sectionNumber, sourceView: cell?.button)
                     }
                 } else {
                     cell.button.isHidden = true

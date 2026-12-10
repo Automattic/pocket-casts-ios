@@ -118,7 +118,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
 
     var multiSelectFooterBottomConstraint: NSLayoutConstraint!
 
-    private var defaultRightBarButton: UIBarButtonItem?
+    private(set) var defaultRightBarButton: UIBarButtonItem?
     private var defaultBackBarButton: UIBarButtonItem?
     var multiSelectAllBarButton: UIBarButtonItem?
     var multiSelectCancelBarButton: UIBarButtonItem?

@@ -106,6 +106,15 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
         Analytics.track(.multiSelectViewOverflowMenuShown, properties: ["source": actionDelegate.multiSelectViewSource])
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+
+        if modalPresentationStyle == .popover {
+            dragHandle.isHidden = true
+            updatePopoverContentSize()
+        }
+    }
+
     // MARK: - TableView
 
     func numberOfSections(in tableView: UITableView) -> Int {
@@ -250,6 +259,8 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
 
         if let sheetController = sheetPresentationController {
             sheetController.animateChanges { sheetController.detents = [.large()] }
+        } else if modalPresentationStyle == .popover {
+            updatePopoverContentSize()
         }
 
         Analytics.track(.multiSelectViewOverflowMenuRearrangeStarted, properties: ["source": actionDelegate.multiSelectViewSource])
@@ -291,6 +302,17 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
         if !orderedActions.contains(.addToPlaylist) && hasOnlyShareableEpisodes {
             orderedActions.append(.addToPlaylist)
         }
+    }
+
+    private func updatePopoverContentSize() {
+        let width: CGFloat = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 540 : 400
+        view.frame.size.width = width
+        view.layoutIfNeeded()
+        actionsTable.layoutIfNeeded()
+        let lastSection = actionsTable.numberOfSections - 1
+        let lastRow = actionsTable.numberOfRows(inSection: lastSection) - 1
+        let contentHeight = lastRow >= 0 ? actionsTable.rectForRow(at: IndexPath(row: lastRow, section: lastSection)).maxY : actionsTable.contentSize.height
+        preferredContentSize = CGSize(width: width, height: headerView.bounds.height + contentHeight)
     }
 
     var fittingHeight: CGFloat {

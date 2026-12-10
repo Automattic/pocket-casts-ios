@@ -58,7 +58,7 @@ extension PodcastViewController {
             optionPicker.addAction(action: archiveAllPlayedAction)
         }
 
-        optionPicker.present(from: self)
+        optionPicker.present(from: self, popoverAnchor: popoverAnchor(searchController?.overflowButton))
         Analytics.track(.podcastScreenOptionsTapped)
     }
 

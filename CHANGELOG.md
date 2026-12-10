@@ -1,6 +1,6 @@
 8.28
 -----
-
+- On iPad, show the menus on podcast and playlist pages, and the multi-select menu, in popovers next to their buttons [#5844](https://github.com/Automattic/pocket-casts-ios/pull/5844)
 
 8.27
 -----

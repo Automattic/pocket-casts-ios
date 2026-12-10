@@ -349,7 +349,7 @@ extension BookmarkPodcastListViewModel: EpisodeListSearchControllerDelegate {
     }
 
     func episodeListSearchControllerDidTapOverflow(_ controller: EpisodeListSearchController) {
-        showMoreOptions()
+        showMoreOptions(popoverAnchor: controller.popoverAnchor(controller.overflowButton))
     }
 }
 

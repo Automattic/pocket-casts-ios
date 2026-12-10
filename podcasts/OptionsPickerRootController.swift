@@ -29,11 +29,17 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
     // this is not a weak var on purpose, nothing retains an OptionsPicker so we will until it dismisses
     var delegate: OptionsPicker?
 
+    private var hasCustomColors = false
+
+    /// The background of the popover the options are shown in: nil for the system's glass, or the options' own background when they have custom colors.
+    private(set) var popoverBackgroundColor: UIColor?
+
     private var sheetTopPadding: CGFloat {
         stackView.arrangedSubviews.count > 1 ? 12 : 0
     }
 
     func setup(title: String?, description: String? = nil, themeOverride: Theme.ThemeType? = nil, iconTintStyle: ThemeStyle, colors: Colors? = nil) {
+        hasCustomColors = colors != nil
         let colors = colors ?? Colors(theme: themeOverride ?? Theme.shared.activeTheme)
 
         view.clipsToBounds = true
@@ -175,6 +181,13 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
     func configureForPopoverPresentation() {
         configureForSheetPresentation()
 
+        if LiquidGlass.isEnabled, !hasCustomColors {
+            view.backgroundColor = .clear
+            popoverBackgroundColor = nil
+        } else {
+            popoverBackgroundColor = view.backgroundColor
+        }
+
         let width: CGFloat = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? 540 : 400
         view.frame.size.width = width
         preferredContentSize = CGSize(width: width, height: preferredSheetHeight(limitedTo: .greatestFiniteMagnitude, traitCollection: traitCollection))
@@ -199,6 +212,26 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
 
     func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
         delegate?.controllerDidAnimateOut(optionChosen: false)
+    }
+
+    // MARK: - Submenus
+
+    /// Shows `submenu` on top of these options. In a popover, the submenu replaces it and points at the same item.
+    func presentSubmenu(_ submenu: OptionsPicker) {
+        guard
+            modalPresentationStyle == .popover,
+            let sourceItem = popoverPresentationController?.sourceItem,
+            let presenter = presentingViewController
+        else {
+            submenu.present(from: self)
+            return
+        }
+
+        let picker = delegate
+        dismiss(animated: false) {
+            picker?.controllerDidAnimateOut(optionChosen: true)
+            submenu.present(from: presenter, popoverAnchor: sourceItem)
+        }
     }
 
     // MARK: - Dismissal
