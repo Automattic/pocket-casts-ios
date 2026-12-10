@@ -54,6 +54,12 @@
 - Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
 - Opening a Pocket Casts database export no longer replaces your podcasts and settings [#5845](https://github.com/Automattic/pocket-casts-ios/pull/5845)
 
+8.26.2
+-----
+- Fix the alternate app icons looking soft, with a doubled glass edge, on iOS 26 and later [#5859](https://github.com/Automattic/pocket-casts-ios/pull/5859)
+- Fix choosing Default in the app icon settings switching to a copy of the icon without the Liquid Glass look [#5860](https://github.com/Automattic/pocket-casts-ios/pull/5860)
+- Fix Device Approval background on  iOS 17 and iOS 18 [#5867](https://github.com/Automattic/pocket-casts-ios/pull/5867)
+
 8.26.1
 -----
 - Add option to direct link to playback from WhatsNew or from deep link [#5767](https://github.com/Automattic/pocket-casts-ios/pull/5767)
