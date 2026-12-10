@@ -250,6 +250,7 @@ struct InterestsView: View {
             .disabled(!viewModel.isMinimumSelectionDone)
         }
         .background(theme.primaryUi01)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

@@ -166,6 +166,7 @@ struct OnboardingRecommendationsView: View {
                     }
                     .background(theme.primaryUi01)
                     .background(.ultraThinMaterial)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             } else {
                 ProgressView()
