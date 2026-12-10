@@ -287,6 +287,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
 
+    /// Show the podcast and playlist pages' headers next to their episode lists on large screens (iOS 27.1+)
+    case largeScreenPodcastDetails
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -484,6 +487,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .updateBadgeAfterBackgroundRefresh:
             true
         case .efficientUpNextSaves:
+            true
+        case .largeScreenPodcastDetails:
             true
         }
     }

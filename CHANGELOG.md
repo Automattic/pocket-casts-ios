@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Show the podcast and playlist details next to their episodes on iPad on iOS 27.1 and later [#5433](https://github.com/Automattic/pocket-casts-ios/pull/5433)
 
 8.27
 -----
