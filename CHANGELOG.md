@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the global playback speed and Auto Archive > Include Starred Episodes not syncing between devices [#5496](https://github.com/Automattic/pocket-casts-ios/pull/5496)
 
 8.27
 -----
