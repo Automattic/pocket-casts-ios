@@ -17,7 +17,7 @@ struct IntroCarouselStory: StoryView {
 
     var body: some View {
         VStack {
-            Spacer()
+            Spacer(minLength: 32)
 
             AnyView(item.contentView())
                 .opacity(iconOpacity)
