@@ -2,7 +2,6 @@
 -----
 - Sort the library by recently played faster in a very large library [#5715](https://github.com/Automattic/pocket-casts-ios/pull/5715)
 
-
 8.27
 -----
 - Translate the episode search field when adding episodes to a playlist [#5875](https://github.com/Automattic/pocket-casts-ios/pull/5875)
