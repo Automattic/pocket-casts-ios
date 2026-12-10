@@ -2,6 +2,7 @@
 -----
 - Fix widgets showing a negative time left when the playback position is past the episode's duration [#5872](https://github.com/Automattic/pocket-casts-ios/pull/5872)
 - Show widget artwork in full colour in the Clear and Tinted appearances [#5857](https://github.com/Automattic/pocket-casts-ios/pull/5857)
+- Fix a crash that could happen when syncing a folder deleted on another device [#5861](https://github.com/Automattic/pocket-casts-ios/pull/5861)
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
 - Keep pinned messages at the top of What’s New [#5737](https://github.com/Automattic/pocket-casts-ios/pull/5737)
 - Remove an episode archived with a swipe from a playlist right away, instead of after the playlist reloads [#5847](https://github.com/Automattic/pocket-casts-ios/pull/5847)
