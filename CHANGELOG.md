@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 
 8.27
 -----
