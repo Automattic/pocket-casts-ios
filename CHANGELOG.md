@@ -7,6 +7,7 @@
 - Translate the episode search field when adding episodes to a playlist [#5875](https://github.com/Automattic/pocket-casts-ios/pull/5875)
 - Fix rank numbers in Discover's ranked lists being hidden behind the artwork in right-to-left layouts [#5876](https://github.com/Automattic/pocket-casts-ios/pull/5876)
 - Fix widgets showing a negative time left when the playback position is past the episode's duration [#5872](https://github.com/Automattic/pocket-casts-ios/pull/5872)
+- Use the system dark sheet appearance for the player’s Share and other option menus on iOS 26 and later [#5870](https://github.com/Automattic/pocket-casts-ios/pull/5870)
 - Show widget artwork in full colour in the Clear and Tinted appearances [#5857](https://github.com/Automattic/pocket-casts-ios/pull/5857)
 - Fix a crash that could happen when syncing a folder deleted on another device [#5861](https://github.com/Automattic/pocket-casts-ios/pull/5861)
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
