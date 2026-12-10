@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix memory leaks when closing the Import, Logs, cancel subscription and referral pass screens [#5283](https://github.com/Automattic/pocket-casts-ios/pull/5283)
 
 8.27
 -----
