@@ -73,6 +73,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
         Analytics.track(.playerShelfOverflowMenuShown)
 
+        overrideUserInterfaceStyle = .dark
         reloadActions()
         updateColors()
 
@@ -113,7 +114,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
 
         actionsTable.isEditing = true
         isModalInPresentation = true
-        actionsTable.reloadData()
+        updateColors()
         actionsTable.isScrollEnabled = true
 
         sender.setTitle(L10n.done, for: .normal)
@@ -186,9 +187,10 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
     }
 
     @objc private func updateColors() {
-        view.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        actionsTable.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        headingView.backgroundColor = PlayerColorHelper.playerBackgroundColor02()
+        let isFullHeightSheet = actionsTable.isEditing && modalPresentationStyle != .popover
+        view.backgroundColor = LiquidGlass.isEnabled && isFullHeightSheet ? .systemBackground : PlayerColorHelper.sheetBackgroundColor
+        actionsTable.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        headingView.backgroundColor = PlayerColorHelper.sheetHeaderColor
         actionsTable.reloadData()
     }
 

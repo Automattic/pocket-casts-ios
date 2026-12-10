@@ -196,6 +196,7 @@ class EffectsViewController: SimpleNotificationsViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.translatesAutoresizingMaskIntoConstraints = false
+        overrideUserInterfaceStyle = .dark
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: EffectsViewController, _) in
             controller.updateSize()
@@ -465,8 +466,8 @@ class EffectsViewController: SimpleNotificationsViewController {
     }
 
     @objc private func updateColors() {
-        view.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        headingView.backgroundColor = PlayerColorHelper.playerBackgroundColor02()
+        view.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        headingView.backgroundColor = PlayerColorHelper.sheetHeaderColor
         volumeBoostSwitch.onTintColor = PlayerColorHelper.playerHighlightColor02(for: .dark)
         trimSilenceSwitch.onTintColor = PlayerColorHelper.playerHighlightColor02(for: .dark)
 

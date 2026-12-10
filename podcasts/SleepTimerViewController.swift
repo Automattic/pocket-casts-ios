@@ -189,6 +189,7 @@ class SleepTimerViewController: SimpleNotificationsViewController {
         super.viewDidLoad()
         self.view.translatesAutoresizingMaskIntoConstraints = false
         view.maximumContentSizeCategory = .extraExtraLarge
+        overrideUserInterfaceStyle = .dark
         updateColors()
         NotificationCenter.default.addObserver(self, selector: #selector(dismissIfNeeded), name: UIApplication.didBecomeActiveNotification, object: nil)
         setupButtonsForDynamicType()
@@ -226,9 +227,9 @@ class SleepTimerViewController: SimpleNotificationsViewController {
     }
 
     @objc private func updateColors() {
-        view.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        sleepTimerActiveView.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
-        sleepTimerOffView.backgroundColor = PlayerColorHelper.playerBackgroundColor01()
+        view.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        sleepTimerActiveView.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        sleepTimerOffView.backgroundColor = PlayerColorHelper.sheetBackgroundColor
 
         plusFiveBtn.layer.borderColor = PlayerColorHelper.podcastInteractive03(for: .dark).cgColor
         plusFiveBtn.setTitleColor(PlayerColorHelper.podcastInteractive05(for: .dark), for: .normal)
@@ -239,7 +240,7 @@ class SleepTimerViewController: SimpleNotificationsViewController {
         cancelBtn.backgroundColor = PlayerColorHelper.podcastInteractive03(for: .dark)
         cancelBtn.setTitleColor(PlayerColorHelper.podcastInteractive04(for: .dark), for: .normal)
 
-        sleepTimerOffHeading.backgroundColor = PlayerColorHelper.playerBackgroundColor02()
+        sleepTimerOffHeading.backgroundColor = PlayerColorHelper.sheetHeaderColor
         activeSleepAnimation.tintColor = PlayerColorHelper.playerHighlightColor01(for: .dark)
 
         customTimeStepper.tintColor = ThemeColor.playerContrast01()
