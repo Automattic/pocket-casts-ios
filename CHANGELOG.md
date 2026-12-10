@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Count smart playlists that include episodes that aren't downloaded faster in large libraries [#5750](https://github.com/Automattic/pocket-casts-ios/pull/5750)
 
 8.27
 -----
