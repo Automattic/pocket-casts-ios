@@ -1,10 +1,10 @@
 8.28
 -----
+- Fix the small Now Playing widget showing empty corners around the app icon when nothing is playing [#5879](https://github.com/Automattic/pocket-casts-ios/pull/5879)
 
 
 8.27
 -----
-- Fix the small Now Playing widget showing empty corners around the app icon when nothing is playing [#5879](https://github.com/Automattic/pocket-casts-ios/pull/5879)
 - Translate the episode search field when adding episodes to a playlist [#5875](https://github.com/Automattic/pocket-casts-ios/pull/5875)
 - Fix rank numbers in Discover's ranked lists being hidden behind the artwork in right-to-left layouts [#5876](https://github.com/Automattic/pocket-casts-ios/pull/5876)
 - Fix widgets showing a negative time left when the playback position is past the episode's duration [#5872](https://github.com/Automattic/pocket-casts-ios/pull/5872)
