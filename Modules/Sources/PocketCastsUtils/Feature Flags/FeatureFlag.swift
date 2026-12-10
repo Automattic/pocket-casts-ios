@@ -287,6 +287,12 @@ public enum FeatureFlag: String, CaseIterable {
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
 
+    /// Skip the library refresh a push would start when the pushed episode is already saved
+    case skipPushRefreshForSavedEpisodes
+
+    /// Let a push start a library refresh only after a gap that grows with how long the last one took
+    case throttlePushRefreshes
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -484,6 +490,10 @@ public enum FeatureFlag: String, CaseIterable {
         case .updateBadgeAfterBackgroundRefresh:
             true
         case .efficientUpNextSaves:
+            true
+        case .skipPushRefreshForSavedEpisodes:
+            true
+        case .throttlePushRefreshes:
             true
         }
     }

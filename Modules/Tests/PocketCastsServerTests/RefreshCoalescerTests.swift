@@ -41,4 +41,27 @@ final class RefreshCoalescerTests: XCTestCase {
 
         XCTAssertEqual(running.count, 2)
     }
+
+    func testRequestThatIsNotNeededCompletesWithoutARefresh() {
+        var result: RefreshFetchResult?
+        coalescer.refresh(onlyIf: { false }) { result = $0 }
+
+        XCTAssertEqual(result, .noData)
+        XCTAssertTrue(running.isEmpty)
+
+        coalescer.refresh(completion: nil)
+
+        XCTAssertEqual(running.count, 1)
+    }
+
+    func testQueuedRequestThatIsNoLongerNeededGetsTheRunningRefreshResult() {
+        var result: RefreshFetchResult?
+        coalescer.refresh(completion: nil)
+        coalescer.refresh(onlyIf: { false }) { result = $0 }
+
+        running[0](.newData)
+
+        XCTAssertEqual(result, .newData)
+        XCTAssertEqual(running.count, 1)
+    }
 }

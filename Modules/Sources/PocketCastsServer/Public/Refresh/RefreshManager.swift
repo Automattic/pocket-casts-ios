@@ -18,8 +18,14 @@ public class RefreshManager {
 
     private let libraryRefresh = RefreshCoalescer { completion in
         DispatchQueue.global().async {
+            let startDate = Date()
             let podcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-            RefreshManager.shared.refresh(podcasts: podcasts, completion: completion)
+            RefreshManager.shared.refresh(podcasts: podcasts) { result in
+                if result != .failed {
+                    PushRefreshPolicy().recordRefresh(startedAt: startDate)
+                }
+                completion(result)
+            }
         }
     }
 
@@ -138,6 +144,12 @@ public class RefreshManager {
 
     public func refreshPodcasts(completion: @escaping (RefreshFetchResult) -> Void) {
         libraryRefresh.refresh(completion: completion)
+    }
+
+    /// Refreshes the library for a push, unless the refresh isn't worth its cost. The completion
+    /// handler is called either way.
+    public func refreshPodcasts(forPushOfEpisode episodeUuid: String?, completion: @escaping (RefreshFetchResult) -> Void) {
+        libraryRefresh.refresh(onlyIf: { PushRefreshPolicy().isRefreshNeeded(forEpisode: episodeUuid) }, completion: completion)
     }
 
     public func cancelAllRefreshes() {

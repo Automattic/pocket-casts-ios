@@ -193,8 +193,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // This method will be invoked even if the application was launched or resumed because of the remote notification. The respective delegate methods will be invoked first. Note that this behavior is in contrast to application:didReceiveRemoteNotification:, which is not called in those cases, and which will not be invoked if this method is implemented.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        FileLog.shared.addMessage("Remote notification received, refreshing")
-        RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
+        FileLog.shared.addMessage("Remote notification received")
+        RefreshManager.shared.refreshPodcasts(forPushOfEpisode: userInfo["eu"] as? String, completion: { refreshFetchResult in
             self.updateBadgeAfterRefresh {
                 completionHandler(self.convertRefreshResult(result: refreshFetchResult))
             }

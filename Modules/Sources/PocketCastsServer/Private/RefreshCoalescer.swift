@@ -8,30 +8,39 @@ import PocketCastsUtils
 final class RefreshCoalescer: @unchecked Sendable {
     typealias Completion = (RefreshFetchResult) -> Void
 
+    private struct Request {
+        let isNeeded: (() -> Bool)?
+        let completion: Completion?
+    }
+
     private let perform: (@escaping Completion) -> Void
 
     private let lock = NSLock()
     private var isRunning = false
-    private var followUp: [Completion?] = []
+    private var followUp: [Request] = []
 
     init(perform: @escaping (@escaping Completion) -> Void) {
         self.perform = perform
     }
 
-    func refresh(completion: Completion?) {
-        let startsNow = lock.withLock {
+    /// - Parameter isNeeded: checked before a refresh starts for this request. A request that isn't
+    /// needed completes without one.
+    func refresh(onlyIf isNeeded: (() -> Bool)? = nil, completion: Completion?) {
+        let (isQueued, startsNow) = lock.withLock {
             if isRunning {
-                followUp.append(completion)
-                return false
+                followUp.append(Request(isNeeded: isNeeded, completion: completion))
+                return (true, false)
             }
-            isRunning = true
-            return true
+            isRunning = isNeeded?() ?? true
+            return (false, isRunning)
         }
 
         if startsNow {
             run([completion])
+        } else if isQueued {
+            FileLog.shared.addMessage("Refresh - Already in progress, will check again once it finishes")
         } else {
-            FileLog.shared.addMessage("Refresh - Already in progress, will refresh again once it finishes")
+            completion?(.noData)
         }
     }
 
@@ -39,12 +48,22 @@ final class RefreshCoalescer: @unchecked Sendable {
         perform { result in
             completions.forEach { $0?(result) }
 
-            let next = self.lock.withLock {
-                let next = self.followUp
+            let (next, skipped) = self.lock.withLock {
+                var next: [Completion?] = []
+                var skipped: [Completion?] = []
+                for request in self.followUp {
+                    if request.isNeeded?() ?? true {
+                        next.append(request.completion)
+                    } else {
+                        skipped.append(request.completion)
+                    }
+                }
                 self.followUp = []
                 self.isRunning = !next.isEmpty
-                return next
+                return (next, skipped)
             }
+
+            skipped.forEach { $0?(result) }
 
             if !next.isEmpty {
                 self.run(next)
