@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Open Settings in a sheet on iPad, with the category list and the selected page side by side [#5396](https://github.com/Automattic/pocket-casts-ios/pull/5396)
 
 8.27
 -----
