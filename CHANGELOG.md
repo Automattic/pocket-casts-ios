@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix streaming video episodes with Audio only or Hide Video turned on still playing the video version instead of the episode's audio file [#5336](https://github.com/Automattic/pocket-casts-ios/pull/5336)
 
 8.27
 -----
