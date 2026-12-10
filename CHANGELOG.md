@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix Up Next keeping an episode you finished on another device after you pause it and refresh [#5770](https://github.com/Automattic/pocket-casts-ios/pull/5770)
 
 8.27
 -----
