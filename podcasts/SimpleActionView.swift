@@ -33,6 +33,10 @@ class SimpleActionView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    var textLeadingAnchor: NSLayoutXAxisAnchor {
+        textView.leadingAnchor
+    }
+
     func actionWasAdded() {
         let label = UILabel()
         label.font = UIFont.font(ofSize: 18, weight: .semibold, scalingWith: .headline)

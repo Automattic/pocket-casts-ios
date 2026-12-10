@@ -13,6 +13,15 @@ class OptionsPicker {
         setup(themeOverride: themeOverride, iconTintStyle: iconTintStyle, colors: colors)
     }
 
+    /// A picker presented over the player. On iOS 26+ it has no background of its own.
+    static func forPlayer(title: String? = nil, themeOverride: Theme.ThemeType? = .dark, colors: OptionsPickerRootController.Colors? = nil) -> OptionsPicker {
+        guard LiquidGlass.isEnabled else {
+            return OptionsPicker(title: title, themeOverride: themeOverride, colors: colors)
+        }
+        let colors = OptionsPickerRootController.Colors(title: UIColor.white.withAlphaComponent(0.5), background: nil)
+        return OptionsPicker(title: title, themeOverride: .dark, colors: colors)
+    }
+
     private func setup(themeOverride: Theme.ThemeType?, iconTintStyle: ThemeStyle = .primaryIcon01, colors: OptionsPickerRootController.Colors? = nil) {
         optionsController = OptionsPickerRootController()
         optionsController?.delegate = self

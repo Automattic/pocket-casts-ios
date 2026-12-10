@@ -790,7 +790,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     private func skipForwardLongPressed() {
         guard let episode = PlaybackManager.shared.currentEpisode else { return }
 
-        let options = OptionsPicker(title: nil, themeOverride: .dark)
+        let options = OptionsPicker.forPlayer()
 
         let markPlayedOption = OptionAction(label: L10n.markPlayedShort, icon: nil) {
             AnalyticsEpisodeHelper.shared.currentSource = .playerSkipForwardLongPress

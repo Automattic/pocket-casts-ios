@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Use the system dark sheet appearance for the player’s Share and other option menus on iOS 26 and later [#5870](https://github.com/Automattic/pocket-casts-ios/pull/5870)
 
 8.27
 -----
