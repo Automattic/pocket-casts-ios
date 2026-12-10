@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the podcast page refresh spinner never clearing, and podcast colors no longer loading, after network errors [#5287](https://github.com/Automattic/pocket-casts-ios/pull/5287)
 
 8.27
 -----
