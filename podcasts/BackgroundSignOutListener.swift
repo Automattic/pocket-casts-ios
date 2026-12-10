@@ -28,7 +28,7 @@ class BackgroundSignOutListener {
 
     func showSignIn() {
         canShowSignOut = true
-        navigationManager.navigateTo(.onboardingFlow, data: ["flow": OnboardingFlow.Flow.forcedLoggedOut])
+        navigationManager.navigateTo(.onboardingFlow(flow: .forcedLoggedOut))
     }
 }
 

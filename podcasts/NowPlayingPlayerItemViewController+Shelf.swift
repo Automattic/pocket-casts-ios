@@ -502,15 +502,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     @objc func presentManualPlaylistsChooser() {
 #if !APPCLIP
-        guard let episode = PlaybackManager.shared.currentEpisode else { return }
+        // Only podcast episodes can be added to a playlist, not user files
+        guard let episode = PlaybackManager.shared.currentEpisode as? Episode else { return }
 
-        NavigationManager.shared.navigateTo(
-            .manualPlaylistsChooser,
-            data: [
-                NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
-                NavigationManager.manualPlaylistsChooserSourceKey: "shelf"
-            ]
-        )
+        NavigationManager.shared.navigateTo(.manualPlaylistsChooser(episode: episode, source: "shelf"))
 #endif
     }
 
@@ -518,13 +513,13 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     #if !APPCLIP
     private func goToFiles() {
-        NavigationManager.shared.navigateTo(.filesPage, data: nil)
+        NavigationManager.shared.navigateTo(.filesPage)
     }
 
     private func goToPodcast() {
         guard let episode = PlaybackManager.shared.currentEpisode as? Episode else { return }
 
-        NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: episode.podcastUuid, NavigationManager.podcastSourceKey: PodcastScreenSource.bottomShelf])
+        NavigationManager.shared.navigateTo(.podcastPage(.uuid(episode.podcastUuid), source: .bottomShelf))
     }
 
     private func markPlayed() {

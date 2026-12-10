@@ -31,13 +31,13 @@ class WhatsNewLinkButton: ThemeableRoundedButton {
     @objc private func openLink() {
         guard let url else { return }
 
-        NavigationManager.shared.navigateTo(.openUrlInSafariVC, data: [NavigationManager.safariVCUrlKey: url.absoluteString])
+        NavigationManager.shared.navigateTo(.openUrlInSafariVC(urlString: url.absoluteString))
     }
 
     @objc private func navigateTo() {
         guard let navigationKey else { return }
         delegate?.closeWhatsNew()
-        guard let place = NavigationManager.Place(rawValue: navigationKey) else { return }
-        NavigationManager.shared.navigateTo(place, data: nil)
+        guard let place = NavigationManager.Place(name: navigationKey) else { return }
+        NavigationManager.shared.navigateTo(place)
     }
 }

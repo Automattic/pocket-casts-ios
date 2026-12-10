@@ -300,7 +300,7 @@ class PlayerContainerViewController: SimpleNotificationsViewController, PlayerTa
         #if APPCLIP
         //TODO: Show install banner
         #else
-        NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcast, NavigationManager.podcastSourceKey: PodcastScreenSource.player])
+        NavigationManager.shared.navigateTo(.podcastPage(.podcast(podcast), source: .player))
         #endif
     }
 

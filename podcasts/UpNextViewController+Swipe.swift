@@ -133,13 +133,7 @@ extension UpNextViewController {
             ]
         )
         let presentModal: () -> Void = { [weak self] in
-            NavigationManager.shared.navigateTo(
-                .manualPlaylistsChooser,
-                data: [
-                    NavigationManager.manualPlaylistsChooserEpisodeKey: episode,
-                    NavigationManager.manualPlaylistsChooserRootKey: self as Any
-                ]
-            )
+            NavigationManager.shared.navigateTo(.manualPlaylistsChooser(episode: episode, rootViewController: self))
         }
         if presentingViewController is PlayerContainerViewController {
             dismiss(animated: true, completion: presentModal)

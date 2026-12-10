@@ -17,9 +17,7 @@ class ProfileHeaderViewModel: ProfileDataViewModel {
 
         guard profile.isLoggedIn else {
             // Show the login flow
-            NavigationManager.shared.navigateTo(.onboardingFlow,
-                                                       data: ["flow": OnboardingFlow.Flow.loggedOut,
-                                                              "source": PlusUpgradeViewSource.profile])
+            NavigationManager.shared.navigateTo(.onboardingFlow(flow: .loggedOut, source: .profile))
             return
         }
 

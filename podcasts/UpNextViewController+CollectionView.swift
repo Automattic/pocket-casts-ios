@@ -98,7 +98,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
                 actions: [
                     .init(title: L10n.goToDiscover) {
                         Analytics.track(.upNextDiscoverButtonTapped)
-                        NavigationManager.shared.navigateTo(.discoverPage)
+                        NavigationManager.shared.navigateTo(.discoverPage())
                     }
                 ])
             return emptyCell

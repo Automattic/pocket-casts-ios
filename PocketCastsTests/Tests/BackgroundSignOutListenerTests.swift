@@ -38,7 +38,11 @@ final class BackgroundSignOutListenerTests: XCTestCase {
     func testSignOutAlertActionWillOpenSignIn() {
         signOutListener.showSignIn()
 
-        XCTAssertEqual(NavigationManager.Place.onboardingFlow, navigationManager.navigatedPlace)
+        guard case let .onboardingFlow(flow, _) = navigationManager.navigatedPlace else {
+            XCTFail("Expected to navigate to the onboarding flow")
+            return
+        }
+        XCTAssertEqual(flow, .forcedLoggedOut)
     }
 
     func testSignOutAlertCanShowAgain() {
@@ -61,11 +65,9 @@ final class BackgroundSignOutListenerTests: XCTestCase {
 
 private class MockNavigationManager: NavigationManager {
     var navigatedPlace: NavigationManager.Place?
-    var navigatedData: NSDictionary?
 
-    override func navigateTo(_ place: NavigationManager.Place, data: NSDictionary?, animated: Bool) {
+    override func navigateTo(_ place: NavigationManager.Place, animated: Bool) {
         navigatedPlace = place
-        navigatedData = data
     }
 }
 

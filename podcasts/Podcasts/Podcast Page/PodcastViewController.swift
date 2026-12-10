@@ -932,7 +932,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func categoryTapped(_ category: String) {
-        NavigationManager.shared.navigateTo(.discoverPage, data: [NavigationManager.discoverCategoryKey: category])
+        NavigationManager.shared.navigateTo(.discoverPage(category: category))
         Analytics.track(.podcastScreenCategoryTapped, properties: ["category": category])
     }
 
@@ -1245,7 +1245,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         optionsPicker.addAction(action: changeFolderAction)
 
         let goToFolderAction = OptionAction(label: L10n.folderGoTo.localizedCapitalized, icon: "folder-goto") {
-            NavigationManager.shared.navigateTo(.folderPage, data: [NavigationManager.folderKey: folder])
+            NavigationManager.shared.navigateTo(.folderPage(folder))
             Analytics.track(.folderPodcastModalOptionTapped, properties: ["option": "go_to"])
         }
         optionsPicker.addAction(action: goToFolderAction)

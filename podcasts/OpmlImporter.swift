@@ -69,7 +69,7 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
 
             DispatchQueue.main.async {
                 if let progressWindow = self.progressWindow {
-                    NavigationManager.shared.navigateTo(.podcastList, data: nil)
+                    NavigationManager.shared.navigateTo(.podcastList)
                     progressWindow.hideAlert(true)
                 }
 

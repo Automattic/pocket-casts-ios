@@ -31,7 +31,7 @@ struct SearchHistoryCell: View {
         ZStack {
             Button(action: {
                 if let episode = entry.episode {
-                    NavigationManager.shared.navigateTo(.episodePage, data: [NavigationManager.episodeUuidKey: episode.uuid, NavigationManager.podcastKey: episode.podcastUuid])
+                    NavigationManager.shared.navigateTo(.episodePage(uuid: episode.uuid, podcastUuid: episode.podcastUuid))
                 } else if let podcast = entry.podcast {
                     podcast.navigateTo()
                 } else if let searchTerm = entry.searchTerm {

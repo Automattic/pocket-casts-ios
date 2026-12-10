@@ -266,12 +266,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                .filterPage,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }
@@ -306,12 +301,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                .filterPage,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }

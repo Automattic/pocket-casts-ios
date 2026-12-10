@@ -75,6 +75,6 @@ extension PlaylistDetailViewController {
             return
         }
         track(.filterBrowseShowsCtaEmptyTapped)
-        NavigationManager.shared.navigateTo(.discoverPage)
+        NavigationManager.shared.navigateTo(.discoverPage())
     }
 }

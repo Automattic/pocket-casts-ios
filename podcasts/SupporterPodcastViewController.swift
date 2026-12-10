@@ -243,7 +243,7 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
         switch row {
         case .goToPodcast:
             if let podcastUserUuid = bundleSubscription.podcasts.first?.uuid {
-                NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcastUserUuid])
+                NavigationManager.shared.navigateTo(.podcastPage(.uuid(podcastUserUuid)))
             }
         case .cancelSubscription:
             showCancelPrompt()
@@ -252,7 +252,7 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
         case .bundlePodcast:
             reloadRequired = true
             let podcastUserUuid = bundleSubscription.podcasts[indexPath.row].uuid
-            NavigationManager.shared.navigateTo(.podcastPage, data: [NavigationManager.podcastKey: podcastUserUuid])
+            NavigationManager.shared.navigateTo(.podcastPage(.uuid(podcastUserUuid)))
         }
     }
 

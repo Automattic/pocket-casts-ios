@@ -227,20 +227,10 @@ class ManualPlaylistsChooserViewController: PCViewController {
                         if let rootVC = SceneHelper.rootViewController(includeTopMost: false),
                            rootVC.presentedViewController != nil {
                             rootVC.dismiss(animated: true) {
-                                NavigationManager.shared.navigateTo(
-                                    .filterPage,
-                                    data: [
-                                        NavigationManager.filterUuidKey: playlist.uuid
-                                    ]
-                                )
+                                NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                             }
                         } else {
-                            NavigationManager.shared.navigateTo(
-                                .filterPage,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     }
                 ]

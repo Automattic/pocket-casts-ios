@@ -236,11 +236,11 @@ extension AppDelegate {
             let filterIntent = intent as! SJOpenFilterIntent
             guard let filterId = filterIntent.filterUuid, let filter = DataManager.shared.findPlaylist(uuid: filterId) else { return }
 
-            NavigationManager.shared.navigateTo(.filterPage, data: [NavigationManager.filterUuidKey: filter.uuid])
+            NavigationManager.shared.navigateTo(.filterPage(uuid: filter.uuid))
         }
     }
 
     func handleReferralsDeepLink(url: URL) {
-        NavigationManager.shared.navigateTo(.settingsRedeemGuestPass, data: [NavigationManager.redeemGuestPassURLKey: url])
+        NavigationManager.shared.navigateTo(.settingsRedeemGuestPass(url: url))
     }
 }

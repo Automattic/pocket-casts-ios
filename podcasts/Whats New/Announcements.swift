@@ -21,7 +21,7 @@ struct Announcements {
             action: {
                 AnnouncementFlow.current = .autoPlay
 
-                NavigationManager.shared.navigateTo(.settingsProfile, data: nil)
+                NavigationManager.shared.navigateTo(.settingsProfile())
             },
             isEnabled: true
         ),
