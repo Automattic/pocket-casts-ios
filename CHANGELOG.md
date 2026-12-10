@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the upsell link offering a free trial of Plus to accounts that already have Plus [#5389](https://github.com/Automattic/pocket-casts-ios/pull/5389)
 
 8.27
 -----
