@@ -106,3 +106,11 @@ struct PlayerColorHelper {
         return ColorManager.backgroundColor(for: parentPodcast)
     }
 }
+
+extension UIView {
+    func applySystemSeparatorStyle() {
+        guard LiquidGlass.isEnabled else { return }
+        backgroundColor = .separator
+        constraints.first { $0.firstAttribute == .height }?.constant = 1 / max(traitCollection.displayScale, 2)
+    }
+}

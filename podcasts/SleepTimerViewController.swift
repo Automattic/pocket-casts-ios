@@ -247,6 +247,8 @@ class SleepTimerViewController: SimpleNotificationsViewController {
         customEpisodeStepper.tintColor = ThemeColor.playerContrast01()
 
         settingsBtn.tintColor = ThemeColor.playerContrast02()
+
+        [underFiveDivider, underFifteenDivider, underThirtyDivider, underHourDivider, underEndOfEpisodeDivider].forEach { $0?.applySystemSeparatorStyle() }
     }
 
     private func updateSleepRemainingTime() {

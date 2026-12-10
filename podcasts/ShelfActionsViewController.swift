@@ -7,7 +7,8 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
             actionsTable.isScrollEnabled = true
             actionsTable.backgroundView = nil
 
-            actionsTable.separatorColor = AppTheme.tableDividerColor(for: .dark)
+            actionsTable.separatorColor = LiquidGlass.isEnabled ? .separator : AppTheme.tableDividerColor(for: .dark)
+            actionsTable.directionalLayoutMargins = .init(top: 0, leading: 0.5, bottom: 0, trailing: 0.5)
             actionsTable.indicatorStyle = AppTheme.indicatorStyle()
 
             actionsTable.rowHeight = UITableView.automaticDimension

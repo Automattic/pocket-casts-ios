@@ -493,6 +493,9 @@ class EffectsViewController: SimpleNotificationsViewController {
 
         updateSpeedBtn()
 
+        divider1.applySystemSeparatorStyle()
+        dividerTwo.applySystemSeparatorStyle()
+
         minusBtn.tintColor = ThemeColor.playerContrast01()
         plusBtn.tintColor = ThemeColor.playerContrast01()
     }
