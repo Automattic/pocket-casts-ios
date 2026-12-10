@@ -112,6 +112,7 @@ struct DeviceApproveView: View {
             closeButton
         }
         .padding()
+        .background(theme.primaryUi01)
         .onAppear() {
             Analytics.track(.deviceApproveShown)
         }
