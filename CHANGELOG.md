@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix the login screen ignoring the largest text sizes and the Google logo touching its label; the screen now scrolls at accessibility text sizes [#5547](https://github.com/Automattic/pocket-casts-ios/pull/5547)
 
 8.27
 -----
