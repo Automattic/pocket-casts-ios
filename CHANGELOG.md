@@ -1,6 +1,8 @@
 8.27
 -----
 - Fix played and archived episodes not showing as played or archived in search results [#5866](https://github.com/Automattic/pocket-casts-ios/pull/5866)
+- Fix widgets showing a negative time left when the playback position is past the episode's duration [#5872](https://github.com/Automattic/pocket-casts-ios/pull/5872)
+- Show widget artwork in full colour in the Clear and Tinted appearances [#5857](https://github.com/Automattic/pocket-casts-ios/pull/5857)
 - Open In Progress, Played and Starred playlists much faster in large libraries [#5853](https://github.com/Automattic/pocket-casts-ios/pull/5853)
 - Keep pinned messages at the top of What’s New [#5737](https://github.com/Automattic/pocket-casts-ios/pull/5737)
 - Remove an episode archived with a swipe from a playlist right away, instead of after the playlist reloads [#5847](https://github.com/Automattic/pocket-casts-ios/pull/5847)
@@ -53,6 +55,12 @@
 - Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
 - Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
 - Opening a Pocket Casts database export no longer replaces your podcasts and settings [#5845](https://github.com/Automattic/pocket-casts-ios/pull/5845)
+
+8.26.2
+-----
+- Fix the alternate app icons looking soft, with a doubled glass edge, on iOS 26 and later [#5859](https://github.com/Automattic/pocket-casts-ios/pull/5859)
+- Fix choosing Default in the app icon settings switching to a copy of the icon without the Liquid Glass look [#5860](https://github.com/Automattic/pocket-casts-ios/pull/5860)
+- Fix Device Approval background on  iOS 17 and iOS 18 [#5867](https://github.com/Automattic/pocket-casts-ios/pull/5867)
 
 8.26.1
 -----
