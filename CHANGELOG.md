@@ -1,3 +1,7 @@
+8.28
+-----
+
+
 8.27
 -----
 - Fix the small Now Playing widget showing empty corners around the app icon when nothing is playing [#5879](https://github.com/Automattic/pocket-casts-ios/pull/5879)
