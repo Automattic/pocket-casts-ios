@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix folders being emptied after signing in twice in a row [#5497](https://github.com/Automattic/pocket-casts-ios/pull/5497)
 
 8.27
 -----
