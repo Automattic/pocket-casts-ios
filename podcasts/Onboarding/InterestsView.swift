@@ -212,6 +212,7 @@ struct InterestsView: View {
             .padding(.horizontal, 16)
         }
         .padding(.top, 20)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
     var showMoreCategoriesButton: some View {
@@ -249,6 +250,7 @@ struct InterestsView: View {
             .disabled(!viewModel.isMinimumSelectionDone)
         }
         .background(theme.primaryUi01)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

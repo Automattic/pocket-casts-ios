@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Show topics and podcasts on first view in the onboarding interests and recommendations screens at the largest text sizes, and stop search bars growing past the XXL text size [#5874](https://github.com/Automattic/pocket-casts-ios/pull/5874)
 
 8.27
 -----

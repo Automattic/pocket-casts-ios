@@ -49,7 +49,6 @@ struct InterestButton: View {
                     .foregroundColor(isSelected ? style.selectedForegroundColor : theme.secondaryText02)
             }
         }
-        .fixedSize(horizontal: true, vertical: false)
         .padding(.horizontal, Constants.Padding.horizontal)
         .padding(.vertical, Constants.Padding.vertical)
         .cornerRadius(Constants.cornerRadius)
@@ -68,6 +67,7 @@ struct InterestButton: View {
                 .stroke(isSelected ? .clear : theme.primaryUi05, lineWidth: 2)
         )
         .clipShape(RoundedRectangle(cornerRadius: Constants.cornerRadius))
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .scaleEffect(isAnimatingSelection ? 1.2 : 1)
         .rotationEffect(Angle(degrees: isAnimatingSelection ? -3 : 0))
     }

@@ -39,10 +39,16 @@ class PCSearchBarController: UIViewController {
     private static let pillHeight: CGFloat = 32
     private static let pillBottomInset: CGFloat = 16
 
+    private static let maxContentSizeCategory = UIContentSizeCategory.extraExtraLarge
+
     static var defaultHeight: CGFloat {
-        let metric = UIFontMetrics(forTextStyle: .largeTitle)
-        let base = pillHeight + pillBottomInset
-        return max(base, metric.scaledValue(for: base))
+        scaledValue(atLeast: pillHeight + pillBottomInset)
+    }
+
+    private static func scaledValue(atLeast base: CGFloat) -> CGFloat {
+        let category = min(UITraitCollection.current.preferredContentSizeCategory, maxContentSizeCategory)
+        let traits = UITraitCollection(preferredContentSizeCategory: category)
+        return max(base, UIFontMetrics(forTextStyle: .largeTitle).scaledValue(for: base, compatibleWith: traits))
     }
 
     static let peekAmountBeforeAutoOpen: CGFloat = 20
@@ -81,6 +87,7 @@ class PCSearchBarController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        view.maximumContentSizeCategory = Self.maxContentSizeCategory
         updateColors()
 
         registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: PCSearchBarController, _) in
@@ -223,12 +230,8 @@ class PCSearchBarController: UIViewController {
     }
 
     private func updateSize() {
-        let metric = UIFontMetrics(forTextStyle: .largeTitle)
-        let imageSize = max(16, metric.scaledValue(for: 16))
-        searchIcon.updateSizeConstraints(to: imageSize)
-
-        let clearSearchSize = max(22, metric.scaledValue(for: 22))
-        clearSearchBtn.updateSizeConstraints(to: clearSearchSize)
+        searchIcon.updateSizeConstraints(to: Self.scaledValue(atLeast: 16))
+        clearSearchBtn.updateSizeConstraints(to: Self.scaledValue(atLeast: 22))
 
         view.updateSizeConstraints(to: Self.defaultHeight)
     }

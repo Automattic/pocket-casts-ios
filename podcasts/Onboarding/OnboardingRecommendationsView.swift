@@ -166,6 +166,7 @@ struct OnboardingRecommendationsView: View {
                     }
                     .background(theme.primaryUi01)
                     .background(.ultraThinMaterial)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             } else {
                 ProgressView()
@@ -239,6 +240,7 @@ struct OnboardingRecommendationsView: View {
             .padding(.horizontal, 16)
         }
         .padding(.top, 20)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .sheet(isPresented: $showingImport) {
             NavigationStack {
                 ImportLandingView(viewModel: ImportViewModel())
