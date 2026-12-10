@@ -1,6 +1,6 @@
 8.28
 -----
-
+- Fix screens such as Rate Podcast and Cancel Subscription loading forever when the app can't refresh your sign-in [#5288](https://github.com/Automattic/pocket-casts-ios/pull/5288)
 
 8.27
 -----
