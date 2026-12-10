@@ -4,9 +4,9 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
 
     struct Colors {
         let title: UIColor
-        let background: UIColor
+        let background: UIColor?
 
-        init(title: UIColor, background: UIColor) {
+        init(title: UIColor, background: UIColor?) {
             self.title = title
             self.background = background
         }
@@ -40,6 +40,9 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
         view.maximumContentSizeCategory = .accessibilityExtraExtraLarge
         self.themeOverride = themeOverride
         self.iconTintStyle = iconTintStyle
+        if colors.background == nil {
+            overrideUserInterfaceStyle = .dark
+        }
 
         scrollView = UIScrollView()
         scrollView.translatesAutoresizingMaskIntoConstraints = false
