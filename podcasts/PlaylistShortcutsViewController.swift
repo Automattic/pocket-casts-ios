@@ -8,7 +8,6 @@ class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UI
     @IBOutlet var errorView: UIStackView!
 
     var playlist: EpisodeFilter!
-    weak var delegate: SiriSettingsViewController?
 
     let enabledCellId = "siriEnabledCellId"
     let suggestedCellId = "siriSuggestedCellId"

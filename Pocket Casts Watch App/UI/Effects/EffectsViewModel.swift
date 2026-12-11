@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import PocketCastsDataModel
 import PocketCastsUtils
 import WatchKit
 

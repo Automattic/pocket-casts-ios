@@ -6,7 +6,6 @@ class SimpleActionView: UIView {
     private let iconTintStyle: ThemeStyle
 
     private weak var delegate: OptionsPickerRootController?
-    private var onOffSwitch: UISwitch?
     private var imageView: UIImageView?
     private var selectedView: UIImageView?
 
@@ -100,21 +99,7 @@ class SimpleActionView: UIView {
         self.label = label
         var previousView: UIView = textView
 
-        if action.onOffAction {
-            let onOffSwitch = ThemeableSwitch()
-            onOffSwitch.isOn = action.selected
-            onOffSwitch.addTarget(self, action: #selector(switchToggled(_:)), for: .valueChanged)
-            onOffSwitch.translatesAutoresizingMaskIntoConstraints = false
-            addSubview(onOffSwitch)
-
-            NSLayoutConstraint.activate([
-                trailingAnchor.constraint(equalTo: onOffSwitch.trailingAnchor, constant: 20),
-                onOffSwitch.centerYAnchor.constraint(equalTo: centerYAnchor)
-            ])
-
-            self.onOffSwitch = onOffSwitch
-            previousView = onOffSwitch
-        } else if action.selected {
+        if action.selected {
             let image = UIImage(named: "small-tick")?.tintedImage(ThemeColor.primaryIcon01(for: themeOverride))
             let imageView = UIImageView(image: image)
             imageView.translatesAutoresizingMaskIntoConstraints = false
@@ -180,17 +165,8 @@ class SimpleActionView: UIView {
         }
     }
 
-    @objc private func switchToggled(_ sender: UISwitch) {
-        action.action()
-    }
-
     @objc private func actionTapped() {
-        if action.onOffAction {
-            action.action()
-            guard let onOffSwitch else { return }
-
-            onOffSwitch.isOn = !onOffSwitch.isOn
-        } else if let submenu = action.submenu?(), let delegate {
+        if let submenu = action.submenu?(), let delegate {
             action.action()
             submenu.present(from: delegate)
         } else {
