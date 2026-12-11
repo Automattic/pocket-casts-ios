@@ -1,9 +1,9 @@
 #!/bin/bash -eu
 
-# Usage: should-skip-job.sh <job>
+# Usage: should-skip-job.sh <job> [verified-push-base]
 # Prints the reason to skip the job, or `false` to run it. Exits 0 either way, and 15 for invalid arguments.
 # `shared-pipeline-vars` exports the result as SKIP_<JOB TYPE>, used as the step's `skip:` (`false` runs the step).
-# Only webhook PR builds filter changed files. POCKET_CASTS_CI_FULL_BUILD=1 forces a full run.
+# Webhook PRs and verified trunk pushes filter changed files. POCKET_CASTS_CI_FULL_BUILD=1 forces a full run.
 
 run_job() { echo false; exit 0; }
 
@@ -12,20 +12,25 @@ case "$job" in
   build|ios-tests|tvos-build|localization|themes|fastlane-tests) ;;
   *) echo "Unknown job type: $job" >&2; exit 15 ;;
 esac
-[[ "${POCKET_CASTS_CI_FULL_BUILD:-}" != 1 ]] || run_job
-if [[ ! "${BUILDKITE_PULL_REQUEST:-}" =~ ^[0-9]+$ ]]; then
-  if [[ "$job" == fastlane-tests ]]; then
-    echo "Fastlane helper tests only run on pull requests"
-    exit 0
-  fi
+[[ ${POCKET_CASTS_CI_FULL_BUILD:-} != 1 ]] || run_job
+# Preserve the existing PR-only Fastlane check.
+if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false ]]; then
+  echo 'Fastlane helper tests only run on pull requests'
+  exit 0
+fi
+[[ "${PIPELINE:-pipeline.yml}" == pipeline.yml && -z ${BUILDKITE_TAG:-} ]] || run_job
+if [[ ${BUILDKITE_SOURCE:-} == webhook && ${BUILDKITE_PULL_REQUEST:-} =~ ^[0-9]+$ ]]; then
+  changed_files=(pr_changed_files)
+elif [[ -n ${2:-} ]]; then
+  changed_files=(check_changed_files --base "$2")
+else
   run_job
 fi
-[[ "${BUILDKITE_SOURCE:-}" == webhook ]] || run_job
 
 # Documentation and release metadata. The builds and tests run Fastlane through Bundler,
 # so only its store listings and its own tests can be skipped.
 SKIP_PATTERNS=(
-  '*.md' '*.po' '*.pot' 'podcasts/Resources/release_notes.txt' '.gitignore' 'config/Version.xcconfig' 'docs/*'
+  'README.md' 'CHANGELOG.md' 'CONTRIBUTING.md' 'docs/*' '.gitignore' '.github/dependabot.yml'
   'fastlane/metadata/*' 'fastlane/metadata-tvos/*' 'fastlane/screenshots-tvos/*' 'fastlane/test/*'
 )
 REQUIRED_PATTERNS=()
@@ -53,12 +58,12 @@ esac
 
 if [[ ${#REQUIRED_PATTERNS[@]} -gt 0 ]]; then
   # An empty/failed diff must run the check too, not look like "no matching inputs".
-  pr_changed_files || run_job
-  relevant=$(pr_changed_files --stdout --any-match "${REQUIRED_PATTERNS[@]}") || run_job
+  "${changed_files[@]}" || run_job
+  relevant=$("${changed_files[@]}" --stdout --any-match "${REQUIRED_PATTERNS[@]}") || run_job
   [[ "$relevant" == false ]] || run_job
 else
   # Empty diffs, errors and unknown paths run builds: skipping requires success.
-  pr_changed_files --all-match "${SKIP_PATTERNS[@]}" || run_job
+  "${changed_files[@]}" --all-match "${SKIP_PATTERNS[@]}" || run_job
 fi
 
 echo "No relevant files changed"

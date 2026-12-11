@@ -24,11 +24,22 @@ export TEST_COLLECTOR="test-collector#v$TEST_COLLECTOR_PLUGIN_VERSION"
 export RUBY_VERSION
 export DOCKER_RUBY_IMAGE="public.ecr.aws/docker/library/ruby:$RUBY_VERSION"
 
-# Skip decisions, made here on the upload agent so that skipped jobs never wait for a Mac.
-# One variable per job type: `false` runs the step, anything else is the reason to skip it. The pipeline uses them as `skip: "$SKIP_…"`.
+# Resolve the whole push range once. An unverified push, tag or manual build runs in full.
+push_base=''
+if [ "${PIPELINE:-pipeline.yml}" = pipeline.yml ] && [ -z "${BUILDKITE_TAG:-}" ] &&
+   [ "${BUILDKITE_PULL_REQUEST:-}" = false ] && [ "${BUILDKITE_BRANCH:-}" = trunk ]; then
+  case "${BUILDKITE_SOURCE:-}" in
+    webhook|api|trigger_job)
+      push_base=$(.buildkite/commands/push-base.sh) || {
+        echo 'Running the full pipeline because the comparison base is unavailable.' >&2
+        push_base=''
+      }
+      ;;
+  esac
+fi
 for job_type in build ios-tests tvos-build localization themes fastlane-tests; do
-    skip_var="SKIP_$(echo "$job_type" | tr 'a-z-' 'A-Z_')"
-    skip_reason=$("$SCRIPT_DIR/commands/should-skip-job.sh" "$job_type") || skip_reason=false
-    export "$skip_var=$skip_reason"
-    echo "$skip_var=${!skip_var}"
+  skip_var="SKIP_$(printf '%s' "$job_type" | tr 'a-z-' 'A-Z_')"
+  skip_reason=$(.buildkite/commands/should-skip-job.sh "$job_type" "$push_base") || skip_reason=false
+  export "$skip_var=$skip_reason"
+  echo "$skip_var=$skip_reason"
 done
