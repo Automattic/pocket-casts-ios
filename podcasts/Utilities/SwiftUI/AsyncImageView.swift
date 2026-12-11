@@ -8,6 +8,7 @@ struct AsyncImageView: View {
     private let placeholder: Image?
     private let contentMode: SwiftUI.ContentMode
     private let aspectRatio: CGFloat?
+    private let imageModifier: ImageModifier?
 
     init(
         url: URL,
@@ -15,7 +16,8 @@ struct AsyncImageView: View {
         cache: ImageCache = ImageManager.shared.subscribedPodcastsCache,
         placeholder: Image? = nil,
         aspectRatio: CGFloat? = 1,
-        contentMode: SwiftUI.ContentMode = .fit
+        contentMode: SwiftUI.ContentMode = .fit,
+        imageModifier: ImageModifier? = nil
     ) {
         self.url = url
         self.cacheKey = cacheKey
@@ -23,6 +25,7 @@ struct AsyncImageView: View {
         self.placeholder = placeholder
         self.contentMode = contentMode
         self.aspectRatio = aspectRatio
+        self.imageModifier = imageModifier
     }
 
     var body: some View {
@@ -36,6 +39,7 @@ struct AsyncImageView: View {
                 }
             }
             .resizable()
+            .imageModifier(imageModifier)
             .targetCache(cache)
             .serialize(by: ImageManager.originalDataSerializer)
             .backgroundDecode()

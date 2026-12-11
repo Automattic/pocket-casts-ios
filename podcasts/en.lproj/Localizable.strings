@@ -6639,3 +6639,18 @@
 
 /* Message shown when a network the user tapped fails to load */
 "network_fail_to_load" = "This network couldn't be loaded";
+
+/* Name of a calm, warm light color theme that looks like ink printed on paper */
+"theme_paper" = "Paper";
+
+/* Title of a switch in Appearance settings that shows podcast artwork in black and white while the Paper theme is used */
+"appearance_paper_black_and_white_artwork" = "Black and White Artwork";
+
+/* Title of a switch in Appearance settings that sets the app in the Pocket Casts typeface while the Classic theme is used */
+"appearance_classic_pocket_casts_font" = "Pocket Casts Font";
+
+/* Title of a row in Appearance settings that opens a color picker, to choose the color of buttons, links and icons */
+"appearance_accent_color" = "Accent Color";
+
+/* Title of a row in Appearance settings that goes back to the theme's own accent color */
+"appearance_accent_color_reset" = "Use Theme Color";

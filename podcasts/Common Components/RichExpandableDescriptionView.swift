@@ -119,8 +119,9 @@ class RichExpandableLabel: WKWebView {
         };
         </script>
         <style>
+        \(UIFont.usesPocketCastsFont ? UIFont.pocketCastsFontCSS : "")
         body {
-            font-family: -apple-system;
+            font-family: \(UIFont.usesPocketCastsFont ? "PocketCasts, -apple-system" : Theme.shared.usesSerifText ? "ui-serif" : "-apple-system");
             font-size: \(font.pointSize)px;
             line-height: \(desiredLinedHeightMultiple);
             background-color: \(backgroundColor.hexString());

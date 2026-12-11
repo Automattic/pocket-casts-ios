@@ -51,6 +51,7 @@ class PodcastImageView: UIView {
 
         imageView.kf.setImage(with: url, options: [
             .processor(DefaultImageProcessor.default),
+            .imageModifier(PaperArtworkModifier()),
             .transition(.fade(Constants.Animation.defaultAnimationTime))
         ])
     }

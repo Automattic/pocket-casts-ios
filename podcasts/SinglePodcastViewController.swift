@@ -7,7 +7,7 @@ class SinglePodcastViewController: UIViewController, DiscoverSummaryProtocol {
 
     @IBOutlet var podcastTitle: ThemeableLabel! {
         didSet {
-            podcastTitle.font = .font(ofSize: 19, weight: .bold, scalingWith: .title3)
+            podcastTitle.font = .font(ofSize: 19, weight: .bold, scalingWith: .title3, design: Theme.shared.headlineFontDesign)
             podcastTitle.adjustsFontForContentSizeCategory = true
             podcastTitle.updateNumberOfLines(regular: 2, accessibility: 3)
         }
@@ -113,7 +113,7 @@ class SinglePodcastViewController: UIViewController, DiscoverSummaryProtocol {
             podcastTitle?.text = title
             let maxTitleChars = podcastTitle.bounds.width * 0.11
             let fontSize: CGFloat = title.count > Int(maxTitleChars) ? 15 : 18
-            podcastTitle.font = .font(ofSize: fontSize, weight: .bold, scalingWith: .body)
+            podcastTitle.font = .font(ofSize: fontSize, weight: .bold, scalingWith: .body, design: Theme.shared.headlineFontDesign)
             titleToDescriptionConstraint.constant = fontSize == 15 ? 4 : 6
         }
         if let description = featuredDescription {

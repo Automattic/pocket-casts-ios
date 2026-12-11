@@ -36,7 +36,7 @@ class LargeListSummaryCellHeaderView: UIView {
     private let bottomLabel: ThemeableLabel = {
         let label = ThemeableLabel()
         label.textColor = ThemeColor.primaryText01()
-        label.font = .font(ofSize: 22, weight: .bold, scalingWith: .title1)
+        label.font = .font(ofSize: 22, weight: .bold, scalingWith: .title1, design: Theme.shared.headlineFontDesign)
         label.numberOfLines = 2
         label.adjustsFontForContentSizeCategory = true
         return label

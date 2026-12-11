@@ -2,25 +2,33 @@ import Foundation
 import PocketCastsServer
 import PocketCastsUtils
 import Combine
+import SwiftUI
 import UIKit
 
 extension ThemeType {
     static var displayOrder: [ThemeType] {
-        [.light, .dark, .rosé, .extraDark, .indigo, .contrastDark, .contrastLight, .electric, .classic]
+        let themes: [ThemeType] = [.light, .dark, .rosé, .extraDark, .indigo, .contrastDark, .contrastLight, .electric, .classic]
+        return FeatureFlag.paperTheme.enabled ? themes + [.paper] : themes
+    }
+
+    /// The theme to use for a saved value, which may be Paper when it's no longer offered.
+    init(saved: Old) {
+        let theme = ThemeType(old: saved)
+        self = theme == .paper && !FeatureFlag.paperTheme.enabled ? .light : theme
     }
 
     var isDark: Bool {
         switch self {
         case .dark, .extraDark, .electric, .contrastDark:
             return true
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .classic, .indigo, .rosé, .contrastLight, .paper:
             return false
         }
     }
 
     var isPlusOnly: Bool {
         switch self {
-        case .electric, .classic:
+        case .electric, .classic, .paper:
             return true
         default:
             return false
@@ -47,6 +55,8 @@ extension ThemeType {
             return L10n.themeLightContrast
         case .contrastDark:
             return L10n.themeDarkContrast
+        case .paper:
+            return L10n.themePaper
         }
     }
 
@@ -74,6 +84,9 @@ extension ThemeType {
             return "contrastLightThemeAbstract"
         case .contrastDark:
             return "contrastDarkThemeAbstract"
+        // Paper draws its own thumbnail
+        case .paper:
+            return "lightThemeAbstract"
         }
     }
 }
@@ -86,6 +99,116 @@ class Theme: ObservableObject {
 
     typealias ThemeType = PocketCastsServer.ThemeType
 
+    /// Paper sets headlines and reading text in a serif, like a printed page
+    var usesSerifText: Bool { activeTheme == .paper }
+
+    var headlineFontDesign: UIFontDescriptor.SystemDesign { usesSerifText ? .serif : .default }
+
+    /// `headlineFontDesign` for SwiftUI
+    var headlineDesign: Font.Design? { usesSerifText ? .serif : nil }
+
+    private static let customAccentKey = "customAccentColor"
+
+    /// The picked accent as it's shown on light and on dark themes, cached because every theme color reads it
+    private static var customAccents = loadCustomAccents()
+
+    private static func loadCustomAccents() -> (onLight: UIColor, onDark: UIColor)? {
+        guard FeatureFlag.customAccentColor.enabled, let hex = UserDefaults.standard.string(forKey: customAccentKey) else { return nil }
+
+        let color = UIColor(hex: hex)
+        return (color.legible(on: .white), color.legible(on: UIColor(hex: "#292B2E")))
+    }
+
+    /// The color picked in place of the theme's accent
+    static var customAccentColor: UIColor? {
+        get { UserDefaults.standard.string(forKey: customAccentKey).map { UIColor(hex: $0) } }
+        set {
+            UserDefaults.standard.set(newValue?.hexString(), forKey: customAccentKey)
+            customAccents = loadCustomAccents()
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
+    static func customAccent(for theme: ThemeType) -> UIColor? {
+        guard let customAccents else { return nil }
+        return theme.isDark ? customAccents.onDark : customAccents.onLight
+    }
+
+    #if !os(tvOS)
+    /// The font of navigation bar titles, for the themes that don't use the system's
+    var navigationTitleFont: UIFont? {
+        if usesSerifText {
+            return UIFont.systemFont(ofSize: 19, weight: .bold).withDesign(.serif)
+        }
+        return UIFont.pocketCasts(ofSize: 17, weight: .semibold)
+    }
+    #endif
+
+    /// Paper's player is a light page, while every other theme's player is dark
+    static var usesLightPlayer: Bool { shared.activeTheme == .paper }
+
+    /// The theme for the player controls that otherwise take the dark colors
+    static var playerThemeOverride: ThemeType { usesLightPlayer ? .paper : .dark }
+
+    static var playerForegroundColor: UIColor { usesLightPlayer ? ThemeColor.playerContrast01(for: .paper) : .white }
+
+    #if !os(tvOS)
+    static var playerStatusBarStyle: UIStatusBarStyle { usesLightPlayer ? .darkContent : .lightContent }
+    #endif
+
+    private static let classicPocketCastsFontKey = "classicPocketCastsFont"
+
+    /// Whether the Classic theme is set in the Pocket Casts typeface
+    static var classicUsesPocketCastsFont: Bool {
+        get { UserDefaults.standard.object(forKey: classicPocketCastsFontKey) as? Bool ?? true }
+        set {
+            UserDefaults.standard.set(newValue, forKey: classicPocketCastsFontKey)
+            shared.updateTypeface()
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
+    private func updateTypeface() {
+        #if !os(tvOS)
+        UIFont.usesPocketCastsFont = FeatureFlag.pocketCastsFont.enabled && activeTheme == .classic && Theme.classicUsesPocketCastsFont
+        #endif
+    }
+
+    private static let focusThemeKey = "focusTheme"
+
+    /// The theme a Focus filter asks for, which wins over the user's own while that Focus is on
+    static var focusTheme: ThemeType? {
+        get {
+            guard FeatureFlag.focusThemes.enabled,
+                  let saved = UserDefaults.standard.object(forKey: focusThemeKey) as? Int,
+                  let old = ThemeType.Old(rawValue: saved) else { return nil }
+
+            let theme = ThemeType(saved: old)
+            return theme.isPlusOnly && !SubscriptionHelper.hasActiveSubscription() ? nil : theme
+        }
+        set {
+            guard UserDefaults.standard.object(forKey: focusThemeKey) as? Int != newValue?.old.rawValue else { return }
+
+            UserDefaults.standard.set(newValue?.old.rawValue, forKey: focusThemeKey)
+            shared.toggleTheme()
+        }
+    }
+
+    private static let paperBlackAndWhiteArtworkKey = "paperBlackAndWhiteArtwork"
+
+    /// Whether the Paper theme prints artwork in black and white, which is opt-in
+    static var paperBlackAndWhiteArtwork: Bool {
+        get { UserDefaults.standard.bool(forKey: paperBlackAndWhiteArtworkKey) }
+        set {
+            UserDefaults.standard.set(newValue, forKey: paperBlackAndWhiteArtworkKey)
+            shared.objectWillChange.send()
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastImageReCacheRequired)
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.themeChanged)
+        }
+    }
+
     @Published var activeTheme: ThemeType {
         willSet {
             // There's a SwiftUI bug (last checked in SwiftUI 3, iOS 15.4) where if this variable changes while the app is backgrounded, the events aren't correctly sent so here we manually fire a will change if our app isn't active
@@ -96,6 +219,7 @@ class Theme: ObservableObject {
         }
         didSet {
             UserDefaults.standard.set(activeTheme.old.rawValue, forKey: Theme.themeKey)
+            updateTypeface()
 
             // if the user is changing from or to the radioactive theme, we need to clear our memory cache because processing is applied to these images
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastImageReCacheRequired)
@@ -109,7 +233,8 @@ class Theme: ObservableObject {
         if savedTheme == 0 && UserDefaults.standard.object(forKey: Constants.UserDefaults.shouldFollowSystemThemeKey) == nil {
             Settings.shouldFollowSystemTheme = true
         }
-        activeTheme = ThemeType(old: ThemeType.Old(rawValue: savedTheme) ?? .light)
+        activeTheme = ThemeType(saved: ThemeType.Old(rawValue: savedTheme) ?? .light)
+        updateTypeface()
 
         NotificationCenter.default.addObserver(self, selector: #selector(systemThemeDidChange(_:)), name: Constants.Notifications.systemThemeMayHaveChanged, object: nil)
     }
@@ -137,7 +262,7 @@ class Theme: ObservableObject {
 
         guard let oldTheme = ThemeType.Old(rawValue: savedType) else { return .dark }
 
-        let themeType = ThemeType(old: oldTheme)
+        let themeType = ThemeType(saved: oldTheme)
 
         return themeType
     }
@@ -159,7 +284,7 @@ class Theme: ObservableObject {
 
         guard let oldTheme = ThemeType.Old(rawValue: savedType) else { return .light }
 
-        let themeType = ThemeType(old: oldTheme)
+        let themeType = ThemeType(saved: oldTheme)
 
         return themeType
     }
@@ -187,10 +312,41 @@ class Theme: ObservableObject {
     }
 
     private func toggledThemed() -> ThemeType {
+        if let focusTheme = Theme.focusTheme { return focusTheme }
+
         guard Settings.shouldFollowSystemTheme else {
             return Theme.preferredLightTheme()
         }
 
         return Theme.systemIsDark ? Theme.preferredDarkTheme() : Theme.preferredLightTheme()
+    }
+}
+
+private extension UIColor {
+    /// The color, shaded until text in it can be read on the background
+    func legible(on background: UIColor) -> UIColor {
+        let isLightBackground = background.luminance > 0.5
+        var color = self
+        for step in 1...20 {
+            let lighter = max(color.luminance, background.luminance) + 0.05
+            let darker = min(color.luminance, background.luminance) + 0.05
+            if lighter / darker >= 4.5 { break }
+
+            color = blended(toward: isLightBackground ? 0 : 1, amount: CGFloat(step) / 20)
+        }
+        return color
+    }
+
+    private func blended(toward target: CGFloat, amount: CGFloat) -> UIColor {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        return UIColor(red: red + (target - red) * amount, green: green + (target - green) * amount, blue: blue + (target - blue) * amount, alpha: alpha)
+    }
+
+    private var luminance: CGFloat {
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
     }
 }

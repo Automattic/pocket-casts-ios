@@ -195,7 +195,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
         }
 
         let title = MiniPlayerScrollingTitleView()
-        title.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraLarge)
+        title.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, design: Theme.shared.headlineFontDesign, maxSizeCategory: .extraExtraLarge)
         episodeTitleLabel = title
         let titleVibrancy = Self.makeVibrancyWrapper(style: .label, content: title)
 
@@ -481,7 +481,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
             podcastArtworkWidthConstraint.constant = 40
             podcastArtworkHeightConstraint.constant = 40
             podcastArtwork.layer.cornerRadius = 8
-            episodeTitleLabel?.font = .font(ofSize: 12, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraLarge)
+            episodeTitleLabel?.font = .font(ofSize: 12, weight: .medium, scalingWith: .footnote, design: Theme.shared.headlineFontDesign, maxSizeCategory: .extraExtraLarge)
 
             largeInfoStack.insertArrangedSubview(titleVibrancy, at: 0)
             largeRow.insertArrangedSubview(podcastArtwork, at: 0)
@@ -498,7 +498,7 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
             podcastArtworkWidthConstraint.constant = 32
             podcastArtworkHeightConstraint.constant = 32
             podcastArtwork.layer.cornerRadius = 6
-            episodeTitleLabel?.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, maxSizeCategory: .extraExtraLarge)
+            episodeTitleLabel?.font = .font(ofSize: 13, weight: .medium, scalingWith: .footnote, design: Theme.shared.headlineFontDesign, maxSizeCategory: .extraExtraLarge)
 
             compactTextStack.insertArrangedSubview(titleVibrancy, at: 0)
             compactBottomRow.insertArrangedSubview(glassProgressView, at: 0)

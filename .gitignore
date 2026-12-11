@@ -48,3 +48,6 @@ artifacts/*
 .claude/settings.local.json
 .claude/worktrees
 fastlane/Preview.html
+
+# Retina, the Pocket Casts typeface, is a commercial font and this repository is public
+podcasts/Theme/Fonts/

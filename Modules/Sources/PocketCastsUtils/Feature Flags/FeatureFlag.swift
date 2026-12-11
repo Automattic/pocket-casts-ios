@@ -287,6 +287,21 @@ public enum FeatureFlag: String, CaseIterable {
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
 
+    /// Offer the Paper theme: warm ink on paper, serif text and a light player
+    case paperTheme
+
+    /// Set the Classic theme in the Pocket Casts typeface
+    case pocketCastsFont
+
+    /// Show the Pocket Casts logo beside the Podcasts title in the Classic theme
+    case classicLogo
+
+    /// Let the user pick their own accent color on top of any theme
+    case customAccentColor
+
+    /// Let a Focus mode switch the theme
+    case focusThemes
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -483,6 +498,16 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .updateBadgeAfterBackgroundRefresh:
             true
+        case .paperTheme:
+            BuildEnvironment.current == .debug
+        case .pocketCastsFont:
+            BuildEnvironment.current == .debug
+        case .classicLogo:
+            BuildEnvironment.current == .debug
+        case .customAccentColor:
+            BuildEnvironment.current == .debug
+        case .focusThemes:
+            BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
             true
         }

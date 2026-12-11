@@ -857,6 +857,12 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         tabBar.unselectedItemTintColor = AppTheme.unselectedTabBarItemColor
         tabBar.tintColor = AppTheme.tabBarItemTintColor
 
+        let titleAttributes = UIFont.pocketCasts(ofSize: 10, weight: .semibold).map { [NSAttributedString.Key.font: $0] }
+        tabBar.items?.forEach {
+            $0.setTitleTextAttributes(titleAttributes, for: .normal)
+            $0.setTitleTextAttributes(titleAttributes, for: .selected)
+        }
+
         // Liquid Glass renders its own translucent material, so skip the opaque
         // background appearance below — but the theme tint above must still apply.
         guard !LiquidGlass.isEnabled else { return }

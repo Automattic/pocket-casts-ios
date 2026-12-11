@@ -88,7 +88,7 @@ class DiscoverCollectionHeader: UICollectionReusableView {
 
     @IBOutlet var titleLabel: ThemeableLabel! {
         didSet {
-            titleLabel.font = .font(ofSize: 22, weight: .bold, scalingWith: .title2)
+            titleLabel.font = .font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
             titleLabel.adjustsFontForContentSizeCategory = true
         }
     }
