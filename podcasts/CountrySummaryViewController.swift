@@ -67,7 +67,7 @@ class CountrySummaryViewController: UIViewController, DiscoverSummaryProtocol {
 
         countryName.text = serverRegion.name.localized
         countryFlag.kf.setImage(with: URL(string: serverRegion.flag))
-        discoverSectionView.accessibilityLabel = L10n.discoverChangeRegion(serverRegion.name)
+        discoverSectionView.accessibilityLabel = L10n.discoverChangeRegion(serverRegion.name.localized)
     }
 
     func serverRegions() -> [String: DiscoverRegion] {

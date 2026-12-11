@@ -1,7 +1,7 @@
 8.28
 -----
 - Fix played and archived episodes not showing as played or archived in search results [#5866](https://github.com/Automattic/pocket-casts-ios/pull/5866)
-
+- Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 
 8.27
 -----
