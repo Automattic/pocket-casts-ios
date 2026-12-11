@@ -23,6 +23,8 @@ class PodcastDetailViewModel {
     var podcastUuid: String
     var podcast: Podcast?
     var episodes: [EpisodeRowViewModel] = []
+    /// Number of episodes of the podcast, archived ones included.
+    private(set) var allEpisodesCount: Int = 0
     var recommendedEpisode: EpisodeRowViewModel?
     var isFollowing: Bool = false
     var showArchived: Bool = false
@@ -89,18 +91,30 @@ class PodcastDetailViewModel {
                 await MainActor.run { state = .failed }
                 return
             }
-            let allEpisodes = await dataManager.fetchEpisodes(podcast: podcast, includeArchived: showArchived).map {
+            // Always fetch archived episodes too, so we can tell an empty podcast apart from
+            // one whose episodes are all archived, and let the local toggle decide what to display.
+            let fetchedEpisodes = await dataManager.fetchEpisodes(podcast: podcast, includeArchived: true)
+            let visibleEpisodes = (showArchived ? fetchedEpisodes : fetchedEpisodes.filter { !$0.archived }).map {
                 EpisodeRowViewModel(episode: $0, podcast: podcast, isDiscover: isDiscover, source: .podcastScreen)
             }
             await MainActor.run {
                 self.podcast = podcast
                 self.isFollowing = podcast.subscribed != 0
-                self.episodes = allEpisodes
+                self.allEpisodesCount = fetchedEpisodes.count
+                self.episodes = visibleEpisodes
                 self.recommendedEpisode = nil
                 self.sortOrder = podcast.podcastSortOrder ?? .newestToOldest
                 self.state = .ready
             }
         }
+    }
+
+    var areAllEpisodesArchived: Bool {
+        episodes.isEmpty && allEpisodesCount > 0
+    }
+
+    var allArchivedMessage: String {
+        allEpisodesCount == 1 ? L10n.podcastArchivedMsgSingular : L10n.podcastArchivedMsg(allEpisodesCount.localized())
     }
 
     func subscribe() {
