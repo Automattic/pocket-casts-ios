@@ -24,6 +24,7 @@
 - Read Show Password or Hide Password for the password button on the Log in and Create Account screens in VoiceOver [#5960](https://github.com/Automattic/pocket-casts-ios/pull/5960)
 - Fix the badge on the #1 podcast in Discover's Show All lists reading "Anfang" (beginning) in German instead of meaning top-ranked [#5961](https://github.com/Automattic/pocket-casts-ios/pull/5961)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
+- Fix the Not on Wi-Fi prompt sometimes appearing when streaming on Wi-Fi [#5889](https://github.com/Automattic/pocket-casts-ios/pull/5889)
 
 8.27
 -----
