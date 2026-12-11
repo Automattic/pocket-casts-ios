@@ -37,6 +37,12 @@ final class TranscriptWordInterpolatorTests: XCTestCase {
         XCTAssertEqual(TranscriptWordInterpolator.weight(of: "right.\""), 1 + TranscriptWordInterpolator.longPauseWeight)
     }
 
+    func testStandaloneMarksOnlyWeighTheirPause() {
+        XCTAssertEqual(TranscriptWordInterpolator.weight(of: "\u{2014}"), TranscriptWordInterpolator.shortPauseWeight)
+        XCTAssertEqual(TranscriptWordInterpolator.weight(of: "\u{2026}"), TranscriptWordInterpolator.longPauseWeight)
+        XCTAssertEqual(TranscriptWordInterpolator.weight(of: "-"), TranscriptWordInterpolator.shortPauseWeight)
+    }
+
     // MARK: - Interpolation
 
     func testWordsShareTheCueDurationBySyllables() throws {
