@@ -688,18 +688,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             }
 
             if animated {
-                let oldData = self.episodeInfo
-                let changeSet = StagedChangeset(source: oldData, target: finalData)
-                do {
-                    try SJCommonUtils.catchException {
-                        self.episodesTable.reload(using: changeSet, with: .none, setData: { data in
-                            self.episodeInfo = data
-                        })
-                    }
-                } catch {
-                    self.episodeInfo = finalData
-                    reloadData()
-                }
+                self.updateEpisodeInfo(finalData, animation: .none)
             } else {
                 self.episodeInfo = finalData
                 reloadData()
@@ -711,6 +700,32 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
 
         operationQueue.addOperation(refreshOperation)
+    }
+
+    func removeEpisodeRow(uuid: String) {
+        for (section, items) in episodeInfo.enumerated() {
+            guard let row = items.elements.firstIndex(where: { ($0 as? ListEpisode)?.episode.uuid == uuid }) else { continue }
+
+            operationQueue.cancelAllOperations()
+            var newData = episodeInfo
+            newData[section].elements.remove(at: row)
+            updateEpisodeInfo(newData, animation: .automatic)
+            return
+        }
+    }
+
+    private func updateEpisodeInfo(_ newData: [ArraySection<String, ListItem>], animation: UITableView.RowAnimation) {
+        let changeSet = StagedChangeset(source: episodeInfo, target: newData)
+        do {
+            try SJCommonUtils.catchException {
+                self.episodesTable.reload(using: changeSet, with: animation, setData: { data in
+                    self.episodeInfo = data
+                })
+            }
+        } catch {
+            episodeInfo = newData
+            reloadData()
+        }
     }
 
     @objc func hideSearchKeyboard() {
