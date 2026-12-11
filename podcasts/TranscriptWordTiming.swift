@@ -59,10 +59,12 @@ enum TranscriptWordInterpolator {
 
     /// How long `word` takes to say, in syllables, with the pause after any trailing punctuation.
     static func weight(of word: String) -> Double {
-        let spoken = Double(syllableCount(of: word))
+        // A standalone mark such as "—" isn't spoken: it only stands for the pause it makes.
+        let isSpoken = word.contains { $0.isLetter || $0.isNumber }
+        let spoken = isSpoken ? Double(syllableCount(of: word)) : 0
         // Look past closing quotes and brackets: `said."` still ends a sentence.
         guard let last = word.trimmingCharacters(in: closingMarks).last else {
-            return spoken
+            return isSpoken ? spoken : shortPauseWeight
         }
         if longPauseMarks.contains(last) {
             return spoken + longPauseWeight
@@ -70,7 +72,8 @@ enum TranscriptWordInterpolator {
         if shortPauseMarks.contains(last) {
             return spoken + shortPauseWeight
         }
-        return spoken
+        // Never zero, so every token gets some time and the weights can't all sum to zero.
+        return isSpoken ? spoken : shortPauseWeight
     }
 
     /// A rough syllable count. Never less than 1, so every word gets some time on screen.
