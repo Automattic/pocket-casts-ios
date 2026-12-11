@@ -1,0 +1,7 @@
+# Credentials approved to ship in the app.
+# Add an entry only after checking what the credential grants to whoever extracts it from the app.
+# `digest` is the first 16 hex characters of the value's SHA-256, as `scan` prints it.
+
+- detector: GoogleGeminiAPIKey
+  digest: 801f359e12cc1b1c
+  reason: Firebase API key from GoogleService-Info.plist, restricted to the au.com.shiftyjelly.podcasts bundle ID (AINFRA-2724). TruffleHog labels any AIza key as Gemini.
