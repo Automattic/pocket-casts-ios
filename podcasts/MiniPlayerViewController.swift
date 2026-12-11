@@ -181,6 +181,12 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
         playPauseBtn.translatesAutoresizingMaskIntoConstraints = false
         skipFwdBtn.translatesAutoresizingMaskIntoConstraints = false
 
+        for button in [skipBackBtn, playPauseBtn, skipFwdBtn] as [UIView] {
+            NSLayoutConstraint.deactivate(button.constraints.filter {
+                $0.firstItem === button && $0.firstAttribute == .height && $0.secondItem == nil && $0.priority == .required
+            })
+        }
+
         podcastArtwork.layer.cornerRadius = 6
         podcastArtwork.layer.masksToBounds = true
 
@@ -262,7 +268,6 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
 
             buttonStack.topAnchor.constraint(equalTo: view.topAnchor),
             buttonStack.bottomAnchor.constraint(equalTo: view.bottomAnchor),
-            buttonStack.heightAnchor.constraint(equalToConstant: 56),
         ]
 
         progressView.heightAnchor.constraint(equalToConstant: 5).isActive = true
