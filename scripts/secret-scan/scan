@@ -2,6 +2,7 @@
 # frozen_string_literal: true
 
 # Exit codes: 0 nothing new, 1 unapproved findings, 2 the scan could not run.
+# Binary plist resources are decoded by Python 3's standard plistlib.
 
 require 'optparse'
 require_relative 'secret_scan'
@@ -23,6 +24,7 @@ begin
   raise OptionParser::MissingArgument, 'ARCHIVE.xcarchive.zip|APP.ipa|APP.app' if ARGV.empty?
 
   baseline = SecretScan.load_baseline(options[:baseline])
+  ARGV.each { |input| SecretScan.validate_input(input) }
   findings = ARGV.flat_map do |input|
     if File.directory?(input)
       SecretScan.scan_app(input, trufflehog: options[:trufflehog])

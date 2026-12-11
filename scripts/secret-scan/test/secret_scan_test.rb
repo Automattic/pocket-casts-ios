@@ -27,19 +27,19 @@ class SecretScanTest < Minitest::Test
       binary = write(dir, 'app', "#{MACH_O_HEADER}rest")
       plist = write(dir, 'Info.plist', '<?xml version="1.0"?>')
 
-      assert SecretScan.mach_o?(binary)
-      refute SecretScan.mach_o?(plist)
+      assert_equal :mach_o, SecretScan.binary_format(binary)
+      assert_nil SecretScan.binary_format(plist)
     end
   end
 
-  def test_strings_dump_keeps_printable_runs_of_eight_or_more
+  def test_strings_dump_keeps_printable_runs_of_four_or_more
     Dir.mktmpdir do |dir|
-      binary = write(dir, 'app', "#{MACH_O_HEADER}short\0https://example.zendesk.com\0\x01\x02#{FAKE_TOKEN}\0")
+      binary = write(dir, 'app', "#{MACH_O_HEADER}abc\0zendesk\0\x01\x02#{FAKE_TOKEN}\0")
       dump = File.join(dir, 'dump.txt')
 
       SecretScan.dump_strings(binary, dump)
 
-      assert_equal ['https://example.zendesk.com', FAKE_TOKEN], File.readlines(dump, chomp: true)
+      assert_equal ['zendesk', FAKE_TOKEN], File.readlines(dump, chomp: true)
     end
   end
 

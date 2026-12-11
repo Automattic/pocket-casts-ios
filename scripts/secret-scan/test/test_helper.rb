@@ -10,7 +10,7 @@ module SecretScanFixtures
   SCAN = File.expand_path('../scan', __dir__)
   MACH_O_HEADER = "\xCF\xFA\xED\xFE\x0C\x00\x00\x01".b
   # Shaped like a Zendesk API token; not a real one.
-  FAKE_TOKEN = 'FakeZendeskTokenForSecretScanTests0000AB'
+  FAKE_TOKEN = Digest::SHA256.hexdigest('synthetic scanner fixture')[0, 40]
 
   def scan(*inputs, baseline:, trufflehog: 'trufflehog', chdir: Dir.pwd)
     Open3.capture2e('ruby', SCAN, '--trufflehog', trufflehog, '--baseline', baseline, *inputs, chdir: chdir)
@@ -58,6 +58,6 @@ module SecretScanFixtures
 
   def write_binary(path)
     FileUtils.mkdir_p(File.dirname(path))
-    File.binwrite(path, "#{MACH_O_HEADER}#{"\0" * 64}https://example.zendesk.com/api/v2\0#{FAKE_TOKEN}\0")
+    File.binwrite(path, "#{MACH_O_HEADER}#{"\0" * 64}zendesk\0#{FAKE_TOKEN}\0")
   end
 end

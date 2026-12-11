@@ -5,12 +5,11 @@ require 'fileutils'
 require 'json'
 require 'open3'
 require 'tmpdir'
+require_relative 'binary_inputs'
 require_relative 'baseline'
 
 # Finds credentials in what an .xcarchive, an .ipa or a built .app ships, reporting each by digest so its value never reaches the log.
 module SecretScan
-  MACH_O_MAGICS = ["\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE"].map(&:b).freeze
-  PRINTABLE_RUN = /[\x20-\x7e]{8,}/n
   DETECTORS = File.join(__dir__, 'detectors.yml')
 
   Finding = Struct.new(:detector, :digest, :path, keyword_init: true) do
@@ -25,16 +24,11 @@ module SecretScan
     Digest::SHA256.hexdigest(value)[0, 16]
   end
 
-  def mach_o?(path)
-    MACH_O_MAGICS.include?(File.binread(path, 4))
-  end
+  def validate_input(path)
+    return if File.file?(path)
 
-  # TruffleHog (seen on 3.99.7) misreads Mach-O files as brotli and drops them, so scan their strings instead.
-  # Xcode's `strings` stops before `__LINKEDIT`, hence the in-process regex.
-  def dump_strings(binary, destination)
-    File.open(destination, 'w') do |file|
-      File.binread(binary).scan(PRINTABLE_RUN) { |run| file.puts(run) }
-    end
+    raise ArgumentError, "Input does not exist or is unreadable: #{path}" unless File.directory?(path)
+    raise ArgumentError, "Expected a .app directory: #{path}" unless File.extname(File.expand_path(path)) == '.app'
   end
 
   # Returns the findings in the part of an .xcarchive.zip or .ipa that ships: Products/ or Payload/.
@@ -53,38 +47,22 @@ module SecretScan
 
   # Returns the findings in a built .app, with paths starting at the bundle, e.g. `podcasts.app/podcasts.debug.dylib`.
   def scan_app(app, trufflehog:)
-    # TruffleHog cleans the paths it walks, so a leading `./` would stop the binary exclusions matching.
-    app = File.expand_path(app)
+    name = File.basename(File.expand_path(app))
+    root = File.realpath(app)
     Dir.mktmpdir('secret-scan') do |work|
-      scan_tree(app, work, trufflehog: trufflehog).each do |finding|
-        finding.path = File.join(File.basename(app), finding.path)
+      scan_tree(root, work, trufflehog: trufflehog).each do |finding|
+        finding.path = File.join(name, finding.path)
       end
     end
-  end
-
-  def shipped_files(root)
-    files = Dir.glob('**/*', File::FNM_DOTMATCH, base: root).map { |name| File.join(root, name) }
-    files.select! { |path| File.file?(path) && !File.symlink?(path) }
-    raise ArgumentError, "No files to scan in #{root}" if files.empty?
-
-    files
   end
 
   def scan_tree(root, work, trufflehog:)
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)
-    sources = {}
-
-    shipped_files(root).each do |path|
-      next unless mach_o?(path)
-
-      dump = File.join(dumps_dir, format('%05d.txt', sources.size))
-      dump_strings(path, dump)
-      sources[dump] = path
-    end
+    sources, binaries = prepare_dumps(root, dumps_dir)
 
     exclude = File.join(work, 'exclude-binaries.txt')
-    File.write(exclude, sources.values.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
+    File.write(exclude, binaries.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
 
     results = run_trufflehog(trufflehog, [root, dumps_dir], exclude: exclude)
     results.map do |result|
@@ -113,7 +91,7 @@ module SecretScan
       trufflehog, 'filesystem', *paths,
       '--config', DETECTORS,
       '--exclude-paths', exclude,
-      '--no-verification', '--no-update', '--json', '--fail-on-scan-errors'
+      '--no-verification', '--no-ignore-tag', '--no-update', '--json', '--fail-on-scan-errors'
     ]
     stdout, stderr, status = Open3.capture3(*command)
     # A file TruffleHog can't read is logged and skipped, even with --fail-on-scan-errors.
