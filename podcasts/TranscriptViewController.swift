@@ -38,6 +38,8 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // How long the word fill takes to fade in or out. Shorter than a typical
     // word, so the fill never trails the speech.
     private static let fillFadeDuration: TimeInterval = 0.2
+    // How long an animated `setContentOffset` takes, a little rounded up.
+    private static let followScrollDuration: CFTimeInterval = 0.35
     // How far down the view the line being read may go before a long paragraph
     // scrolls to follow it, clear of the fade at the bottom.
     private static let readingLineLimit: CGFloat = 0.65
@@ -68,6 +70,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // Where the view was last scrolled to follow the reading, so it only moves
     // again when that changes.
     private var pinnedScrollTarget: CGFloat?
+    // When the last scroll started by `pinCurrentParagraph` finishes. The fill
+    // doesn't fade while the view is moving.
+    private var followScrollEndTime: CFTimeInterval = 0
 
     private var isSearching = false {
         didSet {
@@ -935,9 +940,6 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         // Restyling drops the cue highlight, so stop painting words into it
         // until the next cue is highlighted.
         resetWordHighlight()
-        // Reassigning `attributedText` resets the scroll, so pin the paragraph again.
-        pinnedParagraphRange = nil
-        pinnedScrollTarget = nil
         transcriptView.attributedText = styleText(transcript: transcript)
     }
 
@@ -1080,8 +1082,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
                 // No cue highlight here: the fill below is the only thing lit.
                 transcriptView.textStorage.setAttributedString(styleText(transcript: transcript))
                 currentCueWords = TranscriptWordInterpolator.words(in: cue, text: transcript.attributedText.string as NSString)
-                updateWordHighlight(at: position)
-                pinCurrentParagraph(cue: cue, transcript: transcript)
+                updateWordHighlight(at: position, cue: cue, transcript: transcript)
             } else {
                 transcriptView.attributedText = styleText(transcript: transcript, position: position)
                 if !isUserScrolling, !isSearching, !isAutoScrollSuppressed {
@@ -1098,8 +1099,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             )
             #endif
         } else if let cue = currentCue, FeatureFlag.transcriptWordHighlight.enabled {
-            updateWordHighlight(at: position)
-            pinCurrentParagraph(cue: cue, transcript: transcript)
+            updateWordHighlight(at: position, cue: cue, transcript: transcript)
         } else if let startTime = transcript.cues.first?.startTime, position < startTime {
             // Before the first cue there's nothing to highlight — clear any rendered
             // highlight rather than just nil'ing `previousRange`, which would leave a
@@ -1155,6 +1155,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         pinnedScrollTarget = target
 
         guard abs(target - transcriptView.contentOffset.y) > 0.5 else { return }
+        followScrollEndTime = CACurrentMediaTime() + Self.followScrollDuration
         transcriptView.setContentOffset(CGPoint(x: transcriptView.contentOffset.x, y: target), animated: true)
     }
 
@@ -1193,20 +1194,28 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     /// matter, so a cue that starts mid-paragraph or runs across a paragraph break
     /// can't leave stray words lit or skip any. Only foreground colors change, so
     /// nothing reflows, and the text storage is edited in place to keep the scroll.
-    private func updateWordHighlight(at position: Double) {
+    ///
+    /// The view is scrolled to follow the reading before the fill is painted, so
+    /// `applyFill` knows whether a scroll has just started.
+    private func updateWordHighlight(at position: Double, cue: TranscriptCue, transcript: TranscriptModel) {
+        var fill: NSRange?
         // Search paints its own foreground colors over matches; leave them be.
-        guard searchTerm == nil,
-              let index = TranscriptWordInterpolator.wordIndex(at: position, in: currentCueWords),
-              index != currentWordIndex else {
-            return
+        if searchTerm == nil,
+           let index = TranscriptWordInterpolator.wordIndex(at: position, in: currentCueWords),
+           index != currentWordIndex {
+            currentWordIndex = index
+            let storage = transcriptView.textStorage
+            let word = currentCueWords[index].characterRange
+            if NSMaxRange(word) <= storage.length {
+                let paragraphStart = (storage.string as NSString).paragraphRange(for: NSRange(location: word.location, length: 0)).location
+                fill = NSRange(location: paragraphStart, length: NSMaxRange(word) - paragraphStart)
+            }
         }
-        currentWordIndex = index
 
-        let storage = transcriptView.textStorage
-        let word = currentCueWords[index].characterRange
-        guard NSMaxRange(word) <= storage.length else { return }
-        let paragraphStart = (storage.string as NSString).paragraphRange(for: NSRange(location: word.location, length: 0)).location
-        applyFill(NSRange(location: paragraphStart, length: NSMaxRange(word) - paragraphStart))
+        pinCurrentParagraph(cue: cue, transcript: transcript)
+        if let fill {
+            applyFill(fill)
+        }
     }
 
     /// Unpaints the previously filled range and paints `range` in the highlight color.
@@ -1216,13 +1225,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let storage = transcriptView.textStorage
         let length = storage.length
 
-        // Recoloring text can't be animated directly, so cross-fade the text view:
-        // each newly spoken word fades in, and a paragraph left behind fades out.
-        // This also covers a restyle done just before in the same pass, such as the
-        // full reset when a new cue starts.
         let new = NSIntersectionRange(range, NSRange(location: 0, length: length))
         let old = filledRange.map { NSIntersectionRange($0, NSRange(location: 0, length: length)) }
-        UIView.transition(with: transcriptView, duration: Self.fillFadeDuration, options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState]) {
+        let paint = {
             storage.beginEditing()
             if let old, old.length > 0 {
                 storage.addAttribute(.foregroundColor, value: normalColor, range: old)
@@ -1231,6 +1236,19 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
                 storage.addAttribute(.foregroundColor, value: highlightColor, range: new)
             }
             storage.endEditing()
+        }
+
+        // Recoloring text can't be animated directly, so cross-fade the text view
+        // as each new word is spoken. Not while the view is scrolling, though: a
+        // cross-fade snapshots the view, and blending a snapshot of the old scroll
+        // position into the moving text smears it. That covers a move to a new
+        // paragraph and a long paragraph scrolling to its next line; there the
+        // scroll is the transition.
+        let isScrolling = CACurrentMediaTime() < followScrollEndTime || transcriptView.isDragging || transcriptView.isDecelerating
+        if !isScrolling {
+            UIView.transition(with: transcriptView, duration: Self.fillFadeDuration, options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState], animations: paint)
+        } else {
+            paint()
         }
         filledRange = new
     }
