@@ -67,8 +67,10 @@ class OnlineSupportController: PCViewController, WKNavigationDelegate, UIAdaptiv
         switch source {
         case .winback:
             Analytics.track(.winbackScreenShown, properties: ["screen": "help_and_feedback"])
-        default:
+        case .settings:
             Analytics.track(.settingsHelpShown)
+        case .about:
+            break
         }
     }
 
