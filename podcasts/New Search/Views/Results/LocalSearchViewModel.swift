@@ -427,10 +427,6 @@ extension EpisodeSearchResult {
 
         self.init(uuid: episode.uuid, title: episode.displayableTitle(), publishedDate: publishedDate, state: state, duration: duration, podcastUuid: episode.podcastUuid, podcastTitle: podcastTitle, hasVideo: episode.videoPodcast())
     }
-
-    init(listEpisode: ListEpisode, dataManager: DataManager = DataManager.shared) {
-        self.init(episode: listEpisode.episode, dataManager: dataManager)
-    }
 }
 
 extension LocalSearchViewModel {

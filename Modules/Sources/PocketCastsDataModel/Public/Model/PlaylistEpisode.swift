@@ -9,10 +9,6 @@ public class PlaylistEpisode: Equatable, Hashable {
 
     public init() {}
 
-    public func taggableId() -> Int {
-        Int(truncatingIfNeeded: id)
-    }
-
     public static func == (lhs: PlaylistEpisode, rhs: PlaylistEpisode) -> Bool {
         lhs.episodeUuid == rhs.episodeUuid
     }

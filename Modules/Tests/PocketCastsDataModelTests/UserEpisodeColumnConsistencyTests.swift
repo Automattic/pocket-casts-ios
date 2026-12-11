@@ -240,34 +240,6 @@ final class UserEpisodeColumnConsistencyTests: DataManagerTestCase {
 
     // MARK: - Helpers
 
-    private func assertEpisodesMatch(_ original: UserEpisode, _ loaded: UserEpisode, context: String) {
-        XCTAssertEqual(loaded.uuid, original.uuid, "\(context): uuid should match")
-        XCTAssertEqual(loaded.title, original.title, "\(context): title should match")
-        XCTAssertEqual(loaded.duration, original.duration, "\(context): duration should match")
-        XCTAssertEqual(loaded.playedUpTo, original.playedUpTo, "\(context): playedUpTo should match")
-        XCTAssertEqual(loaded.playingStatus, original.playingStatus, "\(context): playingStatus should match")
-        XCTAssertEqual(loaded.episodeStatus, original.episodeStatus, "\(context): episodeStatus should match")
-        XCTAssertEqual(loaded.uploadStatus, original.uploadStatus, "\(context): uploadStatus should match")
-        XCTAssertEqual(loaded.autoDownloadStatus, original.autoDownloadStatus, "\(context): autoDownloadStatus should match")
-        XCTAssertEqual(loaded.sizeInBytes, original.sizeInBytes, "\(context): sizeInBytes should match")
-        XCTAssertEqual(loaded.fileType, original.fileType, "\(context): fileType should match")
-        XCTAssertEqual(loaded.downloadUrl, original.downloadUrl, "\(context): downloadUrl should match")
-        XCTAssertEqual(loaded.downloadTaskId, original.downloadTaskId, "\(context): downloadTaskId should match")
-        XCTAssertEqual(loaded.uploadTaskId, original.uploadTaskId, "\(context): uploadTaskId should match")
-        XCTAssertEqual(loaded.imageUrl, original.imageUrl, "\(context): imageUrl should match")
-        XCTAssertEqual(loaded.imageColor, original.imageColor, "\(context): imageColor should match")
-        XCTAssertEqual(loaded.hasCustomImage, original.hasCustomImage, "\(context): hasCustomImage should match")
-        XCTAssertEqual(loaded.cachedFrameCount, original.cachedFrameCount, "\(context): cachedFrameCount should match")
-        XCTAssertEqual(loaded.playingStatusModified, original.playingStatusModified, "\(context): playingStatusModified should match")
-        XCTAssertEqual(loaded.playedUpToModified, original.playedUpToModified, "\(context): playedUpToModified should match")
-        XCTAssertEqual(loaded.titleModified, original.titleModified, "\(context): titleModified should match")
-        XCTAssertEqual(loaded.durationModified, original.durationModified, "\(context): durationModified should match")
-        XCTAssertEqual(loaded.imageModified, original.imageModified, "\(context): imageModified should match")
-        XCTAssertEqual(loaded.imageColorModified, original.imageColorModified, "\(context): imageColorModified should match")
-        XCTAssertEqual(loaded.downloadErrorDetails, original.downloadErrorDetails, "\(context): downloadErrorDetails should match")
-        XCTAssertEqual(loaded.playbackErrorDetails, original.playbackErrorDetails, "\(context): playbackErrorDetails should match")
-    }
-
     private func createFullyPopulatedUserEpisode() -> UserEpisode {
         let episode = UserEpisode()
         episode.uuid = UUID().uuidString

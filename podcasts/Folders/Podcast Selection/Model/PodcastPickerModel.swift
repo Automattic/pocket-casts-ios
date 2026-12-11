@@ -7,12 +7,6 @@ class PodcastPickerModel: ObservableObject {
     @Published var filteredPodcasts: [Podcast] = []
     @Published var pickingForFolderUuid: String?
 
-    enum PickerSortingStrategy {
-        case none, foldersAtBottom
-    }
-
-    @Published var sortingStrategy: PickerSortingStrategy = .foldersAtBottom
-
     @Published var sortType: LibrarySort = .titleAtoZ {
         didSet {
             UserDefaults.standard.set(sortType.old.rawValue, forKey: Constants.UserDefaults.lastPickerSort)
@@ -47,10 +41,8 @@ class PodcastPickerModel: ObservableObject {
         var podcasts = PodcastManager.shared.allPodcastsSorted(in: sortType)
 
         // filter podcasts in folders to the bottom, but not ones in the picking folder
-        if sortingStrategy == .foldersAtBottom {
-            podcasts.sort { podcast1, podcast2 in
-                podcast2.folderUuid != nil && podcast2.folderUuid != pickingForFolderUuid && (podcast1.folderUuid == nil || podcast1.folderUuid == pickingForFolderUuid)
-            }
+        podcasts.sort { podcast1, podcast2 in
+            podcast2.folderUuid != nil && podcast2.folderUuid != pickingForFolderUuid && (podcast1.folderUuid == nil || podcast1.folderUuid == pickingForFolderUuid)
         }
 
         allPodcasts = podcasts

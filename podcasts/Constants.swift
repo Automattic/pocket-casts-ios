@@ -343,9 +343,6 @@ struct Constants {
         static let addMissingEpisodes = "add_missing_episodes"
         static let addMissingEpisodesDefault: Bool = true
 
-        static let errorLogoutHandling = "error_logout_handling"
-        static let errorLogoutHandlingDefault: Bool = false
-
         static let slumberStudiosPromoCode = "slumber_studios_yearly_promo_code"
         static let slumberStudiosPromoCodeDefault = ""
     }

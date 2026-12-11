@@ -5,7 +5,6 @@ class AudioClipExporter {
     enum AudioExportError: Error {
         case noAudioTrack
         case failedToInsertTimeRange
-        case failedToCreateExportSession
         case exportSessionFailed(Error)
         case cancelledTask
     }

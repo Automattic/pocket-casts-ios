@@ -86,10 +86,6 @@ public class Podcast: NSObject, Identifiable {
         autoAddToUpNext = setting.rawValue
     }
 
-    public func latestEpisode() -> Episode? {
-        DataManager.shared.findLatestEpisode(podcast: self)
-    }
-
     public func latestEpisodes(limit: Int = 1) -> [Episode] {
         DataManager.shared.findLatestEpisodes(podcast: self, limit: limit)
     }
@@ -363,19 +359,6 @@ public enum TrimSilenceAmount: Int32, Codable, CaseIterable {
 }
 
 extension TrimSilence {
-    public init(amount: TrimSilenceAmount) {
-        switch amount {
-        case .off:
-            self = .off
-        case .low:
-            self = .mild
-        case .medium:
-            self = .medium
-        case .high:
-            self = .madMax
-        }
-    }
-
     public var amount: TrimSilenceAmount {
         switch self {
         case .off:

@@ -56,8 +56,6 @@ protocol PodcastActionsDelegate: AnyObject {
     func unsubscribe()
     func refreshArtwork()
 
-    var podcastRatingViewModel: PodcastRatingViewModel { get }
-
     func showBookmarks()
     func showEpisodes()
     func showYouMightLike()
