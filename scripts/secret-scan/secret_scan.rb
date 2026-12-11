@@ -44,10 +44,10 @@ module SecretScan
       _, stderr, status = Open3.capture3('unzip', '-q', archive_zip, '-d', extracted)
       raise "unzip failed: #{stderr}" unless status.success?
 
-      shipped = Dir.glob([File.join(extracted, '*.xcarchive', 'Products'), File.join(extracted, 'Payload')]).first
-      raise ArgumentError, "No *.xcarchive/Products or Payload in #{archive_zip}" unless shipped
+      roots = Dir.glob(['*.xcarchive/Products', 'Payload'], base: extracted)
+      raise ArgumentError, "Expected one *.xcarchive/Products or Payload in #{archive_zip}, found #{roots.size}" unless roots.one?
 
-      scan_tree(shipped, work, trufflehog: trufflehog)
+      scan_tree(File.join(extracted, roots.first), work, trufflehog: trufflehog)
     end
   end
 
@@ -62,13 +62,21 @@ module SecretScan
     end
   end
 
+  def shipped_files(root)
+    files = Dir.glob('**/*', File::FNM_DOTMATCH, base: root).map { |name| File.join(root, name) }
+    files.select! { |path| File.file?(path) && !File.symlink?(path) }
+    raise ArgumentError, "No files to scan in #{root}" if files.empty?
+
+    files
+  end
+
   def scan_tree(root, work, trufflehog:)
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)
     sources = {}
 
-    Dir.glob(File.join(root, '**', '*'), File::FNM_DOTMATCH).sort.each do |path|
-      next unless File.file?(path) && !File.symlink?(path) && mach_o?(path)
+    shipped_files(root).each do |path|
+      next unless mach_o?(path)
 
       dump = File.join(dumps_dir, format('%05d.txt', sources.size))
       dump_strings(path, dump)

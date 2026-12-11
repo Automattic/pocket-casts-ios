@@ -60,4 +60,15 @@ class ScanFailureTest < Minitest::Test
       assert_equal 2, status.exitstatus, output
     end
   end
+
+  def test_empty_app_fails_the_scan
+    Dir.mktmpdir do |dir|
+      app = File.join(dir, 'demo.app')
+      Dir.mkdir(app)
+      output, status = scan(app, baseline: write(dir, 'baseline.yml', '[]'))
+
+      assert_equal 2, status.exitstatus, output
+      assert_includes output, 'No files to scan'
+    end
+  end
 end

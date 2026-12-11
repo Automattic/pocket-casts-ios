@@ -37,7 +37,9 @@ module SecretScanFixtures
   def fake_archive(dir, binary_path: 'Products/Applications/demo.app/demo')
     root = File.join(dir, 'build')
     write_binary(File.join(root, 'demo.xcarchive', binary_path))
-    FileUtils.mkdir_p(File.join(root, 'demo.xcarchive', 'Products'))
+    app = File.join(root, 'demo.xcarchive', 'Products', 'Applications', 'demo.app')
+    FileUtils.mkdir_p(app)
+    write(app, 'Info.plist', '<plist/>')
     zip(root, 'demo.xcarchive', File.join(dir, 'demo.xcarchive.zip'))
   end
 
