@@ -940,6 +940,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         // Restyling drops the cue highlight, so stop painting words into it
         // until the next cue is highlighted.
         resetWordHighlight()
+        // Reassigning `attributedText` resets the scroll, so pin the paragraph again.
+        pinnedParagraphRange = nil
+        pinnedScrollTarget = nil
         transcriptView.attributedText = styleText(transcript: transcript)
     }
 
