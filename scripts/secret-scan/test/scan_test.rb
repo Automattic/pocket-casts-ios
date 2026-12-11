@@ -87,6 +87,7 @@ class ScanTest < Minitest::Test
       clean = File.join(dir, 'clean.app')
       FileUtils.mkdir_p(clean)
       write(clean, 'Info.plist', '<plist/>')
+      write(clean, 'empty-resource', '')
 
       output, status = scan(clean, fake_app(dir, 'clip.app'), baseline: write(dir, 'baseline.yml', '[]'))
 

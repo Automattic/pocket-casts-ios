@@ -29,6 +29,7 @@ class SecretScanTest < Minitest::Test
 
       assert_equal :mach_o, SecretScan.binary_format(binary)
       assert_nil SecretScan.binary_format(plist)
+      assert_nil SecretScan.binary_format(write(dir, 'empty', ''))
     end
   end
 
@@ -40,6 +41,16 @@ class SecretScanTest < Minitest::Test
       SecretScan.dump_strings(binary, dump)
 
       assert_equal ['zendesk', FAKE_TOKEN], File.readlines(dump, chomp: true)
+    end
+  end
+
+  def test_ascii_string_next_to_utf16_text_is_kept_intact
+    Dir.mktmpdir do |dir|
+      binary = write(dir, 'demo', "#{MACH_O_HEADER}a\0b\0c\0Plaintext")
+      dump = File.join(dir, 'strings')
+      SecretScan.dump_strings(binary, dump)
+
+      assert_includes File.readlines(dump, chomp: true), 'Plaintext'
     end
   end
 

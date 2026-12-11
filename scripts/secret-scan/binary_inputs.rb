@@ -13,7 +13,7 @@ module SecretScan
   module_function
 
   def binary_format(path)
-    header = File.binread(path, 8)
+    header = File.binread(path, 8).to_s
     return :mach_o if MACH_O_MAGICS.include?(header.byteslice(0, 4))
 
     :binary_plist if header == 'bplist00'
@@ -22,8 +22,16 @@ module SecretScan
   # TruffleHog (seen on 3.99.7) misreads Mach-O files as brotli and drops them, so scan their strings instead.
   # Xcode's `strings` stops before `__LINKEDIT`, hence the in-process regex.
   def dump_strings(binary, destination)
+    bytes = File.binread(binary)
     File.open(destination, 'w') do |file|
-      File.binread(binary).scan(PRINTABLE_RUN) { |run| file.puts(run.delete("\0")) }
+      offset = 0
+      while (run = PRINTABLE_RUN.match(bytes, offset))
+        text = run[0]
+        file.puts(text.delete("\0"))
+        # A UTF-16 run can share its last printable byte with the start of an ASCII string.
+        offset = run.end(0)
+        offset -= 1 if text.include?("\0")
+      end
     end
   end
 
