@@ -32,9 +32,9 @@ module SecretScan
     while (run = PRINTABLE_RUN.match(bytes, offset))
       text = run[0]
       decoded = text.delete("\0")
-      file.puts(decoded)
-      # The shared byte can belong to either encoding. Preserve the wide word in both cases.
+      # The shared byte can belong to either encoding. Keep the standalone word next to the preceding keyword.
       file.puts(decoded[1..]) if offset.positive? && run.begin(0) == offset && text.include?("\0") && decoded.size > 3
+      file.puts(decoded)
       offset = run.end(0) - 1
     end
   end

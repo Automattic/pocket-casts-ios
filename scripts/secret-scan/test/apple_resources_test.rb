@@ -73,7 +73,8 @@ class AppleResourcesTest < Minitest::Test
     script = <<~PYTHON
       import plistlib, sys
       value = bytes([255]) + sys.stdin.buffer.read() + bytes([0])
-      sys.stdout.buffer.write(plistlib.dumps({"zendesk": value}, fmt=plistlib.FMT_BINARY))
+      values = {"first": value, "padding": "x" * 32768, "zendesk": value}
+      sys.stdout.buffer.write(plistlib.dumps(values, fmt=plistlib.FMT_BINARY, sort_keys=False))
     PYTHON
     data, status = Open3.capture2('python3', '-I', '-c', script, stdin_data: FAKE_TOKEN, binmode: true)
     assert_predicate status, :success?
