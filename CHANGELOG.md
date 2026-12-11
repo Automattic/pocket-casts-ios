@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix Trim Silence fading only the left channel at each cut on mono episodes
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 
 8.27

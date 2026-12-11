@@ -316,7 +316,7 @@ class AudioReadTask {
                         } else {
                             // fade out the last frame to avoid a jarring re-attach
                             let buffer = buffersSavedDuringGap.pop()!
-                            AudioUtils.fadeAudio(buffer, fadeOut: true, channelCount: channelCount)
+                            AudioUtils.fadeAudio(buffer, fadeOut: true)
                             buffers.append(buffer)
                         }
                     }
@@ -333,7 +333,7 @@ class AudioReadTask {
                     }
 
                     // fade back in the new frame
-                    AudioUtils.fadeAudio(audioBuffer, fadeOut: false, channelCount: channelCount)
+                    AudioUtils.fadeAudio(audioBuffer, fadeOut: false)
                     buffers.append(audioBuffer)
                 }
             } else if rms < minRMS, !foundGap {
