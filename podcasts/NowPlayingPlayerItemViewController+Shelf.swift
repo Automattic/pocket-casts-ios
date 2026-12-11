@@ -359,6 +359,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
             // The Shelf Actions VC implements its own grabber UI.
             sheetController.prefersGrabberVisible = false
+
+            if LiquidGlass.isEnabled {
+                sheetController.traitOverrides.userInterfaceStyle = .dark
+            }
         }
 
         present(viewController, animated: true, completion: nil)
