@@ -15,8 +15,7 @@ class TableSwipeActions {
     func swipeActions() -> UISwipeActionsConfiguration? {
         var swipeActions = [UIContextualAction]()
         for tableAction in actions {
-            let style = tableAction.removesFromList ? UIContextualAction.Style.destructive : UIContextualAction.Style.normal
-            let convertedAction = UIContextualAction(style: style, title: nil, handler: { _, _, completionHandler in
+            let convertedAction = UIContextualAction(style: .normal, title: nil, handler: { _, _, completionHandler in
                 let completed = tableAction.handler(tableAction.indexPath)
                 completionHandler(completed)
             })
@@ -37,7 +36,6 @@ class TableSwipeActions {
 struct TableSwipeAction {
     let indexPath: IndexPath
     let title: String?
-    let removesFromList: Bool
     let backgroundColor: UIColor
     let icon: UIImage?
     let tableView: UITableView
@@ -46,7 +44,6 @@ struct TableSwipeAction {
     init(
         indexPath: IndexPath,
         title: String?,
-        removesFromList: Bool,
         backgroundColor: UIColor,
         icon: UIImage?,
         tableView: UITableView,
@@ -54,7 +51,6 @@ struct TableSwipeAction {
     ) {
         self.indexPath = indexPath
         self.title = title
-        self.removesFromList = removesFromList
         self.backgroundColor = backgroundColor
         self.icon = icon
         self.tableView = tableView
