@@ -43,7 +43,7 @@ protocol NavigationProtocol: AnyObject {
     func showGeneralSettings(row: GeneralSettingsViewController.TableRow?)
     func showRedeemGuestPass(url: URL)
 
-    func showSignUp()    
+    func showSignUp()
     func showTermsOfUse()
     func showPrivacyPolicy()
 

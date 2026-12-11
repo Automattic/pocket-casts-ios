@@ -30,7 +30,7 @@ class NavigationManager {
         case settingsHeadphone
         case settingsRedeemGuestPass(url: URL)
         case showPromotionPage(promoCode: String? = nil)
-        case showPromotionFinishedPage        
+        case showPromotionFinishedPage
         case openUrlInSafariVC(urlString: String)
         case endOfYearStories
         case onboardingFlow(flow: OnboardingFlow.Flow? = nil, source: PlusUpgradeViewSource? = nil)
@@ -50,11 +50,6 @@ class NavigationManager {
             /// Legacy `PodcastHeader` support
             case header(PodcastHeader)
             case searchResult(PodcastFolderSearchResult)
-        }
-
-        enum SupporterSignInTarget {
-            case podcastInfo(PodcastInfo)
-            case bundleUuid(String)
         }
 
         /// A row of the Profile tab. The raw values are the names used by `pktc://profile/<row>` deep links.

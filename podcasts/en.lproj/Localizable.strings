@@ -1468,21 +1468,6 @@
 /* Format used to indicate the current page and total in a custom page control. '%1$@' is a placeholder for the current page. '%2$@' is a placeholder for the total pages. */
 "page_control_page_progress_format" = "Page %1$@ of %2$@";
 
-/* A label indicating the number of podcasts the user has subscribed to compared to the total number of podcasts in the bundle. '%1$@' is a placeholder for the number of subscribed podcasts. '%2$@' is a placeholder for the number of podcasts in the bundle. */
-"paid_podcast_bundled_subscriptions" = "%1$@ / %2$@ SUBSCRIBED";
-
-/* Option to allow the user to cancel their subscription to a paid podcast feed. */
-"paid_podcast_cancel" = "Cancel Contribution";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the user is canceling multiple subscriptions. '%1$@' is a placeholder for the last date that the current subscriptions will remain active. */
-"paid_podcast_cancel_msg_plural" = "Supporter status will remain active until %1$@. After that you won't be able to play these podcast anymore.";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the podcast allows the user to access episodes that were available to them during their subscription window. '%1$@' is a placeholder for the last date that the current subscription will remain active. */
-"paid_podcast_cancel_msg_retain_access" = "Supporter status will remain active until %1$@. You will only be able to listen to episodes released before this date.";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the user is only canceling a singular subscription. '%1$@' is a placeholder for the last date that the current subscription will remain active. */
-"paid_podcast_cancel_msg_singular" = "Supporter status will remain active until %1$@. After that you won't be able to play this podcast anymore.";
-
 /* A generic error indicating that the app failed to load information about the paid feed. */
 "paid_podcast_generic_error" = "Unable to load info";
 
@@ -1500,21 +1485,6 @@
 
 /* Prompt to get the user to sign in to see updates. This acts as the title for a section. */
 "paid_podcast_signin_prompt_title" = "Sign in for new episodes";
-
-/* Format used to indicate the subscription for the paid podcast has ended. '%1$@' is a placeholder for the date that the subscription ended on. */
-"paid_podcast_subscription_ended" = "ENDED: %1$@";
-
-/* Format used to indicate the subscription for the paid podcast will end on the specified date. '%1$@' is a placeholder for the date that the subscription will end. */
-"paid_podcast_subscription_ends" = "ENDS: %1$@";
-
-/* A label used to inform the user that the selected podcast feed is for paid supporters only. */
-"paid_podcast_supporter_only_msg" = "Supporter-only feed";
-
-/* Prompt to get the user to sign in after selecting to support a podcast while signed out. '%1$@' is a placeholder for the name of the podcast the user has subscribed to. */
-"paid_podcast_supporter_signin_prompt" =  "Thanks for signing up as a %1$@ supporter. To access your special content, you’ll need to sign in.";
-
-/* A confirmation message for when a user has selected too unsubscribe and has downloaded files. */
-"paid_podcast_unsubscribe_msg" = "Unsubscribing from all these podcasts will delete any downloaded files they have, are you sure?";
 
 /* A common string used throughout the app. Prompt to pause the playback. */
 "pause" = "Pause";
@@ -3474,24 +3444,6 @@
 
 /* A common string used throughout the app. Thanks the user for their support. Used for paid feeds and Pocket Casts Plus. */
 "subscriptions_thank_you" = "Thanks for your support!";
-
-/* A label used to identify that a user is a supporter of the selected podcast. */
-"supporter" = "Supporter";
-
-/* Menu option to open details on available podcast supporter contribution options. */
-"supporter_contributions" = "Supporter Contributions";
-
-/* Message on the Supporter Contributions screen, shown when the account has no supporter contributions. */
-"supporter_contributions_empty_message" = "Podcasts you support with a paid contribution will show up here.";
-
-/* Title on the Supporter Contributions screen, shown when the account has no supporter contributions. */
-"supporter_contributions_empty_title" = "No supporter contributions";
-
-/* Subtitle to prompt the user to review their supports contribution details for more information. */
-"supporter_contributions_subtitle" = "Check contributions for details";
-
-/* Informational message informing the user that their recurring payments for supporter contributions have been canceled. */
-"supporter_payment_canceled" = "Supporter: Cancelled";
 
 /* Notice the sync failed due to an account error. */
 "sync_account_error" = "Check your username and password.";
