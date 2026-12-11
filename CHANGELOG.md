@@ -1,6 +1,7 @@
 8.28
 -----
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
+- Fix the guest pass gift sheet's title being cut off at the largest text sizes with Bold Text on [#5895](https://github.com/Automattic/pocket-casts-ios/pull/5895)
 
 8.27
 -----
