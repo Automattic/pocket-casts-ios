@@ -1,7 +1,7 @@
 8.28
 -----
 - Fix the small Now Playing widget showing empty corners around the app icon when nothing is playing [#5879](https://github.com/Automattic/pocket-casts-ios/pull/5879)
-
+- Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 
 8.27
 -----
