@@ -287,6 +287,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
 
+    /// Treat the device as on Wi-Fi when the network can be reached without cellular, instead of when the current
+    /// network path can't use cellular, and observe network paths on a background queue instead of the main queue
+    case nonCellularWifiCheck
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -484,6 +488,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .updateBadgeAfterBackgroundRefresh:
             true
         case .efficientUpNextSaves:
+            true
+        case .nonCellularWifiCheck:
             true
         }
     }
