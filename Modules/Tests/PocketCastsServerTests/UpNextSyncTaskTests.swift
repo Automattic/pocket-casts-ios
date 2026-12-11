@@ -6,12 +6,14 @@ import XCTest
 
 final class UpNextSyncTaskTests: XCTestCase {
     private var dbPool: DatabasePool!
+    private var dataManager: DataManager!
     private var podcast: Podcast!
-    private let delegate = QueueDelegate()
+    private var delegate: QueueDelegate!
 
     override func setUpWithError() throws {
         dbPool = try DatabasePool(path: NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite"))
-        DataManager.shared = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
+        dataManager = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
+        delegate = QueueDelegate(dataManager: dataManager)
         ServerConfig.shared.playbackDelegate = delegate
         SyncManager.syncReason = nil
         setEfficientSaves(FeatureFlag.efficientUpNextSaves.default)
@@ -19,7 +21,7 @@ final class UpNextSyncTaskTests: XCTestCase {
         podcast = Podcast()
         podcast.uuid = "podcast"
         podcast.addedDate = Date()
-        DataManager.shared.save(podcast: podcast)
+        dataManager.save(podcast: podcast)
     }
 
     override func tearDown() {
@@ -30,7 +32,7 @@ final class UpNextSyncTaskTests: XCTestCase {
     func testFetchedEpisodeDoesNotJumpToTopOfEmptyQueue() throws {
         for isEnabled in [true, false] {
             setEfficientSaves(isEnabled)
-            DataManager.shared.deleteAllUpNextEpisodes()
+            dataManager.deleteAllUpNextEpisodes()
             let first = saveEpisode("first-\(isEnabled)")
             let missing = "missing-\(isEnabled)"
             let last = saveEpisode("last-\(isEnabled)")
@@ -46,7 +48,7 @@ final class UpNextSyncTaskTests: XCTestCase {
     func testMovesAreSavedBeforeFetchingAMissingEpisode() throws {
         for isEnabled in [true, false] {
             setEfficientSaves(isEnabled)
-            DataManager.shared.deleteAllUpNextEpisodes()
+            dataManager.deleteAllUpNextEpisodes()
             let first = saveEpisode("first-\(isEnabled)")
             let second = saveEpisode("second-\(isEnabled)")
             let missing = "missing-\(isEnabled)"
@@ -70,12 +72,12 @@ final class UpNextSyncTaskTests: XCTestCase {
         episode.podcastUuid = podcast.uuid
         episode.podcast_id = podcast.id
         episode.addedDate = Date()
-        DataManager.shared.save(episode: episode)
+        dataManager.save(episode: episode)
         return uuid
     }
 
     private func saveQueue(_ uuids: [String]) {
-        DataManager.shared.save(playlistEpisodes: uuids.enumerated().map { index, uuid in
+        dataManager.save(playlistEpisodes: uuids.enumerated().map { index, uuid in
             let item = PlaylistEpisode()
             item.episodeUuid = uuid
             item.podcastUuid = podcast.uuid
@@ -98,11 +100,11 @@ final class UpNextSyncTaskTests: XCTestCase {
             episode.podcast = podcast.uuid
             return episode
         }
-        try UpNextSyncTask().process(serverData: response.serializedData(), latestActionTime: 0)
+        try UpNextSyncTask(dataManager: dataManager, serverPodcastManager: ServerPodcastManager(dataManager: dataManager)).process(serverData: response.serializedData(), latestActionTime: 0)
     }
 
     private func queue() -> [String] {
-        DataManager.shared.allUpNextPlaylistEpisodes().map(\.episodeUuid)
+        dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid)
     }
 }
 
@@ -124,11 +126,17 @@ private final class QueueObserver: TransactionObserver {
 }
 
 private final class QueueDelegate: ServerPlaybackDelegate {
-    var isPlaying: Bool { false }
-    var currentEpisode: BaseEpisode? { DataManager.shared.episodeInUpNextAt(index: 0) }
-    var upNextQueueCount: Int { DataManager.shared.playlistEpisodeCount() }
+    private let dataManager: DataManager
 
-    func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { DataManager.shared.allUpNextEpisodes() }
+    init(dataManager: DataManager) {
+        self.dataManager = dataManager
+    }
+
+    var isPlaying: Bool { false }
+    var currentEpisode: BaseEpisode? { dataManager.episodeInUpNextAt(index: 0) }
+    var upNextQueueCount: Int { dataManager.playlistEpisodeCount() }
+
+    func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { dataManager.allUpNextEpisodes() }
     func isCurrentEpisode(uuid: String) -> Bool { currentEpisode?.uuid == uuid }
     func isActivelyPlaying(episodeUuid: String) -> Bool { false }
     func inUpNext(episode: BaseEpisode?) -> Bool { false }

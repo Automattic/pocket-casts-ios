@@ -12,9 +12,6 @@ final class SyncTaskManualPlaylistTests: XCTestCase {
     override func setUp() {
         dataManager = DataManager(dbQueue: GRDBQueue(dbPool: try! DatabasePool(path: NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite"))))
         syncTask = SyncTask(dataManager: dataManager)
-
-        // Ensure any static usage reads from this DB
-        DataManager.shared = dataManager
     }
 
     override func tearDown() {

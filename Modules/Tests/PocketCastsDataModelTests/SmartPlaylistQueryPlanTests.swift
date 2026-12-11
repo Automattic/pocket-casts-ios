@@ -4,7 +4,6 @@ import GRDB
 import XCTest
 
 final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
-    private var originalDataManager: DataManager!
     private var dataManager: DataManager!
     private var podcasts: [Podcast] = []
     private var unsubscribedPodcast: Podcast!
@@ -13,16 +12,12 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         FeatureFlagOverrideStore().resetOverrides()
-        originalDataManager = DataManager.shared
         dataManager = DataManager.newTestDataManager()
-        DataManager.shared = dataManager
         insertLibrary()
     }
 
     override func tearDownWithError() throws {
         FeatureFlagOverrideStore().resetOverrides()
-        DataManager.shared = originalDataManager
-        originalDataManager = nil
         dataManager = nil
         try super.tearDownWithError()
     }
@@ -109,11 +104,11 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
 
         for playlist in [inProgress(), unplayed] {
             try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: false)
-            XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .allEpisodeCount, for: playlist)).contains("SCAN episode USING INDEX episode_uuid"))
+            XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .allEpisodeCount, for: playlist, dataManager: dataManager)).contains("SCAN episode USING INDEX episode_uuid"))
 
             try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
             for clause in [PlaylistQueryBuilder.SelectClause.allEpisodeCount, .episodeCount] {
-                let plan = try plan(PlaylistQueryBuilder.query(clause: clause, for: playlist))
+                let plan = try plan(PlaylistQueryBuilder.query(clause: clause, for: playlist, dataManager: dataManager))
                 XCTAssertFalse(plan.contains("episode_uuid"), plan)
                 XCTAssertFalse(plan.contains("SCAN SJEpisode"), plan)
                 XCTAssertFalse(plan.contains("ORDER BY"), plan)
@@ -126,7 +121,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         starred.filterStarred = true
 
         for playlist in [inProgress(), starred] {
-            let query = { PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, limit: 4) }
+            let query = { PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, limit: 4, dataManager: self.dataManager) }
 
             try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: false)
             XCTAssertTrue(try plan(query()).contains("SCAN episode USING INDEX episode_pub_date"))
@@ -141,7 +136,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         starred.filterStarred = true
 
         for playlist in [inProgress(), starred] {
-            let query = { PlaylistQueryBuilder.query(clause: .episode, for: playlist, limit: 1000) }
+            let query = { PlaylistQueryBuilder.query(clause: .episode, for: playlist, limit: 1000, dataManager: self.dataManager) }
 
             try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: false)
             XCTAssertTrue(try plan(query()).contains("SCAN episode USING INDEX episode_pub_date"))
@@ -157,11 +152,11 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         let unplayed = EpisodeFilter.makeDefault()
         unplayed.filterPartiallyPlayed = false
         unplayed.filterFinished = false
-        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: unplayed, limit: 1000)).contains("SCAN episode USING INDEX episode_pub_date"))
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: unplayed, limit: 1000, dataManager: dataManager)).contains("SCAN episode USING INDEX episode_pub_date"))
 
         let recentInProgress = inProgress()
         recentInProgress.filterHours = 24 * 31
-        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: recentInProgress, limit: 1000)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: recentInProgress, limit: 1000, dataManager: dataManager)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
     }
 
     func testFirstDistinctEpisodesKeepThePublishedDateIndexForUnplayedAndRecentEpisodes() throws {
@@ -170,11 +165,11 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         let unplayed = EpisodeFilter.makeDefault()
         unplayed.filterPartiallyPlayed = false
         unplayed.filterFinished = false
-        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: unplayed, limit: 4)).contains("SCAN episode USING INDEX episode_pub_date"))
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: unplayed, limit: 4, dataManager: dataManager)).contains("SCAN episode USING INDEX episode_pub_date"))
 
         let recentInProgress = inProgress()
         recentInProgress.filterHours = 24 * 31
-        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: recentInProgress, limit: 4)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: recentInProgress, limit: 4, dataManager: dataManager)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
     }
 
     // MARK: - Helpers
@@ -193,7 +188,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
 
     private func firstDistinctEpisodes(for playlist: EpisodeFilter, flag: Bool) throws -> [String] {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)
-        let query = PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, limit: 4)
+        let query = PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, limit: 4, dataManager: dataManager)
         return dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil).map { "\($0.uuid) \($0.id)" }
     }
 
@@ -201,7 +196,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)
         let added = episodes[9].uuid
         return [nil, added].flatMap { episodeUuidToAdd in
-            let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: episodeUuidToAdd, limit: 1000)
+            let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: episodeUuidToAdd, limit: 1000, dataManager: dataManager)
             return dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil).map { "\($0.uuid) \($0.id)" }
         }
     }

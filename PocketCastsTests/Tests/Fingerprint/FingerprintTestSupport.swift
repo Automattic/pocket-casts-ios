@@ -76,40 +76,6 @@ final class FingerprintEpisodeFixture {
     }
 }
 
-/// Makes an episode the one `PlaybackManager.shared.currentEpisode` hands back, so
-/// `prepareForCurrentEpisode()` prepares for it.
-///
-/// The queue caches the now-playing episode off the shared `DataManager`, so this
-/// swaps in one that reports the fixture at the top of Up Next and re-caches. No
-/// rows are written, and `restore()` puts the real manager (and its cached
-/// episode) back.
-final class CurrentEpisodeOverride {
-
-    private let previousDataManager: DataManager
-
-    init(episode: BaseEpisode) {
-        previousDataManager = DataManager.shared
-
-        let stub = NowPlayingStubDataManager(dbQueue: previousDataManager.dbQueue)
-        stub.nowPlaying = episode
-        DataManager.shared = stub
-        PlaybackManager.shared.queue.loadPersistedQueue()
-    }
-
-    func restore() {
-        DataManager.shared = previousDataManager
-        PlaybackManager.shared.queue.loadPersistedQueue()
-    }
-}
-
-private final class NowPlayingStubDataManager: DataManager {
-    var nowPlaying: BaseEpisode?
-
-    override func episodeInUpNextAt(index: Int) -> BaseEpisode? {
-        index == 0 ? nowPlaying : nil
-    }
-}
-
 extension XCTestCase {
 
     /// Polls `condition` on the main actor, which is also where the timing manager

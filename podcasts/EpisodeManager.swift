@@ -103,14 +103,14 @@ class EpisodeManager: NSObject {
         analyticsHelper.bulkMarkAsPlayed(count: episodesMinusCurrent.count)
     }
 
-    class func deleteDownloadedFiles(episode: BaseEpisode, userInitated: Bool = false) {
+    class func deleteDownloadedFiles(episode: BaseEpisode, userInitated: Bool = false, dataManager: DataManager = .shared) {
         deleteFiles(for: episode)
 
         if episode.episodeStatus != DownloadStatus.notDownloaded.rawValue {
             episode.episodeStatus = DownloadStatus.notDownloaded.rawValue
             episode.autoDownloadStatus = AutoDownloadStatus.userDeletedFile.rawValue
             episode.cachedFrameCount = 0
-            DataManager.shared.save(episode: episode)
+            dataManager.save(episode: episode)
         }
 
         if userInitated {
