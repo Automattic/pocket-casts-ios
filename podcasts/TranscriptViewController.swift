@@ -52,6 +52,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // The paragraph last pinned at the highlight anchor, so the view only
     // scrolls when playback moves into a new paragraph.
     private var pinnedParagraphRange: NSRange?
+    // The last word checked for a page turn inside the pinned paragraph, so the
+    // check runs once per word rather than on every frame of a scroll animation.
+    private var pageTurnCheckedWordLocation: Int?
 
     private var isSearching = false {
         didSet {
@@ -919,6 +922,8 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         // Restyling drops the cue highlight, so stop painting words into it
         // until the next cue is highlighted.
         resetWordHighlight()
+        // Reassigning `attributedText` resets the scroll, so pin the paragraph again.
+        pinnedParagraphRange = nil
         transcriptView.attributedText = styleText(transcript: transcript)
     }
 
@@ -1109,6 +1114,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     private func resetWordHighlight() {
         currentCueWords = []
         currentWordIndex = nil
+        pageTurnCheckedWordLocation = nil
     }
 
     /// Keep the paragraph being read pinned with its top at the highlight anchor,
@@ -1121,10 +1127,38 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let location = currentWordIndex.map { currentCueWords[$0].characterRange.location } ?? cue.characterRange.location
         guard location < text.length else { return }
         let paragraph = text.paragraphRange(for: NSRange(location: location, length: 0))
-        guard force || paragraph != pinnedParagraphRange else { return }
+        guard force || paragraph != pinnedParagraphRange else {
+            turnPageIfNeeded()
+            return
+        }
         pinnedParagraphRange = paragraph
 
         scrollToTop(of: paragraph, verticalAnchor: Self.highlightVerticalAnchor)
+    }
+
+    /// A paragraph can be taller than the space below the anchor: a long sentence at a
+    /// large text size, or a whole transcript with no punctuation or speakers. When the
+    /// word being spoken drops below the visible area, bring its line up to the anchor.
+    private func turnPageIfNeeded() {
+        guard let index = currentWordIndex, index < currentCueWords.count else { return }
+        let word = currentCueWords[index].characterRange
+        guard word.location != pageTurnCheckedWordLocation else { return }
+        pageTurnCheckedWordLocation = word.location
+
+        let textView = transcriptView
+        let visibleBottom = textView.contentOffset.y + textView.bounds.height - textView.adjustedContentInset.bottom
+        guard rectInTextView(for: word).maxY > visibleBottom else { return }
+        scrollToTop(of: word, verticalAnchor: Self.highlightVerticalAnchor)
+    }
+
+    /// The bounding rect of `range` in the text view's content coordinates.
+    private func rectInTextView(for range: NSRange) -> CGRect {
+        let textView = transcriptView
+        let layoutManager = textView.layoutManager
+        layoutManager.ensureLayout(for: textView.textContainer)
+        let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
+        return layoutManager.boundingRect(forGlyphRange: glyphRange, in: textView.textContainer)
+            .offsetBy(dx: textView.textContainerInset.left, dy: textView.textContainerInset.top)
     }
 
     /// Scrolls so the top of `range` sits `verticalAnchor` of the way down the view,
@@ -1132,12 +1166,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     /// anchor, this keeps paragraphs of any length starting at the same height.
     private func scrollToTop(of range: NSRange, verticalAnchor: CGFloat) {
         let textView = transcriptView
-        let layoutManager = textView.layoutManager
-        layoutManager.ensureLayout(for: textView.textContainer)
-        let glyphRange = layoutManager.glyphRange(forCharacterRange: range, actualCharacterRange: nil)
-        let rect = layoutManager.boundingRect(forGlyphRange: glyphRange, in: textView.textContainer)
-
-        let top = rect.minY + textView.textContainerInset.top
+        let top = rectInTextView(for: range).minY
         let insets = textView.adjustedContentInset
         let minOffset = -insets.top
         let maxOffset = max(minOffset, textView.contentSize.height + insets.bottom - textView.bounds.height)
