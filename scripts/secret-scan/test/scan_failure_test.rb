@@ -8,12 +8,24 @@ class ScanFailureTest < Minitest::Test
 
   def test_files_trufflehog_could_not_read_fail_the_scan
     Dir.mktmpdir do |dir|
-      trufflehog = stub_trufflehog(dir, %q(echo '{"level":"error","msg":"error reading chunk","error":"brotli: CL_SPACE"}' >&2))
+      trufflehog = stub_trufflehog(dir, %q(echo '{"level":"error","msg":"error reading chunk","error":"private test data"}' >&2))
 
       output, status = scan(fake_archive(dir), baseline: write(dir, 'baseline.yml', '[]'), trufflehog: trufflehog)
 
       assert_equal 2, status.exitstatus, output
-      assert_includes output, 'error reading chunk: brotli: CL_SPACE'
+      assert_includes output, 'TruffleHog could not scan everything'
+      refute_includes output, 'private test data'
+    end
+  end
+
+  def test_invalid_baseline_does_not_log_entry_contents
+    Dir.mktmpdir do |dir|
+      baseline = write(dir, 'baseline.yml', "- detector: X\n  digest: private-test-data\n  reason: Fixture.\n")
+      output, status = scan(fake_app(dir, 'demo.app'), baseline: baseline)
+
+      assert_equal 2, status.exitstatus, output
+      assert_includes output, "Baseline entry 1 in #{baseline}"
+      refute_includes output, 'private-test-data'
     end
   end
 

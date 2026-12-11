@@ -108,9 +108,8 @@ module SecretScan
       '--no-verification', '--no-update', '--json', '--fail-on-scan-errors'
     ]
     stdout, stderr, status = Open3.capture3(*command)
-    errors = scan_errors(stderr)
     # A file TruffleHog can't read is logged and skipped, even with --fail-on-scan-errors.
-    raise "TruffleHog could not scan everything (exit #{status.exitstatus}):\n#{errors.join("\n")}" unless status.success? && errors.empty?
+    raise "TruffleHog could not scan everything (exit #{status.exitstatus})" if !status.success? || scan_error_logged?(stderr)
 
     stdout.each_line.map do |line|
       parsed = JSON.parse(line)
@@ -122,13 +121,13 @@ module SecretScan
     end
   end
 
-  # TruffleHog's logs can quote the matched value, so only surface the error messages.
-  def scan_errors(stderr)
-    stderr.each_line.filter_map do |line|
+  # TruffleHog diagnostics can contain input data, including in the message and error fields.
+  def scan_error_logged?(stderr)
+    stderr.each_line.any? do |line|
       entry = JSON.parse(line)
-      "#{entry['msg']}: #{entry['error']}" if entry['level'] == 'error'
+      entry.is_a?(Hash) && entry['level'] == 'error'
     rescue JSON::ParserError
-      nil
-    end.uniq
+      false
+    end
   end
 end
