@@ -15,6 +15,9 @@ class SearchResultCellModel: ObservableObject, MainEpisodeActionViewDelegate {
     var podcastFolder: PodcastFolderSearchResult?
     private(set) var realEpisode: BaseEpisode?
 
+    var isPlayed: Bool { realEpisode?.played() ?? false }
+    var isArchived: Bool { realEpisode?.archived ?? false }
+
     @Published var refreshTrigger: Bool = true
 
     /// True while the episode is being fetched from the server before playback can start.
@@ -192,6 +195,20 @@ class SearchResultCellModel: ObservableObject, MainEpisodeActionViewDelegate {
                 self.refreshTrigger.toggle()
             })
             .store(in: &cancellables)
+
+        // Keep the played and archived state in sync. `manyEpisodesChanged` carries no episode UUID.
+        Publishers.Merge3(
+            NotificationCenter.default.publisher(for: Constants.Notifications.episodePlayStatusChanged),
+            NotificationCenter.default.publisher(for: Constants.Notifications.episodeArchiveStatusChanged),
+            NotificationCenter.default.publisher(for: Constants.Notifications.manyEpisodesChanged)
+        )
+        .receive(on: DispatchQueue.main)
+        .sink(receiveValue: { [weak self] notification in
+            guard let self, notification.object == nil || notification.object as? String == episode.uuid else { return }
+            self.reloadRealEpisode()
+            self.refreshTrigger.toggle()
+        })
+        .store(in: &cancellables)
 
         Publishers.Merge(
             NotificationCenter.default.publisher(for: Constants.Notifications.episodeDownloadStatusChanged),
