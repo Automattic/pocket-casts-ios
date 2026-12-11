@@ -35,6 +35,9 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
     // as a fraction of the view height. Higher than `highlightVerticalAnchor`
     // because the paragraph's top, not its middle, is anchored.
     private static let paragraphTopAnchor: CGFloat = 0.15
+    // How long the word fill takes to fade in or out. Shorter than a typical
+    // word, so the fill never trails the speech.
+    private static let fillFadeDuration: TimeInterval = 0.2
     // How far down the view the line being read may go before a long paragraph
     // scrolls to follow it, clear of the fade at the bottom.
     private static let readingLineLimit: CGFloat = 0.65
@@ -1213,18 +1216,22 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         let storage = transcriptView.textStorage
         let length = storage.length
 
-        storage.beginEditing()
-        if let filledRange {
-            let old = NSIntersectionRange(filledRange, NSRange(location: 0, length: length))
-            if old.length > 0 {
+        // Recoloring text can't be animated directly, so cross-fade the text view:
+        // each newly spoken word fades in, and a paragraph left behind fades out.
+        // This also covers a restyle done just before in the same pass, such as the
+        // full reset when a new cue starts.
+        let new = NSIntersectionRange(range, NSRange(location: 0, length: length))
+        let old = filledRange.map { NSIntersectionRange($0, NSRange(location: 0, length: length)) }
+        UIView.transition(with: transcriptView, duration: Self.fillFadeDuration, options: [.transitionCrossDissolve, .allowUserInteraction, .beginFromCurrentState]) {
+            storage.beginEditing()
+            if let old, old.length > 0 {
                 storage.addAttribute(.foregroundColor, value: normalColor, range: old)
             }
+            if new.length > 0 {
+                storage.addAttribute(.foregroundColor, value: highlightColor, range: new)
+            }
+            storage.endEditing()
         }
-        let new = NSIntersectionRange(range, NSRange(location: 0, length: length))
-        if new.length > 0 {
-            storage.addAttribute(.foregroundColor, value: highlightColor, range: new)
-        }
-        storage.endEditing()
         filledRange = new
     }
 
