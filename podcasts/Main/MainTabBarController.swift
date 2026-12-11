@@ -237,13 +237,13 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             guard presentedViewController == nil else { return }
 
             if Settings.shouldShowEncourageAccountCreationModal() {
-                NavigationManager.shared.navigateTo(NavigationManager.onboardingFlow, data: ["flow": OnboardingFlow.Flow.encourageAccountCreation])
+                NavigationManager.shared.navigateTo(.onboardingFlow(flow: .encourageAccountCreation))
             }
             return
         }
 
         didPresentInitialOnboardingThisLaunch = true
-        NavigationManager.shared.navigateTo(NavigationManager.onboardingFlow, data: ["flow": OnboardingFlow.Flow.initialOnboarding])
+        NavigationManager.shared.navigateTo(.onboardingFlow(flow: .initialOnboarding))
 
         // Set the flag so the user won't see the on launch flow again
         Settings.shouldShowInitialOnboardingFlow = false
@@ -935,7 +935,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         let timeToSubscriptionExpiry = SubscriptionHelper.timeToSubscriptionExpiry() ?? 0
 
         if !renewing, !cancelAcknowledged, giftDays == 0, timeToSubscriptionExpiry < 0 {
-            NavigationManager.shared.navigateTo(NavigationManager.subscriptionCancelledAcknowledgePageKey, data: nil)
+            NavigationManager.shared.navigateTo(.subscriptionCancelledAcknowledgePage)
         }
     }
 
@@ -943,7 +943,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         guard let whatsNewInfo = WhatsNewHelper.extractWhatsNewInfo(), whatsNewInfo.versionCode > Settings.whatsNewLastAcknowledged else { return }
 
         if ProcessInfo().isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: whatsNewInfo.minOSVersion, minorVersion: 0, patchVersion: 0)) {
-            NavigationManager.shared.navigateTo(NavigationManager.showWhatsNewPageKey, data: [NavigationManager.whatsNewInfoKey: whatsNewInfo])
+            NavigationManager.shared.navigateTo(.showWhatsNewPage(whatsNewInfo))
         } else {
             Settings.whatsNewLastAcknowledged = whatsNewInfo.versionCode
         }
@@ -953,7 +953,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         let promoFinishedAcknowledged = Settings.promotionFinishedAcknowledged
         let giftDays = SubscriptionHelper.subscriptionGiftDays()
         let timeToSubscriptionExpiry = SubscriptionHelper.timeToSubscriptionExpiry() ?? 0
-        if giftDays > 0, !promoFinishedAcknowledged, timeToSubscriptionExpiry < 0 { NavigationManager.shared.navigateTo(NavigationManager.showPromotionFinishedPageKey, data: nil)
+        if giftDays > 0, !promoFinishedAcknowledged, timeToSubscriptionExpiry < 0 { NavigationManager.shared.navigateTo(.showPromotionFinishedPage)
         }
     }
 
