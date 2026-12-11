@@ -62,15 +62,21 @@ module SecretScan
     end
     return sources if plists.empty?
 
-    helper = File.join(__dir__, 'dump_binary_plists.py')
-    failed_dump, _, status = Open3.capture3('python3', '-I', helper, stdin_data: JSON.generate(plists))
-    raise "Could not decode binary plist: #{plists.fetch(failed_dump.chomp, root)}" unless status.success?
-
+    decode_plists(plists, root)
     plists.each do |directory, path|
       write_plist_strings(directory)
       Dir.each_child(directory) { |name| sources[File.join(directory, name)] = path }
     end
     sources
+  end
+
+  def decode_plists(plists, root)
+    helper = File.join(__dir__, 'dump_binary_plists.py')
+    failed_dump, _, status = Open3.capture3('python3', '-I', helper, stdin_data: JSON.generate(plists))
+    return if status.success?
+
+    reason = status.exitstatus == 3 ? 'Binary plist expansion limit exceeded' : 'Could not decode binary plist'
+    raise "#{reason}: #{plists.fetch(failed_dump.chomp, root)}"
   end
 
   def write_plist_strings(directory)
