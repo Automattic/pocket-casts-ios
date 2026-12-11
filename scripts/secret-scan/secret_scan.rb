@@ -38,11 +38,19 @@ module SecretScan
       _, stderr, status = Open3.capture3('unzip', '-q', archive_zip, '-d', extracted)
       raise "unzip failed: #{stderr}" unless status.success?
 
-      roots = Dir.glob(['*.xcarchive/Products', 'Payload'], base: extracted)
-      raise ArgumentError, "Expected one *.xcarchive/Products or Payload in #{archive_zip}, found #{roots.size}" unless roots.one?
-
-      scan_tree(File.join(extracted, roots.first), work, trufflehog: trufflehog)
+      scan_tree(archive_root(extracted, archive_zip), work, trufflehog: trufflehog)
     end
+  end
+
+  def archive_root(extracted, archive_zip)
+    directory = File.realpath(extracted)
+    roots = Dir.glob(['*.xcarchive/Products', 'Payload'], base: directory)
+    raise ArgumentError, "Expected one *.xcarchive/Products or Payload in #{archive_zip}, found #{roots.size}" unless roots.one?
+
+    root = File.realpath(File.join(directory, roots.first))
+    raise ArgumentError, "Expected a shipped directory inside #{archive_zip}" unless root.start_with?("#{directory}/") && File.directory?(root)
+
+    root
   end
 
   # Returns the findings in a built .app, with paths starting at the bundle, e.g. `podcasts.app/podcasts.debug.dylib`.
@@ -59,10 +67,10 @@ module SecretScan
   def scan_tree(root, work, trufflehog:)
     dumps_dir = File.join(work, 'strings')
     FileUtils.mkdir_p(dumps_dir)
-    sources, binaries = prepare_dumps(root, dumps_dir)
+    sources = prepare_dumps(root, dumps_dir)
 
     exclude = File.join(work, 'exclude-binaries.txt')
-    File.write(exclude, binaries.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
+    File.write(exclude, sources.values.uniq.map { |path| "^#{Regexp.escape(path)}$" }.join("\n"))
 
     results = run_trufflehog(trufflehog, [root, dumps_dir], exclude: exclude)
     results.map do |result|

@@ -61,6 +61,22 @@ class ScanFailureTest < Minitest::Test
     end
   end
 
+  def test_archive_root_must_resolve_to_a_directory_within_the_extracted_archive
+    Dir.mktmpdir do |dir|
+      extracted = File.join(dir, 'archive')
+      sibling = File.join(dir, 'archive-sibling')
+      Dir.mkdir(extracted)
+      Dir.mkdir(sibling)
+      payload = File.join(extracted, 'Payload')
+      [sibling, extracted, write(extracted, 'resource', 'fixture')].each do |target|
+        File.symlink(target, payload)
+        error = assert_raises(ArgumentError) { SecretScan.archive_root(extracted, 'demo.ipa') }
+        assert_match(/shipped directory inside/, error.message)
+        File.unlink(payload)
+      end
+    end
+  end
+
   def test_empty_app_fails_the_scan
     Dir.mktmpdir do |dir|
       app = File.join(dir, 'demo.app')

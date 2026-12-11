@@ -33,14 +33,14 @@ class SecretScanTest < Minitest::Test
     end
   end
 
-  def test_strings_dump_keeps_printable_runs_of_four_or_more
+  def test_strings_dump_keeps_three_character_keywords
     Dir.mktmpdir do |dir|
-      binary = write(dir, 'app', "#{MACH_O_HEADER}abc\0zendesk\0\x01\x02#{FAKE_TOKEN}\0")
+      binary = write(dir, 'app', "#{MACH_O_HEADER}ab\0box\0mux\0zendesk\0\x01\x02#{FAKE_TOKEN}\0")
       dump = File.join(dir, 'dump.txt')
 
       SecretScan.dump_strings(binary, dump)
 
-      assert_equal ['zendesk', FAKE_TOKEN], File.readlines(dump, chomp: true)
+      assert_equal ['box', 'mux', 'zendesk', FAKE_TOKEN], File.readlines(dump, chomp: true)
     end
   end
 
@@ -51,6 +51,18 @@ class SecretScanTest < Minitest::Test
       SecretScan.dump_strings(binary, dump)
 
       assert_includes File.readlines(dump, chomp: true), 'Plaintext'
+    end
+  end
+
+  def test_utf16_word_after_printable_non_latin_bytes_is_kept_intact
+    Dir.mktmpdir do |dir|
+      %w[UTF-16LE UTF-16BE].each do |encoding|
+        binary = write(dir, 'app', MACH_O_HEADER + '你好ReleaseChannel'.encode(encoding).b)
+        dump = File.join(dir, 'strings')
+        SecretScan.dump_strings(binary, dump)
+
+        assert_includes File.readlines(dump, chomp: true), 'ReleaseChannel'
+      end
     end
   end
 

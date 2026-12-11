@@ -8,7 +8,8 @@ module SecretScan
   MACH_O_MAGICS = ["\xCF\xFA\xED\xFE", "\xCE\xFA\xED\xFE", "\xCA\xFE\xBA\xBE"].map(&:b).freeze
   # ASCII credential text can also appear as alternating printable and NUL bytes in UTF-16.
   # Keep both forms in file order so detector keywords stay near their values.
-  PRINTABLE_RUN = /[\x20-\x7e]{4,}|[\x20-\x7e](?:\x00[\x20-\x7e]){3,}/n
+  # Three-character runs include built-in detector keywords such as "box" and "mux".
+  PRINTABLE_RUN = /[\x20-\x7e]{3,}|[\x20-\x7e](?:\x00[\x20-\x7e]){2,}/n
 
   module_function
 
@@ -22,16 +23,19 @@ module SecretScan
   # TruffleHog (seen on 3.99.7) misreads Mach-O files as brotli and drops them, so scan their strings instead.
   # Xcode's `strings` stops before `__LINKEDIT`, hence the in-process regex.
   def dump_strings(binary, destination)
+    File.open(destination, 'w') { |file| write_strings(binary, file) }
+  end
+
+  def write_strings(binary, file)
     bytes = File.binread(binary)
-    File.open(destination, 'w') do |file|
-      offset = 0
-      while (run = PRINTABLE_RUN.match(bytes, offset))
-        text = run[0]
-        file.puts(text.delete("\0"))
-        # A UTF-16 run can share its last printable byte with the start of an ASCII string.
-        offset = run.end(0)
-        offset -= 1 if text.include?("\0")
-      end
+    offset = 0
+    while (run = PRINTABLE_RUN.match(bytes, offset))
+      text = run[0]
+      decoded = text.delete("\0")
+      file.puts(decoded)
+      # The shared byte can belong to either encoding. Preserve the wide word in both cases.
+      file.puts(decoded[1..]) if offset.positive? && run.begin(0) == offset && text.include?("\0") && decoded.size > 3
+      offset = run.end(0) - 1
     end
   end
 
@@ -43,25 +47,45 @@ module SecretScan
     files
   end
 
-  # Keep the original plists in the raw scan too, since they may contain binary data.
   def prepare_dumps(root, dumps_dir)
-    binaries = {}
+    sources = {}
     plists = {}
     shipped_files(root).each_with_index do |path, index|
-      dump = File.join(dumps_dir, "#{index}.txt")
       case binary_format(path)
       when :mach_o
+        dump = File.join(dumps_dir, "#{index}.txt")
         dump_strings(path, dump)
-        binaries[dump] = path
+        sources[dump] = path
       when :binary_plist
-        plists[dump] = path
+        plists[File.join(dumps_dir, "#{index}.plist")] = path
       end
     end
-    unless plists.empty?
-      helper = File.join(__dir__, 'dump_binary_plists.py')
-      failed_dump, _, status = Open3.capture3('python3', '-I', helper, stdin_data: JSON.generate(plists))
-      raise "Could not decode binary plist: #{plists.fetch(failed_dump.chomp, root)}" unless status.success?
+    return sources if plists.empty?
+
+    helper = File.join(__dir__, 'dump_binary_plists.py')
+    failed_dump, _, status = Open3.capture3('python3', '-I', helper, stdin_data: JSON.generate(plists))
+    raise "Could not decode binary plist: #{plists.fetch(failed_dump.chomp, root)}" unless status.success?
+
+    plists.each do |directory, path|
+      write_plist_strings(directory)
+      Dir.each_child(directory) { |name| sources[File.join(directory, name)] = path }
     end
-    [binaries.merge(plists), binaries.values]
+    sources
+  end
+
+  def write_plist_strings(directory)
+    manifest = File.join(directory, 'values.jsonl')
+    File.open(File.join(directory, 'strings.txt'), 'w') do |output|
+      File.foreach(manifest) do |line|
+        value = JSON.parse(line)
+        if value.is_a?(Integer)
+          # Keep the data object's printable strings near its plist key as well as scanning its bytes separately.
+          write_strings(File.join(directory, "#{value}.bin"), output)
+        else
+          output.puts(value)
+        end
+      end
+    end
+    File.unlink(manifest)
   end
 end
