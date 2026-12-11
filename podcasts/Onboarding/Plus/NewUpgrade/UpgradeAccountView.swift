@@ -5,6 +5,8 @@ struct UpgradeAccountView: View {
 
     @Environment(\.dismiss) var dismiss
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     @EnvironmentObject var theme: Theme
 
     @ObservedObject var model: UpgradeAccountViewModel
@@ -33,8 +35,9 @@ struct UpgradeAccountView: View {
                 .overlay(alignment: .bottom) {
                     gradient(height: Constants.gradientHeight, up: false)
                 }
-            UpgradeProductsView(model: model)
-                .padding(.horizontal, 16)
+            if pinsProducts {
+                products
+            }
         }
         .padding(.top, 16)
         .background(theme.primaryUi01)
@@ -43,6 +46,15 @@ struct UpgradeAccountView: View {
                 flash.toggle()
             }
         }
+    }
+
+    private var pinsProducts: Bool {
+        !dynamicTypeSize.isAccessibilitySize
+    }
+
+    private var products: some View {
+        UpgradeProductsView(model: model)
+            .padding(.horizontal, 16)
     }
 
     var header: some View {
@@ -165,25 +177,31 @@ struct UpgradeAccountView: View {
         GeometryReader() { sizeProxy in
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        pageOne(proxy: proxy)
-                            .frame(minHeight: model.style == .generic ? nil : sizeProxy.size.height - (Constants.gradientHeight * 2))
-                        if expand, model.isFreeTrialAvailable || model.style == .contextual {
-                            VStack {
-                                Spacer().frame(height: 16)
-                                pageTwo
-                                    .id(ScrollPosition.secondPage)
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            pageOne(proxy: proxy)
+                                .frame(minHeight: model.style == .generic ? nil : sizeProxy.size.height - (Constants.gradientHeight * 2))
+                            if expand, model.isFreeTrialAvailable || model.style == .contextual {
+                                VStack {
+                                    Spacer().frame(height: 16)
+                                    pageTwo
+                                        .id(ScrollPosition.secondPage)
+                                    Spacer()
+                                }
+                                .frame(minHeight: sizeProxy.size.height - (Constants.gradientHeight * 2))
+                            } else {
                                 Spacer()
+                                    .id(ScrollPosition.secondPage)
+                                    .frame(height: 8)
                             }
-                            .frame(minHeight: sizeProxy.size.height - (Constants.gradientHeight * 2))
-                        } else {
-                            Spacer()
-                                .id(ScrollPosition.secondPage)
-                                .frame(height: 8)
+                        }
+                        .padding(.vertical, Constants.gradientHeight - 8)
+                        .padding(.horizontal, 24)
+                        if !pinsProducts {
+                            products
+                                .padding(.bottom, Constants.gradientHeight)
                         }
                     }
-                    .padding(.vertical, Constants.gradientHeight - 8)
-                    .padding(.horizontal, 24)
                 }
                 .scrollIndicators(.visible)
                 .scrollIndicatorsFlash(trigger: flash)
@@ -191,7 +209,9 @@ struct UpgradeAccountView: View {
                     if !model.isFreeTrialAvailable {
                         withAnimation {
                             expand = false
-                            proxy.scrollTo(ScrollPosition.firstPage)
+                            if pinsProducts {
+                                proxy.scrollTo(ScrollPosition.firstPage)
+                            }
                         }
                     }
                 }
