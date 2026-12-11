@@ -149,6 +149,8 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     var isMultiSelectEnabled = false {
         didSet {
             setHidesEnclosingTabBar(isMultiSelectEnabled, animated: false)
+            // The lead story can't be ticked, so it's an ordinary row while selecting
+            updateLeadStory()
             // For non-episode cells we don't enable editing. It needs to be for Bookmarks and already if for You Might Like.
             if currentViewMode == .episodes {
                 self.episodesTable.beginUpdates()
@@ -553,8 +555,11 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
 
     private func updateColors() {
         view.backgroundColor = ThemeColor.primaryUi01()
+        // Paper prints on a plain page. Before Liquid Glass the bar's buttons are white and need the colour behind them.
+        blurHeaderView.isHidden = LiquidGlass.isEnabled && Theme.shared.usesSerifText
         reloadData()
         navTitleLabel.textColor = ThemeColor.primaryText01()
+        navTitleLabel.font = Theme.shared.navigationTitleFont ?? UIFont.systemFont(ofSize: 17, weight: .semibold)
     }
 
     override func handleThemeChanged() {
@@ -704,6 +709,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
                 self.episodeInfo = finalData
                 reloadData()
             }
+            self.updateLeadStory()
             self.updateSearchHeader(uuidsToFilter: uuidsToFilter)
             if self.isMultiSelectEnabled {
                 self.updateSelectAllBtn()

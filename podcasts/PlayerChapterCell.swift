@@ -120,7 +120,7 @@ class PlayerChapterCell: UITableViewCell {
     private func setUpSelectedChapterButton() {
         toggleChapterButton.onImage = UIImage(named: "rounded-selected")
         toggleChapterButton.offImage = UIImage(named: "rounded-deselected")
-        toggleChapterButton.tintColor = .white
+        toggleChapterButton.tintColor = Theme.playerForegroundColor
         toggleChapterButton.isUserInteractionEnabled = false
     }
 

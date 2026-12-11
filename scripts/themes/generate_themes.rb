@@ -134,6 +134,14 @@ def write_theme_value(hex_val, opacity, token_name, file_path, theme_name)
   File.write(file_path, "    private static let #{token_name}#{theme_name}: UIColor = #{literal} #{comment}\n", mode: 'a')
 end
 
+# The tokens that carry a theme's accent, which a custom accent color replaces
+ACCENT_TOKENS = %w[
+  primaryIcon01 primaryIcon01Active primaryIcon02Selected primaryIcon03Active primaryText02Selected
+  primaryField03Active primaryInteractive01 primaryInteractive01Hover primaryInteractive01Active
+  primaryInteractive01Disabled primaryInteractive02Hover primaryInteractive02Active secondaryIcon01
+  secondaryInteractive01 secondaryInteractive01Hover secondaryInteractive01Active support01
+].freeze
+
 File.truncate(file_path_colors, 0) if File.exist?(file_path_colors)
 File.truncate(file_path_styles, 0) if File.exist?(file_path_styles)
 
@@ -180,6 +188,9 @@ CSV.foreach(ARGV[0], encoding: 'bom|utf-8') do |row|
   high_contrast_dark_hex_value = row[20]
   high_contrast_dark_opacity = row[21]
 
+  paper_hex_value = row[22]
+  paper_opacity = row[23]
+
   unless token_name.nil? || token_name == ' ' || token_name == 'Token' || light_hex_value.nil? || dark_hex_value.nil?
     token_name = token_name.gsub('$', '').split('-').collect(&:capitalize).join.uncapitalize
     all_token_names << token_name
@@ -201,6 +212,7 @@ CSV.foreach(ARGV[0], encoding: 'bom|utf-8') do |row|
                       'ContrastLight')
     write_theme_value(high_contrast_dark_hex_value, high_contrast_dark_opacity, token_name, file_path_colors,
                       'ContrastDark')
+    write_theme_value(paper_hex_value, paper_opacity, token_name, file_path_colors, 'Paper')
 
     index += 1
   end
@@ -230,6 +242,8 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight(podcastColor: podcastColor)
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark(podcastColor: podcastColor)
+        case .paper:
+            return ThemeColor.#{token}Paper(podcastColor: podcastColor)
         }
     }\n\n"
               elsif token.start_with?('filterU') || token.start_with?('filterI') || token.start_with?('filterT')
@@ -254,11 +268,21 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight(filterColor: filterColor)
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark(filterColor: filterColor)
+        case .paper:
+            return ThemeColor.#{token}Paper(filterColor: filterColor)
         }
     }\n\n"
               else
+                accent = ''
+                if ACCENT_TOKENS.include?(token)
+                  alpha = token.end_with?('Disabled') ? '.withAlphaComponent(0.5)' : ''
+                  accent = "
+        if let accent = Theme.customAccent(for: theme) {
+            return accent#{alpha}
+        }"
+                end
                 "    static func #{token}(for theme: Theme.ThemeType? = nil) -> UIColor {
-        let theme = theme ?? Theme.shared.activeTheme
+        let theme = theme ?? Theme.shared.activeTheme#{accent}
         switch theme {
         case .light:
             return ThemeColor.#{token}Light
@@ -278,6 +302,8 @@ all_token_names.each do |token|
             return ThemeColor.#{token}ContrastLight
         case .contrastDark:
             return ThemeColor.#{token}ContrastDark
+        case .paper:
+            return ThemeColor.#{token}Paper
         }
     }\n\n"
               end

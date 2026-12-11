@@ -7,39 +7,7 @@ extension EpisodeDetailViewController {
     // MARK: - Button Actions
 
     @IBAction func addTapped(_ sender: UIButton) {
-        let addPicker = OptionsPicker(title: nil, themeOverride: themeOverride)
-
-        let isInUpNext = PlaybackManager.shared.inUpNext(episode: episode) || PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid)
-
-        if isInUpNext {
-            let removeFromUpNextAction = OptionAction(label: L10n.removeFromUpNext, icon: "episode-removenext") { [weak self] in
-                guard let self else { return }
-                PlaybackManager.shared.removeIfPlayingOrQueued(episode: self.episode, fireNotification: true, userInitiated: true)
-            }
-            addPicker.addAction(action: removeFromUpNextAction)
-        } else {
-            let playNextAction = OptionAction(label: L10n.playNextInUpNext, icon: "list_playnext") { [weak self] in
-                guard let self else { return }
-                PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: true, userInitiated: true)
-            }
-            addPicker.addAction(action: playNextAction)
-
-            let playLastAction = OptionAction(label: L10n.playLastInUpNext, icon: "list_playlast") { [weak self] in
-                guard let self else { return }
-                PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
-            }
-            addPicker.addAction(action: playLastAction)
-        }
-
-        let addToPlaylistAction = OptionAction(label: L10n.playlistManualEpisodeAddToPlaylist, icon: "plus-circle") { [weak self] in
-            guard let self else { return }
-            let chooser = ManualPlaylistsChooserViewController(episode: self.episode, analyticsSource: "episode_details")
-            let navVC = SJUIUtils.navController(for: chooser)
-            self.present(navVC, animated: true, completion: nil)
-        }
-        addPicker.addAction(action: addToPlaylistAction)
-
-        addPicker.present(from: self)
+        presentAddOptions(for: episode, chooserSource: "episode_details", themeOverride: themeOverride)
     }
 
     @IBAction func episodeStatusTapped(_ sender: Any) {
@@ -221,5 +189,53 @@ extension EpisodeDetailViewController {
         EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+    }
+}
+
+extension UIViewController {
+    /// Up Next and playlist choices for an episode
+    func presentAddOptions(for episode: Episode, chooserSource: String, themeOverride: Theme.ThemeType? = nil) {
+        let addPicker = OptionsPicker(title: nil, themeOverride: themeOverride)
+
+        let isInUpNext = PlaybackManager.shared.inUpNext(episode: episode) || PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid)
+
+        if isInUpNext {
+            let removeFromUpNextAction = OptionAction(label: L10n.removeFromUpNext, icon: "episode-removenext") {
+                PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: true)
+            }
+            addPicker.addAction(action: removeFromUpNextAction)
+        } else {
+            let playNextAction = OptionAction(label: L10n.playNextInUpNext, icon: "list_playnext") {
+                PlaybackManager.shared.addToUpNext(episode: episode, ignoringQueueLimit: true, toTop: true, userInitiated: true)
+            }
+            addPicker.addAction(action: playNextAction)
+
+            let playLastAction = OptionAction(label: L10n.playLastInUpNext, icon: "list_playlast") {
+                PlaybackManager.shared.addToUpNext(episode: episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
+            }
+            addPicker.addAction(action: playLastAction)
+        }
+
+        let addToPlaylistAction = OptionAction(label: L10n.playlistManualEpisodeAddToPlaylist, icon: "plus-circle") { [weak self] in
+            let chooser = ManualPlaylistsChooserViewController(episode: episode, analyticsSource: chooserSource)
+            let navVC = SJUIUtils.navController(for: chooser)
+            self?.present(navVC, animated: true, completion: nil)
+        }
+        addPicker.addAction(action: addToPlaylistAction)
+
+        addPicker.present(from: self)
+    }
+
+    func presentRemoveDownload(for episode: Episode) {
+        let confirmation = OptionsPicker(title: L10n.podcastDetailsRemoveDownload)
+        let yesAction = OptionAction(label: L10n.remove, icon: nil) {
+            PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: false)
+            EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+        }
+        yesAction.destructive = true
+        confirmation.addAction(action: yesAction)
+
+        confirmation.present(from: self)
     }
 }

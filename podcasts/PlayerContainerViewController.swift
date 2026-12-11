@@ -20,7 +20,7 @@ class PlayerContainerViewController: SimpleNotificationsViewController, PlayerTa
     @IBOutlet var upNextBtn: UpNextButton! {
         didSet {
             upNextBtn.accessibilityLabel = L10n.accessibilityUpNextList
-            upNextBtn.themeOverride = .dark
+            upNextBtn.themeOverride = Theme.playerThemeOverride
             upNextBtn.iconColor = AppTheme.colorForStyle(.playerContrast01)
         }
     }
@@ -432,7 +432,7 @@ class PlayerContainerViewController: SimpleNotificationsViewController, PlayerTa
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle {
-        .lightContent
+        Theme.playerStatusBarStyle
     }
 
     // MARK: - App Backgrounding

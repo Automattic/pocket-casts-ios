@@ -4,6 +4,7 @@ import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
 import SafariServices
+import SwiftUI
 import UIKit
 import WebKit
 
@@ -11,6 +12,9 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
     @IBOutlet var containerScrollView: PagedUIScrollView!
 
     private var cancellables = Set<AnyCancellable>()
+
+    /// Takes the place of the artwork and titles in Paper
+    private var paperHeader: UIHostingController<AnyView>?
 
     // Tabs
     private var tabContainerView: UIView? = nil
@@ -24,7 +28,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
     @IBOutlet var podcastImage: PodcastImageView!
     @IBOutlet var episodeName: ThemeableLabel! {
         didSet {
-            episodeName.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2)
+            episodeName.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
             episodeName.adjustsFontForContentSizeCategory = true
         }
     }
@@ -228,6 +232,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
             controller.updateSize()
         }
 
+        addPaperHeaderIfNeeded()
         addBookmarksTabIfNeeded()
 
         closeTapped = { [weak self] in
@@ -241,7 +246,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
 
         // Hide the scroll title if the tabs are visible
         if tabContainerView == nil {
-            scrollPointToChangeTitle = episodeName.frame.origin.y + episodeName.bounds.height
+            scrollPointToChangeTitle = titleBottom
             navTitle = episode.title
         }
 
@@ -311,7 +316,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
 
         // Hide the scroll title if the tabs are visible
         if tabContainerView == nil {
-            scrollPointToChangeTitle = episodeName.frame.origin.y + episodeName.bounds.height
+            scrollPointToChangeTitle = titleBottom
         }
 
         if lastLayedOutWidth != view.bounds.width {
@@ -428,6 +433,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
         episodeName.text = episode.displayableTitle()
         podcastName.text = podcast.title
         updateArtwork()
+        updatePaperHeader()
 
         episodeInfo.text = DateFormatHelper.shared.longLocalizedFormat(episode.publishedDate) + " · " + episode.displayableTimeLeft()
 
@@ -437,6 +443,80 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
         updateProgress()
         updateMessageView()
         updateColors()
+    }
+
+    // MARK: - Paper
+
+    private var titleBottom: CGFloat {
+        let title: UIView = paperHeader?.view ?? episodeName
+        return title.frame.maxY
+    }
+
+    private func addPaperHeaderIfNeeded() {
+        guard themeOverride == nil, Theme.shared.usesSerifText,
+              let section = podcastImage.superview, let actions = messageContainerView.superview else { return }
+
+        [podcastImage, episodeInfo, episodeName, podcastName, episodeChevron].forEach { $0?.removeFromSuperview() }
+        // The header has its own actions and rules. The buttons stay around, hidden, for their handlers
+        buttonsStackView.superview?.isHidden = true
+
+        let header = UIHostingController(rootView: AnyView(EmptyView()))
+        header.sizingOptions = .intrinsicContentSize
+        header.view.backgroundColor = .clear
+        header.view.translatesAutoresizingMaskIntoConstraints = false
+        addChild(header)
+        section.addSubview(header.view)
+        header.didMove(toParent: self)
+        paperHeader = header
+
+        NSLayoutConstraint.activate([
+            header.view.topAnchor.constraint(equalTo: section.topAnchor, constant: 8),
+            header.view.leadingAnchor.constraint(equalTo: section.leadingAnchor),
+            header.view.trailingAnchor.constraint(equalTo: section.trailingAnchor),
+            actions.topAnchor.constraint(equalTo: header.view.bottomAnchor)
+        ])
+    }
+
+    private func updatePaperHeader() {
+        guard let paperHeader else { return }
+
+        let actions = PaperEpisodeActionsView(
+            episode: episode,
+            isPlaying: PlaybackManager.shared.isActivelyPlaying(episodeUuid: episode.uuid),
+            onPlay: { [weak self] in
+                guard let self else { return }
+
+                playPauseTapped(playPauseBtn)
+            },
+            onDownload: { [weak self] in
+                guard let self else { return }
+
+                downloadTapped(downloadBtn)
+            },
+            onAdd: { [weak self] in
+                guard let self else { return }
+
+                addTapped(addButton)
+            },
+            onPlayStatus: { [weak self] in
+                guard let self else { return }
+
+                episodeStatusTapped(playStatusButton as Any)
+            },
+            onArchive: { [weak self] in
+                guard let self else { return }
+
+                archiveTapped(archiveButton as Any)
+            }
+        )
+        let header = PaperEpisodeHeaderView(
+            episode: episode,
+            show: podcast.title ?? "",
+            onShow: { [weak self] in self?.podcastNameTapped() }
+        ) {
+            actions
+        }
+        paperHeader.rootView = AnyView(header.environmentObject(Theme.shared))
     }
 
     private func updateArtwork() {
