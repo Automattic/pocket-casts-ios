@@ -336,7 +336,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .syncedTranscripts:
             true
         case .transcriptWordHighlight:
-            false
+            // PROTOTYPE ONLY: on so the branch can be tried with a plain Run. Turn off before any PR.
+            true
         case .libroFm:
             false
         case .encourageAccountCreation:

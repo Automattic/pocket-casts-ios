@@ -86,6 +86,13 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
 
     /// Whether generated transcripts show the Plus paywall instead of their text.
     static var generatedTranscriptsRequirePlus: Bool {
+        #if DEBUG
+        // PROTOTYPE ONLY: skip the Plus paywall in Debug builds so the word highlight
+        // can be tried without signing in. Remove before any PR.
+        if FeatureFlag.transcriptWordHighlight.enabled {
+            return false
+        }
+        #endif
         return FeatureFlag.generatedTranscripts.enabled &&
         (!SubscriptionHelper.hasActiveSubscription() || !SyncManager.isUserLoggedIn())
     }
