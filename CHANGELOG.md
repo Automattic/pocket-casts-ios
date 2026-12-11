@@ -1,6 +1,7 @@
 8.28
 -----
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
+- Let the plans and purchase button on the Plus and Patron paywall scroll with the features at the largest text sizes, so the feature list is no longer squeezed into a small strip [#5896](https://github.com/Automattic/pocket-casts-ios/pull/5896)
 
 8.27
 -----
