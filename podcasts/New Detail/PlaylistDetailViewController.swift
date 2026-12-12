@@ -103,6 +103,8 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
         }
     }
 
+    var episodeDetailUuid: String?
+
     var multiSelectGestureInProgress = false
     var longPressMultiSelectIndexPath: IndexPath?
     var multiSelectActionInProgress = false
@@ -315,6 +317,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
 
     private func updateColors() {
         tableView.reloadData()
+        selectEpisodeDetailRow()
         navTitleLabel.textColor = ThemeColor.primaryText01()
         searchController.backgroundColorOverride = AppTheme.colorForStyle(.primaryUi02)
         searchHeaderView.backgroundColor = AppTheme.colorForStyle(.primaryUi02)
@@ -367,6 +370,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
         blurHeaderView.isHidden = viewModel.episodes.isEmpty
         reloadEmptyState()
         refreshMultiSelectEpisodes()
+        selectEpisodeDetailRow()
 
         if !viewModel.isSearching, let offset = preSearchContentOffset {
             preSearchContentOffset = nil
