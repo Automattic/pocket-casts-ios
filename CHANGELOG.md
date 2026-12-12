@@ -1,5 +1,6 @@
 8.28
 -----
+- Show which episode you tapped or swiped on podcast and playlist pages, and keep it highlighted while its details are open [#5897](https://github.com/Automattic/pocket-casts-ios/pull/5897)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 
