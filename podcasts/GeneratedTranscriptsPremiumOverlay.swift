@@ -1,6 +1,7 @@
 import UIKit
 import PocketCastsUtils
 import PocketCastsServer
+import SwiftUI
 
 class GeneratedTranscriptsPremiumOverlay: UIViewController, AnalyticsSourceProvider {
     var dismissTranscript: (() -> Void)?
@@ -8,6 +9,7 @@ class GeneratedTranscriptsPremiumOverlay: UIViewController, AnalyticsSourceProvi
 
     private let playbackManager: TranscriptPlaybackManaging
     let analyticsSource: AnalyticsSource
+    let model = PlusPricingInfoModel()
 
     /// The player background. When it's set
     /// before the view loads, the overlay covers the top of the transcript with a copy of it
@@ -179,13 +181,14 @@ class GeneratedTranscriptsPremiumOverlay: UIViewController, AnalyticsSourceProvi
 
         activityIndicator.startAnimating()
 
-        IAPHelper.shared.updateTrialEligibility { [weak self] in
-            self?.activityIndicator.stopAnimating()
+        model.loadPrices {  [weak self] in
+            guard let self else { return }
+            self.activityIndicator.stopAnimating()
 
-            if IAPHelper.shared.isEligibleForOffer {
-                self?.paywallButton.setTitle(L10n.startFreeTrial, for: .normal)
+            if let offer = model.pricingInfo(for: .plus, frequency: .yearly)?.offer {
+                paywallButton.setTitle(offer.claimText, for: .normal)
             } else {
-                self?.paywallButton.setTitle(L10n.plusSubscribeTo, for: .normal)
+                paywallButton.setTitle(L10n.plusSubscribeTo, for: .normal)
             }
         }
     }
