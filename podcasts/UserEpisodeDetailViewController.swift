@@ -18,7 +18,7 @@ extension UserEpisodeDetailProtocol where Self: UIViewController {
     }
 }
 
-class UserEpisodeDetailViewController: UIViewController {
+class UserEpisodeDetailViewController: UIViewController, DismissalReporting {
     @IBOutlet var containerView: ThemeableView! {
         didSet {
             containerView.style = .primaryUi01
@@ -94,6 +94,8 @@ class UserEpisodeDetailViewController: UIViewController {
 
     var playlist: AutoplayHelper.Playlist?
 
+    var willDismiss: ((UIViewControllerTransitionCoordinator?) -> Void)?
+
     /// Height of the error banner when shown. The sheet's own height is derived
     /// from the content, so this is the only fixed dimension we toggle.
     private static let errorBannerHeight: CGFloat = 100
@@ -158,6 +160,14 @@ class UserEpisodeDetailViewController: UIViewController {
         super.viewDidAppear(animated)
         isAnimatingIn = false
         addObservers()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+
+        if isBeingDismissed {
+            willDismiss?(transitionCoordinator)
+        }
     }
 
     func addObservers() {

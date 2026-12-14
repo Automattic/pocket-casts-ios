@@ -1,6 +1,7 @@
 8.28
 -----
 - Show which episode you tapped or swiped on podcast and playlist pages, and keep it highlighted while its details are open [#5897](https://github.com/Automattic/pocket-casts-ios/pull/5897)
+- Keep the episode or file you tapped highlighted while its details are open in Downloads, Starred, Listening History and Files [#5904](https://github.com/Automattic/pocket-casts-ios/pull/5904)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 
 8.27

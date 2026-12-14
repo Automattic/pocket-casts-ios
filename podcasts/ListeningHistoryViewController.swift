@@ -52,6 +52,16 @@ class ListeningHistoryViewController: PCViewController {
         }
     }
 
+    lazy var episodeDetailSelection = EpisodeDetailRowSelection { [weak self] uuid in
+        guard let self, !isMultiSelectEnabled else { return nil }
+        for (section, group) in episodes.enumerated() {
+            if let row = group.elements.firstIndex(where: { $0.episode.uuid == uuid }) {
+                return IndexPath(row: row, section: section)
+            }
+        }
+        return nil
+    }
+
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
@@ -146,6 +156,7 @@ class ListeningHistoryViewController: PCViewController {
 
     override func handleThemeChanged() {
         listeningHistoryTable.reloadData()
+        episodeDetailSelection.restoreSelection()
     }
 
     @MainActor
@@ -202,6 +213,7 @@ class ListeningHistoryViewController: PCViewController {
             episodes = newData
             listeningHistoryTable.reloadData()
         }
+        episodeDetailSelection.restoreSelection()
     }
 
     @objc func clearTapped() {

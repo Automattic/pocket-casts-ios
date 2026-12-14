@@ -32,6 +32,16 @@ class DownloadsViewController: PCViewController {
         }
     }
 
+    lazy var episodeDetailSelection = EpisodeDetailRowSelection { [weak self] uuid in
+        guard let self, !isMultiSelectEnabled else { return nil }
+        for (section, group) in episodes.enumerated() {
+            if let row = group.elements.firstIndex(where: { $0.episode.uuid == uuid }) {
+                return IndexPath(row: row, section: section)
+            }
+        }
+        return nil
+    }
+
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
@@ -191,6 +201,7 @@ class DownloadsViewController: PCViewController {
 
     override func handleThemeChanged() {
         downloadsTable.reloadData()
+        episodeDetailSelection.restoreSelection()
         view.backgroundColor = ThemeColor.primaryUi02()
     }
 
@@ -217,6 +228,7 @@ class DownloadsViewController: PCViewController {
                 self.downloadsTable.isHidden = (newData.isEmpty)
                 self.episodes = newData
                 self.downloadsTable.reloadData()
+                self.episodeDetailSelection.restoreSelection()
             }
         }
     }
