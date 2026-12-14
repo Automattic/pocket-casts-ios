@@ -670,7 +670,7 @@ class Settings: NSObject {
 
         let playerActions = UserDefaults.standard.playerActions ?? defaultActions
 
-        return playerActions + defaultActions.filter { !playerActions.contains($0) }
+        return (playerActions + defaultActions.filter { !playerActions.contains($0) }).filter { $0.isAvailable }
     }
 
     class func updatePlayerActions(_ actions: [PlayerAction]) {

@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
 import Foundation
 import PocketCastsUtils
@@ -110,3 +111,15 @@ final class SleepTimerLiveActivityController {
         requestedActivity = nil
     }
 }
+#else
+import Foundation
+
+final class SleepTimerLiveActivityController {
+    static let shared = SleepTimerLiveActivityController()
+
+    func startTimer(duration: TimeInterval) {}
+    func sync(remaining: TimeInterval, isPaused: Bool) {}
+    func reconcile(isTimerRunning: Bool, remaining: TimeInterval, isPaused: Bool) {}
+    func endAll() {}
+}
+#endif

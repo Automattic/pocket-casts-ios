@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import ActivityKit
 import Foundation
 
@@ -14,3 +15,4 @@ struct SleepTimerActivityAttributes: ActivityAttributes {
         let isPaused: Bool
     }
 }
+#endif

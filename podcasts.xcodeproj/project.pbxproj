@@ -119,8 +119,8 @@
 		403B5AFE2179670F00821A54 /* AudioVideoFilter+Description.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403B5AFD2179670F00821A54 /* AudioVideoFilter+Description.swift */; };
 		403B5B0621812E6000821A54 /* AppDelegate+SiriShortcuts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403B5B0521812E6000821A54 /* AppDelegate+SiriShortcuts.swift */; };
 		403B5B1B21813FFA00821A54 /* IntentsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 403B5B1A21813FFA00821A54 /* IntentsUI.framework */; };
-		403B5B2521813FFA00821A54 /* PodcastsIntentsUI.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 403B5B1921813FFA00821A54 /* PodcastsIntentsUI.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		403B5B2821813FFA00821A54 /* PodcastsIntents.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 403B5B1021813FFA00821A54 /* PodcastsIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		403B5B2521813FFA00821A54 /* PodcastsIntentsUI.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 403B5B1921813FFA00821A54 /* PodcastsIntentsUI.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
+		403B5B2821813FFA00821A54 /* PodcastsIntents.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 403B5B1021813FFA00821A54 /* PodcastsIntents.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		403D1AB42281C36100CE7C9B /* AccountViewController+TableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403D1AB32281C36100CE7C9B /* AccountViewController+TableView.swift */; };
 		4041FE572181751F0089D4A1 /* SiriShortcutsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4041FE562181751F0089D4A1 /* SiriShortcutsManager.swift */; };
 		4041FE8D218A7DA60089D4A1 /* SiriShortcutEnabledCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4041FE8B218A7DA60089D4A1 /* SiriShortcutEnabledCell.swift */; };
@@ -186,7 +186,7 @@
 		408C08872314BB50008C9667 /* WhatsNewThemeableImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408C08862314BB50008C9667 /* WhatsNewThemeableImageView.swift */; };
 		408C088E23155B34008C9667 /* WhatsNewHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = 408C088D23155B34008C9667 /* WhatsNewHelper.swift */; };
 		4090975025235DFA00CED68C /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4090974F25235DFA00CED68C /* WidgetKit.framework */; };
-		4090975B25235DFC00CED68C /* WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4090974E25235DFA00CED68C /* WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		4090975B25235DFC00CED68C /* WidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 4090974E25235DFA00CED68C /* WidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		40930E4D22D6EFCC00B9313C /* player_play_white_button.json in Resources */ = {isa = PBXBuildFile; fileRef = 40930E4C22D6EFCC00B9313C /* player_play_white_button.json */; };
 		409C7917220D33E500386495 /* AddCustomViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 409C7915220D33E500386495 /* AddCustomViewController.swift */; };
 		409C7918220D33E500386495 /* AddCustomViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 409C7916220D33E500386495 /* AddCustomViewController.xib */; };
@@ -260,7 +260,7 @@
 		46FBD8B6276A874F00867746 /* Intents.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 46FBD8B9276A874F00867746 /* Intents.intentdefinition */; settings = {ATTRIBUTES = (codegen, ); }; };
 		46FBD8B7276A874F00867746 /* Intents.intentdefinition in Sources */ = {isa = PBXBuildFile; fileRef = 46FBD8B9276A874F00867746 /* Intents.intentdefinition */; settings = {ATTRIBUTES = (codegen, ); }; };
 		7FA1E7FAFA2E9AC5CD428711 /* UIViewController+Popover.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DD4C64F01779158AE7ED858 /* UIViewController+Popover.swift */; };
-		8B0845932A66C86C00742C2F /* Share Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2F90990B2A4F88B00044FC55 /* Share Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8B0845932A66C86C00742C2F /* Share Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 2F90990B2A4F88B00044FC55 /* Share Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		8B087FC929DC976F0027EAE5 /* PodcastImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B087FC829DC976F0027EAE5 /* PodcastImage.swift */; };
 		8B10E78628D9093E00702C54 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8B10E78528D908A900702C54 /* GoogleService-Info.plist */; };
 		8B10E78728D9093F00702C54 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 8B10E78528D908A900702C54 /* GoogleService-Info.plist */; };
@@ -358,7 +358,7 @@
 		9AB2900A2ECB7EDB006086F9 /* PlaylistDetailViewController+PlayAll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB290092ECB7ED4006086F9 /* PlaylistDetailViewController+PlayAll.swift */; };
 		9AB2900C2ECB7F81006086F9 /* PlaylistPlayAllSheetHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB2900B2ECB7F75006086F9 /* PlaylistPlayAllSheetHost.swift */; };
 		9AB2900E2ECB82F9006086F9 /* PlaylistPlayAllSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AB2900D2ECB82F6006086F9 /* PlaylistPlayAllSheet.swift */; };
-		9AB645182D5138B200A842C8 /* Pocket Casts App Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = F5D5F7792CEBE769001F492D /* Pocket Casts App Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		9AB645182D5138B200A842C8 /* Pocket Casts App Clip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = F5D5F7792CEBE769001F492D /* Pocket Casts App Clip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		9ACB950B2E0D9199007238A7 /* DescriptiveActionAttributedTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ACB950A2E0D9199007238A7 /* DescriptiveActionAttributedTextView.swift */; };
 		9ACB950C2E0D9199007238A7 /* DescriptiveActionAttributedTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ACB950A2E0D9199007238A7 /* DescriptiveActionAttributedTextView.swift */; };
 		9AD41AC22EB4E0750048FB8B /* PlaylistDetailViewController+Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AD41AC12EB4E0700048FB8B /* PlaylistDetailViewController+Analytics.swift */; };
@@ -414,7 +414,7 @@
 		BD0F6D7B24BD60FF00EDFB99 /* FilterDurationViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD0F6D7924BD60FF00EDFB99 /* FilterDurationViewController.swift */; };
 		BD0F6D7C24BD60FF00EDFB99 /* FilterDurationViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BD0F6D7A24BD60FF00EDFB99 /* FilterDurationViewController.xib */; };
 		BD108DFC182B0B90001F7B71 /* BadgeSettingsViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BD108DFA182B0B90001F7B71 /* BadgeSettingsViewController.xib */; };
-		BD11C41D2524741C00E308E6 /* CarPlay.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD11C41C2524741C00E308E6 /* CarPlay.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		BD11C41D2524741C00E308E6 /* CarPlay.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD11C41C2524741C00E308E6 /* CarPlay.framework */; settings = {ATTRIBUTES = (Weak, ); }; platformFilter = ios; };
 		BD11C4232524799F00E308E6 /* SharedConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD054A791E3EDEB300D9195B /* SharedConstants.swift */; };
 		BD14E793214642B80082FD5F /* VideoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD14E791214642B80082FD5F /* VideoViewController.swift */; };
 		BD14E794214642B80082FD5F /* VideoViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BD14E792214642B80082FD5F /* VideoViewController.xib */; };
@@ -452,7 +452,7 @@
 		BD35E9181D45AC3E00CAE2A7 /* ChapterInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD35E9171D45AC3E00CAE2A7 /* ChapterInfo.swift */; };
 		BD35E91A1D45BBDA00CAE2A7 /* EmailHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD35E9191D45BBDA00CAE2A7 /* EmailHelper.swift */; };
 		BD38F252253FB0670016713B /* PlaybackCatchUpHelper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD2219F0253EAEAF000025BE /* PlaybackCatchUpHelper.swift */; };
-		BD3A21141E6CFC2400F42241 /* NotificationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BD3A210D1E6CFC2400F42241 /* NotificationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BD3A21141E6CFC2400F42241 /* NotificationExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BD3A210D1E6CFC2400F42241 /* NotificationExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		BD3EB3AF179E622A00D0731C /* MiniPlayerViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BD3EB3AD179E622A00D0731C /* MiniPlayerViewController.xib */; };
 		BD3FD738202A85E900A7F609 /* ListeningHistoryViewController+Table.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD3FD737202A85E900A7F609 /* ListeningHistoryViewController+Table.swift */; };
 		BD40987A1B9ECA5F007F36BD /* AudioReadTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD4098791B9ECA5F007F36BD /* AudioReadTask.swift */; };
@@ -609,7 +609,7 @@
 		BDCCBC8824BC444F009B4D1D /* CustomTimeStepper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCCBC8724BC444F009B4D1D /* CustomTimeStepper.swift */; };
 		BDCF3C8024283B0F005B6933 /* ListeningHistoryViewController+Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCF3C7F24283B0F005B6933 /* ListeningHistoryViewController+Swipe.swift */; };
 		BDCF3C8224283C78005B6933 /* UploadedViewController+Swipe.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDCF3C8124283C78005B6933 /* UploadedViewController+Swipe.swift */; };
-		BDD301821EFB9356004A9972 /* Pocket Casts Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = BDD301641EFB9356004A9972 /* Pocket Casts Watch App.app */; };
+		BDD301821EFB9356004A9972 /* Pocket Casts Watch App.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = BDD301641EFB9356004A9972 /* Pocket Casts Watch App.app */; platformFilter = ios; };
 		BDD3018E1EFB9574004A9972 /* WatchConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD3018D1EFB9574004A9972 /* WatchConstants.swift */; };
 		BDD3018F1EFB9574004A9972 /* WatchConstants.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD3018D1EFB9574004A9972 /* WatchConstants.swift */; };
 		BDD40A181FA1ABF500A53AE1 /* PCNavigationController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDD40A171FA1ABF500A53AE1 /* PCNavigationController.swift */; };
@@ -678,7 +678,7 @@
 		BDEF20A62435AA780000ABB2 /* ColorManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD9A43ED1D067AF20012FD9B /* ColorManager.swift */; };
 		BDEFBA151E6D3C2300B9024B /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BD5231D81E3EC53B000F0D38 /* UserNotifications.framework */; };
 		BDEFBA171E6D3C2300B9024B /* UserNotificationsUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BDEFBA161E6D3C2300B9024B /* UserNotificationsUI.framework */; };
-		BDEFBA211E6D3C2300B9024B /* NotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BDEFBA141E6D3C2300B9024B /* NotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BDEFBA211E6D3C2300B9024B /* NotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BDEFBA141E6D3C2300B9024B /* NotificationContent.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; platformFilter = ios; };
 		BDF0507C1FBA65ED00194D68 /* ListeningHistoryViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF0507A1FBA65ED00194D68 /* ListeningHistoryViewController.swift */; };
 		BDF0507D1FBA65ED00194D68 /* ListeningHistoryViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = BDF0507B1FBA65ED00194D68 /* ListeningHistoryViewController.xib */; };
 		BDF09F041E669E16009E9845 /* BasePlayPauseButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDF09F031E669E16009E9845 /* BasePlayPauseButton.swift */; };
@@ -6248,16 +6248,19 @@
 /* Begin PBXTargetDependency section */
 		403B5B2421813FFA00821A54 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = 403B5B1821813FFA00821A54 /* PodcastsIntentsUI */;
 			targetProxy = 403B5B2321813FFA00821A54 /* PBXContainerItemProxy */;
 		};
 		403B5B2721813FFA00821A54 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = 403B5B0F21813FFA00821A54 /* PodcastsIntents */;
 			targetProxy = 403B5B2621813FFA00821A54 /* PBXContainerItemProxy */;
 		};
 		4090975A25235DFC00CED68C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = 4090974D25235DFA00CED68C /* WidgetExtension */;
 			targetProxy = 4090975925235DFC00CED68C /* PBXContainerItemProxy */;
 		};
@@ -6288,31 +6291,37 @@
 		};
 		8B0845922A66C86500742C2F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = BD3A210C1E6CFC2400F42241 /* NotificationExtension */;
 			targetProxy = 8B0845912A66C86500742C2F /* PBXContainerItemProxy */;
 		};
 		8B0845952A66C86D00742C2F /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = 2F90990A2A4F88B00044FC55 /* Share Extension */;
 			targetProxy = 8B0845942A66C86D00742C2F /* PBXContainerItemProxy */;
 		};
 		9AB645122D51368300A842C8 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = F5D5F7782CEBE769001F492D /* Pocket Casts App Clip */;
 			targetProxy = 9AB645112D51368300A842C8 /* PBXContainerItemProxy */;
 		};
 		BD3A21131E6CFC2400F42241 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = BD3A210C1E6CFC2400F42241 /* NotificationExtension */;
 			targetProxy = BD3A21121E6CFC2400F42241 /* PBXContainerItemProxy */;
 		};
 		BDD301811EFB9356004A9972 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = BDD301631EFB9356004A9972 /* Pocket Casts Watch App */;
 			targetProxy = BDD301801EFB9356004A9972 /* PBXContainerItemProxy */;
 		};
 		BDEFBA201E6D3C2300B9024B /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
+			platformFilter = ios;
 			target = BDEFBA131E6D3C2300B9024B /* NotificationContent */;
 			targetProxy = BDEFBA1F1E6D3C2300B9024B /* PBXContainerItemProxy */;
 		};
@@ -6591,6 +6600,12 @@
 		3FD6E0552BFC790F003941C0 /* StagingDebug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = podcasts/podcasts.catalyst.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTS_MACCATALYST = YES;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -7676,6 +7691,12 @@
 		BD69A01A2266A9E400168459 /* Prototype */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = podcasts/podcasts.catalyst.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTS_MACCATALYST = YES;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIconPrototype;
 				CLANG_ENABLE_MODULES = YES;
@@ -7957,6 +7978,12 @@
 		BDBD540F17019B2A0048C8C5 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = podcasts/podcasts.catalyst.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTS_MACCATALYST = YES;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;
@@ -7981,6 +8008,12 @@
 		BDBD541017019B2A0048C8C5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = podcasts/podcasts.catalyst.entitlements;
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
+				"CODE_SIGN_STYLE[sdk=macosx*]" = Manual;
+				DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER = NO;
+				"PROVISIONING_PROFILE_SPECIFIER[sdk=macosx*]" = "";
+				SUPPORTS_MACCATALYST = YES;
 				ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "AppIcon-Classic AppIcon-Dark AppIcon-Electric-Blue AppIcon-Electric-Pink AppIcon-Halloween AppIcon-Indigo AppIcon-Patron-Chrome AppIcon-Patron-Dark AppIcon-Patron-Glow AppIcon-Patron-Round AppIcon-Plus AppIcon-Pocket-Cats AppIcon-Pride AppIcon-Radioactive AppIcon-Red-Velvet AppIcon-Round AppIcon-Round-Dark AppIcon-Round-Pink";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CLANG_ENABLE_MODULES = YES;

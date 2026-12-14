@@ -12,6 +12,10 @@ class SceneDelegate: UIResponder, UISceneDelegate, UIWindowSceneDelegate {
         self.window = window
         window.rootViewController = MainTabBarController()
 
+        #if targetEnvironment(macCatalyst)
+        windowScene.sizeRestrictions?.minimumSize = CGSize(width: 700, height: 600)
+        #endif
+
         // Capture the system style before applying any window-level override so the
         // initial value reflects the actual system, not our override.
         Theme.systemIsDark = (windowScene.traitCollection.userInterfaceStyle == .dark)

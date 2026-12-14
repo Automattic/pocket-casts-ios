@@ -117,7 +117,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
             addToShelf(on: gotoPodcastBtn)
         case .chromecast:
-            #if !APPCLIP
+            #if !APPCLIP && !targetEnvironment(macCatalyst)
             playerControlsStackView.addArrangedSubview(chromecastBtn)
             addToShelf(on: chromecastBtn)
             #endif
@@ -260,7 +260,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
     }
 
     func chromecastTapped() {
-        #if !APPCLIP
+        #if !APPCLIP && !targetEnvironment(macCatalyst)
         googleCastTapped()
         #endif
     }

@@ -1,5 +1,7 @@
 import UIKit
+#if !targetEnvironment(macCatalyst)
 import PlaybackKit
+#endif
 import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
@@ -8,7 +10,11 @@ enum Playback2026 {
     /// The feature flag, which the story flow checks. The Podcasts sheet and the Profile banner
     /// also need ``isEligible``.
     static var isAvailable: Bool {
+        #if targetEnvironment(macCatalyst)
+        false
+        #else
         FeatureFlag.playback2026.enabled
+        #endif
     }
 
     // MARK: - Entry points
@@ -50,7 +56,9 @@ enum Playback2026 {
             return
         }
 
+        #if !targetEnvironment(macCatalyst)
         viewController.present(Playback2026ViewController(), animated: true)
+        #endif
         Playback2026Analytics.track(.endOfYearStoriesShown, properties: ["source": source.rawValue])
     }
 
@@ -66,6 +74,7 @@ enum Playback2026 {
         return true
     }
 
+    #if !targetEnvironment(macCatalyst)
     /// Syncs the listening history of the year and the year before when signed in (so the stats,
     /// and the comparison with last year, include episodes played on other devices; the local
     /// history is used if it fails) and builds the payload from it, with the listener archetype
@@ -79,6 +88,7 @@ enum Playback2026 {
             Playback2026Payload.make(year: year, archetype: fetchedArchetype)
         }.value
     }
+    #endif
 
     nonisolated private static let historySync = Playback2026HistorySync { syncListeningHistoryIfNeeded() }
 

@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import AVFoundation
 import Foundation
 import PocketCastsDataModel
@@ -121,3 +122,5 @@ class GoogleCastPlayer: PlaybackProtocol {
         return 0
     }
 }
+
+#endif

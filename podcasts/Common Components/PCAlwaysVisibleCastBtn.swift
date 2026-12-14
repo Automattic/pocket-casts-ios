@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import GoogleCast
 import UIKit
 
@@ -67,3 +68,5 @@ class PCAlwaysVisibleCastBtn: UIButton {
         }
     }
 }
+
+#endif

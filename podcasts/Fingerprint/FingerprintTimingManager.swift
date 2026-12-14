@@ -1,7 +1,9 @@
 import AVFoundation
 import Accelerate
 import Foundation
+#if !targetEnvironment(macCatalyst)
 @preconcurrency import Fingerprint
+#endif
 @preconcurrency import PocketCastsDataModel
 import PocketCastsUtils
 

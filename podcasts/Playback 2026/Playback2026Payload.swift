@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import Foundation
 import PlaybackKit
 import PocketCastsDataModel
@@ -44,3 +45,4 @@ enum Playback2026Payload {
         }
     }
 }
+#endif

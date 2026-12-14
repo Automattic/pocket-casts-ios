@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import Foundation
 import GoogleCast
 
@@ -25,3 +26,5 @@ class CastDevicesManager: NSObject, GCKDiscoveryManagerListener {
         devices
     }
 }
+
+#endif

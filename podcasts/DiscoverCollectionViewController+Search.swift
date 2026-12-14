@@ -8,6 +8,7 @@ extension DiscoverCollectionViewController {
 
         addCustomObserver(Constants.Notifications.chartRegionChanged, selector: #selector(chartRegionDidChange))
         addCustomObserver(Constants.Notifications.tappedOnSelectedTab, selector: #selector(checkForScrollTap(_:)))
+        addCustomObserver(Constants.Notifications.searchRequested, selector: #selector(searchRequested))
 
         searchController.install(in: self, attachedTo: collectionView)
         searchController.searchDebounce = Settings.podcastSearchDebounceTime()

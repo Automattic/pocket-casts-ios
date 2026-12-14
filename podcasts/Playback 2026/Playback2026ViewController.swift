@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import Combine
 import SwiftUI
 import PlaybackKit
@@ -105,3 +106,4 @@ final class Playback2026ViewController: UIHostingController<Playback2026ViewCont
         }
     }
 }
+#endif
