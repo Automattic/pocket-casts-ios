@@ -12,7 +12,7 @@ class SingleEpisodeViewController: UIViewController {
 
     @IBOutlet var episodeTitle: ThemeableLabel! {
         didSet {
-            episodeTitle.font = .font(ofSize: 18, weight: .semibold, scalingWith: .headline)
+            episodeTitle.font = .font(ofSize: 18, weight: .semibold, scalingWith: .headline, design: Theme.shared.headlineFontDesign)
             episodeTitle.adjustsFontForContentSizeCategory = true
         }
     }

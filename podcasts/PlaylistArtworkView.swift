@@ -37,32 +37,37 @@ struct PlaylistArtworkView: View {
                     case 4:
                         VStack(spacing: 0) {
                             HStack(spacing: 0) {
-                                AsyncImageView(url: items[0].url, cacheKey: items[0].id)
+                                artwork(items[0])
                                     .frame(width: size.width / 2, height: size.height / 2)
                                     .clipped()
-                                AsyncImageView(url: items[1].url, cacheKey: items[1].id)
+                                artwork(items[1])
                                     .frame(width: size.width / 2, height: size.height / 2)
                                     .clipped()
                             }
                             HStack(spacing: 0) {
-                                AsyncImageView(url: items[2].url, cacheKey: items[2].id)
+                                artwork(items[2])
                                     .frame(width: size.width / 2, height: size.height / 2)
                                     .clipped()
-                                AsyncImageView(url: items[3].url, cacheKey: items[3].id)
+                                artwork(items[3])
                                     .frame(width: size.width / 2, height: size.height / 2)
                                     .clipped()
                             }
                         }
                     default:
-                        AsyncImageView(url: items[0].url, cacheKey: items[0].id)
+                        artwork(items[0])
                             .frame(width: size.width, height: size.height)
                             .clipped()
                     }
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+            .id(Theme.paperBlackAndWhiteArtwork)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L10n.accessibilityPlaylistImage)
+    }
+
+    private func artwork(_ item: ImageItem) -> AsyncImageView {
+        AsyncImageView(url: item.url, cacheKey: item.id, imageModifier: PaperArtworkModifier())
     }
 }

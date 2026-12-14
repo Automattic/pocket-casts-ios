@@ -9,7 +9,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     @IBOutlet var episodeImage: PodcastImageView!
     @IBOutlet var episodeTitle: ThemeableLabel! {
         didSet {
-            episodeTitle.font = UIFont.font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
+            updateTitleFont()
         }
     }
     @IBOutlet var statusIndicator: UIImageView!
@@ -92,6 +92,44 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         let image = UIImage(named: "list_starred")?.tintedImage(ThemeColor.support10(for: theme))
         starIndicatorImageCache[theme] = image
         return image
+    }
+
+    /// The lines of show notes Paper runs under a headline, made the first time they're needed
+    private var standfirstLabel: ThemeableLabel?
+
+    private func updateStandfirst(episode: BaseEpisode) {
+        guard Theme.shared.usesSerifText, let episode = episode as? Episode else {
+            showStandfirst(nil)
+            return
+        }
+
+        let text = PaperStandfirsts.shared.standfirst(for: episode)
+        showStandfirst(text)
+        guard text == nil else { return }
+
+        let (uuid, podcastUuid) = (episode.uuid, episode.podcastUuid)
+        Task { [weak self] in
+            let text = await PaperStandfirsts.shared.loadStandfirst(episodeUuid: uuid, podcastUuid: podcastUuid)
+            // The cell may be showing another episode by now
+            guard let self, self.episode?.uuid == uuid, text != nil else { return }
+
+            showStandfirst(text)
+            invalidateIntrinsicContentSize()
+        }
+    }
+
+    private func showStandfirst(_ text: String?) {
+        if text != nil, standfirstLabel == nil {
+            let label = ThemeableLabel()
+            label.style = .primaryText02
+            label.font = UIFont.font(ofSize: 14, scalingWith: .subheadline, design: .serif)
+            label.adjustsFontForContentSizeCategory = true
+            label.numberOfLines = 2
+            contentStackView.insertArrangedSubview(label, at: 2)
+            standfirstLabel = label
+        }
+        standfirstLabel?.text = text
+        standfirstLabel?.isHidden = text == nil
     }
 
     private var lastAppliedTheme: Theme.ThemeType?
@@ -251,6 +289,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
         if !progressOnly {
             setEpisodeTitle(episode: episode)
+            updateStandfirst(episode: episode)
 
             starIndicator.isHidden = !episode.keepEpisode
             // Treat episodes that will stream HLS as video, so we show the video indicator without parsing
@@ -684,6 +723,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     // Handle theme change
     override func handleThemeDidChange() {
+        updateTitleFont()
+
         let theme = themeOverride ?? Theme.shared.activeTheme
         guard lastAppliedTheme != theme else { return }
         lastAppliedTheme = theme
@@ -692,6 +733,14 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         selectTickImageView.backgroundColor = ThemeColor.primaryInteractive01(for: theme)
         selectTickImageView.tintColor = ThemeColor.primaryInteractive02(for: theme)
         starIndicator.image = EpisodeCell.starIndicatorImage(for: theme)
+    }
+
+    private func updateTitleFont() {
+        informationLabel?.font = UIFont.font(ofSize: 13, scalingWith: .footnote)
+        dayName?.font = UIFont.font(ofSize: 11, weight: .semibold, scalingWith: .footnote)
+        episodeTitle.font = Theme.shared.usesSerifText
+            ? .paperHeadline(ofSize: 16, scalingWith: .subheadline)
+            : .font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
     }
 
     private func updateSize() {

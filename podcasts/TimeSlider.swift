@@ -28,7 +28,11 @@ class TimeSlider: UIView {
         }
     }
 
-    var rightColor = UIColor(white: 1.0, alpha: 0.20)
+    var rightColor = UIColor(white: 1.0, alpha: 0.20) {
+        didSet {
+            timeLayer().rightColor = rightColor.cgColor
+        }
+    }
     var circleColor = UIColor.white {
         didSet {
             timeLayer().circleColor = circleColor.cgColor

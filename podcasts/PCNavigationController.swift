@@ -55,6 +55,7 @@ class PCNavigationController: UINavigationController, UIGestureRecognizerDelegat
             if let themeOverride {
                 overrideUserInterfaceStyle = themeOverride.isDark ? .dark : .light
             }
+            navigationBar.titleTextAttributes = Theme.shared.navigationTitleFont.map { [.font: $0] }
             return
         }
 
@@ -63,6 +64,9 @@ class PCNavigationController: UINavigationController, UIGestureRecognizerDelegat
         appearance.backgroundColor = AppTheme.colorForStyle(navStyle, themeOverride: themeOverride)
         appearance.titleTextAttributes = [NSAttributedString.Key.foregroundColor: AppTheme.colorForStyle(titleStyle, themeOverride: themeOverride)]
         appearance.shadowColor = nil
+        if let font = Theme.shared.navigationTitleFont {
+            appearance.titleTextAttributes[.font] = font
+        }
 
         navigationBar.standardAppearance = appearance
         navigationBar.scrollEdgeAppearance = appearance
@@ -79,9 +83,9 @@ class PCNavigationController: UINavigationController, UIGestureRecognizerDelegat
         #if APPCLIP
         return .lightContent
         #else
-        // it's a little dodgy, but if the full screen player is open, always use a light tab bar
+        // it's a little dodgy, but if the full screen player is open, always match the player
         if appDelegate()?.miniPlayer()?.playerOpenState == .open {
-            return .lightContent
+            return Theme.playerStatusBarStyle
 
         // when using a navigationlink the hosting controller might be generated automatically and will apply the default status bar style
         } else if topViewController is AnyUIHostingViewController, topViewController?.preferredStatusBarStyle == .default {

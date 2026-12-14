@@ -64,7 +64,7 @@ struct HorizontalCollectionListRowView: View {
         HStack(alignment: .center) {
             Text(model.type)
                 .foregroundStyle(theme.primaryText01)
-                .font(size: 22, style: .title, weight: .bold)
+                .font(size: 22, style: .title, weight: .bold, design: theme.headlineDesign)
                 .lineLimit(2)
             Spacer()
             Button {

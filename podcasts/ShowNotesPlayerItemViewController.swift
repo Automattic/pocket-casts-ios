@@ -10,7 +10,7 @@ import WebKit
 class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurrency SFSafariViewControllerDelegate, WKNavigationDelegate {
     @IBOutlet var episodeTitle: UILabel! {
         didSet {
-            episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2)
+            episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
             episodeTitle.adjustsFontForContentSizeCategory = true
             episodeTitle.numberOfLines = 0
         }
@@ -100,7 +100,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
             showNotesWebView.bottomAnchor.constraint(equalTo: showNotesHolderView.bottomAnchor)
         ])
 
-        showNotesWebView.scrollView.indicatorStyle = .white
+        showNotesWebView.scrollView.indicatorStyle = Theme.usesLightPlayer ? .black : .white
         showNotesWebView.allowsLinkPreview = true
         showNotesWebView.navigationDelegate = self
         showNotesWebView.scrollView.isDirectionalLockEnabled = true
@@ -129,6 +129,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
     }
 
     override func themeDidChange() {
+        episodeTitle.font = UIFont.font(ofSize: 22, weight: .bold, scalingWith: .title2, design: Theme.shared.headlineFontDesign)
         updateColors()
     }
 

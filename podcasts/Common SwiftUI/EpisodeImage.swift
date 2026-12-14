@@ -5,16 +5,18 @@ import PocketCastsDataModel
 struct EpisodeImage: View {
     private let episode: BaseEpisode
     private let imageManager: ImageManager
+    private let size: PodcastThumbnailSize
 
     @State private var episodeImage: UIImage? = nil
 
-    init(episode: BaseEpisode, placeholder: UIImage? = nil, imageManager: ImageManager = .shared) {
+    init(episode: BaseEpisode, size: PodcastThumbnailSize = .list, placeholder: UIImage? = nil, imageManager: ImageManager = .shared) {
         self.episode = episode
 
         let placeholderImage = placeholder ?? imageManager.placeHolderImage(.list)
         _episodeImage = .init(initialValue: placeholderImage)
 
         self.imageManager = imageManager
+        self.size = size
     }
 
     var body: some View {
@@ -32,7 +34,7 @@ struct EpisodeImage: View {
     }
 
     private func loadImage() {
-        imageManager.image(for: episode, size: .list) { image in
+        imageManager.image(for: episode, size: size) { image in
             guard let image else { return }
 
             self.episodeImage = image

@@ -17,7 +17,7 @@ class WhatsNewThemeableImageView: ThemeableImageView {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return originalName + "_dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return originalName
         case .electric:
             return originalName + "_electricity"

@@ -102,7 +102,7 @@ enum AppTheme {
             return "setup-new-account-gold-dark"
         case .electric:
             return "setup-new-account-gold-electricity"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "setup-new-account-gold"
         case .indigo:
             return "setup-new-account-gold-indigo"
@@ -119,7 +119,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "payment-failed-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "payment-failed"
         case .electric:
             return "payment-failed-electricity"
@@ -138,7 +138,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "key-stars-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "key-stars"
         case .electric:
             return "key-stars-electricity"
@@ -157,7 +157,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "avatar-plus-gold-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "avatar-plus-gold"
         case .electric:
             return "avatar-plus-gold-electricity"
@@ -176,7 +176,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "avatar-cancelled-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "avatar-cancelled"
         case .electric:
             return "avatar-cancelled-electricity"
@@ -195,7 +195,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "avatar-cancelled-gold-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "avatar-cancelled-gold"
         case .electric:
             return "avatar-cancelled-gold-electricity"
@@ -214,7 +214,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "email-stars-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "email-stars"
         case .electric:
             return "email-stars-electricity"
@@ -233,7 +233,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "dollar-recycle-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "dollar-recycle"
         case .electric:
             return "dollar-recycle-electricity"
@@ -252,7 +252,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "PCPlusHorizontal-Dark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "PCPlusHorizontal"
         }
     }
@@ -261,7 +261,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "horizontal-logo-dark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "horizontal-logo"
         }
     }
@@ -270,7 +270,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "small-horizontal-logo-dark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "small-horizontal-logo"
         }
     }
@@ -279,7 +279,7 @@ enum AppTheme {
         switch theme.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "sso-icon-apple-dark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "sso-icon-apple"
         }
     }
@@ -292,7 +292,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "verticalLogoDark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "verticalLogo"
         }
     }
@@ -301,7 +301,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return "pc-logo-vertical-dark"
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return "pc-logo-vertical"
         }
     }
@@ -310,7 +310,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "fileError-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "fileError"
         case .indigo:
             return "fileError-indigo"
@@ -329,7 +329,7 @@ enum AppTheme {
         switch Theme.shared.activeTheme {
         case .dark, .extraDark:
             return "promo-error-dark"
-        case .light, .classic:
+        case .light, .paper, .classic:
             return "promo-error"
         case .electric:
             return "promo-error-electricity"
@@ -365,7 +365,7 @@ enum AppTheme {
             } else {
                 return UIStatusBarStyle.lightContent
             }
-        case .light, .rosé, .contrastLight:
+        case .light, .paper, .rosé, .contrastLight:
             return UIStatusBarStyle.darkContent
         }
     }
@@ -374,7 +374,7 @@ enum AppTheme {
         switch themeOverride ?? Theme.shared.activeTheme {
         case .dark, .extraDark, .electric, .contrastDark:
             return UIStatusBarStyle.lightContent
-        case .light, .classic, .indigo, .rosé, .contrastLight:
+        case .light, .paper, .classic, .indigo, .rosé, .contrastLight:
             return UIStatusBarStyle.darkContent
         }
     }

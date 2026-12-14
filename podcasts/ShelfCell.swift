@@ -35,7 +35,7 @@ class ShelfCell: UITableViewCell {
         super.awakeFromNib()
 
         setHighlightedState(false)
-        overrideUserInterfaceStyle = .dark
+        overrideUserInterfaceStyle = Theme.usesLightPlayer ? .light : .dark
         setupNewBadge()
         updateSize()
 

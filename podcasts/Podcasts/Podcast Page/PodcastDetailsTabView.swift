@@ -35,6 +35,11 @@ struct PodcastDetailsTabView: View {
                 tabs
             }
         }
+        .overlay(alignment: .bottom) {
+            if theme.activeTheme == .paper {
+                Rectangle().fill(theme.primaryText01.opacity(0.2)).frame(height: 1)
+            }
+        }
         .onReceive(delegate?.currentViewModePublisher ?? Just(.episodes).eraseToAnyPublisher()) { viewMode in
             selectedTab = Tab(from: viewMode)
         }
@@ -81,7 +86,28 @@ struct PodcastDetailsTabView: View {
 // MARK: - View Extension
 
 private extension View {
+    @ViewBuilder
     func applyStyle(theme: Theme, highlighted: Bool = false) -> some View {
+        if theme.activeTheme == .paper {
+            // Paper names its sections in capitals and underlines the open one
+            self
+                .contentShape(Rectangle())
+                .padding(.vertical, 8)
+                .padding(.horizontal, 6)
+                .font(.system(.footnote, design: .serif).weight(highlighted ? .bold : .regular))
+                .textCase(.uppercase)
+                .foregroundColor(highlighted ? theme.primaryText01 : theme.primaryText02)
+                .overlay(alignment: .bottom) {
+                    if highlighted {
+                        Rectangle().fill(theme.primaryText01).frame(height: 3)
+                    }
+                }
+        } else {
+            pillStyle(theme: theme, highlighted: highlighted)
+        }
+    }
+
+    func pillStyle(theme: Theme, highlighted: Bool) -> some View {
         self
             .contentShape(Rectangle())
             .padding(.vertical, 8)

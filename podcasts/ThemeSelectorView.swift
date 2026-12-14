@@ -56,7 +56,7 @@ struct ThemePreviewView: View {
     var body: some View {
         VStack {
             ZStack(alignment: .bottomTrailing) {
-                Image(themeType.imageName)
+                thumbnail
                     .shadow(radius: 6)
                     .overlay(
                         RoundedRectangle(cornerRadius: 10)
@@ -77,6 +77,45 @@ struct ThemePreviewView: View {
         .opacity(isLocked ? 0.5 : 1)
         .accessibilityLabel(themeType.description)
         .accessibilityHint(isLocked ? L10n.accessibilityPlusOnly : "")
+    }
+
+    @ViewBuilder
+    private var thumbnail: some View {
+        if themeType == .paper {
+            PaperThemeThumbnail()
+        } else {
+            Image(themeType.imageName)
+        }
+    }
+}
+
+private struct PaperThemeThumbnail: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(verbatim: "Aa")
+                .font(.system(size: 28, weight: .bold, design: .serif))
+                .foregroundStyle(color(ThemeColor.primaryText01))
+            ForEach(0 ..< 3, id: \.self) { _ in
+                color(ThemeColor.primaryUi05).frame(height: 1)
+                bar(color(ThemeColor.primaryText01), width: 84)
+                bar(color(ThemeColor.primaryText02), width: 60)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .frame(width: 108, height: 148, alignment: .topLeading)
+        .background(color(ThemeColor.primaryUi02))
+        .clipShape(.rect(cornerRadius: 10))
+    }
+
+    private func color(_ token: (Theme.ThemeType?) -> UIColor) -> Color {
+        Color(uiColor: token(.paper))
+    }
+
+    private func bar(_ color: Color, width: CGFloat) -> some View {
+        Capsule()
+            .fill(color)
+            .frame(width: width, height: 4)
     }
 }
 

@@ -6,8 +6,45 @@ import PocketCastsServer
 import PocketCastsUtils
 import SJUtils
 
+/// Prints artwork in black and white for the Paper theme. It's only meant for image views:
+/// the lock screen, CarPlay and shared images keep the original artwork.
+struct PaperArtworkModifier: ImageModifier {
+    private static let cache: NSCache<UIImage, UIImage> = {
+        let cache = NSCache<UIImage, UIImage>()
+        cache.countLimit = 150
+        return cache
+    }()
+
+    private static let context = CIContext()
+
+    private static var isActive: Bool {
+        let savedTheme = UserDefaults.standard.integer(forKey: Theme.themeKey)
+        return ThemeType(saved: ThemeType.Old(rawValue: savedTheme) ?? .light) == .paper && Theme.paperBlackAndWhiteArtwork
+    }
+
+    func modify(_ image: KFCrossPlatformImage) -> KFCrossPlatformImage {
+        guard Self.isActive else { return image }
+
+        if let printed = Self.cache.object(forKey: image) {
+            return printed
+        }
+
+        let ink = CIColor(red: 0.7, green: 0.7, blue: 0.7)
+        guard let input = CIImage(image: image),
+              let filter = CIFilter(name: "CIColorMonochrome", parameters: [kCIInputImageKey: input, kCIInputColorKey: ink, kCIInputIntensityKey: 1]),
+              let output = filter.outputImage,
+              let cgImage = Self.context.createCGImage(output, from: input.extent) else { return image }
+
+        let result = UIImage(cgImage: cgImage, scale: image.scale, orientation: image.imageOrientation)
+        Self.cache.setObject(result, forKey: image)
+        return result
+    }
+}
+
 class ImageManager {
     static let shared = ImageManager()
+
+    private let paperArtwork: KingfisherOptionsInfoItem = .imageModifier(PaperArtworkModifier())
 
     /// Writes the downloaded bytes to the disk cache as they are, instead of
     /// re-encoding the decoded image (a JPEG at quality 1.0, which costs CPU
@@ -136,7 +173,7 @@ class ImageManager {
         if let url = URL(string: imageUrl) {
             let image = (placeholderSize == nil) ? nil : placeHolderImage(placeholderSize!)
             let processor = DefaultImageProcessor.default
-            imageView.kf.setImage(with: url, placeholder: image, options: [.processor(processor), .targetCache(discoverCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
+            imageView.kf.setImage(with: url, placeholder: image, options: [paperArtwork, .processor(processor), .targetCache(discoverCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
         }
     }
 
@@ -188,7 +225,7 @@ class ImageManager {
         if let url = URL(string: imageUrl) {
             let image = placeHolderImage(placeholderSize)
             let processor = DefaultImageProcessor.default
-            imageView.kf.setImage(with: url, placeholder: image, options: [.processor(processor), .targetCache(searchImageCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
+            imageView.kf.setImage(with: url, placeholder: image, options: [paperArtwork, .processor(processor), .targetCache(searchImageCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
         }
     }
 
@@ -197,7 +234,7 @@ class ImageManager {
     func loadImage(podcastUuid: String, imageView: UIImageView, size: PodcastThumbnailSize, showPlaceHolder: Bool) {
         let url = podcastUrl(imageSize: size, uuid: podcastUuid)
         let placeholderImage = showPlaceHolder ? placeHolderImage(size) : nil
-        imageView.kf.setImage(with: url, placeholder: placeholderImage, options: podcastImageOptions)
+        imageView.kf.setImage(with: url, placeholder: placeholderImage, options: podcastImageOptions + [paperArtwork])
     }
 
     func prefetchImage(podcastUuid: String, size: PodcastThumbnailSize) {
@@ -221,7 +258,7 @@ class ImageManager {
             let url = podcastUrl(imageSize: size, uuid: episode.parentIdentifier())
             // for larger images, avoid really obvious reload flashes by keeping whatever image is there currently while loading a new one
             let placeholder = (imageView.image != nil && size == .page) ? imageView.image : placeHolderImage(size)
-            imageView.kf.setImage(with: url, placeholder: placeholder, options: podcastImageOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))], progressBlock: nil) { [weak self] result in
+            imageView.kf.setImage(with: url, placeholder: placeholder, options: podcastImageOptions + [paperArtwork, .transition(.fade(Constants.Animation.defaultAnimationTime))], progressBlock: nil) { [weak self] result in
                 switch result {
                 case .failure:
                     if size == .page {
@@ -371,7 +408,7 @@ class ImageManager {
         // loading episode artwork from downloaded files can be an expensive operation, so check to see if it's previously failed for this episode
         if episode.downloaded(pathFinder: DownloadManager.shared), !failedEmbeddedLookups.contains(episode.uuid) {
             if let embeddedImage = SJMediaMetadataHelper.embeddedImageForFile(atPath: episode.pathToDownloadedFile(pathFinder: DownloadManager.shared)) {
-                imageView?.image = embeddedImage
+                imageView?.image = imageView == nil ? nil : PaperArtworkModifier().modify(embeddedImage)
                 completion?(embeddedImage)
                 return true
             } else {
@@ -387,7 +424,7 @@ class ImageManager {
         subscribedPodcastsCache.retrieveImage(forKey: key, options: podcastImageOptions) { result in
             switch result {
             case .success(let imageCache):
-                imageView?.image = imageCache.image
+                imageView?.image = imageCache.image.map { imageView == nil ? $0 : PaperArtworkModifier().modify($0) }
                 completion?(imageCache.image)
             default:
                 break
@@ -405,7 +442,7 @@ class ImageManager {
         let url = userEpisode?.urlForImage(size: imageSize) ?? ServerHelper.userEpisodeDefaultImageUrl(isDark: Theme.isDarkTheme, color: 1, size: imageSize)
         if url.isFileURL {
             let provider = LocalFileImageDataProvider(fileURL: url)
-            imageView.kf.setImage(with: provider, placeholder: placeHolderImage(size), options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+            imageView.kf.setImage(with: provider, placeholder: placeHolderImage(size), options: [paperArtwork, .targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
                 switch result {
                 case .success:
                     completionHandler?(true)
@@ -414,7 +451,7 @@ class ImageManager {
                 }
             })
         } else {
-            imageView.kf.setImage(with: url, placeholder: placeHolderImage(size), options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+            imageView.kf.setImage(with: url, placeholder: placeHolderImage(size), options: [paperArtwork, .targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
                 switch result {
                 case .success:
                     completionHandler?(true)
@@ -431,7 +468,7 @@ class ImageManager {
         let url = ServerHelper.userEpisodeDefaultImageUrl(isDark: Theme.isDarkTheme, color: color, size: imageSize)
 
         imageView.backgroundColor = AppTheme.userEpisodeColor(number: color)
-        imageView.kf.setImage(with: url, placeholder: nil, options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+        imageView.kf.setImage(with: url, placeholder: nil, options: [paperArtwork, .targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
 
             switch result {
             case .success:

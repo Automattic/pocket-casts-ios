@@ -37,9 +37,12 @@ final class PlayerArtworkBackgroundView: UIView {
     }
 
     func update(episode: BaseEpisode?, tintColor: UIColor) {
+        // Paper's player is a plain page, without the artwork showing through
+        let isPlainPage = Theme.usesLightPlayer
         for view in [self] + copies.allObjects {
             view.backgroundColor = tintColor
-            view.tintView.backgroundColor = tintColor.withAlphaComponent(0.7)
+            view.artworkView.isHidden = isPlainPage
+            view.tintView.backgroundColor = tintColor.withAlphaComponent(isPlainPage ? 1 : 0.7)
         }
 
         if episode?.uuid != artworkEpisodeUuid {
@@ -53,6 +56,7 @@ final class PlayerArtworkBackgroundView: UIView {
         copy.backgroundColor = backgroundColor
         copy.tintView.backgroundColor = tintView.backgroundColor
         copy.artworkView.image = artworkView.image
+        copy.artworkView.isHidden = artworkView.isHidden
     }
 
     /// Shows the blurred image right away, without waiting for `reloadArtwork` to load and blur it.

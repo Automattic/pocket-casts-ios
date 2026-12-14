@@ -79,6 +79,7 @@ public enum ThemeType: Int32, CaseIterable, Codable {
     case rosé = 3
     case contrastLight = 6
     case contrastDark = 5
+    case paper = 9
 
     public init(old: Old) {
         switch old {
@@ -100,6 +101,8 @@ public enum ThemeType: Int32, CaseIterable, Codable {
             self = .contrastLight
         case .contrastDark:
             self = .contrastDark
+        case .paper:
+            self = .paper
         }
     }
 
@@ -123,12 +126,14 @@ public enum ThemeType: Int32, CaseIterable, Codable {
             return .contrastLight
         case .contrastDark:
             return .contrastDark
+        case .paper:
+            return .paper
         }
     }
 
     /// This Old enum provides the original Int values so we can restore and continue to save the original values.
     public enum Old: Int {
-        case light = 0, dark = 1, extraDark = 2, electric = 3, classic = 4, indigo = 5, rosé = 7, contrastLight = 8, contrastDark = 9
+        case light = 0, dark = 1, extraDark = 2, electric = 3, classic = 4, indigo = 5, rosé = 7, contrastLight = 8, contrastDark = 9, paper = 10
     }
 }
 

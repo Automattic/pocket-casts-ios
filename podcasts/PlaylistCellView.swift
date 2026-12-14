@@ -75,7 +75,7 @@ struct PlaylistCellView: View {
             VStack(alignment: .leading, spacing: 2.0) {
                 Text(title)
                     .foregroundStyle(theme.primaryText01)
-                    .font(size: 15.0, style: .body, weight: .medium)
+                    .font(size: 15.0, style: .body, weight: theme.usesSerifText ? .bold : .medium, design: theme.usesSerifText ? .serif : nil)
                 if let subtitle {
                     subtitleView(text: subtitle)
                 }

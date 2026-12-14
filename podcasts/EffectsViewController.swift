@@ -61,7 +61,7 @@ class EffectsViewController: SimpleNotificationsViewController {
 
     @IBOutlet var trimSilenceSwitch: ThemeableSwitch! {
         didSet {
-            trimSilenceSwitch.themeOverride = .dark
+            trimSilenceSwitch.themeOverride = Theme.playerThemeOverride
         }
     }
 
@@ -91,7 +91,7 @@ class EffectsViewController: SimpleNotificationsViewController {
 
     @IBOutlet var volumeBoostSwitch: ThemeableSwitch! {
         didSet {
-            volumeBoostSwitch.themeOverride = .dark
+            volumeBoostSwitch.themeOverride = Theme.playerThemeOverride
         }
     }
 

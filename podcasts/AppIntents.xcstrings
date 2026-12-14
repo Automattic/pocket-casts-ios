@@ -1,6 +1,162 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "focus_filter_theme_classic" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Classic"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_contrast_dark" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dark Contrast"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_contrast_light" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Light Contrast"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_dark" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default Dark"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_description" : {
+      "comment" : "Description of the Focus filter that sets the app's theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the theme Pocket Casts uses while this Focus is on."
+          }
+        }
+      }
+    },
+    "focus_filter_theme_electric" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Electricity"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_extra_dark" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Extra Dark"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_indigo" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indigo"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_light" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Default Light"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_paper" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paper"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_parameter" : {
+      "comment" : "Label of the theme picker in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Theme"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_rose" : {
+      "comment" : "Name of an app theme in the Focus filter.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rosé"
+          }
+        }
+      }
+    },
+    "focus_filter_theme_title" : {
+      "comment" : "Title of the Focus filter that sets the app's theme.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set theme"
+          }
+        }
+      }
+    },
     "siri_shortcut_set_sleep_timer_description" : {
       "comment" : "Description for the App Intent that sets the sleep timer.",
       "extractionState" : "manual",

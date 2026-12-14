@@ -39,7 +39,7 @@ class ChaptersHeader: UIView {
 
     private lazy var chaptersLabel: UILabel = {
         let label = UILabel()
-        label.textColor = .white
+        label.textColor = Theme.playerForegroundColor
         label.font = .font(ofSize: 12, scalingWith: .largeTitle)
         label.numberOfLines = 0
         label.adjustsFontForContentSizeCategory = true
@@ -65,7 +65,7 @@ class ChaptersHeader: UIView {
         let button = UIButton(configuration: .plain())
         button.translatesAutoresizingMaskIntoConstraints = false
         button.setTitle(L10n.skipChapters, for: .normal)
-        button.setTitleColor(.white, for: .normal)
+        button.setTitleColor(Theme.playerForegroundColor, for: .normal)
         button.addTarget(self, action: #selector(toggleChapterSelection), for: .touchUpInside)
         button.contentHorizontalAlignment = .trailing
         button.titleLabel?.lineBreakMode = .byWordWrapping
@@ -83,7 +83,7 @@ class ChaptersHeader: UIView {
 
     private lazy var divider: UIView = {
         let divider = UIView()
-        divider.backgroundColor = .white.withAlphaComponent(0.15)
+        divider.backgroundColor = Theme.playerForegroundColor.withAlphaComponent(0.15)
         divider.translatesAutoresizingMaskIntoConstraints = false
         return divider
     }()

@@ -23,6 +23,7 @@ struct PodcastImage: View {
                 }
             }
             .resizable()
+            .imageModifier(PaperArtworkModifier())
             .aspectRatio(aspectRatio, contentMode: contentMode)
             .accessibilityHidden(true)
     }

@@ -164,6 +164,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func handleBecomeActive() {
+        #if DEBUG
+        Task { await ThemeFocusFilter.sync() }
+        #endif
+
         setupSignOutListener()
         appLifecycleAnalytics.didBecomeActive()
 

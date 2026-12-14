@@ -25,6 +25,7 @@ struct PodcastHeaderView: View {
     enum Constants {
         static let largeImageSize: CGFloat = 192
         static let smallImageSize: CGFloat = 108
+        static let paperImageSize: CGFloat = 80
     }
 
     @EnvironmentObject var theme: Theme
@@ -38,7 +39,7 @@ struct PodcastHeaderView: View {
             HStack(alignment: .top) {
                 Spacer()
                 PodcastImageViewWrapper(podcastUUID: viewModel.podcast.uuid, size: .detail)
-                    .frame(width: viewModel.isExpanded ? Constants.largeImageSize : Constants.smallImageSize, height: viewModel.isExpanded ? Constants.largeImageSize : Constants.smallImageSize)
+                    .frame(width: imageSize, height: imageSize)
                     .onTapGesture {
                         withAnimation(.interpolatingSpring(stiffness: 100, damping: 15)) {
                             viewModel.toggleExpanded()
@@ -49,21 +50,25 @@ struct PodcastHeaderView: View {
                     }
                 Spacer()
             }
-            VStack(spacing: 0) {
-                Spacer().frame(height: itemMargin)
-                podcastCategory
+            // Paper always shows this line, as part of its nameplate
+            if !isPaper {
+                VStack(spacing: 0) {
+                    Spacer().frame(height: itemMargin)
+                    podcastCategory
+                }
+                    .frame(maxHeight: viewModel.isExpanded ? .infinity : 0)
+                    .opacity(viewModel.isExpanded ? 1 : 0)
+                    .clipped()
             }
-                .frame(maxHeight: viewModel.isExpanded ? .infinity : 0)
-                .opacity(viewModel.isExpanded ? 1 : 0)
-                .clipped()
-            Spacer().frame(height: topMarginForTitle)
-            podcastTitle
-            Spacer().frame(height: titleBottomMargin - bottomMarginAdjustmentForTitle)
-            StarRatingView(viewModel: viewModel.podcastRatingViewModel,
-                           style: .short,
-                           onRate: {
-                viewModel.podcastRatingViewModel.update(podcast: viewModel.podcast, ignoringCache: true)
-            })
+            if isPaper {
+                Spacer().frame(height: titleBottomMargin)
+                nameplate
+            } else {
+                Spacer().frame(height: topMarginForTitle)
+                podcastTitle
+                Spacer().frame(height: titleBottomMargin - bottomMarginAdjustmentForTitle)
+                rating
+            }
             Spacer().frame(height: titleBottomMargin)
             podcastActions
             Spacer().frame(height: itemMargin)
@@ -80,6 +85,44 @@ struct PodcastHeaderView: View {
         .padding(.horizontal, 16)
     }
 
+    private var isPaper: Bool { theme.activeTheme == .paper }
+
+    private var imageSize: CGFloat {
+        if viewModel.isExpanded {
+            return Constants.largeImageSize
+        }
+        return isPaper ? Constants.paperImageSize : Constants.smallImageSize
+    }
+
+    private var rating: some View {
+        StarRatingView(viewModel: viewModel.podcastRatingViewModel,
+                       style: .short,
+                       onRate: {
+            viewModel.podcastRatingViewModel.update(podcast: viewModel.podcast, ignoringCache: true)
+        })
+    }
+
+    /// Paper heads the page like a section of a newspaper, with the show's name between rules
+    private var nameplate: some View {
+        VStack(spacing: 8) {
+            doubleRule(heavyOnTop: true)
+            podcastTitle
+            podcastCategory
+                .italic()
+            rating
+                .padding(.bottom, 8)
+            doubleRule(heavyOnTop: false)
+        }
+    }
+
+    private func doubleRule(heavyOnTop: Bool) -> some View {
+        VStack(spacing: 2) {
+            Rectangle().frame(height: heavyOnTop ? 3 : 1)
+            Rectangle().frame(height: heavyOnTop ? 1 : 3)
+        }
+        .foregroundStyle(theme.primaryText01)
+    }
+
     func makeText() -> Text {
         var output = Text(viewModel.displayCategoryAndAuthor(networkTint: networkTint))
         if FeatureFlag.showExplicitBadges.enabled, viewModel.podcast.isExplicit {
@@ -91,7 +134,7 @@ struct PodcastHeaderView: View {
     private var podcastCategory: some View {
         VStack {
                 makeText()
-                .font(.footnote)
+                .font(.system(.footnote, design: theme.headlineDesign ?? .default))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .foregroundStyle(theme.primaryText01)
@@ -130,10 +173,21 @@ struct PodcastHeaderView: View {
     @ScaledMetric(relativeTo: .largeTitle) private var iconSize = 24
     @ScaledMetric(relativeTo: .largeTitle) private var iconRounding = 32
 
+    private var titleFont: Font {
+        if let font = UIFont.pocketCasts(ofSize: 22, weight: .bold) {
+            return .custom(font.fontName, size: 22, relativeTo: .title2)
+        }
+        return .system(isPaper ? .largeTitle : .title2, design: theme.headlineDesign ?? .default)
+    }
+
     private var podcastTitle: some View {
         HStack(spacing: 0) {
+            // Balances the chevron, so the nameplate's title sits dead center
+            if isPaper {
+                Color.clear.frame(width: itemMargin + 8, height: 1)
+            }
             Text(viewModel.podcast.title ?? "")
-                .font(.title2).bold()
+                .font(titleFont).bold()
                 .fixedSize(horizontal: false, vertical: true)
             Image("chevron-small-down")
                 .resizable()

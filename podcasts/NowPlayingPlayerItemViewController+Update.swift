@@ -104,6 +104,8 @@ extension NowPlayingPlayerItemViewController {
         skipBackBtn.tintColor = buttonColor
         skipFwdBtn.tintColor = buttonColor
 
+        chapterTimeLeftLabel.textColor = buttonColor.withAlphaComponent(0.4)
+
         let highlightColor = PlayerColorHelper.playerHighlightColor01(for: .dark)
         timeSlider.leftColor = highlightColor
         timeSlider.animationColor = PlayerColorHelper.playerHighlightColor01(for: .dark).withAlphaComponent(0.2)

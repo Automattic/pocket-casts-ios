@@ -6,6 +6,7 @@ import SwiftUI
 
 extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
     private static let episodeCellId = "EpisodeCell"
+    private static let leadStoryCellId = "PaperLeadStoryCell"
     private static let limitCellId = "LimitCell"
     private static let noSearchResultsCell = "NoSearchResults"
     private static let groupHeadingCellId = "GroupHeading"
@@ -41,6 +42,7 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
     func registerCells() {
         episodesTable.register(PodcastTableViewCell.self, forCellReuseIdentifier: PodcastTableViewCell.reuseIdentifier)
         episodesTable.register(UINib(nibName: "EpisodeCell", bundle: nil), forCellReuseIdentifier: PodcastViewController.episodeCellId)
+        episodesTable.register(UITableViewCell.self, forCellReuseIdentifier: PodcastViewController.leadStoryCellId)
         episodesTable.register(UINib(nibName: "EpisodeLimitCell", bundle: nil), forCellReuseIdentifier: PodcastViewController.limitCellId)
         episodesTable.register(UINib(nibName: "HeadingCell", bundle: nil), forCellReuseIdentifier: PodcastViewController.groupHeadingCellId)
         episodesTable.register(UINib(nibName: "NoSearchResultsCell", bundle: nil), forCellReuseIdentifier: PodcastViewController.noSearchResultsCell)
@@ -71,6 +73,34 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
                 longPressMultiSelectIndexPath = indexPath
                 isMultiSelectEnabled = true
             }
+        }
+    }
+
+    // MARK: - Paper
+
+    /// Paper leads with the newest episode, while the list runs from newest to oldest
+    private func isLeadStory(at indexPath: IndexPath) -> Bool {
+        guard Theme.shared.usesSerifText,
+              !isMultiSelectEnabled,
+              indexPath.section == PodcastViewController.allEpisodesSection,
+              searchUuidsToFilter == nil,
+              podcast?.podcastGrouping() == PodcastGrouping.none,
+              podcast?.podcastSortOrder == .newestToOldest else { return false }
+
+        return indexPath.row == episodeInfo[safe: indexPath.section]?.elements.firstIndex { $0 is ListEpisode }
+    }
+
+    /// Rows that stay in place when the list changes aren't reloaded, so those that changed role are
+    func updateLeadStory() {
+        guard currentViewMode == .episodes else { return }
+
+        let stale = (episodesTable.indexPathsForVisibleRows ?? []).filter { indexPath in
+            guard episodeAtIndexPath(indexPath) != nil, let cell = episodesTable.cellForRow(at: indexPath) else { return false }
+
+            return (cell.reuseIdentifier == PodcastViewController.leadStoryCellId) != isLeadStory(at: indexPath)
+        }
+        if !stale.isEmpty {
+            episodesTable.reloadRows(at: stale, with: .none)
         }
     }
 
@@ -135,7 +165,22 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
                 FileLog.shared.addMessage("EpisodeInfo missing ListItem in section \(indexPath.section), row \(indexPath.row)")
                 return UITableViewCell()
             }
-            if let listEpisode = itemAtRow as? ListEpisode {
+            if let listEpisode = itemAtRow as? ListEpisode, isLeadStory(at: indexPath) {
+                let cell = tableView.dequeueReusableCell(withIdentifier: PodcastViewController.leadStoryCellId, for: indexPath)
+                let playlist = podcast.map { AutoplayHelper.Playlist.podcast(uuid: $0.uuid) }
+                cell.backgroundColor = .clear
+                cell.contentConfiguration = UIHostingConfiguration {
+                    PaperLeadStoryView(episode: listEpisode.episode, playlist: playlist, onAdd: { [weak self] in
+                        self?.presentAddOptions(for: $0, chooserSource: "podcast_screen")
+                    }, onRemoveDownload: { [weak self] in
+                        self?.presentRemoveDownload(for: $0)
+                    })
+                        .id(listEpisode.episode.uuid)
+                        .environmentObject(Theme.shared)
+                }
+                .margins(.all, 0)
+                return cell
+            } else if let listEpisode = itemAtRow as? ListEpisode {
                 let cell = tableView.dequeueReusableCell(withIdentifier: PodcastViewController.episodeCellId, for: indexPath) as! EpisodeCell
                 cell.hidesArtwork = true
 

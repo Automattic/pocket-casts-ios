@@ -334,6 +334,8 @@ extension ThemeType: AnalyticsDescribable {
             return "light_contrast"
         case .contrastDark:
             return "dark_contrast"
+        case .paper:
+            return "paper"
         }
     }
 }
