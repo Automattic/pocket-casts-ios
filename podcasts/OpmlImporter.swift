@@ -173,6 +173,22 @@ enum OpmlParser {
     }
 
     static func feedUrls(in data: Data) throws -> [String] {
+        do {
+            return try parse(data)
+        } catch {
+            guard let escapedData = escapingStrayAmpersands(in: data) else { throw error }
+            return try parse(escapedData)
+        }
+    }
+
+    private static func escapingStrayAmpersands(in data: Data) -> Data? {
+        guard let text = String(data: data, encoding: .isoLatin1) else { return nil }
+        let escapedText = text.replacing(#/&(?!(?:amp|lt|gt|quot|apos|#[0-9]+|#x[0-9a-fA-F]+);)/#, with: "&amp;")
+        guard escapedText != text else { return nil }
+        return escapedText.data(using: .isoLatin1)
+    }
+
+    private static func parse(_ data: Data) throws -> [String] {
         let parser = XMLParser(data: data)
         let delegate = Delegate()
         parser.delegate = delegate
