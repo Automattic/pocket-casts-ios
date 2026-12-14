@@ -128,6 +128,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
         navigationController?.navigationBar.setValue(true, forKey: "hidesShadow")
 
         updateButtonState()
+        updateShowPasswordButton()
         updateSize()
     }
 
@@ -168,11 +169,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
 
     @IBAction func toggleHidePassword(_ sender: Any) {
         passwordField.isSecureTextEntry.toggle()
-        if passwordField.isSecureTextEntry {
-            showPasswordBtn.setImage(UIImage(named: "eye-crossed"), for: .normal)
-        } else {
-            showPasswordBtn.setImage(UIImage(named: "eye"), for: .normal)
-        }
+        updateShowPasswordButton()
     }
 
     @IBAction func changeTapped(_ sender: Any) {
@@ -259,6 +256,16 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
         mainButton.isEnabled = validFields()
         statusImage.isHidden = !validFields()
         mainButton.buttonStyle = mainButton.isEnabled ? .primaryInteractive01 : .primaryInteractive01Disabled
+    }
+
+    private func updateShowPasswordButton() {
+        if passwordField.isSecureTextEntry {
+            showPasswordBtn.setImage(UIImage(named: "eye-crossed"), for: .normal)
+            showPasswordBtn.accessibilityLabel = L10n.signInHidePasswordLabel
+        } else {
+            showPasswordBtn.setImage(UIImage(named: "eye"), for: .normal)
+            showPasswordBtn.accessibilityLabel = L10n.signInShowPasswordLabel
+        }
     }
 
     private func validFields() -> Bool {
