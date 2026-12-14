@@ -9,24 +9,25 @@ extension EpisodeDetailViewController {
     @IBAction func addTapped(_ sender: UIButton) {
         let addPicker = OptionsPicker(title: nil, themeOverride: themeOverride)
 
-        let isInUpNext = PlaybackManager.shared.inUpNext(episode: episode) || PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid)
-
         if isInUpNext {
             let removeFromUpNextAction = OptionAction(label: L10n.removeFromUpNext, icon: "episode-removenext") { [weak self] in
                 guard let self else { return }
                 PlaybackManager.shared.removeIfPlayingOrQueued(episode: self.episode, fireNotification: true, userInitiated: true)
+                Toast.show(L10n.episodeDetailRemovedFromUpNext)
             }
             addPicker.addAction(action: removeFromUpNextAction)
         } else {
             let playNextAction = OptionAction(label: L10n.playNextInUpNext, icon: "list_playnext") { [weak self] in
                 guard let self else { return }
                 PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: true, userInitiated: true)
+                Toast.show(L10n.episodeDetailAddedToUpNext)
             }
             addPicker.addAction(action: playNextAction)
 
             let playLastAction = OptionAction(label: L10n.playLastInUpNext, icon: "list_playlast") { [weak self] in
                 guard let self else { return }
                 PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
+                Toast.show(L10n.episodeDetailAddedToUpNext)
             }
             addPicker.addAction(action: playLastAction)
         }
@@ -143,9 +144,15 @@ extension EpisodeDetailViewController {
             downloadBtn.accessibilityLabel = L10n.download
         }
 
-        addButton.setTitle(L10n.episodeDetailAdd, for: .normal)
-        addButton.setImage(UIImage(named: "episode-add"), for: .normal)
-        addButton.accessibilityLabel = L10n.episodeDetailAdd
+        if isInUpNext {
+            addButton.setTitle(L10n.episodeDetailInUpNext, for: .normal)
+            addButton.setImage(UIImage(named: "small-tick"), for: .normal)
+            addButton.accessibilityLabel = L10n.episodeDetailInUpNext
+        } else {
+            addButton.setTitle(L10n.episodeDetailAdd, for: .normal)
+            addButton.setImage(UIImage(named: "episode-add"), for: .normal)
+            addButton.accessibilityLabel = L10n.episodeDetailAdd
+        }
 
         if episode.archived {
             archiveButton.setImage(UIImage(named: "episode-unarchive"), for: .normal)
@@ -213,6 +220,10 @@ extension EpisodeDetailViewController {
     }
 
     // MARK: - Helpers
+
+    private var isInUpNext: Bool {
+        PlaybackManager.shared.inUpNext(episode: episode) || PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid)
+    }
 
     private func deleteDownloadedFile() {
         EpisodeManager.analyticsHelper.currentSource = analyticsSource

@@ -4618,6 +4618,15 @@
 /* Label for the Add button on the episode detail page. Opens a bottom sheet with options to add to Up Next or playlist. */
 "episode_detail_add" = "Add";
 
+/* Label for the Add button on the episode detail page when the episode is already in the Up Next queue. Keep it short, it sits under an icon. */
+"episode_detail_in_up_next" = "In Up Next";
+
+/* Confirmation message shown after adding an episode to the Up Next queue from the episode detail page. */
+"episode_detail_added_to_up_next" = "Added to Up Next";
+
+/* Confirmation message shown after removing an episode from the Up Next queue from the episode detail page. */
+"episode_detail_removed_from_up_next" = "Removed from Up Next";
+
 /* Title of the Episode description */
 "episode_description_title" = "Episode Description";
 
