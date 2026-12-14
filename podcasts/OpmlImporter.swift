@@ -3,7 +3,7 @@ import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
 
-class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
+class OpmlImporter: Operation, @unchecked Sendable {
     private var podcastsToAdd = [String]()
     private var pollUuids = [String]()
     private var failedCount = 0
@@ -21,8 +21,6 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
         return queue
     }()
 
-    private var parsedUrls = [String]()
-
     init(opmlFile: URL, progressWindow: ShiftyLoadingAlert? = nil) {
         opmlFileUrl = opmlFile
         self.progressWindow = progressWindow
@@ -33,10 +31,7 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
     override func main() {
         autoreleasepool {
             Analytics.track(.opmlImportStarted)
-            // parse OPML file
-            let parser = XMLParser(contentsOf: opmlFileUrl)
-            parser?.delegate = self
-            guard let parsed = parser?.parse(), parsed, !parsedUrls.isEmpty else {
+            guard let feedUrls = try? OpmlParser.feedUrls(contentsOf: opmlFileUrl), !feedUrls.isEmpty else {
                 DispatchQueue.main.sync {
                     if let progressWindow = self.progressWindow {
                         progressWindow.hideAlert(false)
@@ -54,8 +49,8 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
             }
 
             // send urls to server 100 at a time
-            initialPodcastCount = parsedUrls.count
-            importPodcasts(urls: parsedUrls)
+            initialPodcastCount = feedUrls.count
+            importPodcasts(urls: feedUrls)
 
             var amountOfTimesPolled = 0
             while amountOfTimesPolled < 20, !pollUuids.isEmpty {
@@ -78,17 +73,6 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
                 Analytics.track(.opmlImportFinished, properties: ["count": self.initialPodcastCount, "number_parsed": self.initialPodcastCount])
             }
         }
-    }
-
-    // MARK: - XMLParserDelegate
-
-    func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
-        guard elementName.lowercased() == "outline", let url = attributeDict["xmlUrl"] else { return }
-
-        let trimmedURL = url.trim()
-        guard !trimmedURL.isEmpty else { return }
-
-        parsedUrls.append(trimmedURL)
     }
 
     private func importPodcasts(urls: [String]) {
@@ -180,5 +164,39 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
 
     func progress(imported: Int, total: Int) -> String {
         L10n.opmlImportProgressFormat(imported.localized(), total.localized())
+    }
+}
+
+enum OpmlParser {
+    static func feedUrls(contentsOf fileUrl: URL) throws -> [String] {
+        try feedUrls(in: Data(contentsOf: fileUrl))
+    }
+
+    static func feedUrls(in data: Data) throws -> [String] {
+        let parser = XMLParser(data: data)
+        let delegate = Delegate()
+        parser.delegate = delegate
+        guard parser.parse() else {
+            throw delegate.error ?? parser.parserError ?? CocoaError(.fileReadCorruptFile)
+        }
+        return delegate.feedUrls
+    }
+
+    private final class Delegate: NSObject, XMLParserDelegate {
+        var feedUrls = [String]()
+        var error: Error?
+
+        func parser(_ parser: XMLParser, parseErrorOccurred parseError: Error) {
+            error = error ?? parseError
+        }
+
+        func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
+            guard elementName.lowercased() == "outline", let url = attributeDict["xmlUrl"] else { return }
+
+            let trimmedURL = url.trim()
+            guard !trimmedURL.isEmpty else { return }
+
+            feedUrls.append(trimmedURL)
+        }
     }
 }
