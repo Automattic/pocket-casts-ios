@@ -30,7 +30,9 @@ fi
 # Documentation and release metadata. The builds and tests run Fastlane through Bundler,
 # so only its store listings and its own tests can be skipped.
 SKIP_PATTERNS=(
-  'README.md' 'CHANGELOG.md' 'CONTRIBUTING.md' 'docs/*' '.gitignore' '.github/dependabot.yml'
+  'README.md' 'CHANGELOG.md' 'CONTRIBUTING.md' 'CODE-OF-CONDUCT.md' 'LICENSE.md' 'SECURITY.md'
+  'AGENTS.md' 'CLAUDE.md' '.agents/skills/*.md' '.github/*.md' 'docs/*' '.gitignore' '.github/dependabot.yml'
+  'fastlane/AppStoreStrings*.po' 'fastlane/AppStoreStrings*.pot'
   'fastlane/metadata/*' 'fastlane/metadata-tvos/*' 'fastlane/screenshots-tvos/*' 'fastlane/test/*'
 )
 REQUIRED_PATTERNS=()
