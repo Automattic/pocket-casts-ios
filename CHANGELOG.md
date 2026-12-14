@@ -1,6 +1,8 @@
 8.28
 -----
 - Use the system dark sheet appearance for the player’s More Actions, Sleep Timer and Playback Effects menus on iOS 26 and later [#5869](https://github.com/Automattic/pocket-casts-ios/pull/5869)
+- Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
+- Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 
 8.27
 -----

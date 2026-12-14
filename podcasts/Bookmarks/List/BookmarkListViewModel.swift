@@ -208,7 +208,7 @@ extension BookmarkListViewModel {
         Analytics.track(.bookmarksEmptyGoToHeadphoneSettings, source: analyticsSource)
 
         router?.dismissBookmarksList()
-        NavigationManager.shared.navigateTo(NavigationManager.settingsHeadphoneKey)
+        NavigationManager.shared.navigateTo(.settingsHeadphone)
     }
 }
 

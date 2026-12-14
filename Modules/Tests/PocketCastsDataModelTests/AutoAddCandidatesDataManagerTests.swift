@@ -5,10 +5,6 @@ import SQLite3
 
 final class AutoAddCandidatesDataManagerTests: XCTestCase {
 
-    enum TestError: Error {
-        case dbFolderPathFailure
-    }
-
     private func setupDatabase() throws -> DataManager {
         DataManager.newTestDataManager()
     }

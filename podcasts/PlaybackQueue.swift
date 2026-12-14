@@ -217,25 +217,6 @@ class PlaybackQueue: NSObject {
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
 
-    func insert(episode: BaseEpisode, position: Int) {
-        let existingEpisode = contains(episode: episode)
-
-        if existingEpisode {
-            move(episode: episode, to: position)
-        } else {
-            let newEpisode = PlaylistEpisode()
-            newEpisode.episodeUuid = episode.uuid
-            newEpisode.episodePosition = Int32(position + 1)
-            newEpisode.title = episode.displayableTitle()
-            newEpisode.podcastUuid = episode.parentIdentifier()
-
-            DataManager.shared.save(playlistEpisode: newEpisode)
-            saveReplaceIfRequired()
-        }
-
-        refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
-    }
-
     func move(episode: BaseEpisode, to: Int, fireNotification: Bool = true) {
         guard let episodeToMove = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) else { return }
 
