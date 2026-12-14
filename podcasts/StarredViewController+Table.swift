@@ -69,7 +69,10 @@ extension StarredViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let episode = episodes[safe: indexPath.row]?.episode, let parentPodcast = episode.parentPodcast() else { return }
+        guard let episode = episodes[safe: indexPath.row]?.episode, let parentPodcast = episode.parentPodcast() else {
+            tableView.deselectRow(at: indexPath, animated: true)
+            return
+        }
         if isMultiSelectEnabled {
             // the cell below is optional because cellForRow only returns a cell if it's visible, and we don't need to tick cells that don't exist
             let listEpisode = episodes[indexPath.row]
@@ -86,10 +89,9 @@ extension StarredViewController: UITableViewDataSource, UITableViewDelegate {
                 }
             }
         } else {
-            tableView.deselectRow(at: indexPath, animated: true)
-
             let episodeController = EpisodeDetailViewController(episodeUuid: episode.uuid, podcast: parentPodcast, source: .starred, playlist: .starred)
             episodeController.modalPresentationStyle = .formSheet
+            episodeDetailSelection.keepRowSelected(in: starredTable, forEpisode: episode.uuid, until: episodeController)
             present(episodeController, animated: true, completion: nil)
         }
     }

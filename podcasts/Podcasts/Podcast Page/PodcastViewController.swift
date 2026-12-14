@@ -196,7 +196,11 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
     }
 
-    var episodeDetailUuid: String?
+    lazy var episodeDetailSelection = EpisodeDetailRowSelection { [weak self] uuid in
+        guard let self, currentViewMode == .episodes, !isMultiSelectEnabled,
+              let row = episodeInfo[safe: Self.allEpisodesSection]?.elements.firstIndex(where: { ($0 as? ListEpisode)?.episode.uuid == uuid }) else { return nil }
+        return IndexPath(row: row, section: Self.allEpisodesSection)
+    }
 
     private let operationQueue = OperationQueue()
 
@@ -551,7 +555,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             bookmarkList?.rebuildRows()
         }
         episodesTable.reloadData()
-        selectEpisodeDetailRow()
+        episodeDetailSelection.restoreSelection()
     }
 
     private func updateColors() {
@@ -707,7 +711,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
                 self.episodeInfo = finalData
                 reloadData()
             }
-            self.selectEpisodeDetailRow()
+            self.episodeDetailSelection.restoreSelection()
             self.updateSearchHeader(uuidsToFilter: uuidsToFilter)
             if self.isMultiSelectEnabled {
                 self.updateSelectAllBtn()

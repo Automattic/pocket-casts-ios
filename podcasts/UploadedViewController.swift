@@ -57,6 +57,11 @@ class UploadedViewController: PCViewController, UserEpisodeDetailProtocol {
         self.contentUnavailableConfiguration = config
     }
 
+    lazy var episodeDetailSelection = EpisodeDetailRowSelection { [weak self] uuid in
+        guard let self, !isMultiSelectEnabled, let row = uploadedEpisodes.firstIndex(where: { $0.uuid == uuid }) else { return nil }
+        return IndexPath(row: row, section: 0)
+    }
+
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
@@ -229,6 +234,7 @@ class UploadedViewController: PCViewController, UserEpisodeDetailProtocol {
         uploadsTable.isHidden = (uploadedEpisodes.isEmpty)
 
         uploadsTable.reloadData()
+        episodeDetailSelection.restoreSelection()
     }
 
     private func reloadAllFiles() {
@@ -335,6 +341,7 @@ class UploadedViewController: PCViewController, UserEpisodeDetailProtocol {
 
     override func handleThemeChanged() {
         uploadsTable.reloadData()
+        episodeDetailSelection.restoreSelection()
     }
 }
 

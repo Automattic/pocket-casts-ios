@@ -76,7 +76,10 @@ extension DownloadsViewController: UITableViewDelegate, UITableViewDataSource {
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let episode = episodeAtIndexPath(indexPath) else { return }
+        guard let episode = episodeAtIndexPath(indexPath) else {
+            tableView.deselectRow(at: indexPath, animated: true)
+            return
+        }
 
         if isMultiSelectEnabled {
             let listEpisode = episodes[indexPath.section].elements[indexPath.row]
@@ -93,9 +96,9 @@ extension DownloadsViewController: UITableViewDelegate, UITableViewDataSource {
                 }
             }
         } else {
-            tableView.deselectRow(at: indexPath, animated: true)
-
             if episode.downloadFailed() {
+                tableView.deselectRow(at: indexPath, animated: true)
+
                 let optionsPicker = OptionsPicker(title: nil)
                 let retryAction = OptionAction(label: L10n.retry, icon: nil, action: {
                     NetworkUtils.shared.downloadEpisodeRequested(autoDownloadStatus: .notSpecified, { later in
@@ -111,7 +114,10 @@ extension DownloadsViewController: UITableViewDelegate, UITableViewDataSource {
             } else if let parentPodcast = episode.parentPodcast() {
                 let episodeController = EpisodeDetailViewController(episodeUuid: episode.uuid, podcast: parentPodcast, source: .downloads, playlist: .downloads)
                 episodeController.modalPresentationStyle = .formSheet
+                episodeDetailSelection.keepRowSelected(in: downloadsTable, forEpisode: episode.uuid, until: episodeController)
                 present(episodeController, animated: true, completion: nil)
+            } else {
+                tableView.deselectRow(at: indexPath, animated: true)
             }
         }
     }

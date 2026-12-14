@@ -80,12 +80,13 @@ extension UploadedViewController: UITableViewDataSource, UITableViewDelegate {
                 }
             }
         } else {
-            tableView.deselectRow(at: indexPath, animated: true)
             let episode = uploadedEpisodes[indexPath.row]
-            userEpisodeDetailVC = UserEpisodeDetailViewController(episodeUuid: episode.uuid)
-            userEpisodeDetailVC?.playlist = .files
-            userEpisodeDetailVC?.delegate = self
-            userEpisodeDetailVC?.present(from: self)
+            let detailController = UserEpisodeDetailViewController(episodeUuid: episode.uuid)
+            detailController.playlist = .files
+            detailController.delegate = self
+            episodeDetailSelection.keepRowSelected(in: uploadsTable, forEpisode: episode.uuid, until: detailController)
+            userEpisodeDetailVC = detailController
+            detailController.present(from: self)
         }
     }
 

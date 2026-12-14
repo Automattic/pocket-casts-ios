@@ -318,7 +318,7 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
 
                 let episodeController = EpisodeDetailViewController(episode: episode, podcast: podcast, source: .podcastScreen, playlist: .podcast(uuid: podcast.uuid))
                 episodeController.modalPresentationStyle = .formSheet
-                keepRowSelected(forEpisode: episode.uuid, until: episodeController)
+                episodeDetailSelection.keepRowSelected(in: episodesTable, forEpisode: episode.uuid, until: episodeController)
                 present(episodeController, animated: true, completion: nil)
             }
 
@@ -377,29 +377,6 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
             if let cell = tableView.cellForRow(at: indexPath) as? EpisodeCell {
                 cell.showTick = false
             }
-        }
-    }
-
-    private func keepRowSelected(forEpisode uuid: String, until episodeController: EpisodeDetailViewController) {
-        episodeDetailUuid = uuid
-        episodeController.willDismiss = { [weak self] coordinator in
-            self?.episodeDetailUuid = nil
-            self?.episodesTable.deselectSelectedRows(alongside: coordinator) { [weak self] in
-                self?.episodeDetailUuid = uuid
-                self?.selectEpisodeDetailRow()
-            }
-        }
-    }
-
-    func selectEpisodeDetailRow() {
-        guard let uuid = episodeDetailUuid,
-              currentViewMode == .episodes,
-              !isMultiSelectEnabled,
-              let row = episodeInfo[safe: PodcastViewController.allEpisodesSection]?.elements.firstIndex(where: { ($0 as? ListEpisode)?.episode.uuid == uuid }) else { return }
-
-        let indexPath = IndexPath(row: row, section: PodcastViewController.allEpisodesSection)
-        if episodesTable.indexPathForSelectedRow != indexPath {
-            episodesTable.selectRow(at: indexPath, animated: false, scrollPosition: .none)
         }
     }
 

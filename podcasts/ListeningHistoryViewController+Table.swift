@@ -73,7 +73,10 @@ extension ListeningHistoryViewController: UITableViewDelegate, UITableViewDataSo
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        guard let episode = episodes[safe: indexPath.section]?.elements[safe: indexPath.row]?.episode else { return }
+        guard let episode = episodes[safe: indexPath.section]?.elements[safe: indexPath.row]?.episode else {
+            tableView.deselectRow(at: indexPath, animated: true)
+            return
+        }
 
         if isMultiSelectEnabled {
             // the cell below is optional because cellForRow only returns a cell if it's visible, and we don't need to tick cells that don't exist
@@ -91,12 +94,13 @@ extension ListeningHistoryViewController: UITableViewDelegate, UITableViewDataSo
                 }
             }
         } else {
-            tableView.deselectRow(at: indexPath, animated: true)
-
             if let parentPodcast = episode.parentPodcast() {
                 let episodeController = EpisodeDetailViewController(episodeUuid: episode.uuid, podcast: parentPodcast, source: .listeningHistory)
                 episodeController.modalPresentationStyle = .formSheet
+                episodeDetailSelection.keepRowSelected(in: listeningHistoryTable, forEpisode: episode.uuid, until: episodeController)
                 present(episodeController, animated: true, completion: nil)
+            } else {
+                tableView.deselectRow(at: indexPath, animated: true)
             }
         }
     }

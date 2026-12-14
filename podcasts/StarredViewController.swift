@@ -30,6 +30,12 @@ class StarredViewController: PCViewController {
     }
     private let refreshQueue = OperationQueue()
     var cellHeights: [IndexPath: CGFloat] = [:]
+
+    lazy var episodeDetailSelection = EpisodeDetailRowSelection { [weak self] uuid in
+        guard let self, !isMultiSelectEnabled, let row = episodes.firstIndex(where: { $0.episode.uuid == uuid }) else { return nil }
+        return IndexPath(row: row, section: 0)
+    }
+
     @MainActor
     var isMultiSelectEnabled: Bool = false {
         didSet {
@@ -120,6 +126,7 @@ class StarredViewController: PCViewController {
                         strongSelf.episodes = newData
                         strongSelf.starredTable.reloadData()
                     }
+                    strongSelf.episodeDetailSelection.restoreSelection()
                 }
             }
         }
@@ -141,6 +148,7 @@ class StarredViewController: PCViewController {
                     self.episodes = newData
                     self.starredTable.reloadData()
                 }
+                self.episodeDetailSelection.restoreSelection()
             }
         }
     }
