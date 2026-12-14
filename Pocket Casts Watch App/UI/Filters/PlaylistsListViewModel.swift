@@ -1,6 +1,5 @@
 import Combine
 import Foundation
-import PocketCastsDataModel
 
 class PlaylistsListViewModel: ObservableObject {
     @Published var isLoading: Bool = false
