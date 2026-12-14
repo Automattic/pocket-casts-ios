@@ -19,6 +19,7 @@ APP_STORE_TVOS_SCREENSHOTS_FOLDER = File.join(FASTLANE_FOLDER, 'screenshots-tvos
 APP_STORE_STRINGS_PO_PATH = File.join(FASTLANE_FOLDER, 'AppStoreStrings.po')
 APP_STORE_TVOS_STRINGS_PO_PATH = File.join(FASTLANE_FOLDER, 'AppStoreStringsTVOS.po')
 ARTIFACTS_FOLDER = File.join(PROJECT_ROOT_FOLDER, 'artifacts')
+BUILD_LOGS_FOLDER = File.join(ARTIFACTS_FOLDER, 'build-logs')
 VERSION_XCCONFIG_PATH = File.join(PROJECT_ROOT_FOLDER, 'config', 'Version.xcconfig')
 RESOURCES_FOLDER = File.join(PROJECT_ROOT_FOLDER, 'podcasts', 'Resources')
 RELEASE_NOTES_SOURCE_PATH = File.join(PROJECT_ROOT_FOLDER, 'CHANGELOG.md')
@@ -232,6 +233,7 @@ platform :ios do
       scheme: SCHEME,
       devices: ['iPhone 18 Pro'],
       output_types: 'junit',
+      buildlog_path: BUILD_LOGS_FOLDER,
       # Workaround: on Xcode 27, post-test simulator diagnostics collection can hang until its 600 s timeout.
       # Drop once a newer Xcode no longer does.
       xcargs: '-collect-test-diagnostics never'
@@ -782,6 +784,7 @@ platform :ios do
       include_symbols: true,
       clean: true,
       xcargs: xcargs,
+      buildlog_path: BUILD_LOGS_FOLDER,
       export_options: {
         method: 'app-store',
         manageAppVersionAndBuildNumber: false
