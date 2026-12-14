@@ -1,6 +1,10 @@
 8.27
 -----
 
+8.26.3
+-----
+- Import OPML files that have an `&` in a feed URL or title, such as the ones made by the Apple Podcasts shortcut [#5901](https://github.com/Automattic/pocket-casts-ios/pull/5901)
+
 8.26.2
 -----
 - Fix the alternate app icons looking soft, with a doubled glass edge, on iOS 26 and later [#5859](https://github.com/Automattic/pocket-casts-ios/pull/5859)
