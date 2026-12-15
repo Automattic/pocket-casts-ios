@@ -146,7 +146,12 @@ class RefreshOperation: Operation, @unchecked Sendable {
 
             let episodes: [Episode] = podcastEpisodes.reversed().compactMap({ episode in
                 guard let episodeUuid = episode.uuid else { return nil }
-                if let _ = DataManager.shared.findEpisode(uuid: episodeUuid) { return nil }
+                if let existingEpisode = DataManager.shared.findEpisode(uuid: episodeUuid) {
+                    if existingEpisode.fillMissingFileInfo(duration: episode.duration, sizeInBytes: episode.sizeInBytes, fileType: episode.fileType) {
+                        DataManager.shared.save(episode: existingEpisode)
+                    }
+                    return nil
+                }
 
                 let newEpisode = Episode()
                 newEpisode.podcast_id = podcast.id
