@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix episodes added to Up Next from another device showing "? m" instead of their length [#5912](https://github.com/Automattic/pocket-casts-ios/pull/5912)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 
