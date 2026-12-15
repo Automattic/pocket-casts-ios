@@ -1,6 +1,5 @@
 8.27
 -----
-- Show the current offer, such as a discount, on the generated transcripts upgrade button instead of always offering a free trial [#5899](https://github.com/Automattic/pocket-casts-ios/pull/5899)
 - Fix importing podcasts from another app's OPML export while the Import screen is open [#5892](https://github.com/Automattic/pocket-casts-ios/pull/5892)
 - Translate the episode search field when adding episodes to a playlist [#5875](https://github.com/Automattic/pocket-casts-ios/pull/5875)
 - Fix rank numbers in Discover's ranked lists being hidden behind the artwork in right-to-left layouts [#5876](https://github.com/Automattic/pocket-casts-ios/pull/5876)
@@ -59,6 +58,10 @@
 - Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
 - Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
 - Opening a Pocket Casts database export no longer replaces your podcasts and settings [#5845](https://github.com/Automattic/pocket-casts-ios/pull/5845)
+
+8.26.3
+------
+- Show the current offer, such as a discount, on the generated transcripts upgrade button instead of always offering a free trial [#5899](https://github.com/Automattic/pocket-casts-ios/pull/5899)
 
 8.26.2
 -----
