@@ -183,30 +183,37 @@ class DownloadedFilesViewController: PCViewController, UITableViewDelegate, UITa
         let formattedTmpFilesSize = SizeFormatter.shared.noDecimalFormat(bytes: Int64(tmpFilesSize))
         FileLog.shared.addMessage("[DownloadedFilesViewController] space being used:\n - Unplayed: \(formattedUnplayedSize)\n - InProgress: \(formattedInProgressSize)\n - Played: \(formattedPlayedSize)\n - Temporary: \(formattedTmpFilesSize)")
 
+        let deleteUnplayed = deleteUnplayed
+        let deleteInProgress = deleteInProgress
+        let deletePlayed = deletePlayed
+        let includeStarred = includeStarred
         DispatchQueue.global(qos: .default).async { () in
-            EpisodeManager.deleteAllDownloadedFiles(unplayed: self.deleteUnplayed, inProgress: self.deleteInProgress, played: self.deletePlayed, includeStarred: self.includeStarred)
+            EpisodeManager.deleteAllDownloadedFiles(unplayed: deleteUnplayed, inProgress: deleteInProgress, played: deletePlayed, includeStarred: includeStarred)
             if FeatureFlag.cleanUpTmpFiles.enabled {
                 // Remove any lingering files in the temporary folder that were not removed above, those should be orphan files
                 EpisodeManager.cleanUpTmpFolder()
             }
-            self.performRefresh()
+            MainActor.runOrDispatch {
+                self.reloadFileSizes()
+            }
         }
     }
 
     private func reloadFileSizes() {
+        let includeStarred = includeStarred
         DispatchQueue.global(qos: .default).async { () in
-            self.performRefresh()
-        }
-    }
+            let unplayedSize = EpisodeManager.downloadSizeOfUnplayedEpisodes(includeStarred: includeStarred)
+            let inProgressSize = EpisodeManager.downloadSizeOfInProgressEpisodes(includeStarred: includeStarred)
+            let playedSize = EpisodeManager.downloadSizeOfPlayedEpisodes(includeStarred: includeStarred)
+            let tmpFilesSize = FeatureFlag.cleanUpTmpFiles.enabled ? EpisodeManager.tmpFolderSize() : 0
 
-    private func performRefresh() {
-        unplayedSize = EpisodeManager.downloadSizeOfUnplayedEpisodes(includeStarred: includeStarred)
-        inProgressSize = EpisodeManager.downloadSizeOfInProgressEpisodes(includeStarred: includeStarred)
-        playedSize = EpisodeManager.downloadSizeOfPlayedEpisodes(includeStarred: includeStarred)
-        tmpFilesSize = FeatureFlag.cleanUpTmpFiles.enabled ? EpisodeManager.tmpFolderSize() : 0
-
-        DispatchQueue.main.async { () in
-            self.settingsTable.reloadData()
+            MainActor.runOrDispatch {
+                self.unplayedSize = unplayedSize
+                self.inProgressSize = inProgressSize
+                self.playedSize = playedSize
+                self.tmpFilesSize = tmpFilesSize
+                self.settingsTable.reloadData()
+            }
         }
     }
 
