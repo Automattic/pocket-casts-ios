@@ -31,8 +31,6 @@ class NavigationManager {
         case settingsRedeemGuestPass(url: URL)
         case showPromotionPage(promoCode: String? = nil)
         case showPromotionFinishedPage
-        case supporterSignIn(SupporterSignInTarget)
-        case supporterBundlePage(bundleUuid: String? = nil)
         case openUrlInSafariVC(urlString: String)
         case endOfYearStories
         case onboardingFlow(flow: OnboardingFlow.Flow? = nil, source: PlusUpgradeViewSource? = nil)
@@ -52,11 +50,6 @@ class NavigationManager {
             /// Legacy `PodcastHeader` support
             case header(PodcastHeader)
             case searchResult(PodcastFolderSearchResult)
-        }
-
-        enum SupporterSignInTarget {
-            case podcastInfo(PodcastInfo)
-            case bundleUuid(String)
         }
 
         /// A row of the Profile tab. The raw values are the names used by `pktc://profile/<row>` deep links.
@@ -90,7 +83,6 @@ class NavigationManager {
             case "headphoneSettings": self = .settingsHeadphone
             case "showPromotionPage": self = .showPromotionPage()
             case "showPromotionFinishedPage": self = .showPromotionFinishedPage
-            case "supporterBundlePage": self = .supporterBundlePage()
             case "endOfYearStories": self = .endOfYearStories
             case "onboardingFlow": self = .onboardingFlow()
             case "generalSettingsPage": self = .settingsGeneral()
@@ -174,15 +166,6 @@ class NavigationManager {
             mainController?.showPromotionPage(promoCode: promoCode)
         case .showPromotionFinishedPage:
             mainController?.showPromotionFinishedAcknowledge()
-        case let .supporterSignIn(target):
-            switch target {
-            case let .podcastInfo(podcastInfo):
-                mainController?.showSupporterSignIn(podcastInfo: podcastInfo)
-            case let .bundleUuid(bundleUuid):
-                mainController?.showSupporterSignIn(bundleUuid: bundleUuid)
-            }
-        case let .supporterBundlePage(bundleUuid):
-            mainController?.showSupporterBundleDetails(bundleUuid: bundleUuid)
         case let .openUrlInSafariVC(urlString):
             mainController?.showInSafariViewController(urlString: urlString)
         case .endOfYearStories:

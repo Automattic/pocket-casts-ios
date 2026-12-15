@@ -124,11 +124,6 @@ final class DownloadManagerRetryTests: DBTestCase {
 // MARK: - Extensions to expose private methods for testing
 
 extension DownloadManager {
-    func shouldRetryWithoutUserAgent(task: URLSessionDownloadTask) -> Bool {
-        guard let attempt = downloadAttempts[task.taskIdentifier] else { return false }
-        return !attempt.hasRetriedWithoutUserAgent
-    }
-
     func retryDownloadWithoutUserAgent(episode: BaseEpisode) async {
         guard let downloadUrl = episode.downloadUrl else {
             return
@@ -136,23 +131,6 @@ extension DownloadManager {
 
         let autoDownloadStatus = AutoDownloadStatus(rawValue: episode.autoDownloadStatus) ?? .notSpecified
         await performDownload(episode: episode, url: downloadUrl, previousDownloadFailed: true, fireNotification: true, autoDownloadStatus: autoDownloadStatus, retryWithoutUserAgent: true)
-    }
-
-    func episode(for task: URLSessionDownloadTask, forceReload: Bool) -> BaseEpisode? {
-        guard let taskDescription = task.taskDescription else { return nil }
-
-        if !forceReload {
-            if let episode = downloadingEpisodesCache[taskDescription] {
-                return episode
-            }
-        }
-
-        let episode = dataManager.findBaseEpisode(downloadTaskId: taskDescription)
-        if let episode {
-            downloadingEpisodesCache[taskDescription] = episode
-        }
-
-        return episode
     }
 
     // Test helper to access download attempts tracking

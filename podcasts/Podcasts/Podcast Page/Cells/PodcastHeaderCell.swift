@@ -3,7 +3,6 @@ import SwiftUI
 import UIKit
 
 import PocketCastsDataModel
-import PocketCastsServer
 import PocketCastsUtils
 
 class PodcastHeaderCell: UITableViewCell {

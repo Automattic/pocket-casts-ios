@@ -78,7 +78,7 @@ extension EpisodeDetailViewController {
         let timestamp = time ?? timestamp
         if isPlaying {
             if let timestamp {
-                DataManager.shared.saveEpisode(playedUpTo: timestamp, episode: episode, updateSyncFlag: false)
+                dataManager.saveEpisode(playedUpTo: timestamp, episode: episode, updateSyncFlag: false)
                 PlaybackManager.shared.seekTo(time: timestamp, startPlaybackAfterSeek: false)
                 updateProgress()
             }
@@ -88,7 +88,7 @@ extension EpisodeDetailViewController {
             if let timestamp {
                 episode.playingStatus = PlayingStatus.inProgress.rawValue
                 episode.playedUpTo = timestamp
-                DataManager.shared.save(episode: episode)
+                dataManager.save(episode: episode)
                 updateProgress()
             }
             PlaybackActionHelper.play(episode: episode, playlist: fromPlaylist)
@@ -116,7 +116,7 @@ extension EpisodeDetailViewController {
     // MARK: - UI State
 
     func updateButtonStates() {
-        guard let updatedEpisode = DataManager.shared.findEpisode(uuid: episode.uuid) else { return }
+        guard let updatedEpisode = dataManager.findEpisode(uuid: episode.uuid) else { return }
         episode = updatedEpisode
 
         let playbackManager = PlaybackManager.shared

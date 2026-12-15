@@ -7,6 +7,12 @@ class MetadataTask: Operation, @unchecked Sendable {
 
     var episodeUuid = ""
 
+    private let dataManager: DataManager
+
+    init(dataManager: DataManager) {
+        self.dataManager = dataManager
+    }
+
     private lazy var dispatchGroup: DispatchGroup = {
         let dispatchGroup = DispatchGroup()
 
@@ -20,7 +26,7 @@ class MetadataTask: Operation, @unchecked Sendable {
     }
 
     private func downloadMetadata() {
-        guard let episode = DataManager.shared.findEpisode(uuid: episodeUuid), let downloadUrl = episode.downloadUrl, let url = URL(string: downloadUrl) else { return }
+        guard let episode = dataManager.findEpisode(uuid: episodeUuid), let downloadUrl = episode.downloadUrl, let url = URL(string: downloadUrl) else { return }
 
         var request = URLRequest(url: url)
         request.httpMethod = "HEAD"
@@ -36,7 +42,7 @@ class MetadataTask: Operation, @unchecked Sendable {
                 return
             }
 
-            MetadataTask.updateEpisodeFrom(response: httpResponse, episode: episode)
+            MetadataTask.updateEpisodeFrom(response: httpResponse, episode: episode, dataManager: strongSelf.dataManager)
             strongSelf.dispatchGroup.leave()
         }
         task.resume()
@@ -44,7 +50,7 @@ class MetadataTask: Operation, @unchecked Sendable {
         _ = dispatchGroup.wait(timeout: .now() + 30.seconds)
     }
 
-    class func updateEpisodeFrom(response: HTTPURLResponse, episode: Episode) {
+    class func updateEpisodeFrom(response: HTTPURLResponse, episode: Episode, dataManager: DataManager) {
         let responseHeaders = response.allHeaderFields
         if responseHeaders.isEmpty { return } // no response headers
 
@@ -52,18 +58,18 @@ class MetadataTask: Operation, @unchecked Sendable {
         if let contentType = responseHeaders[ServerConstants.HttpHeaders.contentType] as? String, !contentType.isEmpty {
             // if we don't have a content type, or the server said this is a video, change our file type
             if (episode.fileType ?? "").isEmpty || contentType.hasPrefix("video") {
-                DataManager.shared.saveEpisode(fileType: contentType, episode: episode)
+                dataManager.saveEpisode(fileType: contentType, episode: episode)
                 performedUpdate = true
             }
 
             if episode.contentType != contentType {
-                DataManager.shared.saveEpisode(contentType: contentType, episode: episode)
+                dataManager.saveEpisode(contentType: contentType, episode: episode)
                 performedUpdate = true
             }
         }
 
         if let contentLength = responseHeaders["Content-Length"] as? String, let intLength = Int64(contentLength), intLength > MetadataTask.minBytesInFile, episode.sizeInBytes != intLength {
-            DataManager.shared.saveEpisode(fileSize: intLength, episode: episode)
+            dataManager.saveEpisode(fileSize: intLength, episode: episode)
             performedUpdate = true
         }
 
