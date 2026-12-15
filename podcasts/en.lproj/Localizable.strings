@@ -3434,7 +3434,7 @@
 "unfollow" = "Unfollow";
 
 /* Title of the alert that asks the user to confirm unfollowing a podcast. '%1$@' is a placeholder for the podcast title. */
-"podcast_unfollow_confirmation_title" = "Unfollow %1$@?";
+"podcast_unfollow_confirmation_title" = "Unfollow “%1$@”?";
 
 /* Prompt to subscribe to all of the selected podcast. */
 "subscribe_all" = "Subscribe All";
@@ -3891,7 +3891,7 @@
 "folder_delete" = "Delete Folder";
 
 /* Title of the alert that asks the user to confirm deleting a folder. '%1$@' is a placeholder for the folder name. */
-"folder_delete_confirmation_title" = "Delete %1$@?";
+"folder_delete_confirmation_title" = "Delete “%1$@”?";
 
 /* Confirmation prompt message after you try to delete a folder */
 "folder_delete_prompt_msg" = "This folder will be deleted, and its contents will be moved back to the Podcasts screen.";
