@@ -14,10 +14,10 @@ extension EpisodeDetailViewController {
                 guard let self else { return }
                 if PlaybackManager.shared.inUpNext(episode: self.episode) {
                     PlaybackManager.shared.queue.move(episode: self.episode, to: 0)
-                    Toast.show(L10n.episodeDetailMovedToTopOfUpNext)
+                    self.confirmUpNextChange(L10n.episodeDetailMovedToTopOfUpNext)
                 } else {
                     PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: true, userInitiated: true)
-                    Toast.show(L10n.episodeDetailAddedToUpNext)
+                    self.confirmUpNextChange(L10n.episodeDetailAddedToUpNext)
                 }
             }
             addPicker.addAction(action: playNextAction)
@@ -27,10 +27,10 @@ extension EpisodeDetailViewController {
                 if PlaybackManager.shared.inUpNext(episode: self.episode) {
                     let queue = PlaybackManager.shared.queue
                     queue.move(episode: self.episode, to: queue.upNextCount() - 1)
-                    Toast.show(L10n.episodeDetailMovedToBottomOfUpNext)
+                    self.confirmUpNextChange(L10n.episodeDetailMovedToBottomOfUpNext)
                 } else {
                     PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
-                    Toast.show(L10n.episodeDetailAddedToUpNext)
+                    self.confirmUpNextChange(L10n.episodeDetailAddedToUpNext)
                 }
             }
             addPicker.addAction(action: playLastAction)
@@ -56,7 +56,7 @@ extension EpisodeDetailViewController {
                         PlaybackManager.shared.queue.insert(episode: episode, position: position)
                     }
                 }
-                Toast.show(L10n.episodeDetailRemovedFromUpNext, actions: undoAction.map { [$0] })
+                self.confirmUpNextChange(L10n.episodeDetailRemovedFromUpNext, actions: undoAction.map { [$0] })
             }
             addPicker.addAction(action: removeFromUpNextAction)
         }
@@ -244,6 +244,11 @@ extension EpisodeDetailViewController {
 
     private var isInUpNext: Bool {
         PlaybackManager.shared.inUpNext(episode: episode) || PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid)
+    }
+
+    private func confirmUpNextChange(_ message: String, actions: [Toast.Action]? = nil) {
+        HapticsHelper.triggerUpNextChangedHaptic()
+        Toast.show(message, actions: actions)
     }
 
     private func deleteDownloadedFile() {
