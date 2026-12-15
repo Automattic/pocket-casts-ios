@@ -383,7 +383,7 @@ extension AppDelegate {
         // Import OMPL extension
         JLRoutes.global().addRoute("/import-file/*") { [weak self] parameters -> Bool in
             guard let self,
-                  let rootViewController = SceneHelper.rootViewController(),
+                  let rootViewController = SceneHelper.rootViewController(includeTopMost: false),
                   let originalUrl = parameters[JLRouteURLKey] as? URL else { return false }
 
             let fileURLString = originalUrl.absoluteString.replacingOccurrences(of: "pktc://import-file/", with: "")

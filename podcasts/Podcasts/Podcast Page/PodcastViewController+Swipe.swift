@@ -35,6 +35,9 @@ extension PodcastViewController: SwipeHandler {
     func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         guard let podcast else { return }
 
+        if willBeRemoved, archivingRemovesFromList() {
+            removeEpisodeRow(uuid: episodeUuid)
+        }
         loadLocalEpisodes(podcast: podcast, animated: true)
     }
 
