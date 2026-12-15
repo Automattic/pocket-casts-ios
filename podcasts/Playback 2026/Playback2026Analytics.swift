@@ -1,4 +1,6 @@
+#if !targetEnvironment(macCatalyst)
 import PlaybackKit
+#endif
 import PocketCastsUtils
 
 /// Sends Playback 2026's analytics: the `end_of_year_*` events Playback 2025 sent, with the same
@@ -21,6 +23,7 @@ enum Playback2026Analytics {
         Analytics.track(event, properties: withYear(properties))
     }
 
+    #if !targetEnvironment(macCatalyst)
     /// An event from inside the stories.
     static func track(_ event: PlaybackAnalyticsEvent) {
         let events = analytics(for: event)
@@ -58,6 +61,7 @@ enum Playback2026Analytics {
         @unknown default: nil
         }
     }
+    #endif
 
     private static func withYear(_ properties: [String: String]) -> [String: String] {
         properties.merging(["current_year": String(Playback2026.year)]) { $1 }

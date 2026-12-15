@@ -1258,6 +1258,18 @@
 /* Title for the hardware keyboard command that toggles play and pause of playback. */
 "keycommand_play_pause" = "Play/Pause";
 
+/* Title of the Mac menu bar menu with the playback commands: play, pause, skip and playback speed. */
+"mac_menu_controls" = "Controls";
+
+/* Title of the Mac app menu item that opens the app's settings. The ellipsis says it opens a new screen. */
+"mac_menu_settings" = "Settings…";
+
+/* Title of the Mac sidebar section with the user's downloads, files, starred episodes, bookmarks and listening history. */
+"mac_sidebar_library" = "Library";
+
+/* Title of the Mac sidebar item that shows every playlist, listed first in the Playlists section. */
+"mac_sidebar_all_playlists" = "All Playlists";
+
 /* Title for the listening activity heatmap on the account screen */
 "stats_listening_activity_section_title" = "Listening Activity";
 

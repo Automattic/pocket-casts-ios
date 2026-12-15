@@ -112,7 +112,7 @@ extension NowPlayingPlayerItemViewController {
         timeSlider.popupColor = ThemeColor.playerContrast06()
         timeSlider.popupTextColor = ThemeColor.playerContrast01()
 
-        #if !APPCLIP
+        #if !APPCLIP && !targetEnvironment(macCatalyst)
         chromecastBtn.activeTintColor = activeShelfButtonTintColor
         #endif
     }

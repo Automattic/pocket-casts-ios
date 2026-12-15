@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import Foundation
 import UIKit
 
@@ -41,3 +42,5 @@ extension CastToViewController: UITableViewDelegate, UITableViewDataSource {
         dismiss(animated: true, completion: nil)
     }
 }
+
+#endif

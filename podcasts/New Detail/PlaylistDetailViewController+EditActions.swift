@@ -14,8 +14,10 @@ extension PlaylistDetailViewController {
 
         let optionsPicker = OptionsPicker(title: nil)
 
+        #if !targetEnvironment(macCatalyst)
         let chromecastAction = chromecastAction()
         optionsPicker.addAction(action: chromecastAction)
+        #endif
 
         let multiSelectAction = multiSelectAction()
         optionsPicker.addAction(action: multiSelectAction)
@@ -51,6 +53,7 @@ extension PlaylistDetailViewController {
         }
     }
 
+    #if !targetEnvironment(macCatalyst)
     // MARK: - Chromecast
 
     private func chromecastAction() -> OptionAction {
@@ -59,6 +62,7 @@ extension PlaylistDetailViewController {
             self?.castButtonTapped()
         }
     }
+    #endif
 
     // MARK: - Sort
 

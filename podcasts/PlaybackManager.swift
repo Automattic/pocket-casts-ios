@@ -1542,6 +1542,14 @@ class PlaybackManager: ServerPlaybackDelegate {
                 FileLog.shared.addMessage("Using DefaultPlayer")
                 player = DefaultPlayer()
             }
+        #elseif targetEnvironment(macCatalyst)
+            if playersSupported.first == EffectsPlayer.self {
+                FileLog.shared.addMessage("Using EffectsPlayer")
+                player = EffectsPlayer()
+            } else {
+                FileLog.shared.addMessage("Using DefaultPlayer")
+                player = DefaultPlayer()
+            }
         #else
             if playersSupported.first == GoogleCastPlayer.self {
                 FileLog.shared.addMessage("Using GoogleCastPlayer")
@@ -1566,11 +1574,13 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return [fallbackToPlayer]
             }
 
+            #if !targetEnvironment(macCatalyst)
             if GoogleCastManager.shared.connectedOrConnectingToDevice() {
                 possiblePlayers.append(GoogleCastPlayer.self)
 
                 return possiblePlayers // for Google Cast, only the Google Cast player is allowed
             }
+            #endif
         #endif
 
         #if !os(watchOS) && !os(tvOS)
@@ -2413,7 +2423,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     func remoteDeviceAutoConnected(_ episodeUuid: String) {
-        #if !os(watchOS) && !APPCLIP && !os(tvOS)
+        #if !os(watchOS) && !APPCLIP && !os(tvOS) && !targetEnvironment(macCatalyst)
             if player is GoogleCastPlayer {
                 return // we already have a Google Cast player, probably just a background resume rather than a restart
             }

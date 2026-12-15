@@ -120,7 +120,7 @@ class VideoViewController: SimpleNotificationsViewController, AVPictureInPicture
         }
     }
 
-    #if APPCLIP
+    #if APPCLIP || targetEnvironment(macCatalyst)
     @IBOutlet var castButton: UIButton! {
         didSet {
             castButton.tintColor = controlsTintColor

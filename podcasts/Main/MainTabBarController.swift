@@ -113,11 +113,21 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
         displayEndOfYearBadgeIfNeeded()
 
-        viewControllers = vcsInTab.map { SJUIUtils.navController(for: $0) }
-        selectedIndex = UserDefaults.standard.integer(forKey: Constants.UserDefaults.lastTabOpened)
+        let rootControllers = vcsInTab.map { SJUIUtils.navController(for: $0) }
+        #if targetEnvironment(macCatalyst)
+        if #available(macCatalyst 18.0, *) {
+            setUpMacSidebar(rootControllers: Dictionary(uniqueKeysWithValues: zip(pcTabs, rootControllers)))
+        } else {
+            viewControllers = rootControllers
+        }
+        #else
+        viewControllers = rootControllers
+        #endif
+        let initialTab = pcTabs[safe: UserDefaults.standard.integer(forKey: Constants.UserDefaults.lastTabOpened)] ?? .podcasts
+        selectRootTab(initialTab)
 
         // Track the initial tab opened event
-        trackTabOpened(pcTabs[selectedIndex], isInitial: true)
+        trackTabOpened(initialTab, isInitial: true)
 
         NavigationManager.shared.mainViewControllerDidLoad(controller: self)
         setupMiniPlayer()
@@ -164,7 +174,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
         // if this key was never set lets default to Discovery or Podcast depending of podcasts followed
         if UserDefaults.standard.object(forKey: Constants.UserDefaults.lastTabOpened) == nil {
-            selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
+            selectRootTab(DataManager.shared.podcastCount() > 0 ? .podcasts : .discover)
         }
 
         updateDatabaseIndexes()
@@ -309,8 +319,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
         }
 
-        if tabIndex != selectedIndex {
-            let tab = pcTabs[tabIndex]
+        if tabIndex != selectedIndex, let tab = pcTabs[safe: tabIndex] {
             trackTabOpened(tab)
             AnalyticsHelper.tabSelected(tab: tab)
         }
@@ -437,8 +446,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
     func navigateToDiscover(category: String, animated: Bool) {
         switchToTab(.discover)
-        if let index = pcTabs.firstIndex(of: .discover),
-           let navController = viewControllers?[safe: index] as? UINavigationController {
+        if let navController = rootNavigationController(for: .discover) {
             navController.popToRootViewController(animated: false)
             if let discoverDelegate = navController.topViewController as? DiscoverDelegate {
                 discoverDelegate.navigateTo(category: category)
@@ -448,8 +456,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
     func navigateToDiscover(listID: String, animated: Bool) {
         switchToTab(.discover)
-        if let index = pcTabs.firstIndex(of: .discover),
-           let navController = viewControllers?[safe: index] as? UINavigationController {
+        if let navController = rootNavigationController(for: .discover) {
             navController.popToRootViewController(animated: false)
             if let discoverDelegate = navController.topViewController as? DiscoverDelegate {
                 discoverDelegate.navigateTo(listID: listID)
@@ -459,8 +466,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
     func navigateToDiscoverNetworks(_ animated: Bool) {
         switchToTab(.discover)
-        if let index = pcTabs.firstIndex(of: .discover),
-           let navController = viewControllers?[safe: index] as? UINavigationController {
+        if let navController = rootNavigationController(for: .discover) {
             navController.popToRootViewController(animated: false)
             if let discoverController = navController.topViewController as? DiscoverCollectionViewController {
                 discoverController.navigateToNetworks()
@@ -769,9 +775,29 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             miniPlayer.closeFullScreenPlayer()
         }
 
-        selectedIndex = pcTabs.firstIndex(of: tab)!
+        selectRootTab(tab)
 
         return true
+    }
+
+    func selectRootTab(_ tab: Tab) {
+        #if targetEnvironment(macCatalyst)
+        if #available(macCatalyst 18.0, *) {
+            macSidebarSelect(tab)
+            return
+        }
+        #endif
+        selectedIndex = pcTabs.firstIndex(of: tab)!
+    }
+
+    private func rootNavigationController(for tab: Tab) -> UINavigationController? {
+        #if targetEnvironment(macCatalyst)
+        if #available(macCatalyst 18.0, *) {
+            return macSidebarRootController(for: tab) as? UINavigationController
+        }
+        #endif
+        guard let index = pcTabs.firstIndex(of: tab) else { return nil }
+        return viewControllers?[safe: index] as? UINavigationController
     }
 
     // MARK: - End of Year
@@ -1050,7 +1076,7 @@ private extension MainTabBarController {
 
 // MARK: - Analytics
 
-private extension MainTabBarController {
+extension MainTabBarController {
     /// Tracks when a tab is switched to.
     /// - Parameters:
     ///   - tab: Which tab we're switching to

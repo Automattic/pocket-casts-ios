@@ -192,7 +192,7 @@ class AnalyticsPlaybackHelper: AnalyticsCoordinator {
     }
 
     func playerString(player: PlaybackProtocol?) -> String {
-        #if !os(watchOS) && !APPCLIP && !os(tvOS)
+        #if !os(watchOS) && !APPCLIP && !os(tvOS) && !targetEnvironment(macCatalyst)
         if player is GoogleCastPlayer {
             return "google_cast"
         }

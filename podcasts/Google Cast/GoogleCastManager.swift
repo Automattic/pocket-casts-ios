@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import GoogleCast
 import PocketCastsDataModel
 import PocketCastsServer
@@ -389,3 +390,5 @@ class GoogleCastManager: NSObject, GCKRemoteMediaClientListener, GCKSessionManag
         castSession.remoteMediaClient?.remove(self)
     }
 }
+
+#endif

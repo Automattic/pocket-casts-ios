@@ -4,6 +4,7 @@ import UIKit
 
 extension MainTabBarController {
     func setupKeyboardShortcuts() {
+        #if !targetEnvironment(macCatalyst)
         // playback
         addKeyCommand(playPauseCommand)
 
@@ -43,9 +44,18 @@ extension MainTabBarController {
 
         let searchCommand = UIKeyCommand(title: L10n.search, action: #selector(handleSearch), input: "f", modifierFlags: [.command])
         addKeyCommand(searchCommand)
+        #endif
     }
 
     @objc func handleSearch() {
+        #if targetEnvironment(macCatalyst)
+        if #available(macCatalyst 18.0, *), macSidebarPrepareSearch() {
+            DispatchQueue.main.async {
+                NotificationCenter.postOnMainThread(notification: Constants.Notifications.searchRequested, object: nil)
+            }
+            return
+        }
+        #endif
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.searchRequested, object: nil)
     }
 
@@ -98,10 +108,75 @@ extension MainTabBarController {
     }
 
     @objc func textEditingDidStart() {
+        #if !targetEnvironment(macCatalyst)
         removeKeyCommand(playPauseCommand)
+        #endif
     }
 
     @objc func textEditingDidEnd() {
+        #if !targetEnvironment(macCatalyst)
         addKeyCommand(playPauseCommand)
+        #endif
     }
 }
+
+#if targetEnvironment(macCatalyst)
+extension MainTabBarController {
+    static func buildMacMenus(with builder: UIMenuBuilder) {
+        builder.remove(menu: .format)
+        builder.remove(menu: .document)
+
+        let settingsCommand = UIKeyCommand(title: L10n.macMenuSettings, action: #selector(handleSettings), input: ",", modifierFlags: .command)
+        builder.insertSibling(UIMenu(options: .displayInline, children: [settingsCommand]), afterMenu: .about)
+
+        let searchCommand = UIKeyCommand(title: L10n.search, action: #selector(handleSearch), input: "f", modifierFlags: .command)
+        builder.replaceChildren(ofMenu: .find) { _ in [searchCommand] }
+
+        let tabCommands = [
+            UIKeyCommand(title: L10n.podcastsPlural, action: #selector(handlePodcasts), input: "1", modifierFlags: .command),
+            UIKeyCommand(title: L10n.playlists, action: #selector(handleFilters), input: "2", modifierFlags: .command),
+            UIKeyCommand(title: L10n.discover, action: #selector(handleDiscover), input: "3", modifierFlags: .command),
+            UIKeyCommand(title: L10n.upNext, action: #selector(handleUpNext), input: "4", modifierFlags: .command),
+            UIKeyCommand(title: L10n.profile, action: #selector(handleProfile), input: "5", modifierFlags: .command)
+        ]
+        builder.insertChild(UIMenu(options: .displayInline, children: tabCommands), atStartOfMenu: .view)
+
+        let controls = UIMenu(title: L10n.macMenuControls, identifier: .init("au.com.shiftyjelly.podcasts.controls"), children: [
+            UIMenu(options: .displayInline, children: [
+                UIKeyCommand(title: L10n.keycommandPlayPause, action: #selector(handlePlayPauseKey), input: " ", modifierFlags: [])
+            ]),
+            UIMenu(options: .displayInline, children: [
+                UIKeyCommand(title: L10n.skipBack, action: #selector(handleSkipBack), input: UIKeyCommand.inputLeftArrow, modifierFlags: .command),
+                UIKeyCommand(title: L10n.skipForward, action: #selector(handleSkipForward), input: UIKeyCommand.inputRightArrow, modifierFlags: .command)
+            ]),
+            UIMenu(options: .displayInline, children: [
+                UIKeyCommand(title: L10n.keycommandIncreaseSpeed, action: #selector(handleIncreaseSpeed), input: "]", modifierFlags: .command),
+                UIKeyCommand(title: L10n.keycommandDecreaseSpeed, action: #selector(handleDecreaseSpeed), input: "[", modifierFlags: .command)
+            ]),
+            UIMenu(options: .displayInline, children: [
+                UIKeyCommand(title: L10n.keycommandOpenPlayer, action: #selector(handleOpenPlayer), input: UIKeyCommand.inputUpArrow, modifierFlags: .command),
+                UIKeyCommand(title: L10n.keycommandClosePlayer, action: #selector(handleClosePlayer), input: UIKeyCommand.inputDownArrow, modifierFlags: .command)
+            ])
+        ])
+        builder.insertSibling(controls, afterMenu: .view)
+    }
+
+    override func validate(_ command: UICommand) {
+        super.validate(command)
+
+        switch command.action {
+        case #selector(handlePlayPauseKey):
+            command.title = PlaybackManager.shared.isPlaying ? L10n.pause : L10n.play
+            command.attributes = PlaybackManager.shared.currentEpisode == nil ? .disabled : []
+        case #selector(handleSkipBack), #selector(handleSkipForward), #selector(handleIncreaseSpeed), #selector(handleDecreaseSpeed), #selector(handleOpenPlayer), #selector(handleClosePlayer):
+            command.attributes = PlaybackManager.shared.currentEpisode == nil ? .disabled : []
+        default:
+            break
+        }
+    }
+
+    @objc private func handleSettings() {
+        showSettings(row: nil)
+    }
+}
+#endif

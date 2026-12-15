@@ -1,6 +1,8 @@
 import Foundation
 import PocketCastsUtils
+#if canImport(EventHorizonSDK)
 import EventHorizonSDK
+#endif
 
 public class Analytics {
     public static let shared = Analytics()
@@ -67,12 +69,14 @@ public class Analytics {
 
 // MARK: Analytics (EventHorizon)
 
+#if canImport(EventHorizonSDK)
 extension Analytics {
     public static func send(_ event: some EventHorizonSDK.Trackable) {
         let properties = event.analyticsProperties.mapValues { String(describing: $0) }
         Analytics.shared._track(event.analyticsName, properties: properties)
     }
 }
+#endif
 
 // MARK: - Analytics + Source
 

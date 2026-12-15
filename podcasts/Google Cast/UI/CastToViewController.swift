@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import GoogleCast
 import UIKit
 
@@ -180,3 +181,5 @@ extension CastToViewController: AnalyticsSourceProvider {
         .chromecast
     }
 }
+
+#endif

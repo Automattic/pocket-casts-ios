@@ -28,6 +28,10 @@ public class KeychainHelper {
     private func string(for key: String) throws -> String? {
         let fullKey = prefix + key
 
+        #if targetEnvironment(macCatalyst) && DEBUG
+        return MacPrototypeStore.shared.value(for: fullKey)
+        #endif
+
         var query = createQuery()
         query[kSecAttrService as String] = fullKey
 
@@ -51,6 +55,10 @@ public class KeychainHelper {
 
     private func save(value: String?, key: String, accessibility: CFTypeRef) -> Bool {
         let fullKey = prefix + key
+
+        #if targetEnvironment(macCatalyst) && DEBUG
+        return MacPrototypeStore.shared.setValue(value, for: fullKey)
+        #endif
 
         // If the value is nil, delete the item
         guard let value else {
@@ -89,3 +97,36 @@ public class KeychainHelper {
         [kSecClass as String: kSecClassGenericPassword]
     }
 }
+
+#if targetEnvironment(macCatalyst) && DEBUG
+private final class MacPrototypeStore: @unchecked Sendable {
+    static let shared = MacPrototypeStore()
+
+    private let lock = NSLock()
+    private let url = URL.applicationSupportDirectory.appending(path: "mac-prototype-keychain.plist")
+
+    func value(for key: String) -> String? {
+        lock.withLock { load()[key] }
+    }
+
+    func setValue(_ value: String?, for key: String) -> Bool {
+        lock.withLock {
+            var values = load()
+            values[key] = value
+            do {
+                try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+                try PropertyListEncoder().encode(values).write(to: url, options: .atomic)
+                try FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: url.path)
+                return true
+            } catch {
+                return false
+            }
+        }
+    }
+
+    private func load() -> [String: String] {
+        guard let data = try? Data(contentsOf: url) else { return [:] }
+        return (try? PropertyListDecoder().decode([String: String].self, from: data)) ?? [:]
+    }
+}
+#endif

@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import GoogleCast
 import UIKit
 
@@ -63,3 +64,5 @@ class CastDeviceVolumeView: UIStackView {
         GoogleCastManager.shared.changeDeviceVolume(device: device, volume: sender.value)
     }
 }
+
+#endif

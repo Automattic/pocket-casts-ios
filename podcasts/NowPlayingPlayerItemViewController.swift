@@ -239,7 +239,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 
     var errorAutoDismissWork: DispatchWorkItem?
 
-    #if !APPCLIP
+    #if !APPCLIP && !targetEnvironment(macCatalyst)
     let chromecastBtn = PCAlwaysVisibleCastBtn()
     #endif
     let routePicker = PCRoutePickerView(frame: CGRect.zero)
@@ -318,9 +318,11 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         upNextPan.delegate = self
         view.addGestureRecognizer(upNextPan)
 
+        #if !targetEnvironment(macCatalyst)
         chromecastBtn.inactiveTintColor = ThemeColor.playerContrast02()
         chromecastBtn.addTarget(self, action: #selector(googleCastTapped), for: .touchUpInside)
         chromecastBtn.isPointerInteractionEnabled = true
+        #endif
 
         routePicker.delegate = self
 
@@ -802,6 +804,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     }
 
     #if !APPCLIP
+    #if !targetEnvironment(macCatalyst)
     @objc func googleCastTapped() {
         shelfButtonTapped(.chromecast)
 
@@ -812,6 +815,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 
         present(navController, animated: true, completion: nil)
     }
+    #endif
 
     private func toggleTranscript() {
         let isShowing = displayTranscript

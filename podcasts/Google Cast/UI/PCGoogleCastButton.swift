@@ -1,3 +1,4 @@
+#if !targetEnvironment(macCatalyst)
 import GoogleCast
 import UIKit
 
@@ -77,3 +78,5 @@ extension PCGoogleCastButton: FakeNavBarStylable {
         FakeNavBarButton.applyChrome(to: self, scrolled: scrolled, animated: animated)
     }
 }
+
+#endif

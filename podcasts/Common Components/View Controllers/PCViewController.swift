@@ -62,6 +62,11 @@ class PCViewController: SimpleNotificationsViewController {
 
         navigationItem.backButtonDisplayMode = .minimal
 
+        #if targetEnvironment(macCatalyst)
+        if customRightBtn != nil || !extraRightButtons.isEmpty {
+            refreshRightButtons()
+        }
+        #else
         if supportsGoogleCast {
             let castButton = PCGoogleCastButton(frame: CGRect(x: 0, y: 0, width: 24, height: 24))
             castButton.addTarget(self, action: #selector(castButtonTapped), for: .touchUpInside)
@@ -83,11 +88,13 @@ class PCViewController: SimpleNotificationsViewController {
         } else if customRightBtn != nil || !extraRightButtons.isEmpty {
             refreshRightButtons()
         }
+        #endif
         setupNavBar(animated: false)
 
         NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange), name: Constants.Notifications.themeChanged, object: nil)
     }
 
+    #if !targetEnvironment(macCatalyst)
     @objc func castButtonTapped() {
         let castController = CastToViewController()
         let navController = SJUIUtils.navController(for: castController)
@@ -95,6 +102,7 @@ class PCViewController: SimpleNotificationsViewController {
 
         present(navController, animated: true, completion: nil)
     }
+    #endif
 
     deinit {
         navigationController?.delegate = nil
