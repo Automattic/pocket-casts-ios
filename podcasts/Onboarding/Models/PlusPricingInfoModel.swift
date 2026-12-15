@@ -106,6 +106,15 @@ class PlusPricingInfoModel: ObservableObject {
                 return L10n.pricingTermsAfterDiscount(rawPrice, duration, offerEndDateLocalized.nonBreakingSpaces())
             }
         }
+
+        var claimText: String {
+            switch type {
+            case .freeTrial:
+                return L10n.freeTrialStartButton
+            case .discount:
+                return L10n.discountOfferClaimButton(discountPercent)
+            }
+        }
     }
 
     enum PriceAvailablity {
