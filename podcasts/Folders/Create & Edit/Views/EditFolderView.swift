@@ -56,7 +56,7 @@ struct EditFolderView: View {
                     }
                     .alert(isPresented: $showingDeleteConfirmation) {
                         Alert(
-                            title: Text(L10n.folderDeletePromptTitle),
+                            title: Text(L10n.folderDeleteConfirmationTitle(model.nameForFolder())),
                             message: Text(L10n.folderDeletePromptMsg),
                             primaryButton: .destructive(Text(L10n.delete)) {
                                 model.deleteFolder()

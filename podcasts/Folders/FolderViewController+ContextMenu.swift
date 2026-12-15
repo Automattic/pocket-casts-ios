@@ -91,7 +91,7 @@ extension FolderViewController {
     }
 
     private func confirmUnsubscribe(podcast: Podcast) {
-        let alert = UIAlertController(title: L10n.areYouSure, message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: L10n.podcastUnfollowConfirmationTitle(podcast.title ?? ""), message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L10n.cancel, style: .cancel))
         alert.addAction(UIAlertAction(title: L10n.unfollow, style: .destructive) { _ in
             PodcastManager.shared.unsubscribe(podcast: podcast)
