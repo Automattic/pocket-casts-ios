@@ -61,4 +61,49 @@ final class ServerPodcastManagerUpdateTests: XCTestCase {
 
         XCTAssertEqual(podcast.latestEpisodeUuid, "new-2")
     }
+
+    func testUpdateFillsMissingFileInfoOfExistingEpisodes() throws {
+        let podcast = Podcast()
+        podcast.uuid = "podcast-1"
+        podcast.subscribed = 0
+        podcast.addedDate = Date()
+        dataManager.save(podcast: podcast)
+
+        let publishedDate = try XCTUnwrap(ISO8601DateFormatter().date(from: "2026-01-01T00:00:00Z"))
+        func saveEpisode(uuid: String, duration: Double, sizeInBytes: Int64, fileType: String?) {
+            let episode = Episode()
+            episode.uuid = uuid
+            episode.podcast_id = podcast.id
+            episode.podcastUuid = podcast.uuid
+            episode.addedDate = Date()
+            episode.title = uuid
+            episode.publishedDate = publishedDate
+            episode.duration = duration
+            episode.sizeInBytes = sizeInBytes
+            episode.fileType = fileType
+            dataManager.save(episode: episode)
+        }
+        saveEpisode(uuid: "missing-file-info", duration: 0, sizeInBytes: 0, fileType: nil)
+        saveEpisode(uuid: "has-file-info", duration: 100, sizeInBytes: 1_000, fileType: "audio/mpeg")
+
+        let json = """
+        {"podcast": {"episodes": [
+            {"uuid": "missing-file-info", "title": "missing-file-info", "published": "2026-01-01T00:00:00Z", "duration": 1680, "file_size": 25000000, "file_type": "audio/mpeg"},
+            {"uuid": "has-file-info", "title": "has-file-info", "published": "2026-01-01T00:00:00Z", "duration": 120, "file_size": 2000, "file_type": "video/mp4"}
+        ]}}
+        """
+        let podcastInfo = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
+
+        ServerPodcastManager(dataManager: dataManager).update(podcast: podcast, podcastInfo: podcastInfo, lastModified: nil, addMissingEpisodes: false)
+
+        let filled = try XCTUnwrap(dataManager.findEpisode(uuid: "missing-file-info"))
+        XCTAssertEqual(filled.duration, 1680)
+        XCTAssertEqual(filled.sizeInBytes, 25_000_000)
+        XCTAssertEqual(filled.fileType, "audio/mpeg")
+
+        let unchanged = try XCTUnwrap(dataManager.findEpisode(uuid: "has-file-info"))
+        XCTAssertEqual(unchanged.duration, 100)
+        XCTAssertEqual(unchanged.sizeInBytes, 1_000)
+        XCTAssertEqual(unchanged.fileType, "audio/mpeg")
+    }
 }

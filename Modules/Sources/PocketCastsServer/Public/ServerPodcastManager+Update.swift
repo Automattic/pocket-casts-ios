@@ -141,6 +141,10 @@ extension ServerPodcastManager {
                     episodeChanged = true
                 }
 
+                if existingEpisode.fillMissingFileInfo(duration: episodeJson["duration"] as? Double, sizeInBytes: episodeJson["file_size"] as? Int64, fileType: episodeJson["file_type"] as? String) {
+                    episodeChanged = true
+                }
+
                 if episodeChanged, newEpisode == nil {
                     dataManager.save(episode: existingEpisode)
                 }
