@@ -181,6 +181,8 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
 
     private var currentTab: Tab = .details
 
+    var willDismiss: ((UIViewControllerTransitionCoordinator?) -> Void)?
+
     // MARK: - Init
 
     init(episodeUuid: String, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil, timestamp: TimeInterval? = nil, dataManager: DataManager = .shared) {
@@ -302,6 +304,14 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
         addCustomObserver(Constants.Notifications.manyEpisodesChanged, selector: #selector(generalEpisodeEventDidFire))
 
         AnalyticsHelper.episodeOpened(podcastUuid: episode.podcastUuid, episodeUuid: episode.uuid)
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+
+        if isBeingDismissed {
+            willDismiss?(transitionCoordinator)
+        }
     }
 
     override func viewDidDisappear(_ animated: Bool) {

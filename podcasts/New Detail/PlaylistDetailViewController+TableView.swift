@@ -204,7 +204,10 @@ extension PlaylistDetailViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if sectionModel(at: indexPath.section) != .episodes { return }
-        guard let selectedEpisode = viewModel.episodes[safe: indexPath.row]?.episode, let parentPodcast = selectedEpisode.parentPodcast() else { return }
+        guard let selectedEpisode = viewModel.episodes[safe: indexPath.row]?.episode, let parentPodcast = selectedEpisode.parentPodcast() else {
+            tableView.deselectRow(at: indexPath, animated: true)
+            return
+        }
 
         if isMultiSelectEnabled {
             let listEpisode = viewModel.episodes[indexPath.row]
@@ -225,9 +228,9 @@ extension PlaylistDetailViewController: UITableViewDelegate {
                 }
             }
         } else {
-            tableView.deselectRow(at: indexPath, animated: true)
-
             if selectedEpisode.wasDeleted {
+                tableView.deselectRow(at: indexPath, animated: true)
+
                 let episodeUuid = selectedEpisode.uuid
                 let view = ModalMessageViewController.episodeUnavailableAlert { [weak self] in
                     guard let self else { return }
@@ -246,7 +249,31 @@ extension PlaylistDetailViewController: UITableViewDelegate {
 
             let episodeController = EpisodeDetailViewController(episode: selectedEpisode, podcast: parentPodcast, source: .filters, playlist: .filter(uuid: viewModel.playlist.uuid))
             episodeController.modalPresentationStyle = .formSheet
+            keepRowSelected(forEpisode: selectedEpisode.uuid, until: episodeController)
             present(episodeController, animated: true, completion: nil)
+        }
+    }
+
+    private func keepRowSelected(forEpisode uuid: String, until episodeController: EpisodeDetailViewController) {
+        episodeDetailUuid = uuid
+        episodeController.willDismiss = { [weak self] coordinator in
+            self?.episodeDetailUuid = nil
+            self?.tableView.deselectSelectedRows(alongside: coordinator) { [weak self] in
+                self?.episodeDetailUuid = uuid
+                self?.selectEpisodeDetailRow()
+            }
+        }
+    }
+
+    func selectEpisodeDetailRow() {
+        guard let uuid = episodeDetailUuid,
+              !isMultiSelectEnabled,
+              let section = viewModel.dataSource.firstIndex(where: { $0.model == .episodes }),
+              let row = viewModel.episodes.firstIndex(where: { $0.episode.uuid == uuid }) else { return }
+
+        let indexPath = IndexPath(row: row, section: section)
+        if tableView.indexPathForSelectedRow != indexPath {
+            tableView.selectRow(at: indexPath, animated: false, scrollPosition: .none)
         }
     }
 

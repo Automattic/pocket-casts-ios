@@ -194,6 +194,8 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
     }
 
+    var episodeDetailUuid: String?
+
     private let operationQueue = OperationQueue()
 
     private var shareBarButtonItem: UIBarButtonItem?
@@ -547,6 +549,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             bookmarkList?.rebuildRows()
         }
         episodesTable.reloadData()
+        selectEpisodeDetailRow()
     }
 
     private func updateColors() {
@@ -702,6 +705,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
                 self.episodeInfo = finalData
                 reloadData()
             }
+            self.selectEpisodeDetailRow()
             self.updateSearchHeader(uuidsToFilter: uuidsToFilter)
             if self.isMultiSelectEnabled {
                 self.updateSelectAllBtn()

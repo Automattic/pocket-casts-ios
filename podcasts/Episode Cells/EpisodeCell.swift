@@ -185,9 +185,20 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         NotificationCenter.default.removeObserver(self)
     }
 
-    override func setSelected(_ selected: Bool, animated: Bool) {}
+    override class var usesNativeSelection: Bool { true }
 
-    var isMultiSelectEnabled = false
+    override func backgroundStyle(for state: UICellConfigurationState) -> ThemeStyle? {
+        isMultiSelectEnabled && !state.isHighlighted ? style : super.backgroundStyle(for: state)
+    }
+
+    var isMultiSelectEnabled = false {
+        didSet {
+            if isMultiSelectEnabled != oldValue {
+                setNeedsUpdateConfiguration()
+            }
+        }
+    }
+
     override func setEditing(_ editing: Bool, animated: Bool) {
         let isMultiSelecting = editing && !showingDeleteConfirmation && enclosingTableView?.isEditing == true
         super.setEditing(false, animated: animated)

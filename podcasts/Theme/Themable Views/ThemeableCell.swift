@@ -15,6 +15,8 @@ class ThemeableCell: UITableViewCell, ReusableTableCell {
         }
     }
 
+    class var usesNativeSelection: Bool { false }
+
     override func awakeFromNib() {
         super.awakeFromNib()
 
@@ -38,11 +40,39 @@ class ThemeableCell: UITableViewCell, ReusableTableCell {
     }
 
     override func setHighlighted(_ highlighted: Bool, animated: Bool) {
+        guard !Self.usesNativeSelection else {
+            super.setHighlighted(highlighted, animated: animated)
+            return
+        }
         setHighlightedState(highlighted)
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
+        guard !Self.usesNativeSelection else {
+            super.setSelected(selected, animated: animated)
+            return
+        }
         setHighlightedState(selected)
+    }
+
+    override func updateConfiguration(using state: UICellConfigurationState) {
+        super.updateConfiguration(using: state)
+
+        guard Self.usesNativeSelection else { return }
+        var background = UIBackgroundConfiguration.listPlainCell().updated(for: state)
+        if let style = backgroundStyle(for: state) {
+            background.backgroundColor = AppTheme.colorForStyle(style, themeOverride: themeOverride)
+        } else {
+            let isDark = (themeOverride ?? Theme.shared.activeTheme).isDark
+            background.backgroundColor = background.backgroundColor?.resolvedColor(with: traitCollection.modifyingTraits {
+                $0.userInterfaceStyle = isDark ? .dark : .light
+            })
+        }
+        backgroundConfiguration = background
+    }
+
+    func backgroundStyle(for state: UICellConfigurationState) -> ThemeStyle? {
+        state.isHighlighted || state.isSelected || state.isSwiped ? nil : style
     }
 
     @objc private func themeDidChange() {
@@ -52,7 +82,12 @@ class ThemeableCell: UITableViewCell, ReusableTableCell {
     func handleThemeDidChange() {}
 
     func updateColor() {
-        updateBgColor(AppTheme.colorForStyle(style, themeOverride: themeOverride))
+        if Self.usesNativeSelection {
+            automaticallyUpdatesBackgroundConfiguration = false
+            setNeedsUpdateConfiguration()
+        } else {
+            updateBgColor(AppTheme.colorForStyle(style, themeOverride: themeOverride))
+        }
         accessoryView?.tintColor = AppTheme.colorForStyle(iconStyle, themeOverride: themeOverride)
         tintColor = AppTheme.colorForStyle(iconStyle, themeOverride: themeOverride)
 
