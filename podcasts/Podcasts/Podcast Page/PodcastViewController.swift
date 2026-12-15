@@ -760,7 +760,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             title = L10n.downloadedFilesConf(downloadedCount)
             message = L10n.downloadedFilesConfMessageNew
         } else {
-            title = L10n.areYouSure
+            title = L10n.podcastUnfollowConfirmationTitle(podcast?.title ?? "")
             message = nil
         }
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
