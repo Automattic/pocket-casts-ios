@@ -74,15 +74,6 @@
       }
     },
     {
-      "identity" : "fuse-swift",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/krisk/fuse-swift",
-      "state" : {
-        "revision" : "26ba868691b2d8b7bf2b1322951eb591be70ccca",
-        "version" : "1.4.0"
-      }
-    },
-    {
       "identity" : "google-cast",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Automattic/google-cast",

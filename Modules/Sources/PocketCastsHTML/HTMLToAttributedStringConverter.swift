@@ -1,11 +1,12 @@
 #if os(iOS) || os(tvOS)
 import Foundation
 import SwiftSoup
+import UIKit
 
 /// Converts podcast / episode description HTML into a *semantic* `NSAttributedString`:
 /// inline emphasis is tagged with `.inlinePresentationIntent`, links with `.link`, and
 /// block structure (paragraphs, line breaks, list markers) becomes plain text. The UI
-/// layer applies fonts and colors, which keeps this converter UIKit-free.
+/// layer applies fonts and colors.
 ///
 /// Avoids `NSAttributedString(documentType: .html)`, whose WebKit-backed importer is
 /// synchronous, main-thread-only, and hangs intermittently in production.
