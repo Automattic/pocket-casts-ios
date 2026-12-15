@@ -50,24 +50,8 @@ public class DataManager {
     public convenience init() {
         DataManager.ensureDbFolderExists()
 
-        var config = Configuration()
-        config.busyMode = .timeout(10)
-#if DEBUG
-        // Launch with `-PCSQLTracing` (Edit Scheme ▸ Run ▸ Arguments, off by default) to log
-        // every SQL statement with its arguments to the unified logging system.
-        // Filter with `subsystem:<bundle id> category:SQL`.
-        if ProcessInfo.processInfo.arguments.contains("-PCSQLTracing") {
-            let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PocketCasts", category: "SQL")
-            config.publicStatementArguments = true
-            config.prepareDatabase { db in
-                db.trace(options: .statement) { event in
-                    logger.debug("\(event, privacy: .public)")
-                }
-            }
-        }
-#endif
         let errorLogger = Self.logger
-        let dbPool = try! DatabasePool(path: DataManager.pathToDb(), configuration: config)
+        let dbPool = try! DatabasePool(path: DataManager.pathToDb(), configuration: .pocketCasts)
         let dbQueue = GRDBQueue(dbPool: dbPool, logger: errorLogger)
         DataManager.setDatabaseFileProtectionToNone()
 
@@ -1360,6 +1344,42 @@ public extension DataManager {
 
     func summarizedRatings(in year: Int) -> [UInt32: Int]? {
         endOfYearManager.summarizedRatings(in: year)
+    }
+}
+
+// MARK: - GRDB: Opening the database
+
+extension DataManager {
+    /// Opens the database at `path` and creates a DataManager for it.
+    /// - Throws: The error GRDB returns when the database can't be opened.
+    public static func open(path: String = pathToDb(), logger: ErrorLogger?) throws -> DataManager {
+        ensureDbFolderExists()
+        let pool = try DatabasePool(path: path, configuration: .pocketCasts)
+        setDatabaseFileProtectionToNone()
+        return DataManager(dbQueue: GRDBQueue(dbPool: pool, logger: logger), logger: logger)
+    }
+}
+
+extension Configuration {
+    /// The configuration of the app's database: a 10-second busy timeout and, in debug builds, optional SQL tracing.
+    static var pocketCasts: Configuration {
+        var config = Configuration()
+        config.busyMode = .timeout(10)
+#if DEBUG
+        // Launch with `-PCSQLTracing` (Edit Scheme ▸ Run ▸ Arguments, off by default) to log
+        // every SQL statement with its arguments to the unified logging system.
+        // Filter with `subsystem:<bundle id> category:SQL`.
+        if ProcessInfo.processInfo.arguments.contains("-PCSQLTracing") {
+            let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PocketCasts", category: "SQL")
+            config.publicStatementArguments = true
+            config.prepareDatabase { db in
+                db.trace(options: .statement) { event in
+                    logger.debug("\(event, privacy: .public)")
+                }
+            }
+        }
+#endif
+        return config
     }
 }
 
