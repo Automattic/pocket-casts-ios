@@ -1,5 +1,5 @@
 import Foundation
-@testable import PocketCastsServer
+@testable import PocketCastsHTML
 import XCTest
 
 final class HTMLToAttributedStringConverterTests: XCTestCase {

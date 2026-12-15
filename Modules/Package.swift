@@ -21,6 +21,10 @@ let package = Package(
             targets: ["PocketCastsServer"]
         ),
         .library(
+            name: "PocketCastsHTML",
+            targets: ["PocketCastsHTML"]
+        ),
+        .library(
             name: "PocketCastsAnalytics",
             targets: ["PocketCastsAnalytics"]
         ),
@@ -83,7 +87,6 @@ let package = Package(
             dependencies: [
                 .product(name: "SwiftProtobuf", package: "swift-protobuf"),
                 .product(name: "Swime", package: "Swime"),
-                .product(name: "SwiftSoup", package: "SwiftSoup"),
                 "PocketCastsDataModel",
                 "PocketCastsUtils",
             ],
@@ -101,6 +104,18 @@ let package = Package(
             dependencies: ["PocketCastsServer"],
             path: "Tests/PocketCastsServerTests",
             resources: [.copy("Fixtures")]
+        ),
+        .target(
+            name: "PocketCastsHTML",
+            dependencies: [
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
+            ],
+            path: "Sources/PocketCastsHTML"
+        ),
+        .testTarget(
+            name: "PocketCastsHTMLTests",
+            dependencies: ["PocketCastsHTML"],
+            path: "Tests/PocketCastsHTMLTests"
         ),
         .target(
             name: "PocketCastsAnalytics",
@@ -287,6 +302,7 @@ enum XcodeSupport {
                     "PocketCastsAnalytics",
                     "PocketCastsDataModel",
                     "PocketCastsServer",
+                    "PocketCastsHTML",
                     "EventHorizonSDK",
                     .product(name: "AutomatticTracks", package: "Automattic-Tracks-iOS"),
                     .product(name: "Kingfisher", package: "Kingfisher"),
