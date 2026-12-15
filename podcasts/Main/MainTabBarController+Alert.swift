@@ -1,19 +1,19 @@
+import PocketCastsDataModel
 import UIKit
 
 extension MainTabBarController {
-    func presentLoader() {
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            let alert = ShiftyLoadingAlert(title: L10n.databaseMigration)
-
-            alert.showAlert(self, hasProgress: false, completion: nil)
-            self.alert = alert
+    /// Shows the database migration loader on libraries with more than 100 podcasts, and returns once it is on screen.
+    /// Returns `nil` without showing it for smaller libraries, or when something else is already presented.
+    func presentLoader() async -> ShiftyLoadingAlert? {
+        let podcastCount = await Task.detached(priority: .background) {
+            DataManager.shared.podcastCount()
+        }.value
+        guard podcastCount > 100, presentedViewController == nil else {
+            return nil
         }
-    }
 
-    func dismissLoader() {
-        DispatchQueue.main.async { [weak self] in
-            self?.alert?.hideAlert(true)
-        }
+        let loader = ShiftyLoadingAlert(title: L10n.databaseMigration)
+        await loader.show(on: self, hasProgress: false)
+        return loader
     }
 }

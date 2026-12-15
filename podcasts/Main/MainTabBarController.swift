@@ -188,15 +188,13 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
 
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-
-            if DataManager.shared.podcastCount() > 100 {
-                self.presentLoader()
-            }
-            DataManager.shared.cleanUp()
-            self.dismissLoader()
+        Task {
+            let loader = await presentLoader()
+            await Task.detached(priority: .background) {
+                DataManager.shared.cleanUp()
+            }.value
             Settings.upgradedIndexes = true
+            loader?.hideAlert(true)
         }
     }
 
@@ -209,13 +207,12 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
         Settings.lastAppVersionThatRunVacuum = appVersion
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-            if DataManager.shared.podcastCount() > 100 {
-                presentLoader()
-            }
-            DataManager.shared.vacuumDatabase()
-            dismissLoader()
+        Task {
+            let loader = await presentLoader()
+            await Task.detached(priority: .background) {
+                DataManager.shared.vacuumDatabase()
+            }.value
+            loader?.hideAlert(true)
         }
     }
 
