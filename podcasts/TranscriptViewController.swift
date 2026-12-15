@@ -937,9 +937,8 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
         guard let transcript else {
             return
         }
-        // Restyling drops the cue highlight, so stop painting words into it
-        // until the next cue is highlighted.
-        resetWordHighlight()
+        currentWordIndex = nil
+        filledRange = nil
         // Reassigning `attributedText` resets the scroll, so pin the paragraph again.
         pinnedParagraphRange = nil
         pinnedScrollTarget = nil
@@ -1077,16 +1076,12 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             let range = cue.characterRange
             previousRange = range
             hasRenderedHighlight = true
-            resetWordHighlight()
             if FeatureFlag.transcriptWordHighlight.enabled {
-                // Restyle in place: reassigning `attributedText` resets the scroll on
-                // the next layout pass, and a cue that starts mid-paragraph must not
-                // move the pinned paragraph.
-                // No cue highlight here: the fill below is the only thing lit.
-                transcriptView.textStorage.setAttributedString(styleText(transcript: transcript))
                 currentCueWords = TranscriptWordInterpolator.words(in: cue, text: transcript.attributedText.string as NSString)
+                currentWordIndex = nil
                 updateWordHighlight(at: position, cue: cue, transcript: transcript)
             } else {
+                resetWordHighlight()
                 transcriptView.attributedText = styleText(transcript: transcript, position: position)
                 if !isUserScrolling, !isSearching, !isAutoScrollSuppressed {
                     transcriptView.scrollToRange(range, verticalAnchor: Self.highlightVerticalAnchor)
@@ -1215,8 +1210,8 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
             }
         }
 
-        pinCurrentParagraph(cue: cue, transcript: transcript)
         if let fill {
+            pinCurrentParagraph(cue: cue, transcript: transcript)
             applyFill(fill)
         }
     }
