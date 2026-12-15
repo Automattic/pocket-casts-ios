@@ -1,5 +1,6 @@
-8.27
+8.26.3
 -----
+- Fix importing podcasts from another app's OPML export while the Import screen is open [#5892](https://github.com/Automattic/pocket-casts-ios/pull/5892)
 
 8.26.2
 -----
