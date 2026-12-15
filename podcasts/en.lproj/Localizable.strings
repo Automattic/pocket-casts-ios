@@ -4627,6 +4627,15 @@
 /* Confirmation message shown after removing an episode from the Up Next queue from the episode detail page. */
 "episode_detail_removed_from_up_next" = "Removed from Up Next";
 
+/* Confirmation message shown after tapping Play next in Up Next on the episode detail page for an episode that is already in the Up Next queue. */
+"episode_detail_moved_to_top_of_up_next" = "Moved to the top of Up Next";
+
+/* Confirmation message shown after tapping Play last in Up Next on the episode detail page for an episode that is already in the Up Next queue. */
+"episode_detail_moved_to_bottom_of_up_next" = "Moved to the bottom of Up Next";
+
+/* Button on a confirmation message that reverts the action the message confirms, such as removing an episode from Up Next. */
+"undo" = "Undo";
+
 /* Title of the Episode description */
 "episode_description_title" = "Episode Description";
 
