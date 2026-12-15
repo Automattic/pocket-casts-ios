@@ -9,6 +9,7 @@ struct ImportDetailsView: View {
 
     @EnvironmentObject var theme: Theme
     @Environment(\.presentationMode) var presentationMode
+    @Environment(\.dismiss) private var dismissAction
 
     @State var opmlURLText = ""
     @State var opmlURLImportResult: OPMLImportResult = .none
@@ -102,7 +103,11 @@ struct ImportDetailsView: View {
     private var opmlViewButton: some View {
         Button(action: {
             if opmlURLImportResult == .success {
-                viewModel.navigationController?.dismiss(animated: true)
+                if let nv = viewModel.navigationController {
+                    nv.dismiss(animated: true)
+                } else {
+                    dismissAction()
+                }
                 return
             }
             opmlURLImportResult = .none
