@@ -1827,20 +1827,6 @@ Podcasts mit</string>
     <string>Wird freigeschaltet</string>
     <key>pause</key>
     <string>Pause</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Verabschiede dich von Bannerwerbung und mehr mit Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Lade deine Dateien mit Pocket Casts Plus hoch und vieles mehr</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Organisiere deine Podcasts mit Pocket Casts Plus und vieles mehr</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Hol dir exklusive App-Icons mit Pocket Casts Plus und vieles mehr</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Hol dir exklusive Themes mit Pocket Casts Plus und vieles mehr</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Höre mit Pocket Casts Plus deine Folgen in einer zufälligen Reihenfolge und vieles mehr</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Höre dir mit Pocket Casts Plus Inhalte über deine Uhr an und vieles mehr</string>
     <key>pcasts_import_message</key>
     <string>Dadurch werden deine Podcasts und Einstellungen durch die Inhalte dieser Datei ersetzt und Pocket Casts wird geschlossen.</string>
     <key>pcasts_import_title</key>
@@ -2230,8 +2216,6 @@ Passe die Regeln an oder speichere diese Playlist für zukünftige passende Folg
     <string>Erstelle ein Konto oder melde dich an, um Pocket Casts Plus zu nutzen.</string>
     <key>plus_account_trial_details</key>
     <string>Nach dem Testzeitraum stehen dir die vielen Vorteile deines normalen Kontos weiterhin zur Verfügung. Viel Spaß beim Podcasten!</string>
-    <key>plus_cancel_terms</key>
-    <string>Kann jederzeit gekündigt werden</string>
     <key>plus_champion</key>
     <string>Pocket Casts-Champion</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2242,34 +2226,6 @@ Passe die Regeln an oder speichere diese Playlist für zukünftige passende Folg
     <string>Danke für deine Unterstützung. Leider kannst du an dieser Werbeaktion jedoch nicht teilnehmen.</string>
     <key>plus_expiration_format</key>
     <string>Läuft ab am: %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Speichere deine Lieblingsstellen aus beliebigen Folgen und höre sie dir jederzeit an.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Mit unseren Windows-, macOS- und Web-Apps kannst du deine Podcasts jederzeit hören.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Zeit, Farbe zu bekennen. Exklusive Icons und Themes für unsere Abonnenten.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Verwalte deine Podcasts in Ordnern und halte sie auf all deinen Geräten synchron.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Genieße 1 Jahr lang Premium-Inhalte von Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Lade deine Audiodateien in den Cloud-Speicher. Dann kannst du von überall aus darauf zugreifen.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Lass das Smartphone liegen und gehe joggen.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Lesezeichen</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Desktop- und Web-Apps</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Zusätzliche Themes und Icons</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Ordner</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Erholsamer Schlaf mit Slumber Studios</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 GB Speicher</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Apple Watch- und Wear OS-Wiedergabe</string>
     <key>plus_feature_gratitude</key>
     <string>Die unendliche Dankbarkeit von allen bei Pocket Casts</string>
     <key>plus_feature_librofm</key>
@@ -2284,8 +2240,6 @@ Passe die Regeln an oder speichere diese Playlist für zukünftige passende Folg
     <string>Weitere Informationen zu Pocket Casts Plus</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Keine Bannerwerbung</string>
-    <key>plus_marketing_title</key>
-    <string>Alles, was du an Pocket Casts liebst, und noch viel mehr</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ pro Monat</string>
     <key>plus_payment_canceled</key>
@@ -2668,8 +2622,6 @@ Hier ist ein Gastpass für %1$@ für Pocket Casts Plus ‒ meinen liebsten Po
     <string>Gastpass (Zeitraum: %1$@) für Pocket Casts Plus!</string>
     <key>referrals_tip_message</key>
     <string>Verschenke Pocket Casts Plus (Zeitraum: %1$@)!</string>
-    <key>referrals_tip_title</key>
-    <string>Dir stehen %1$@ Pässe zum Teilen zur Verfügung</string>
     <key>refresh_control_fetching_episodes</key>
     <string>NEUE PODCAST-FOLGEN WERDEN ABGERUFEN</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3530,8 +3482,6 @@ Deine E-Mail-Adresse, dein Passwort und andere sensible Daten werden nicht getei
     <string>Kapitel vorauswählen: Komme gleich zum Punkt</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>Mischen: Lass dich überraschen</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ für %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Alle Plus-Funktionen anzeigen</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3983,48 +3933,6 @@ Tippe auf den Button unten, um dich erneut in deinem Pocket Casts-Konto anzumeld
     <string>Wir benachrichtigen dich über das Ende deines Testzeitraums.</string>
     <key>upgrade_account_title</key>
     <string>Superkräfte für deine Podcasts</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>50 %% Rabatt auf dein erstes Jahr</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Kostenloser Testzeitraum für Plus von %1$@</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Pocket Casts Plus holen</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Schau dir alle Rezensionen im App Store an</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>Bewertung von %1$@ (%2$@ Tausend Rezensionen)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>Ich verwende die App schon lange. Es ist wirklich erstaunlich, wie viele Funktionen und Anpassungsoptionen auch in der kostenlosen Version zur Verfügung stehen. Ich bin begeistert davon, dass sie sich über mehrere Geräte hinweg synchronisieren lässt: Ich kann einen Podcast auf meinem Handy beginnen und ihn dann auf einem Alexa-Gerät weiterhören. Meine klare Empfehlung für jeden Podcast-Fan. Die Statistiken finde ich auch super!</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8 Jahre exzellente Erfahrungen und kontinuierliche Verbesserungen</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>Ich benutze Pocket Casts seit 2017.
-
-Pocket Casts ist mit Abstand die beste App zum Anhören von Podcasts. Sie bietet viele Funktionen und wird ständig weiterentwickelt. Es gab einige Beschwerden über die Änderungen an der Benutzeroberfläche, aber mir ist nichts Negatives aufgefallen.
-
-Die Nutzung dieser App kann ganz einfach oder sehr kompliziert sein – das hängt allein vom Benutzer ab. Entweder man nutzt sie einfach als „Plug &amp; Play“ oder man richtet verschiedene Funktionen ein, wie Timer für das Überspringen von Intros und Outros.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>Die Synchronisationsfunktion ist unglaublich gut. Ich weiß wirklich nicht, welche Magie in dieser App steckt, aber es ist die beste App, die ich je benutzt habe.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>Ich benutze die App seit über 6 Jahren. Damals habe ich auf Android damit angefangen und seit knapp einem Jahr nutze ich sie auf iOS. Sie funktioniert auf beiden Betriebssystemen gleich. Es ist einfach, Podcasts zu finden, die man sich anhören will. Die Benutzeroberfläche ist ansprechend und man kann sogar Podcasts über RSS-Feed-URL hinzufügen. Die Watch-App ist praktisch, aber ich nutze sie eigentlich nur zum Abspielen/Anhalten. Man kann sich mit einem Konto anmelden und eine geräteübergreifende Synchronisation durchführen. Das ist aber kein Muss.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>Pocket Casts ist seit Jahren meine erste Adresse. Ich habe zwar auch andere Podcast-Apps ausprobiert, aber ich kehre immer wieder zu Pocket Casts zurück. Die App ist unkompliziert, die Benutzeroberfläche ansprechend und der Support hervorragend. Man sollte sich die App auf jeden Fall angesehen haben, besonders, wenn man mit seiner derzeitigen Podcast-App nicht zufrieden ist.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>Die BEI WEITEM beste Podcast-App</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>Die essenzielle Podcast-App</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>Die beste Podcast-App, die es gibt</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Fantastische App</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>Die App funktioniert wunderbar und es ist einfach, neue Podcasts zu finden und hinzuzufügen</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Die Go-To-Podcast-App</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Erfahre, warum sich Benutzer für ein Upgrade auf Plus entschieden haben</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Ganz einfach die beste Art und Weise, Podcasts zu hören</string>
     <key>upgrade_to_plan</key>
     <string>Upgrade auf %1$@ durchführen</string>
     <key>upgrade_to_plus</key>

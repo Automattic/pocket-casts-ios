@@ -1827,20 +1827,6 @@ Pocket Casts на полную мощность.</string>
     <string>Разблокировка</string>
     <key>pause</key>
     <string>Пауза</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Забудьте о рекламных баннерах и не только благодаря Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Загружайте свои файлы при помощи Pocket Casts Plus и многое другое</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Упорядочивайте ваши подкасты с Pocket Casts Plus и многое другое</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Получайте эксклюзивные значки приложений с Pocket Casts Plus и многое другое</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Получайте эксклюзивные темы с Pocket Casts Plus и многое другое</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>При помощи Pocket Casts Plus можно воспроизводить выпуски в случайном порядке и делать ещё много интересного</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Прослушивайте подкасты через наручные часы при помощи Pocket Casts Plus и многое другое</string>
     <key>pcasts_import_message</key>
     <string>Ваши подкасты и настройки будут заменены содержимым этого файла, а Pocket Casts закроется.</string>
     <key>pcasts_import_title</key>
@@ -2230,8 +2216,6 @@ Pocket Casts на полную мощность.</string>
     <string>Создайте учетную запись или войдите в систему, чтобы получить доступ к Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>По окончании пробного периода вы по-прежнему сможете пользоваться всеми преимуществами своей обычной учетной записи. Удачных подкастов!</string>
-    <key>plus_cancel_terms</key>
-    <string>Можно отменить в любое время</string>
     <key>plus_champion</key>
     <string>Чемпион Pocket Casts</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2242,34 +2226,6 @@ Pocket Casts на полную мощность.</string>
     <string>Спасибо за вашу поддержку, но, к сожалению, это означает, что вы не можете участвовать в этой акции.</string>
     <key>plus_expiration_format</key>
     <string>Истекает %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Сохраняйте ваши любимые фрагменты любого выпуска и возвращайтесь к ним.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Слушайте повсюду: в приложениях для Windows, для macOS и в веб-приложении.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Покажите себя во всей красе. Эксклюзивные значки и темы для наших подписчиков.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Распределите подкасты по папкам и синхронизируйте их на всех устройствах.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Получите годовую подписку на премиум-контент от Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Загрузите аудиофайлы в облачное хранилище и пользуйтесь ими, где бы вы ни находились.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Отправляйтесь на лёгкую пробежку без телефона.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Закладки</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Приложения для ПК и веб-приложения</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Дополнительные темы и значки</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Папки</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Slumber Studios — мы помогаем вам мечтать</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 ГБ дискового пространства</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Воспроизведение на Apple Watch и Wear OS</string>
     <key>plus_feature_gratitude</key>
     <string>Бесконечная благодарность от всей команды Pocket Casts</string>
     <key>plus_feature_librofm</key>
@@ -2284,8 +2240,6 @@ Pocket Casts на полную мощность.</string>
     <string>Подробнее о Pocket Casts Plus</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Никаких рекламных баннеров</string>
-    <key>plus_marketing_title</key>
-    <string>Всё, что вам нравится в Pocket Casts, и ещё больше</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ в месяц</string>
     <key>plus_payment_canceled</key>
@@ -2668,8 +2622,6 @@ Pocket Casts на полную мощность.</string>
     <string>Гостевой пропуск Pocket Casts Plus на %1$@</string>
     <key>referrals_tip_message</key>
     <string>%1$@ пользования Pocket Casts Plus в подарок!</string>
-    <key>referrals_tip_title</key>
-    <string>Вы можете поделиться пропусками (%1$@)</string>
     <key>refresh_control_fetching_episodes</key>
     <string>ПОИСК НОВЫХ ВЫПУСКОВ ПОДКАСТА</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3530,8 +3482,6 @@ Pocket Casts на полную мощность.</string>
     <string>Предварительный выбор глав: выбирайте по своему вкусу</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>В случайном порядке: приятные сюрпризы</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ за %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Все преимущества Plus</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3983,48 +3933,6 @@ Pocket Casts на полную мощность.</string>
     <string>Мы уведомим вас об окончании пробного периода.</string>
     <key>upgrade_account_title</key>
     <string>Новый уровень подкастинга</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>Скидка 50%% на первый год</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Бесплатный пробный период Plus: %1$@</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Получите Pocket Casts Plus</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Читать другие отзывы в App Store</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>Оценка: %1$@ (Отзывов: %2$@K)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>Как давний пользователь, я могу сказать, что набор функций и возможности настройки даже в бесплатной версии просто безграничны. Мне нравится, что приложение синхронизируется на всех устройствах, и я могу начать прослушивание с телефона, а затем продолжить при помощи Alexa. Я рекомендую его всем, кто слушает подкасты. А ещё здесь крутая статистика!</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>Пользуюсь 8 лет, и за это время отличное приложение стало ещё лучше.</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>Я пользуюсь Pocket Casts с 2017 года.
-
-Могу поклясться, что это лучшее приложение для прослушивания подкастов. В нём много полезных функций, и оно активно развивается. Были жалобы на то, что изменился интерфейс, но я не заметил никаких серьёзных изменений.
-
-Приложение может быть настолько простым или сложным, насколько это вам нужно. Так что вы можете либо пользоваться только функцией plug and play, либо настроить пропуск заставок, либо включить любую другую функцию, которая вам нравится.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>Синхронизация просто супер. Не знаю, что там за волшебство, но это приложение определённо лучше всех, которыми я пользовался.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>Пользуюсь приложением уже 6 лет или даже больше, начинал на Android, а теперь уже почти год — на iOS. Работает одинаково на обеих платформах. Легко искать и находить новые подкасты, отличный пользовательский интерфейс, можно добавлять подкасты по URL-адресу в RSS-ленте. Приложение в часах тоже работает, но я чаще всего пользуюсь им как кнопкой воспроизведения или паузы. Можно войти с данными учётной записи, чтобы синхронизировать приложение на всех устройствах, но это делать необязательно.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC уже много лет остаётся моим любимым приложением. Я пробовал другие приложения для подкастов, но всегда возвращался к PC: это самый простой вариант с лучшим пользовательским интерфейсом и поддержкой. Безусловно, стоит попробовать, особенно если вам надоело ваше нынешнее приложение для подкастов.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>САМОЕ лучшее приложение для подкастов</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>Всё, что нужно любителям подкастов</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>Лучшее приложение для подкастов</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Потрясающая штука.</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>Работает отлично, легко находить и добавлять новые подкасты.</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Лучшее приложение для подкастов</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Почему люди переходят на версию Plus</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Просто это лучший способ слушать подкасты</string>
     <key>upgrade_to_plan</key>
     <string>Обновить до %1$@</string>
     <key>upgrade_to_plus</key>
