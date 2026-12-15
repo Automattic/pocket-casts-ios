@@ -24,7 +24,7 @@ struct TrimSelectionView: View {
                 .frame(width: (trailing - leading + indicatorWidth) + (Constants.borderWidth * 2))
                 .offset(x: leading - Constants.borderWidth)
             TrimHandle(position: $leading, side: .leading, width: handleWidth, onChanged: { changed($0, .leading) })
-                .accessibilityLabel(L10n.clipsEndTimeAccessibilityLabel)
+                .accessibilityLabel(L10n.clipsStartTimeAccessibilityLabel)
                 .accessibilityValue(leadingA11yValue)
                 .accessibilityAdjustableAction { direction in
                     switch direction {
