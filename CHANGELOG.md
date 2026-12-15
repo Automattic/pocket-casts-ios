@@ -2,6 +2,7 @@
 -----
 - Fix importing podcasts from another app's OPML export while the Import screen is open [#5910](https://github.com/Automattic/pocket-casts-ios/pull/5910)
 - Show the current offer, such as a discount, on the generated transcripts upgrade button instead of always offering a free trial [#5899](https://github.com/Automattic/pocket-casts-ios/pull/5899)
+- Import OPML files that have an `&` in a feed URL or title, such as the ones made by the Apple Podcasts shortcut [#5901](https://github.com/Automattic/pocket-casts-ios/pull/5901)
 
 8.26.2
 -----
