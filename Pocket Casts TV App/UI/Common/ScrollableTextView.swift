@@ -1,6 +1,6 @@
 import SwiftUI
 import UIKit
-import PocketCastsServer
+import PocketCastsHTML
 
 /// Renders the semantic rich text from `HTMLToAttributedStringConverter`, applying the
 /// app's theming, in a remote-scrollable `UITextView` (tvOS has no `WKWebView`, and a
