@@ -66,20 +66,29 @@ public class DataManager {
             }
         }
 #endif
+        let errorLogger = Self.logger
         let dbPool = try! DatabasePool(path: DataManager.pathToDb(), configuration: config)
-        let dbQueue = GRDBQueue(dbPool: dbPool, logger: Self.logger)
+        let dbQueue = GRDBQueue(dbPool: dbPool, logger: errorLogger)
         DataManager.setDatabaseFileProtectionToNone()
 
-        self.init(dbQueue: dbQueue)
+        self.init(dbQueue: dbQueue, logger: errorLogger)
     }
 
     /// Creates a DataManager using the given `GRDBQueue`.
-    public init(dbQueue: GRDBQueue, userDefaults: UserDefaults = .standard) {
+    /// - Parameter logger: Receives the migration that failed during init, if any.
+    public init(dbQueue: GRDBQueue, logger: ErrorLogger? = nil, userDefaults: UserDefaults = .standard) {
         self.dbQueue = dbQueue
 
         let setup = DatabaseHelper.setup(queue: dbQueue)
         self.databaseWasCreated = setup.databaseWasCreated
         self.migrationError = setup.migrationError
+        if let migrationError = setup.migrationError {
+            logger?.log(error: migrationError, context: [
+                "step": "\(migrationError.step)",
+                "code": "\(migrationError.code)",
+                "message": migrationError.message
+            ])
+        }
         episodeManager = EpisodeDataManager(databaseWasCreated: databaseWasCreated, userDefaults: userDefaults)
 
         autoAddCandidates = AutoAddCandidatesDataManager(dbQueue: dbQueue)
