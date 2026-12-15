@@ -315,15 +315,6 @@
         "revision" : "4699794b08bb79a4d77785edaba6ea739e298e4b",
         "version" : "2.3.0"
       }
-    },
-    {
-      "identity" : "wrappinghstack",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/ksemianov/WrappingHStack",
-      "state" : {
-        "revision" : "3300f68b6bf5f8a75ee7ca8a40f136a558053d10",
-        "version" : "0.2.0"
-      }
     }
   ],
   "version" : 3

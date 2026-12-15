@@ -2,7 +2,6 @@ import SwiftUI
 import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
-import WrappingHStack
 import EndOfYear
 
 class InterestsViewModel: ObservableObject, @unchecked Sendable {
@@ -167,7 +166,7 @@ struct InterestsView: View {
                     VStack(spacing: 0) {
                         header
                         Spacer().frame(height: 40)
-                        WrappingHStack(alignment: .center, horizontalSpacing: 8, verticalSpacing: 8, fitContentWidth: false) {
+                        CenteredFlowLayout(horizontalSpacing: 8, verticalSpacing: 8) {
                             ForEach(viewModel.categories, id: \.self) { category in
                                 categoryButton(for: category, index: viewModel.positionOfCategory(category) ?? 0).transition(.fade)
                             }
