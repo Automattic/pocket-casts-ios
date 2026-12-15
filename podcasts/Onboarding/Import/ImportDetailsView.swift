@@ -9,7 +9,6 @@ struct ImportDetailsView: View {
 
     @EnvironmentObject var theme: Theme
     @Environment(\.presentationMode) var presentationMode
-    @Environment(\.dismiss) private var dismissAction
 
     @State var opmlURLText = ""
     @State var opmlURLImportResult: OPMLImportResult = .none
@@ -17,6 +16,7 @@ struct ImportDetailsView: View {
 
     let importSource: ImportViewModel.ImportSource
     let viewModel: ImportViewModel
+    let onDone: (()->())?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -106,7 +106,7 @@ struct ImportDetailsView: View {
                 if let nv = viewModel.navigationController {
                     nv.dismiss(animated: true)
                 } else {
-                    dismissAction()
+                    onDone?()
                 }
                 return
             }
