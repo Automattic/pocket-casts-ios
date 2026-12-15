@@ -37,6 +37,9 @@ public class DataManager {
     /// user seeing this means their data was wiped and a full resync is required.
     public let databaseWasCreated: Bool
 
+    /// The migration that failed during init, if any. The app continues after a failed migration.
+    public let migrationError: DatabaseMigrationError?
+
     public static let shared = DataManager()
 
     public static var logger: ErrorLogger?
@@ -74,7 +77,9 @@ public class DataManager {
     public init(dbQueue: GRDBQueue, userDefaults: UserDefaults = .standard) {
         self.dbQueue = dbQueue
 
-        self.databaseWasCreated = DatabaseHelper.setup(queue: dbQueue)
+        let setup = DatabaseHelper.setup(queue: dbQueue)
+        self.databaseWasCreated = setup.databaseWasCreated
+        self.migrationError = setup.migrationError
         episodeManager = EpisodeDataManager(databaseWasCreated: databaseWasCreated, userDefaults: userDefaults)
 
         autoAddCandidates = AutoAddCandidatesDataManager(dbQueue: dbQueue)
