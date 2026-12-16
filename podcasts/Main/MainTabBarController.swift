@@ -166,16 +166,16 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
-        updateDatabaseIndexes()
-        optimizeDatabaseIfNeeded()
-
         let isFirstAppearance = !viewDidAppearBefore
         viewDidAppearBefore = true
 
         // This can run inside the deferred-commit flush of a modal dismissal, where
         // presenting or dismissing runs into the transition that is still tearing down.
         DispatchQueue.main.async { [weak self] in
-            self?.showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
+            guard let self else { return }
+            showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
+            updateDatabaseIndexes()
+            optimizeDatabaseIfNeeded()
         }
     }
 
@@ -187,8 +187,8 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
 
+        let loader = presentLoader()
         Task {
-            let loader = await presentLoader()
             await Task.detached(priority: .userInitiated) {
                 DataManager.shared.cleanUp()
             }.value
@@ -206,8 +206,8 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
         Settings.lastAppVersionThatRunVacuum = appVersion
+        let loader = presentLoader()
         Task {
-            let loader = await presentLoader()
             await Task.detached(priority: .userInitiated) {
                 DataManager.shared.vacuumDatabase()
             }.value
