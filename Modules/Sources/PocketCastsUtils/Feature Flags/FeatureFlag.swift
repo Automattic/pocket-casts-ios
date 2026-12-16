@@ -276,6 +276,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// and wait for the badge write to land before signalling the background task as complete
     case updateBadgeAfterBackgroundRefresh
 
+    /// Show an Add Bookmark button on the CarPlay Now Playing screen
+    case carPlayBookmarks
+
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
 
@@ -471,6 +474,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .updateBadgeAfterBackgroundRefresh:
             true
+        case .carPlayBookmarks:
+            BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
             true
         }
