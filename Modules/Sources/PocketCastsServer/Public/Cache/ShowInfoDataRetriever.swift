@@ -63,37 +63,47 @@ public actor ShowInfoDataRetriever {
         }
 
         let url = ServerHelper.asUrl(ServerConstants.Urls.cache() + "mobile/show_notes/full/\(podcastUuid)")
-        let cachePolicy: URLRequest.CachePolicy = .reloadRevalidatingCacheData
-        var request = URLRequest(url: url, cachePolicy: cachePolicy)
+        // The cache is read and written under the bare URL only. Looked up with the full request,
+        // URLCache can miss an entry stored by an earlier app version (the User-Agent carries the
+        // version), so the validators and the 304 body must come from this one lookup.
+        let cacheKey = URLRequest(url: url)
+        let cachedData = cache.cachedResponse(for: cacheKey).map { cachedResponse in
+            (data: cachedResponse.data, etag: cachedResponse.response.etag, lastModified: cachedResponse.response.lastModified)
+        }
+
+        // This cache does the revalidation, so keep URLSession's own cache out of it.
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
         request.addLocalizationHeaders()
         request.addUserAgent()
 
-        if let cachedResponse = cache.cachedResponse(for: URLRequest(url: url)) {
-            if let etag = cachedResponse.response.etag {
+        if let cachedData {
+            if let etag = cachedData.etag {
                 request.setValue(etag, forHTTPHeaderField: ServerConstants.HttpHeaders.ifNoneMatch)
             }
 
-            if let lastModified = cachedResponse.response.lastModified {
+            if let lastModified = cachedData.lastModified {
                 request.setValue(lastModified, forHTTPHeaderField: ServerConstants.HttpHeaders.ifModifiedSince)
             }
         }
 
         FileLog.shared.addMessage("Show Info: requesting info for podcast \(podcastUuid)")
 
-        let task = Task<Data, Error> { [weak self, request] in
+        let task = Task<Data, Error> { [weak self, request, cacheKey, cachedData] in
             guard let self else { throw TaskError.nilSelf }
 
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
+                let statusCode = response.extractStatusCode()
 
-                if response.extractStatusCode() == 200 {
+                if statusCode == 200 {
                     let responseToCache = CachedURLResponse(response: response, data: data)
-                    cache.storeCachedResponse(responseToCache, for: request)
+                    cache.storeCachedResponse(responseToCache, for: cacheKey)
                     FileLog.shared.addMessage("Show Info: request succeeded for podcast \(podcastUuid).")
-                } else if let data = cache.cachedResponse(for: request)?.data {
+                } else if let cachedData {
                     await setDataRequestMapToNil(for: podcastUuid)
-                    FileLog.shared.addMessage("Show Info: request failed for podcast \(podcastUuid). Returning cached data")
-                    return data
+                    let reason = statusCode == 304 ? "not modified" : "request failed with status \(statusCode)"
+                    FileLog.shared.addMessage("Show Info: \(reason) for podcast \(podcastUuid). Returning cached data")
+                    return cachedData.data
                 }
 
                 await setDataRequestMapToNil(for: podcastUuid)
