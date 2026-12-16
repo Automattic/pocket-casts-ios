@@ -42,7 +42,9 @@ struct SetSleepTimerIntent: AudioPlaybackIntent {
             duration,
             defaultDuration: Settings.customSleepTime
         )
-        _ = SiriShortcutsManager.shared.setSleepTimer(duration: duration)
+        AppStartup.shared.whenReady {
+            _ = SiriShortcutsManager.shared.setSleepTimer(duration: duration)
+        }
 
         return .result()
     }

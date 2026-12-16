@@ -8,6 +8,8 @@ enum SupportRequestType {
     case satisfactionSurvey
     case support
     case chatbotSupport
+    /// Support from the screen shown when the app can't open its database on launch.
+    case startupFailure
 }
 
 /// Describes the email a support or feedback request is sent as: who it goes to, its subject,
@@ -67,6 +69,10 @@ struct SupportConfig {
             tagList.append("chatbot_support")
         }
 
+        if case .startupFailure = type {
+            tagList.append("startup_failure")
+        }
+
         return tagList
     }
 
@@ -114,10 +120,11 @@ struct SupportConfig {
             return [Attachment(fileName: "debug.txt", data: Data(details.utf8))]
         }
 
+        let podcasts = type == .startupFailure ? "Not available: the app couldn't open its database." : allPodcasts
         let debugLog = """
         \(deviceDetails(optOut: false))
         Podcasts:
-        \(allPodcasts)
+        \(podcasts)
 
         Debug Log:
         \(await FileLog.shared.logFileAsString())

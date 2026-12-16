@@ -25,6 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     lazy var appLifecycleAnalytics = AppLifecycleAnalytics()
 
     private var backgroundSignOutListener: BackgroundSignOutListener?
+    private var isWaitingForStartupToBecomeActive = false
     private(set) var appInstallState: AppLifecycleAnalytics.AppInstallState?
 
     lazy var whatsNew = WhatsNew()
@@ -48,6 +49,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         DataManager.logger = SentryLogger()
         ServerConfig.shared.errorLogger = SentryLogger()
 
+        // Nothing that uses the database starts until the startup sequence has opened it.
+        AppStartup.shared.whenReady { [weak self] in
+            self?.startServices()
+        }
+        AppStartup.shared.start()
+
         appInstallState = appLifecycleAnalytics.checkApplicationInstalledOrUpgraded()
 
         if let appInstallState {
@@ -65,7 +72,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
                 // Anchor the EAC cadence on fresh install so the modal waits a full interval before
                 // its first show (existing users updating leave it nil and see it immediately).
                 Settings.encourageAccountCreationReferenceDate = Date()
-                WhatsNewManager.shared.startFeed()
             case .sameVersion:
                 break
             }
@@ -80,10 +86,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             defaults.set(uuid, forKey: Constants.UserDefaults.appId)
         }
 
-        GoogleCastManager.shared.setup()
-
         setupRoutes()
-        PocketCastsAppShortcutsProvider.updateAppShortcutParameters()
 
         if Settings.shouldResultEndOfYearSyncStatus {
             Settings.setHasSyncedEpisodesForPlayback(false, year: 2025)
@@ -91,8 +94,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             Settings.shouldResultEndOfYearSyncStatus = false
         }
 
-
+        // The notification delegate and the background task handler have to be set before launch
+        // finishes. They wait for the startup sequence before they use the database.
         NotificationsHelper.shared.register(checkToken: false)
+        setupBackgroundRefresh()
+
+        return true
+    }
+
+    /// Starts everything that uses the database, once the startup sequence has opened it.
+    private func startServices() {
+        if appInstallState == .installed {
+            WhatsNewManager.shared.startFeed()
+        }
+
+        GoogleCastManager.shared.setup()
+        PocketCastsAppShortcutsProvider.updateAppShortcutParameters()
 
         DispatchQueue.global().async { [weak self] in
             guard let self else {
@@ -129,8 +146,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         WatchManager.shared.setup()
         shortcutManager.listenForShortcutChanges()
 
-        setupBackgroundRefresh()
-
         IAPHelper.shared.setup(hasSubscription: SubscriptionHelper.hasActiveSubscription())
 
         setupSignOutListener()
@@ -143,8 +158,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             ApiServerHandler.shared.retrieveSubscriptionStatus()
             FileLog.shared.addMessage("Reload subscription status early as the app updated")
         }
-
-        return true
     }
 
     func applicationDidEnterBackground(_ application: UIApplication) {
@@ -156,7 +169,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         FileLog.shared.forceFlush()
 
         UserDefaults.standard.set(Date(), forKey: Constants.UserDefaults.lastAppCloseDate)
-        badgeHelper.updateBadge()
+        if AppStartup.shared.isReady {
+            badgeHelper.updateBadge()
+        }
 
         appLifecycleAnalytics.didEnterBackground()
     }
@@ -166,6 +181,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func handleBecomeActive() {
+        guard AppStartup.shared.isReady else {
+            guard !isWaitingForStartupToBecomeActive else { return }
+            isWaitingForStartupToBecomeActive = true
+            AppStartup.shared.whenReady { [weak self] in
+                self?.isWaitingForStartupToBecomeActive = false
+                if UIApplication.shared.applicationState == .active {
+                    self?.handleBecomeActive()
+                }
+            }
+            return
+        }
+
         setupSignOutListener()
         appLifecycleAnalytics.didBecomeActive()
 
@@ -195,12 +222,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     // This method will be invoked even if the application was launched or resumed because of the remote notification. The respective delegate methods will be invoked first. Note that this behavior is in contrast to application:didReceiveRemoteNotification:, which is not called in those cases, and which will not be invoked if this method is implemented.
     func application(_ application: UIApplication, didReceiveRemoteNotification userInfo: [AnyHashable: Any], fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
-        RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
-            self.updateBadgeAfterRefresh {
-                completionHandler(self.convertRefreshResult(result: refreshFetchResult))
-            }
-        })
-        badgeHelper.updateBadge()
+        AppStartup.shared.whenReady {
+            RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
+                self.updateBadgeAfterRefresh {
+                    completionHandler(self.convertRefreshResult(result: refreshFetchResult))
+                }
+            })
+            self.badgeHelper.updateBadge()
+        }
     }
 
     private func updateBadgeAfterRefresh(then completion: @escaping () -> Void) {
@@ -218,7 +247,9 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
         let token = deviceToken.reduce(into: "") { $0 += String(format: "%02X", $1) }
 
-        PodcastManager.shared.didReceiveToken(token)
+        AppStartup.shared.whenReady {
+            PodcastManager.shared.didReceiveToken(token)
+        }
     }
 
     func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
@@ -230,6 +261,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func applicationWillTerminate(_ application: UIApplication) {
+        guard AppStartup.shared.isReady else { return }
+
         GoogleCastManager.shared.teardown()
         RefreshManager.shared.cancelAllRefreshes()
 
@@ -284,9 +317,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
 
     private func setupBackgroundRefresh() {
-        BGTaskScheduler.shared.register(forTaskWithIdentifier: Constants.Values.refreshTaskId, using: nil) { task in
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: Constants.Values.refreshTaskId, using: .main) { task in
             FileLog.shared.addMessage("Background refresh called")
-            self.handleAppRefresh(task: task)
+            MainActor.assumeIsolated {
+                self.handleAppRefresh(task: task)
+            }
         }
     }
 
@@ -309,13 +344,15 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             FileLog.shared.addMessage("Background refresh timed out after \(startDate.elapsedTimeDescription)")
         }
 
-        RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
-            FileLog.shared.addMessage("Background refresh finished in \(startDate.elapsedTimeDescription) with result \(refreshFetchResult)")
-            self.updateBadgeAfterRefresh {
-                task.setTaskCompleted(success: refreshFetchResult != .failed)
-            }
-        })
-        badgeHelper.updateBadge()
+        AppStartup.shared.whenReady {
+            RefreshManager.shared.refreshPodcasts(completion: { refreshFetchResult in
+                FileLog.shared.addMessage("Background refresh finished in \(startDate.elapsedTimeDescription) with result \(refreshFetchResult)")
+                self.updateBadgeAfterRefresh {
+                    task.setTaskCompleted(success: refreshFetchResult != .failed)
+                }
+            })
+            self.badgeHelper.updateBadge()
+        }
     }
 
     private func configureFirebase() {

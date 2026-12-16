@@ -128,11 +128,13 @@ extension AppDelegate {
     func application(_ application: UIApplication, handle: INIntent, completionHandler: @escaping (INIntentResponse) -> Void) {
         if let handle = handle as? INPlayMediaIntent {
             FileLog.shared.addMessage("Handling Siri PlayMediaIntent: \(handle.identifier ?? "unknown")")
-            Task { @MainActor in
-                let responseCode = await handlePlayMediaIntent(intent: handle)
+            AppStartup.shared.whenReady {
+                Task { @MainActor in
+                    let responseCode = await self.handlePlayMediaIntent(intent: handle)
 
-                let response = INPlayMediaIntentResponse(code: responseCode, userActivity: nil)
-                completionHandler(response)
+                    let response = INPlayMediaIntentResponse(code: responseCode, userActivity: nil)
+                    completionHandler(response)
+                }
             }
         }
     }
