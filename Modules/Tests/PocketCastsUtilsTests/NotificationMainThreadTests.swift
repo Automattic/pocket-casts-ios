@@ -43,6 +43,22 @@ final class NotificationMainThreadTests: XCTestCase {
         NotificationCenter.postOnMainThread(notification: .myAwesomeNotification, object: nil, userInfo: userInfo)
         waitForExpectations(timeout: 1)
     }
+
+    func test_posting_from_background_does_not_wait_for_main_thread() {
+        expectation(forNotification: .myAwesomeNotification, object: nil) { _ in
+            XCTAssertTrue(Thread.isMainThread)
+            return true
+        }
+
+        let posted = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .default).async {
+            NotificationCenter.postOnMainThread(notification: .myAwesomeNotification, object: nil, userInfo: nil)
+            posted.signal()
+        }
+
+        XCTAssertEqual(posted.wait(timeout: .now() + 2), .success)
+        waitForExpectations(timeout: 1)
+    }
 }
 
 private extension Notification.Name {
