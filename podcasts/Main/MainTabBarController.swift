@@ -167,7 +167,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         }
 
         updateDatabaseIndexes()
-        optimizeDatabaseIfNeeded()
 
         let isFirstAppearance = !viewDidAppearBefore
         viewDidAppearBefore = true
@@ -196,25 +195,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             DataManager.shared.cleanUp()
             self.dismissLoader()
             Settings.upgradedIndexes = true
-        }
-    }
-
-    private func optimizeDatabaseIfNeeded() {
-        guard
-            let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
-            appVersion != Settings.lastAppVersionThatRunVacuum,
-            FeatureFlag.runVacuumOnVersionUpdate.enabled
-        else {
-            return
-        }
-        Settings.lastAppVersionThatRunVacuum = appVersion
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-            if DataManager.shared.podcastCount() > 100 {
-                presentLoader()
-            }
-            DataManager.shared.vacuumDatabase()
-            dismissLoader()
         }
     }
 
