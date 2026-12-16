@@ -8,6 +8,7 @@ struct AsyncImageView: View {
     private let placeholder: Image?
     private let contentMode: SwiftUI.ContentMode
     private let aspectRatio: CGFloat?
+    private let maxPixelSize: Int
 
     init(
         url: URL,
@@ -15,7 +16,8 @@ struct AsyncImageView: View {
         cache: ImageCache = ImageManager.shared.subscribedPodcastsCache,
         placeholder: Image? = nil,
         aspectRatio: CGFloat? = 1,
-        contentMode: SwiftUI.ContentMode = .fit
+        contentMode: SwiftUI.ContentMode = .fit,
+        maxPixelSize: Int = ImageManager.maxArtworkPixelSize
     ) {
         self.url = url
         self.cacheKey = cacheKey
@@ -23,6 +25,7 @@ struct AsyncImageView: View {
         self.placeholder = placeholder
         self.contentMode = contentMode
         self.aspectRatio = aspectRatio
+        self.maxPixelSize = maxPixelSize
     }
 
     var body: some View {
@@ -37,7 +40,8 @@ struct AsyncImageView: View {
             }
             .resizable()
             .targetCache(cache)
-            .serialize(by: ImageManager.originalDataSerializer)
+            .setProcessor(ImageManager.SizeLimitedImageProcessor(maxPixelSize: maxPixelSize))
+            .serialize(by: ImageManager.SizeLimitedCacheSerializer(maxPixelSize: maxPixelSize, preferCacheOriginalData: true))
             .backgroundDecode()
             .fade(duration: 0.25)
             .aspectRatio(aspectRatio, contentMode: contentMode)

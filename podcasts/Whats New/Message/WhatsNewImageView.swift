@@ -31,7 +31,8 @@ struct WhatsNewImageView: View {
         AsyncImageView(url: image.url,
                        cache: ImageManager.shared.discoverCache,
                        aspectRatio: aspectRatio,
-                       contentMode: .fit)
+                       contentMode: .fit,
+                       maxPixelSize: 2048)
             // Round the image itself. The max-size frame below takes the full column width, so a
             // clip after it rounds that box instead, and square or tall images kept square corners.
             .clipShape(RoundedRectangle(cornerRadius: 8))
