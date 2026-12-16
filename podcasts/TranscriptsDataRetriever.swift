@@ -47,8 +47,16 @@ actor TranscriptsDataRetriever {
                     dataRequestMap[url] = nil
                 }
 
-                guard response.extractStatusCode() == 200 else {
-                    FileLog.shared.addMessage("Transcripts Data Retriever: request failed for transcript url \(url).")
+                let statusCode = response.extractStatusCode()
+                // Revalidating a cached transcript with its etag answers 304 when it hasn't
+                // changed, which leaves the cached copy current.
+                if statusCode == 304, let previousResponse {
+                    FileLog.shared.addMessage("Transcripts Data Retriever: transcript not modified, keeping the cached copy of \(url).")
+                    return previousResponse.data
+                }
+
+                guard statusCode == 200 else {
+                    FileLog.shared.addMessage("Transcripts Data Retriever: request failed for transcript url \(url) with status code \(statusCode).")
                     return data
                 }
 
