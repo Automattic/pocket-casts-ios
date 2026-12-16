@@ -112,8 +112,6 @@ public class DataManager {
     }
 
     public func cleanUp() {
-        //Do a vacuum before doing db changes
-        vacuumDatabase()
         let duration = DBUtils.measureTime {
             dbQueue.write { db in
                 do {
@@ -127,28 +125,11 @@ public class DataManager {
             }
         }
         FileLog.shared.addMessage("CleanUp Transaction duration: \(duration)")
-        // Do another vacuum to reclaim any space free by the changes above
-        vacuumDatabase()
     }
 
     /// Rebuilds the database to reclaim free pages, skipping it when less than
     /// `minimumFreePageRatio` of the file is free, since it rewrites the whole file.
-    public func vacuumDatabase(minimumFreePageRatio: Double = 0.15) {
-        if let reason = vacuumSkipReason(minimumFreePageRatio: minimumFreePageRatio) {
-            FileLog.shared.addMessage("VACUUM -> Skipped, \(reason)")
-            return
-        }
-        let startDate = willVacuum()
-        do {
-            try dbQueue.vacuum()
-            didVacuum(startDate: startDate, error: nil)
-        } catch {
-            didVacuum(startDate: startDate, error: error)
-        }
-    }
-
-    /// Like `vacuumDatabase(minimumFreePageRatio:)`, but cancelling the calling task stops `VACUUM`
-    /// and rolls it back.
+    /// Cancelling the calling task stops `VACUUM` and rolls it back.
     /// - Returns: `false` if `VACUUM` failed or was cancelled.
     @discardableResult
     public func vacuumDatabase(minimumFreePageRatio: Double = 0.15) async -> Bool {
@@ -156,15 +137,20 @@ public class DataManager {
             FileLog.shared.addMessage("VACUUM -> Skipped, \(reason)")
             return true
         }
-        let startDate = willVacuum()
+        FileLog.shared.addMessage("VACUUM -> Database start size: \(databaseSizeString)")
+        FileLog.shared.addMessage("VACUUM -> Start")
+        let startDate = Date()
+        var succeeded = true
         do {
             try await dbQueue.vacuum()
-            didVacuum(startDate: startDate, error: nil)
-            return true
         } catch {
-            didVacuum(startDate: startDate, error: error)
-            return false
+            FileLog.shared.addMessage("VACUUM -> error: \(error)")
+            succeeded = false
         }
+        FileLog.shared.addMessage("VACUUM -> End")
+        FileLog.shared.addMessage("VACUUM -> Duration: \(Date().timeIntervalSince(startDate))")
+        FileLog.shared.addMessage("VACUUM -> Database end size: \(databaseSizeString)")
+        return succeeded
     }
 
     /// Whether `vacuumDatabase(minimumFreePageRatio:)` would rebuild the database rather than skip it.
@@ -189,21 +175,6 @@ public class DataManager {
             return "available disk space: \(ByteCountFormatter.string(fromByteCount: Int64(availableCapacity), countStyle: .file))"
         }
         return nil
-    }
-
-    private func willVacuum() -> Date {
-        FileLog.shared.addMessage("VACUUM -> Database start size: \(databaseSizeString)")
-        FileLog.shared.addMessage("VACUUM -> Start")
-        return Date()
-    }
-
-    private func didVacuum(startDate: Date, error: Error?) {
-        if let error {
-            FileLog.shared.addMessage("VACUUM -> error: \(error)")
-        }
-        FileLog.shared.addMessage("VACUUM -> End")
-        FileLog.shared.addMessage("VACUUM -> Duration: \(Date().timeIntervalSince(startDate))")
-        FileLog.shared.addMessage("VACUUM -> Database end size: \(databaseSizeString)")
     }
 
     // MARK: - Up Next

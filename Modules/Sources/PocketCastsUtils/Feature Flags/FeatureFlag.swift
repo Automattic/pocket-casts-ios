@@ -23,9 +23,6 @@ public enum FeatureFlag: String, CaseIterable {
     /// Enables the Kids banner
     case kidsProfile
 
-    /// Run a vacuum process on the database in order to optimize data fetch
-    case runVacuumOnVersionUpdate
-
     /// Rebuild the database with `VACUUM` in a background processing task while the device charges
     case backgroundDatabaseVacuum
 
@@ -315,8 +312,6 @@ public enum FeatureFlag: String, CaseIterable {
         case .streamAndCachePlayingEpisode:
             true
         case .kidsProfile:
-            false
-        case .runVacuumOnVersionUpdate:
             false
         case .backgroundDatabaseVacuum:
             true
