@@ -211,11 +211,29 @@ struct PodcastDetailView: View {
 
     @ViewBuilder
     var episodeContent: some View {
-        if model.episodes.isEmpty {
+        if model.areAllEpisodesArchived {
+            allArchivedView
+        } else if model.episodes.isEmpty {
             noEpisodesView
         } else {
             episodeList
         }
+    }
+
+    var allArchivedView: some View {
+        ContentUnavailableView {
+            Label(L10n.tvPodcastDetailNoEpisodesTitle, systemImage: "info.circle")
+        } description: {
+            Text(model.allArchivedMessage)
+                .padding(24)
+        } actions: {
+            Button(L10n.tvPodcastDetailShowArchived) {
+                model.setShowArchived(true)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Lets focus move across from the podcast info buttons to the centered button.
+        .focusSection()
     }
 
     var noEpisodesView: some View {

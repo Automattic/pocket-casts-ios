@@ -1,5 +1,4 @@
 import SwiftUI
-import PocketCastsDataModel
 
 @MainActor
 class AnimationProgress: ObservableObject {

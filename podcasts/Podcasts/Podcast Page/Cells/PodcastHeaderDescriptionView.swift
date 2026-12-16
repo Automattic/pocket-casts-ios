@@ -3,11 +3,13 @@ import SwiftUI
 
 struct PodcastHeaderDescriptionView: UIViewRepresentable {
     @State var htmlDescription: String
+    var linkColor: UIColor
     weak var delegate: ExpandableLabelDelegate?
     var heightChanged: (CGFloat) -> ()
 
-    init(htmlDescription: String, delegate: ExpandableLabelDelegate?, heightChanged: @escaping (CGFloat) -> ()) {
+    init(htmlDescription: String, linkColor: UIColor, delegate: ExpandableLabelDelegate?, heightChanged: @escaping (CGFloat) -> ()) {
         _htmlDescription = .init(initialValue: htmlDescription)
+        self.linkColor = linkColor
         self.delegate = delegate
         self.heightChanged = heightChanged
     }
@@ -18,10 +20,12 @@ struct PodcastHeaderDescriptionView: UIViewRepresentable {
         view.translatesAutoresizingMaskIntoConstraints = true
         view.delegate = self.delegate
         view.heightChanged = self.heightChanged
+        view.linkColor = linkColor
         return view
     }
 
     func updateUIView(_ uiView: RichExpandableLabel, context: Context) {
+        uiView.linkColor = linkColor
         if uiView.previousHTML != htmlDescription {
             uiView.setRichText(html: htmlDescription)
         }

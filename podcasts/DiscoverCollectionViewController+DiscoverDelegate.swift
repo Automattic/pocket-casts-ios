@@ -76,12 +76,6 @@ extension DiscoverCollectionViewController: DiscoverDelegate {
         show(podcastInfo: podcastInfo, placeholderImage: placeholderImage, isFeatured: isFeatured, listUuid: listUuid)
     }
 
-    func show(podcast: Podcast) {
-        let podcastController = PodcastViewController(podcast: podcast)
-        podcastController.screenSource = .discover
-        navigationController?.pushViewController(podcastController, animated: true)
-    }
-
     func showItemWith(identifier: String) {
         guard let items = discoverLayout?.layout,
               let item = items.first(where: { $0.id == identifier || $0.uuid == identifier})

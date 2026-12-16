@@ -238,9 +238,3 @@ class WhatsNewtests: XCTestCase {
         return .init(version: version, header: AnyView(EmptyView()), title: "", message: "", buttonTitle: "", action: {}, isEnabled: isEnabled)
     }
 }
-
-extension String {
-    func toDouble() -> Double {
-        (self as NSString).doubleValue
-    }
-}

@@ -11,8 +11,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
 
     private var purchasedProduct: IAPProductID?
 
-    var plan: Plan = .plus
-
     var customTitle: String?
 
     override init(purchaseHandler: IAPHelper = .shared) {
@@ -34,10 +32,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         if parentController as? UINavigationController == nil {
             OnboardingFlow.shared.reset()
         }
-    }
-
-    func reset() {
-        state = .ready
     }
 
     // MARK: - Triggers the purchase process
@@ -122,7 +116,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         case ready
         case purchasing
         case deferred
-        case successful
         case cancelled
         case failed
     }
