@@ -109,9 +109,15 @@ class PlaybackManager: ServerPlaybackDelegate {
 
         setupRemoteControlSupport()
 
-        NotificationCenter.default.addObserver(self, selector: #selector(handleRouteChanged(_:)), name: AVAudioSession.routeChangeNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleAudioInterruption(_:)), name: AVAudioSession.interruptionNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(handleSystemAudioReset(_:)), name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+        NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] notification in
+            self?.handleRouteChanged(notification)
+        }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] notification in
+            self?.handleAudioInterruption(notification)
+        }
+        NotificationCenter.default.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] notification in
+            self?.handleSystemAudioReset(notification)
+        }
 
         NotificationCenter.default.addObserver(self, selector: #selector(handleSkipTimesChanged), name: Constants.Notifications.skipTimesChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleEpisodeDidUpdate(_:)), name: Constants.Notifications.userEpisodeUpdated, object: nil)
@@ -2280,7 +2286,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     // MARK: - AVAudioSession Notifications
 
-    @objc private func handleRouteChanged(_ notification: Notification) {
+    private func handleRouteChanged(_ notification: Notification) {
         #if !os(watchOS) && !APPCLIP && !os(tvOS)
             if GoogleCastManager.shared.connectedOrConnectingToDevice() { return } // while google casting we don't care about interruptions
         #endif
@@ -2332,7 +2338,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
     }
 
-    @objc private func handleAudioInterruption(_ notification: Notification) {
+    private func handleAudioInterruption(_ notification: Notification) {
         #if !os(watchOS) && !APPCLIP && !os(tvOS)
             if GoogleCastManager.shared.connectedOrConnectingToDevice() { return } // while google casting we don't care about interruptions
         #endif
@@ -2377,7 +2383,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
     }
 
-    @objc private func handleSystemAudioReset(_ notification: Notification) {
+    private func handleSystemAudioReset(_ notification: Notification) {
         #if !os(watchOS) && !APPCLIP && !os(tvOS)
             if GoogleCastManager.shared.connected() { return } // while google casting we don't care about system audio events
         #endif
