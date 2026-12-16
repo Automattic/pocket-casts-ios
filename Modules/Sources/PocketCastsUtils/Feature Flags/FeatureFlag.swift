@@ -276,8 +276,14 @@ public enum FeatureFlag: String, CaseIterable {
     /// and wait for the badge write to land before signalling the background task as complete
     case updateBadgeAfterBackgroundRefresh
 
+    /// Show an Add Bookmark button on the CarPlay Now Playing screen
+    case carPlayBookmarks
+
     /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
     case efficientUpNextSaves
+
+    /// Start a new fingerprint reference request instead of reusing one that was cancelled
+    case fingerprintReferenceCancellationFix
 
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
@@ -471,7 +477,11 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .updateBadgeAfterBackgroundRefresh:
             true
+        case .carPlayBookmarks:
+            BuildEnvironment.current == .debug
         case .efficientUpNextSaves:
+            true
+        case .fingerprintReferenceCancellationFix:
             true
         }
     }

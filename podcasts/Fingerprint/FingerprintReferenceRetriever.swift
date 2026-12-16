@@ -12,21 +12,32 @@ actor FingerprintReferenceRetriever {
 
     func fetchReferenceData(podcastUuid: String, episodeUuid: String) async -> Data? {
         let key = "\(podcastUuid)/\(episodeUuid)"
+        let skipsCancelledRequests = FeatureFlag.fingerprintReferenceCancellationFix.enabled
 
-        if let existing = inFlightRequests[key] {
-            return try? await existing.value
-        }
+        while true {
+            if let existing = inFlightRequests[key], !(skipsCancelledRequests && existing.isCancelled) {
+                let data = try? await existing.value
+                if skipsCancelledRequests, data == nil, existing.isCancelled, !Task.isCancelled {
+                    continue
+                }
+                return data
+            }
 
-        let task = Task<Data?, any Error> {
-            try await performFetch(podcastUuid: podcastUuid, episodeUuid: episodeUuid)
-        }
+            let task = Task<Data?, any Error> {
+                try await performFetch(podcastUuid: podcastUuid, episodeUuid: episodeUuid)
+            }
 
-        inFlightRequests[key] = task
-        defer { inFlightRequests[key] = nil }
-        return await withTaskCancellationHandler {
-            try? await task.value
-        } onCancel: {
-            task.cancel()
+            inFlightRequests[key] = task
+            defer {
+                if !skipsCancelledRequests || inFlightRequests[key] == task {
+                    inFlightRequests[key] = nil
+                }
+            }
+            return await withTaskCancellationHandler {
+                try? await task.value
+            } onCancel: {
+                task.cancel()
+            }
         }
     }
 

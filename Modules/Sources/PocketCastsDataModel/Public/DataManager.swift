@@ -48,28 +48,13 @@ public class DataManager {
 
     /// Creates a DataManager using a queue that is persisted to a local SQLIte file
     public convenience init() {
-        DataManager.ensureDbFolderExists()
+        let dbPath = DataManager.pathToDb()
+        DataManager.ensureFolderExists(forDatabaseAt: dbPath)
 
-        var config = Configuration()
-        config.busyMode = .timeout(10)
-#if DEBUG
-        // Launch with `-PCSQLTracing` (Edit Scheme ▸ Run ▸ Arguments, off by default) to log
-        // every SQL statement with its arguments to the unified logging system.
-        // Filter with `subsystem:<bundle id> category:SQL`.
-        if ProcessInfo.processInfo.arguments.contains("-PCSQLTracing") {
-            let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PocketCasts", category: "SQL")
-            config.publicStatementArguments = true
-            config.prepareDatabase { db in
-                db.trace(options: .statement) { event in
-                    logger.debug("\(event, privacy: .public)")
-                }
-            }
-        }
-#endif
         let errorLogger = Self.logger
-        let dbPool = try! DatabasePool(path: DataManager.pathToDb(), configuration: config)
+        let dbPool = try! DatabasePool(path: dbPath, configuration: .pocketCasts)
         let dbQueue = GRDBQueue(dbPool: dbPool, logger: errorLogger)
-        DataManager.setDatabaseFileProtectionToNone()
+        DataManager.setDatabaseFileProtectionToNone(at: dbPath)
 
         self.init(dbQueue: dbQueue, logger: errorLogger)
     }
@@ -1203,9 +1188,10 @@ public class DataManager {
         return mainFolder!
     }
 
-    private static func ensureDbFolderExists() {
+    private static func ensureFolderExists(forDatabaseAt path: String) {
         do {
-            try FileManager.default.createDirectory(atPath: pathToDbFolder(), withIntermediateDirectories: true, attributes: nil)
+            let folderPath = (path as NSString).deletingLastPathComponent
+            try FileManager.default.createDirectory(atPath: folderPath, withIntermediateDirectories: true, attributes: nil)
         } catch {
             FileLog.shared.addMessage("Unable to create database folder: \(error)")
         }
@@ -1363,13 +1349,48 @@ public extension DataManager {
     }
 }
 
+// MARK: - GRDB: Opening the database
+
+extension DataManager {
+    /// Opens the database at `path` and creates a DataManager for it.
+    /// - Throws: The error GRDB returns when the database can't be opened.
+    public static func open(path: String = pathToDb(), logger: ErrorLogger?) throws -> DataManager {
+        ensureFolderExists(forDatabaseAt: path)
+        let pool = try DatabasePool(path: path, configuration: .pocketCasts)
+        setDatabaseFileProtectionToNone(at: path)
+        return DataManager(dbQueue: GRDBQueue(dbPool: pool, logger: logger), logger: logger)
+    }
+}
+
+extension Configuration {
+    /// The configuration of the app's database: a 10-second busy timeout and, in debug builds, optional SQL tracing.
+    static var pocketCasts: Configuration {
+        var config = Configuration()
+        config.busyMode = .timeout(10)
+#if DEBUG
+        // Launch with `-PCSQLTracing` (Edit Scheme ▸ Run ▸ Arguments, off by default) to log
+        // every SQL statement with its arguments to the unified logging system.
+        // Filter with `subsystem:<bundle id> category:SQL`.
+        if ProcessInfo.processInfo.arguments.contains("-PCSQLTracing") {
+            let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "PocketCasts", category: "SQL")
+            config.publicStatementArguments = true
+            config.prepareDatabase { db in
+                db.trace(options: .statement) { event in
+                    logger.debug("\(event, privacy: .public)")
+                }
+            }
+        }
+#endif
+        return config
+    }
+}
+
 // MARK: - GRDB: Database protection
 
 extension DataManager {
     // This is the implementation of SQLITE_OPEN_FILEPROTECTION_NONE
     // for GRDB, which we need to handle manually.
-    static func setDatabaseFileProtectionToNone() {
-        let dbPath = DataManager.pathToDb()
+    static func setDatabaseFileProtectionToNone(at dbPath: String) {
         let fileManager = FileManager.default
         if fileManager.fileExists(atPath: dbPath) {
             if let attributes = try? fileManager.attributesOfItem(atPath: dbPath),
