@@ -65,7 +65,7 @@ final class EpisodeArtwork {
         }
         let artworkItems = AVMetadataItem.metadataItems(from: commonMetadata, filteredByIdentifier: .commonIdentifierArtwork)
         for item in artworkItems {
-            if let data = try? await item.load(.dataValue), let image = UIImage(data: data) {
+            if let data = try? await item.load(.dataValue), let image = ImageManager.image(with: data, maxPixelSize: ImageManager.maxArtworkPixelSize) {
                 return (image, data)
             }
         }

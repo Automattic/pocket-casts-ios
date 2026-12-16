@@ -439,7 +439,7 @@ class ImageManager {
 
         // loading episode artwork from downloaded files can be an expensive operation, so check to see if it's previously failed for this episode
         if episode.downloaded(pathFinder: DownloadManager.shared), !failedEmbeddedLookups.contains(episode.uuid) {
-            if let embeddedImage = SJMediaMetadataHelper.embeddedImageForFile(atPath: episode.pathToDownloadedFile(pathFinder: DownloadManager.shared)) {
+            if let embeddedImage = SJMediaMetadataHelper.embeddedImageForFile(atPath: episode.pathToDownloadedFile(pathFinder: DownloadManager.shared), maxPixelSize: Self.maxArtworkPixelSize) {
                 imageView?.image = embeddedImage
                 completion?(embeddedImage)
                 return true
