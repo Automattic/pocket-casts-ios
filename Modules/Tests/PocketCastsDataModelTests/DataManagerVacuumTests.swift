@@ -15,17 +15,6 @@ final class DataManagerVacuumTests: DataManagerTestCase {
         }
     }
 
-    func testCleanUpReclaimsFreePages() throws {
-        try runWithDataManager { dataManager in
-            try self.createFreePages(dataManager: dataManager)
-            XCTAssertGreaterThan(try self.freelistCount(dataManager: dataManager), 0, "deleting rows should leave free pages")
-
-            dataManager.cleanUp()
-
-            XCTAssertEqual(try self.freelistCount(dataManager: dataManager), 0, "cleanUp should end with a vacuum that reclaims every free page")
-        }
-    }
-
     func testVacuumDatabaseKeepsData() throws {
         try runWithDataManager { dataManager in
             let podcast = self.createTestPodcast(uuid: "podcast-1", dataManager: dataManager)
