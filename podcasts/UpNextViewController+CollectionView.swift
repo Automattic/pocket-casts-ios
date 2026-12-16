@@ -20,6 +20,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
             }
 
             let section = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+            section.contentInsetsReference = .safeArea
             let isUpNextSection = self?.tableData[safe: sectionIndex] == .upNextSection
             section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: isUpNextSection ? 20 : 1, trailing: 0)
             let headerSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(self?.headerHeight(forSection: sectionIndex) ?? 1))
