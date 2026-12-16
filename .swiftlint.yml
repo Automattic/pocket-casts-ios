@@ -194,3 +194,68 @@ custom_rules:
     severity: error
     excluded_match_kinds: [comment, doccomment, string]
     excluded: '.*Widgets/.*'
+
+  dispatch_semaphore:
+    name: "DispatchSemaphore"
+    regex: '\bDispatchSemaphore\s*\('
+    message: "Don't block a thread waiting on a semaphore. Use async/await, or a continuation to wrap a callback API."
+    severity: warning
+    excluded_match_kinds: [comment, doccomment, string]
+    excluded:
+      - 'Modules/Sources/PocketCastsServer/Private/TokenHelper\.swift'
+      - 'Modules/Sources/PocketCastsServer/Public/Sync/SyncTask\+FullSync\.swift'
+      - 'Modules/Sources/PocketCastsServer/Public/Sync/SyncTask\+ServerChanges\.swift'
+      - 'Modules/Sources/PocketCastsServer/Public/URLConnection\.swift'
+      - 'PocketCastsTests/Tests/Sync/FullSyncPodcastImportTests\.swift'
+      - 'PocketCastsTests/Tests/Utilities/DownloadManagerRetryTests\.swift'
+      - 'podcasts/AudioPlayTask\.swift'
+      - 'podcasts/AudioReadTask\.swift'
+      - 'podcasts/PlayBufferManager\.swift'
+
+  main_queue_sync:
+    name: "Main Queue Sync"
+    regex: '\.main\.sync\b'
+    message: "`DispatchQueue.main.sync` can deadlock. Make the caller `@MainActor`, or use `MainActor.runOrDispatch` or `await MainActor.run`."
+    severity: warning
+    excluded_match_kinds: [comment, doccomment, string]
+    excluded:
+      - 'Modules/Sources/PocketCastsUtils/Extensions/NSNotificationCenterExtension\.swift'
+      - 'Modules/Sources/PocketCastsUtils/General/TimedActionHelper\.swift'
+      - 'podcasts/DownloadsViewController\.swift'
+      - 'podcasts/Episode/EpisodeDetailViewController\.swift'
+      - 'podcasts/Google Cast/GoogleCastManager\.swift'
+      - 'podcasts/ListeningHistoryViewController\.swift'
+      - 'podcasts/New Detail/Operation/PlaylistDetailFetchOperation\.swift'
+      - 'podcasts/OpmlImporter\.swift'
+      - 'podcasts/PlaybackManager\.swift'
+      - 'podcasts/PlaybackQueue\.swift'
+      - 'podcasts/PlaylistRefreshOperation\.swift'
+      - 'podcasts/Podcasts/All Podcasts/PodcastListViewController\.swift'
+      - 'podcasts/Podcasts/Podcast Page/PodcastEpisodesRefreshOperation\.swift'
+      - 'podcasts/SharedItemImporter\.swift'
+      - 'podcasts/StarredViewController\.swift'
+      - 'podcasts/Watch Communication/WatchManager\.swift'
+
+  task_detached:
+    name: "Task Detached"
+    regex: '\bTask\.detached\b'
+    message: "To move work off the main thread, call a `@concurrent` function instead of using `Task.detached`."
+    severity: warning
+    excluded_match_kinds: [comment, doccomment, string]
+    excluded:
+      - 'Pocket Casts TV App/UI/Files/FilesViewModel\.swift'
+      - 'Pocket Casts TV App/UI/History/ListeningHistoryViewModel\.swift'
+      - 'Pocket Casts TV App/UI/Player/NowPlayingViewModel\.swift'
+      - 'Pocket Casts TV App/UI/Starred/StarredEpisodesViewModel\.swift'
+      - 'Pocket Casts TV App/UI/UpNext/UpNextViewModel\.swift'
+      - 'podcasts/ChapterManager\.swift'
+      - 'podcasts/Common Components/MultiSelect/MultiSelectHelper\.swift'
+      - 'podcasts/New Search/Views/Results/LocalSearchCoordinator\.swift'
+      - 'podcasts/New Search/Views/Results/LocalSearchViewModel\.swift'
+      - 'podcasts/Playback 2026/Playback2026\.swift'
+      - 'podcasts/PlaylistCellViewModel\.swift'
+      - 'podcasts/PlaylistMetadataLoader/PlaylistCacheInvalidationCoordinator\.swift'
+      - 'podcasts/Podcasts/Podcast Page/PodcastViewController\.swift'
+      - 'podcasts/Sharing/ShareButton\.swift'
+      - 'podcasts/TranscriptViewController\.swift'
+      - 'podcasts/TroubleshootingViewModel\.swift'

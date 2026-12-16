@@ -42,6 +42,20 @@ Add strings to `podcasts/en.lproj/Localizable.strings`. The build regenerates th
 
 For RTL support, use `.natural` text alignment and `naturalContentHorizontalAlignment` instead of `.left`/`.right`. Custom SwiftLint rules enforce this.
 
+## Concurrency
+
+The app is moving to Swift concurrency. New code follows these rules:
+
+- Mark new view models, coordinators and UI helpers `@MainActor`, or use `@MainActor @Observable`.
+- Mark protocols that only UI types conform to `@MainActor`.
+- Don't add new `DispatchQueue.main.sync`, `NotificationCenter.postOnMainThread`, `DispatchSemaphore` or `DispatchGroup.wait` calls.
+- To move work off the main thread, use `@concurrent` or nonisolated `async` functions, not `Task.detached` or `DispatchQueue.global`. The TV app turns on approachable concurrency, where a nonisolated `async` function runs on the caller's actor, so use `@concurrent` there.
+- To hop to the main thread from nonisolated synchronous code, use `MainActor.runOrDispatch` (PocketCastsUtils), not `DispatchQueue.main.async`.
+- Don't read UI state inside background closures. Capture the values first.
+- Use `MainActor.assumeIsolated` only where UIKit guarantees the main thread. Never use it in `deinit` or in callbacks from module code.
+
+SwiftLint warns on new `DispatchSemaphore(`, `.main.sync` and `Task.detached` calls. Each rule's `excluded` list in `.swiftlint.yml` names the files that already had them: remove a file once it no longer does.
+
 ## Themes
 
 - In SwiftUI, use `@EnvironmentObject private var theme: Theme`, inject `.environmentObject(Theme.shared)` where the view is used, and read colors with `AppTheme.color(for: .primaryText01, theme: theme)`.
