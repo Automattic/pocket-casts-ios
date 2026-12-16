@@ -49,10 +49,7 @@ class PodcastImageView: UIView {
         guard let imageView else { return }
         adjustForSize(size)
 
-        imageView.kf.setImage(with: url, options: [
-            .processor(DefaultImageProcessor.default),
-            .transition(.fade(Constants.Animation.defaultAnimationTime))
-        ])
+        imageView.kf.setImage(with: url, options: ImageManager.artworkOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))])
     }
 
     func setPlaceholder(size: PodcastThumbnailSize) {
