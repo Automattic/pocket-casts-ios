@@ -11,7 +11,7 @@ extension UIViewController {
         }
 
         if let navigationController = self as? UINavigationController {
-            return navigationController.visibleViewController?.topMostPresentedViewController
+            return navigationController.topViewController?.topMostPresentedViewController
         }
 
         return self
