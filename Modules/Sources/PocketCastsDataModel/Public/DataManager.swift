@@ -46,17 +46,34 @@ public class DataManager {
 
     public static var loginAgain = false
 
+    /// The queue that `openSharedDatabase()` opened for `shared`, until `shared` takes it.
+    private static let openedSharedQueue = Mutex<GRDBQueue?>(nil)
+
+    /// Opens the database file that `shared` uses, throwing if it can't be opened instead of
+    /// crashing on the first use of `shared`. `shared` still runs the migrations and loads the
+    /// caches when it's first used. Call it before anything uses `shared`.
+    public static func openSharedDatabase() throws {
+        let dbQueue = try makePersistentQueue()
+        openedSharedQueue.withLock { $0 = dbQueue }
+    }
+
     /// Creates a DataManager using a queue that is persisted to a local SQLIte file
     public convenience init() {
+        let openedQueue = Self.openedSharedQueue.withLock { queue in
+            defer { queue = nil }
+            return queue
+        }
+        let dbQueue = openedQueue ?? (try! Self.makePersistentQueue())
+        self.init(dbQueue: dbQueue, logger: Self.logger)
+    }
+
+    private static func makePersistentQueue() throws -> GRDBQueue {
         let dbPath = DataManager.pathToDb()
         DataManager.ensureFolderExists(forDatabaseAt: dbPath)
 
-        let errorLogger = Self.logger
-        let dbPool = try! DatabasePool(path: dbPath, configuration: .pocketCasts)
-        let dbQueue = GRDBQueue(dbPool: dbPool, logger: errorLogger)
+        let dbPool = try DatabasePool(path: dbPath, configuration: .pocketCasts)
         DataManager.setDatabaseFileProtectionToNone(at: dbPath)
-
-        self.init(dbQueue: dbQueue, logger: errorLogger)
+        return GRDBQueue(dbPool: dbPool, logger: Self.logger)
     }
 
     /// Creates a DataManager using the given `GRDBQueue`.

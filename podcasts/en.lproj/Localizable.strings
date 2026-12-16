@@ -4774,9 +4774,6 @@
 /* Displayed when doing a heavy task the user has to wait */
 "hang_on" = "Hang on!";
 
-/* Message displayed when doing heavy database operations */
-"database_migration" = "We're moving a few bits and bytes so the app runs faster...";
-
 /* The act to restore something */
 "restore" = "Restore";
 
@@ -6600,3 +6597,39 @@
 
 /* Message shown when a network the user tapped fails to load */
 "network_fail_to_load" = "This network couldn't be loaded";
+
+/* Title of the screen shown when the app takes longer than usual to open its database on launch, for example while it updates the database after an app update */
+"app_startup_progress_title" = "Getting Your Library Ready";
+
+/* Message on the screen shown when the app takes longer than usual to open its database on launch */
+"app_startup_progress_message" = "This can take a minute with a large library. Keep Pocket Casts open until it's done.";
+
+/* Status next to the progress indicator while the app opens and updates its database on launch */
+"app_startup_step_open_database" = "Loading your library…";
+
+/* Status next to the progress indicator while the app rebuilds its database indexes on launch, which makes the app faster */
+"app_startup_step_clean_up_database" = "Speeding up your library…";
+
+/* Status next to the progress indicator while the app compacts its database on launch to free up storage space */
+"app_startup_step_optimize_database" = "Freeing up storage space…";
+
+/* Title of the screen shown when the app can't open its database on launch */
+"app_startup_failed_title" = "Couldn't Open Your Library";
+
+/* Message on the screen shown when the app can't open its database on launch. The details of the error are shown below it */
+"app_startup_failed_message" = "Something went wrong while opening your library. Try again, and if it keeps happening, contact support with the details below.";
+
+/* Title of the screen shown when the app can't update its database to work with the new app version on launch */
+"app_startup_migration_failed_title" = "Couldn't Update Your Library";
+
+/* Message on the screen shown when the app can't update its database on launch. The details of the error are shown below it */
+"app_startup_migration_failed_message" = "Something went wrong while updating your library for this version of Pocket Casts. You can continue, but some things might not work. Contact support with the details below and we'll help you sort it out.";
+
+/* Header of the box with the technical details of why the app couldn't open its database on launch */
+"app_startup_details" = "Details";
+
+/* Button on the screen shown when the app can't update its database on launch, which opens the app anyway */
+"app_startup_continue_anyway" = "Continue Anyway";
+
+/* Button on the screen shown when the app can't open or update its database on launch, which opens an email to support */
+"app_startup_contact_support" = "Contact Support";

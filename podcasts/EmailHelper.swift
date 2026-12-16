@@ -36,7 +36,7 @@ class EmailHelper: NSObject {
                 // and put their IDs in the body instead.
                 // Wait for the uploads before opening the email app, which sends this app to the background,
                 // and keep running if the user leaves while they're still in progress.
-                let backgroundTask = SupportBackgroundTask(name: "Support log upload")
+                let backgroundTask = AppBackgroundTask(name: "Support log upload")
                 let logReferences = optOut ? [] : await config.uploadedLogReferences()
                 backgroundTask.end()
                 await Self.waitUntilActive()
@@ -105,27 +105,6 @@ class EmailHelper: NSObject {
             presenter = presented
         }
         presenter.present(controller, animated: true)
-    }
-}
-
-/// A background task that ends itself when iOS runs out of background time, so the app is suspended rather than killed.
-@MainActor
-private final class SupportBackgroundTask {
-    private var identifier = UIBackgroundTaskIdentifier.invalid
-
-    init(name: String) {
-        identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
-            MainActor.assumeIsolated {
-                FileLog.shared.addMessage("EmailHelper: background time ran out before the log uploads finished")
-                self?.end()
-            }
-        }
-    }
-
-    func end() {
-        guard identifier != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(identifier)
-        identifier = .invalid
     }
 }
 

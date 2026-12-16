@@ -1,4 +1,5 @@
 import CarPlay
+import Combine
 import Foundation
 import PocketCastsDataModel
 import PocketCastsServer
@@ -16,12 +17,42 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
 
     weak var visibleTemplate: CPTemplate?
 
+    private var startupObserver: AnyCancellable?
+
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didConnect interfaceController: CPInterfaceController) {
         FileLog.shared.addMessage("CarPlay: didConnect")
 
         self.interfaceController = interfaceController
         interfaceController.delegate = self
 
+        guard AppStartup.shared.isReady else {
+            showStartupTemplate(in: interfaceController)
+            AppStartup.shared.whenReady { [weak self, weak interfaceController] in
+                guard let self, let interfaceController, interfaceController === self.interfaceController else { return }
+                self.startupObserver = nil
+                self.showTabs(in: interfaceController)
+            }
+            return
+        }
+
+        showTabs(in: interfaceController)
+    }
+
+    /// Shows what the app is doing until the startup sequence finishes, since the tabs need the database.
+    private func showStartupTemplate(in interfaceController: CPInterfaceController) {
+        let template = CPListTemplate(title: nil, sections: [])
+        interfaceController.setRootTemplate(template, animated: false, completion: nil)
+
+        startupObserver = AppStartup.shared.$state.sink { state in
+            if case .failed = state {
+                template.emptyViewTitleVariants = [L10n.appStartupFailedTitle]
+            } else {
+                template.emptyViewTitleVariants = [L10n.appStartupProgressTitle]
+            }
+        }
+    }
+
+    private func showTabs(in interfaceController: CPInterfaceController) {
         let tabTemplate = CPTabBarTemplate(templates: [createPodcastsTab(), createFiltersTab(), createDownloadsTab(), createMoreTab()])
         setupNowPlaying()
 
@@ -43,6 +74,7 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
     func templateApplicationScene(_ templateApplicationScene: CPTemplateApplicationScene, didDisconnectInterfaceController interfaceController: CPInterfaceController) {
         FileLog.shared.addMessage("CarPlay: didDisconnect")
         removeAllCustomObservers()
+        startupObserver = nil
         self.interfaceController?.delegate = nil
         self.interfaceController = nil
 

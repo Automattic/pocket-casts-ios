@@ -6,6 +6,13 @@ extension PlayEpisodeIntent {
     func intentPlayback(_ episodeUuid: String) {
         FileLog.shared.addMessage("PlayEpisodeIntent called for episode \(episodeUuid)")
 
+        AppStartup.shared.whenReady {
+            play(episodeUuid)
+        }
+    }
+
+    @MainActor
+    private func play(_ episodeUuid: String) {
         guard let podcastEpisode = DataManager.shared.findBaseEpisode(uuid: episodeUuid) else {
             FileLog.shared.addMessage("PlayEpisodeIntent error: episode not found")
             return

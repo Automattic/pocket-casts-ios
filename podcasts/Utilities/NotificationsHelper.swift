@@ -129,11 +129,15 @@ class NotificationsHelper: NSObject, UNUserNotificationCenterDelegate {
         }
         Analytics.track(.notificationOpened, properties: properties)
 
-        switch category {
-        case .episodes, .podcasts, .none:
-            handleEpisodeNotification(response: response, completionHandler: completionHandler)
-        case .deepLink:
-            handleDeepLinkNotification(response: response, completionHandler: completionHandler)
+        MainActor.runOrDispatch {
+            AppStartup.shared.whenReady {
+                switch category {
+                case .episodes, .podcasts, .none:
+                    self.handleEpisodeNotification(response: response, completionHandler: completionHandler)
+                case .deepLink:
+                    self.handleDeepLinkNotification(response: response, completionHandler: completionHandler)
+                }
+            }
         }
     }
 
