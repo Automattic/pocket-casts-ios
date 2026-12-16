@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// Covers the app while `AppStartup` runs. It starts out looking like the launch screen, explains
-/// what's going on once the startup takes longer than `AppStartupView.progressDelay`, and shows
+/// what's going on once the startup takes longer than `AppStartup.slowThreshold`, and shows
 /// what went wrong if it fails.
 final class AppStartupViewController: UIHostingController<AppStartupView> {
     private var hasAppeared = false
@@ -44,14 +44,12 @@ final class AppStartupViewController: UIHostingController<AppStartupView> {
     }
 
     private func contactSupport() {
+        Analytics.track(.appStartupContactSupportTapped)
         EmailHelper().presentSupportDialog(self, type: .startupFailure)
     }
 }
 
 struct AppStartupView: View {
-    /// How long the startup runs before the screen explains what's going on.
-    static let progressDelay = Duration.seconds(1.5)
-
     @ObservedObject var startup: AppStartup
     let contactSupport: () -> Void
 
@@ -69,7 +67,10 @@ struct AppStartupView: View {
                     failure: failure,
                     isRetrying: retriedFailure != nil,
                     retry: { retry(after: failure) },
-                    continueAnyway: { startup.continueAfterFailure() },
+                    continueAnyway: {
+                        Analytics.track(.appStartupContinueAnywayTapped)
+                        startup.continueAfterFailure()
+                    },
                     contactSupport: contactSupport
                 )
                 .transition(.opacity)
@@ -83,7 +84,7 @@ struct AppStartupView: View {
         .animation(.easeInOut(duration: 0.4), value: showsProgress)
         .animation(.easeInOut(duration: 0.3), value: displayedFailure != nil)
         .task {
-            try? await Task.sleep(for: Self.progressDelay)
+            try? await Task.sleep(for: .seconds(AppStartup.slowThreshold))
             showsProgress = true
         }
         .onChange(of: displayedFailure != nil) {
@@ -94,14 +95,15 @@ struct AppStartupView: View {
     private var displayedFailure: AppStartupFailure? {
         switch startup.state {
         case .failed(let failure): failure
-        case .running(.openDatabase): retriedFailure
-        case .notStarted, .running, .ready: nil
+        case .running: retriedFailure
+        case .notStarted, .ready: nil
         }
     }
 
     /// Keeps the error on screen with a spinner in its button while the startup runs again, for long
     /// enough to see even when it fails right away.
     private func retry(after failure: AppStartupFailure) {
+        Analytics.track(.appStartupRetryTapped)
         retriedFailure = failure
         Task {
             async let minimumDuration: Void? = try? await Task.sleep(for: .milliseconds(600))
@@ -128,16 +130,9 @@ struct AppStartupView: View {
                     Text(L10n.appStartupProgressMessage)
                         .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.7))
-                    HStack(spacing: 8) {
-                        ProgressView()
-                            .tint(.white)
-                        Text(stepDescription)
-                            .font(.footnote)
-                            .foregroundStyle(.white.opacity(0.7))
-                            .contentTransition(.opacity)
-                    }
-                    .padding(.top, 20)
-                    .accessibilityElement(children: .combine)
+                    ProgressView()
+                        .tint(.white)
+                        .padding(.top, 20)
                 }
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 360)
@@ -148,17 +143,6 @@ struct AppStartupView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // The launch screen centers the logo in the whole screen, not the safe area.
         .ignoresSafeArea()
-    }
-
-    private var stepDescription: String {
-        guard case .running(let step) = startup.state else {
-            return L10n.appStartupStepOpenDatabase
-        }
-        return switch step {
-        case .openDatabase: L10n.appStartupStepOpenDatabase
-        case .cleanUpDatabase: L10n.appStartupStepCleanUpDatabase
-        case .optimizeDatabase: L10n.appStartupStepOptimizeDatabase
-        }
     }
 }
 

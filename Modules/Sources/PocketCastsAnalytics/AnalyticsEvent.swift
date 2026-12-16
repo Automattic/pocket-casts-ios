@@ -10,6 +10,14 @@ public enum AnalyticsEvent: String {
 
     case appClipOpened
 
+    // MARK: - App Startup
+
+    case appStartupSlow
+    case appStartupFailed
+    case appStartupRetryTapped
+    case appStartupContinueAnywayTapped
+    case appStartupContactSupportTapped
+
     // MARK: - User Lifecycle
 
     case userSignedIn

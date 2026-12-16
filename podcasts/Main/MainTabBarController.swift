@@ -49,7 +49,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
     /// Whether we're actively presenting the what's new
     var isShowingWhatsNew: Bool = false
 
-    /// Displayed while recovering a corrupted database
+    /// Displayed during database migrations
     var alert: ShiftyLoadingAlert?
 
     func loginAgain() {
@@ -166,6 +166,9 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
+        updateDatabaseIndexes()
+        optimizeDatabaseIfNeeded()
+
         let isFirstAppearance = !viewDidAppearBefore
         viewDidAppearBefore = true
 
@@ -173,6 +176,45 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         // presenting or dismissing runs into the transition that is still tearing down.
         DispatchQueue.main.async { [weak self] in
             self?.showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
+        }
+    }
+
+    /// Update database indexes and delete unused columns
+    /// This is outside of migrations and done just once
+    /// because for larger databases it's very time consuming
+    private func updateDatabaseIndexes() {
+        guard !Settings.upgradedIndexes else {
+            return
+        }
+
+        DispatchQueue.global(qos: .background).async { [weak self] in
+            guard let self else { return }
+
+            if DataManager.shared.podcastCount() > 100 {
+                self.presentLoader()
+            }
+            DataManager.shared.cleanUp()
+            self.dismissLoader()
+            Settings.upgradedIndexes = true
+        }
+    }
+
+    private func optimizeDatabaseIfNeeded() {
+        guard
+            let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String,
+            appVersion != Settings.lastAppVersionThatRunVacuum,
+            FeatureFlag.runVacuumOnVersionUpdate.enabled
+        else {
+            return
+        }
+        Settings.lastAppVersionThatRunVacuum = appVersion
+        DispatchQueue.global(qos: .background).async { [weak self] in
+            guard let self else { return }
+            if DataManager.shared.podcastCount() > 100 {
+                presentLoader()
+            }
+            DataManager.shared.vacuumDatabase()
+            dismissLoader()
         }
     }
 

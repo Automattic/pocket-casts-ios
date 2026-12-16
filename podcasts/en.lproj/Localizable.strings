@@ -4774,6 +4774,9 @@
 /* Displayed when doing a heavy task the user has to wait */
 "hang_on" = "Hang on!";
 
+/* Message displayed when doing heavy database operations */
+"database_migration" = "We're moving a few bits and bytes so the app runs faster...";
+
 /* The act to restore something */
 "restore" = "Restore";
 
@@ -6603,15 +6606,6 @@
 
 /* Message on the screen shown when the app takes longer than usual to open its database on launch */
 "app_startup_progress_message" = "This can take a minute with a large library. Keep Pocket Casts open until it's done.";
-
-/* Status next to the progress indicator while the app opens and updates its database on launch */
-"app_startup_step_open_database" = "Loading your library…";
-
-/* Status next to the progress indicator while the app rebuilds its database indexes on launch, which makes the app faster */
-"app_startup_step_clean_up_database" = "Speeding up your library…";
-
-/* Status next to the progress indicator while the app compacts its database on launch to free up storage space */
-"app_startup_step_optimize_database" = "Freeing up storage space…";
 
 /* Title of the screen shown when the app can't open its database on launch */
 "app_startup_failed_title" = "Couldn't Open Your Library";
