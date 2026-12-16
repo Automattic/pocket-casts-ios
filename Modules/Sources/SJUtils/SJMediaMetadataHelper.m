@@ -1,11 +1,40 @@
 #import "SJMediaMetadataHelper.h"
 #import <AVFoundation/AVFoundation.h>
+#import <ImageIO/ImageIO.h>
 
 #define MIN_EMBEDDED_IMAGE_SIZE 300
 
+static UIImage *SJImageWithData(NSData *data, NSInteger maxPixelSize) {
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
+    if (!source) return nil;
+
+    NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
+    NSInteger width = [properties[(__bridge NSString *)kCGImagePropertyPixelWidth] integerValue];
+    NSInteger height = [properties[(__bridge NSString *)kCGImagePropertyPixelHeight] integerValue];
+
+    UIImage *image = nil;
+    if (MAX(width, height) <= maxPixelSize) {
+        image = [UIImage imageWithData:data];
+    } else {
+        NSDictionary *options = @{
+            (__bridge NSString *)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
+            (__bridge NSString *)kCGImageSourceCreateThumbnailWithTransform: @YES,
+            (__bridge NSString *)kCGImageSourceShouldCacheImmediately: @YES,
+            (__bridge NSString *)kCGImageSourceThumbnailMaxPixelSize: @(maxPixelSize)
+        };
+        CGImageRef thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef)options);
+        if (thumbnail) {
+            image = [UIImage imageWithCGImage:thumbnail];
+            CGImageRelease(thumbnail);
+        }
+    }
+    CFRelease(source);
+    return image;
+}
+
 @implementation SJMediaMetadataHelper
 
-+ (UIImage *)embeddedImageForFileAtPath:(NSString *)path {
++ (UIImage *)embeddedImageForFileAtPath:(NSString *)path maxPixelSize:(NSInteger)maxPixelSize {
     @try {
         NSMutableArray *artworkImages = [NSMutableArray array];
         NSURL *url = [NSURL fileURLWithPath:path];
@@ -29,13 +58,13 @@
                 }
                 
                 if ([SJMediaMetadataHelper isValidEmbeddedImage:imageData]){
-                    embeddedImage = [UIImage imageWithData:imageData];
+                    embeddedImage = SJImageWithData(imageData, maxPixelSize);
                 }
             }
             else if ([keySpace isEqualToString:AVMetadataKeySpaceiTunes]){
                 NSData *imageData = (NSData *)metadataItem.value;
                 if ([SJMediaMetadataHelper isValidEmbeddedImage:imageData]){
-                    embeddedImage = [UIImage imageWithData:imageData];
+                    embeddedImage = SJImageWithData(imageData, maxPixelSize);
                 }
             }
             
