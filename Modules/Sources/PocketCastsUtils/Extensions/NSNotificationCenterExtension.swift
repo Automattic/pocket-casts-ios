@@ -1,15 +1,12 @@
 import Foundation
 
 public extension NotificationCenter {
+    /// Posts right away when called on the main thread. Otherwise, dispatches the post to the main queue and returns without waiting for the observers.
     static func postOnMainThread(notification: Notification.Name, object: Any? = nil, userInfo: [AnyHashable: Any]? = nil) {
-        if Thread.isMainThread {
+        nonisolated(unsafe) let object = object
+        nonisolated(unsafe) let userInfo = userInfo
+        MainActor.runOrDispatch {
             NotificationCenter.default.post(name: notification, object: object, userInfo: userInfo)
-            return
-        }
-
-        // Force the notification to be posted on the main thread
-        DispatchQueue.main.sync {
-            Self.postOnMainThread(notification: notification, object: object, userInfo: userInfo)
         }
     }
 }
