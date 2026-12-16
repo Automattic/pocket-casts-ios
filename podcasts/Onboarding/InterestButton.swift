@@ -143,21 +143,6 @@ struct InterestButton: View {
             }
         }
 
-        var tintColor: Color {
-            switch self {
-                case .red:
-                    return Color(hex: "#F43769")
-                case .yellow:
-                    return Color(hex: "#FED745")
-                case .purple:
-                    return Color(hex: "#6046E9")
-                case .blue:
-                    return Color(hex: "#03A9F4")
-                case .green:
-                    return Color(hex: "#78D549")
-            }
-        }
-
         var selectedForegroundColor: Color {
             switch self {
                 case .yellow:

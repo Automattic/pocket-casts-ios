@@ -21,6 +21,10 @@ let package = Package(
             targets: ["PocketCastsServer"]
         ),
         .library(
+            name: "PocketCastsHTML",
+            targets: ["PocketCastsHTML"]
+        ),
+        .library(
             name: "PocketCastsAnalytics",
             targets: ["PocketCastsAnalytics"]
         ),
@@ -35,8 +39,6 @@ let package = Package(
         .package(url: "https://github.com/danielebogo/Swime", branch: "master"),
         .package(url: "https://github.com/airbnb/lottie-ios.git", from: "4.4.0"),
         .package(url: "https://github.com/ra1028/DifferenceKit", from: "1.2.0"),
-        .package(url: "https://github.com/krisk/fuse-swift", from: "1.4.0"),
-        .package(url: "https://github.com/shiftyjelly/SwipeCellKit", from: "2.7.6"),
         .package(url: "https://github.com/Automattic/Automattic-Tracks-iOS", exact: "4.3.0"),
         .package(url: "https://github.com/firebase/firebase-ios-sdk.git", from: "10.23.0"),
         .package(url: "https://github.com/google/GoogleSignIn-iOS", from: "7.1.0"),
@@ -84,7 +86,6 @@ let package = Package(
             dependencies: [
                 .product(name: "SwiftProtobuf", package: "swift-protobuf"),
                 .product(name: "Swime", package: "Swime"),
-                .product(name: "SwiftSoup", package: "SwiftSoup"),
                 "PocketCastsDataModel",
                 "PocketCastsUtils",
             ],
@@ -102,6 +103,18 @@ let package = Package(
             dependencies: ["PocketCastsServer"],
             path: "Tests/PocketCastsServerTests",
             resources: [.copy("Fixtures")]
+        ),
+        .target(
+            name: "PocketCastsHTML",
+            dependencies: [
+                .product(name: "SwiftSoup", package: "SwiftSoup"),
+            ],
+            path: "Sources/PocketCastsHTML"
+        ),
+        .testTarget(
+            name: "PocketCastsHTMLTests",
+            dependencies: ["PocketCastsHTML"],
+            path: "Tests/PocketCastsHTMLTests"
         ),
         .target(
             name: "PocketCastsAnalytics",
@@ -206,8 +219,6 @@ enum XcodeSupport {
                     "EventHorizonSDK",
                     .product(name: "Lottie", package: "lottie-ios"),
                     .product(name: "DifferenceKit", package: "DifferenceKit"),
-                    .product(name: "Fuse", package: "fuse-swift"),
-                    .product(name: "SwipeCellKit", package: "SwipeCellKit"),
                     .product(name: "AutomatticEncryptedLogs", package: "Automattic-Tracks-iOS"),
                     .product(name: "AutomatticTracks", package: "Automattic-Tracks-iOS"),
                     .product(name: "FirebaseAnalyticsWithoutAdIdSupport", package: "firebase-ios-sdk"),
@@ -262,21 +273,15 @@ enum XcodeSupport {
             ),
             .xcodeTarget(
                 XcodeTargetNames.notificationExtension,
-                dependencies: [
-                    "PocketCastsServer",
-                ]
+                dependencies: []
             ),
             .xcodeTarget(
                 XcodeTargetNames.podcastsIntents,
-                dependencies: [
-                    .product(name: "Fuse", package: "fuse-swift"),
-                ]
+                dependencies: []
             ),
             .xcodeTarget(
                 XcodeTargetNames.podcastsIntentsUI,
-                dependencies: [
-                    .product(name: "Fuse", package: "fuse-swift"),
-                ]
+                dependencies: []
             ),
             .xcodeTarget(
                 XcodeTargetNames.widgetExtension,
@@ -291,6 +296,7 @@ enum XcodeSupport {
                     "PocketCastsAnalytics",
                     "PocketCastsDataModel",
                     "PocketCastsServer",
+                    "PocketCastsHTML",
                     "EventHorizonSDK",
                     .product(name: "AutomatticTracks", package: "Automattic-Tracks-iOS"),
                     .product(name: "Kingfisher", package: "Kingfisher"),

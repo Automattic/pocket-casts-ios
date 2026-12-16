@@ -35,7 +35,6 @@ class MiniPlayerToFullPlayerAnimator: NSObject, UIViewControllerAnimatedTransiti
 
     // Initialize with an empty UIView to avoid optional code
     private var containerView = UIView()
-    private var toView = UIView()
 
     private var isPresenting: Bool {
         transition == .presenting

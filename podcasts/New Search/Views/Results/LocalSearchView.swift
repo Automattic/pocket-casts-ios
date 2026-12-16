@@ -116,7 +116,7 @@ private extension LocalSearchView {
         case .podcasts:
             return L10n.searchPodcasts
         case .episodes:
-            return L10n.localizedFormat("user_episodes_search_episodes_prompt", "Localizable", "Search Episodes")
+            return L10n.searchEpisodes
         }
     }
 

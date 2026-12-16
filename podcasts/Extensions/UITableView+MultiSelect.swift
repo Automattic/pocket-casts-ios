@@ -1,17 +1,15 @@
 import Foundation
 import UIKit
 
-extension UITableView {
-    func selectIndexPath(_ indexPath: IndexPath) {
-        selectRow(at: indexPath, animated: false, scrollPosition: .none)
-        delegate?.tableView?(self, didSelectRowAt: indexPath)
-    }
+protocol MultiSelectList: UIScrollView {
+    var numberOfSections: Int { get }
+    var indexPathsForSelectedRows: [IndexPath]? { get }
+    func numberOfRows(inSection section: Int) -> Int
+    func selectIndexPath(_ indexPath: IndexPath)
+    func deselectIndexPath(_ indexPath: IndexPath)
+}
 
-    func deselectIndexPath(_ indexPath: IndexPath) {
-        deselectRow(at: indexPath, animated: false)
-        delegate?.tableView?(self, didDeselectRowAt: indexPath)
-    }
-
+extension MultiSelectList {
     func selectAll() {
         guard numberOfSections > 0 else { return }
         let lastSection = numberOfSections - 1
@@ -21,8 +19,7 @@ extension UITableView {
 
     func deselectAll() {
         indexPathsForSelectedRows?.forEach {
-            deselectRow(at: $0, animated: true)
-            delegate?.tableView?(self, didDeselectRowAt: $0)
+            deselectIndexPath($0)
         }
     }
 
@@ -95,6 +92,25 @@ extension UITableView {
         }
         return true
     }
+}
+
+extension UITableView: MultiSelectList {
+    func selectIndexPath(_ indexPath: IndexPath) {
+        selectRow(at: indexPath, animated: false, scrollPosition: .none)
+        delegate?.tableView?(self, didSelectRowAt: indexPath)
+    }
+
+    func deselectIndexPath(_ indexPath: IndexPath) {
+        deselectRow(at: indexPath, animated: false)
+        delegate?.tableView?(self, didDeselectRowAt: indexPath)
+    }
+
+    func deselectAll() {
+        indexPathsForSelectedRows?.forEach {
+            deselectRow(at: $0, animated: true)
+            delegate?.tableView?(self, didDeselectRowAt: $0)
+        }
+    }
 
     // Returns the first index path in the table, excluding any cells matching the provided types
     func firstIndexPath(
@@ -135,5 +151,32 @@ extension UITableView {
             section += 1
         }
         return nil
+    }
+}
+
+extension UICollectionView: MultiSelectList {
+    var indexPathsForSelectedRows: [IndexPath]? {
+        indexPathsForSelectedItems
+    }
+
+    func numberOfRows(inSection section: Int) -> Int {
+        numberOfItems(inSection: section)
+    }
+
+    func deselectAll() {
+        indexPathsForSelectedItems?.forEach {
+            deselectItem(at: $0, animated: true)
+            delegate?.collectionView?(self, didDeselectItemAt: $0)
+        }
+    }
+
+    func selectIndexPath(_ indexPath: IndexPath) {
+        selectItem(at: indexPath, animated: false, scrollPosition: [])
+        delegate?.collectionView?(self, didSelectItemAt: indexPath)
+    }
+
+    func deselectIndexPath(_ indexPath: IndexPath) {
+        deselectItem(at: indexPath, animated: false)
+        delegate?.collectionView?(self, didDeselectItemAt: indexPath)
     }
 }

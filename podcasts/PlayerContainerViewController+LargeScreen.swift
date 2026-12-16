@@ -91,6 +91,8 @@ extension PlayerContainerViewController {
 
         addCustomObserver(Constants.Notifications.episodeTranscriptAvailabilityChanged, selector: #selector(largeScreenTranscriptAvailabilityDidChange(_:)))
 
+        layout.playerPane.view.frame = view.bounds
+
         // Now Playing is a child of the player pane in both layouts.
         nowPlayingItem.willBeAddedToPlayer()
         layout.playerPane.addChild(nowPlayingItem)

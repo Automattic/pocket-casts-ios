@@ -529,16 +529,3 @@ enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
         }
     }
 }
-
-extension BookmarksSort {
-    init(option: BookmarkSortOption) {
-        switch option {
-        case .newestToOldest:
-            self = .newestToOldest
-        case .oldestToNewest:
-            self = .oldestToNewest
-        case .timestamp, .episode, .podcastAndEpisode:
-            self = .timestamp
-        }
-    }
-}

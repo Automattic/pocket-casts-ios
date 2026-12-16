@@ -213,26 +213,8 @@ public enum FeatureFlag: String, CaseIterable {
     /// A new "Troubleshooting" screen for detecting orphaned episodes and more.
     case troubleshooting
 
-    /// Enable Smart Bookmarks
-    case smartBookmarks
-
     /// Use best frame when capturing a thumbnail for video cells
     case captureBestFrame
-
-    /// Make the tab bar's minimize-on-scroll behavior opt-in: it's off unless the
-    /// user turns it on in Appearance
-    case minimizeTabsOptIn
-
-    /// Introduce Smart Bookmarks with a tip in the player and a "New" badge on the Add Bookmark row.
-    ///
-    /// The promo runs for 8.19, 8.20 and 8.21 only. Remove this flag and `SmartBookmarksPromo` when 8.22 is cut.
-    case smartBookmarksPromo
-
-    /// Show a Live Activity on the Lock Screen and Dynamic Island while the sleep timer is running
-    case sleepTimerLiveActivity
-
-    /// Enable the network discovery Discover sections and podcast page entry points
-    case networkDiscovery
 
     /// Tell the server that no podcast wants new episode pushes while the "New Episodes"
     /// notification group is off, instead of relying on the named settings sync
@@ -274,7 +256,11 @@ public enum FeatureFlag: String, CaseIterable {
     /// In a full sync, save a playlist the server sent no episodes for (every smart playlist, and any empty manual one) without querying its local episodes
     case skipEmptyPlaylistQueriesInFullSync
 
-    /// Count smart playlists and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
+    /// Use StoreKit 2 for in-app purchases instead of StoreKit 1. Also the remote kill switch:
+    /// turning it off in Remote Config (`storekit2_purchases`) goes back to StoreKit 1 on the next launch
+    case storeKit2Purchases
+
+    /// Count smart playlists, list the episodes of those that match few episodes and pick their artwork without walking the episode table in index order, and load the Playlists tab's counts and artwork three queries at a time
     case efficientPlaylistQueries
 
     /// When a podcast is followed, send a HEAD request for its newest episode to update the episode's file type and size
@@ -292,6 +278,9 @@ public enum FeatureFlag: String, CaseIterable {
 
     /// Show an Add Bookmark button on the CarPlay Now Playing screen
     case carPlayBookmarks
+
+    /// Apply the Up Next queue from sync in bulk, and only write the rows whose position changed when saving the queue order
+    case efficientUpNextSaves
 
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
@@ -447,17 +436,7 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .troubleshooting:
             true
-        case .smartBookmarks:
-            true
         case .captureBestFrame:
-            true
-        case .minimizeTabsOptIn:
-            true
-        case .smartBookmarksPromo:
-            true
-        case .sleepTimerLiveActivity:
-            true
-        case .networkDiscovery:
             true
         case .newEpisodeNotificationsPushOptOut:
             true
@@ -483,6 +462,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .skipEmptyPlaylistQueriesInFullSync:
             true
+        case .storeKit2Purchases:
+            false
         case .efficientPlaylistQueries:
             true
         case .newPodcastMetadataRequest:
@@ -495,6 +476,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .carPlayBookmarks:
             BuildEnvironment.current == .debug
+        case .efficientUpNextSaves:
+            true
         }
     }
 
@@ -508,6 +491,8 @@ public enum FeatureFlag: String, CaseIterable {
             "encourage_account_creation_recurring"
         case .playback2026:
             "playback_2026"
+        case .storeKit2Purchases:
+            "storekit2_purchases"
         default:
             rawValue.lowerSnakeCased()
         }

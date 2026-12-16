@@ -21,6 +21,8 @@ protocol NavigationProtocol: AnyObject {
 
     func navigateToProfile(row: ProfileViewController.TableRow?, animated: Bool)
 
+    func navigateToProfile(row: ProfileViewController.TableRow?, source: String?, animated: Bool)
+
     func navigateToFilter(_ filter: EpisodeFilter?, animated: Bool)
     func navigateToAddFilter()
     func presentManualPlaylistsChooser(for episode: Episode, rootViewController: UIViewController?, source: String)
@@ -42,9 +44,6 @@ protocol NavigationProtocol: AnyObject {
     func showRedeemGuestPass(url: URL)
 
     func showSignUp()
-    func showSupporterSignIn(podcastInfo: PodcastInfo)
-    func showSupporterSignIn(bundleUuid: String)
-    func showSupporterBundleDetails(bundleUuid: String?)
     func showTermsOfUse()
     func showPrivacyPolicy()
 

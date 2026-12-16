@@ -42,17 +42,4 @@ enum InformationalBannerType: String, CaseIterable {
             return L10n.eacInformationalBannerPlaylistsDescription
         }
     }
-
-    var accessibilityLabel: String {
-        switch self {
-        case .filters:
-            return L10n.eacInformationalBannerFiltersIconAccessibility
-        case .listeningHistory:
-            return L10n.eacInformationalBannerListeningHistoryIconAccessibility
-        case .profile:
-            return L10n.eacInformationalBannerProfileIconAccessibility
-        case .playlists:
-            return L10n.eacInformationalBannerPlaylistsIconAccessibility
-        }
-    }
 }

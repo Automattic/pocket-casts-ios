@@ -13,6 +13,8 @@ enum Playback2026Analytics {
         case modal
         case profile
         case userLogin = "user_login"
+        case whatsNew = "whats_new"
+        case deepLink = "deep_link"
     }
 
     static func track(_ event: AnalyticsEvent, properties: [String: String] = [:]) {

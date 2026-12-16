@@ -134,17 +134,6 @@ public extension ApiServerHandler {
         }
     }
 
-    func obtainToken(request: URLRequest, completion: @escaping (Result<AuthenticationResponse, APIError>) -> Void) {
-        Task {
-            do {
-                let response = try await obtainToken(request: request, usingRefreshToken: false)
-                completion(.success(response))
-            } catch {
-                completion(.failure((error as? APIError) ?? .UNKNOWN))
-            }
-        }
-    }
-
     func obtainToken(request: URLRequest, usingRefreshToken: Bool) async throws -> AuthenticationResponse {
         try await withUnsafeThrowingContinuation { continuation in
             URLSession.shared.dataTask(with: request) { data, response, error in

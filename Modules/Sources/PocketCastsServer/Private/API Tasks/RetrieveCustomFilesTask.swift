@@ -4,6 +4,11 @@ import PocketCastsUtils
 import SwiftProtobuf
 
 class RetrieveCustomFilesTask: ApiBaseTask, @unchecked Sendable {
+    override func apiTokenAcquisitionFailed() {
+        FileLog.shared.addMessage("RetrieveCustomFilesTask - couldn't get a sync token, firing refresh failed")
+        NotificationCenter.default.post(name: ServerNotifications.userEpisodesRefreshFailed, object: nil)
+    }
+
     override func apiTokenAcquired(token: String) {
         let url = ServerConstants.Urls.api() + "files"
 

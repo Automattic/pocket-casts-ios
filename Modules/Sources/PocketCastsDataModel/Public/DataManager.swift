@@ -37,7 +37,10 @@ public class DataManager {
     /// user seeing this means their data was wiped and a full resync is required.
     public let databaseWasCreated: Bool
 
-    public internal(set) static var shared = DataManager()
+    /// The migration that failed during init, if any. The app continues after a failed migration.
+    public let migrationError: DatabaseMigrationError?
+
+    public static let shared = DataManager()
 
     public static var logger: ErrorLogger?
 
@@ -63,18 +66,29 @@ public class DataManager {
             }
         }
 #endif
+        let errorLogger = Self.logger
         let dbPool = try! DatabasePool(path: DataManager.pathToDb(), configuration: config)
-        let dbQueue = GRDBQueue(dbPool: dbPool, logger: Self.logger)
+        let dbQueue = GRDBQueue(dbPool: dbPool, logger: errorLogger)
         DataManager.setDatabaseFileProtectionToNone()
 
-        self.init(dbQueue: dbQueue)
+        self.init(dbQueue: dbQueue, logger: errorLogger)
     }
 
     /// Creates a DataManager using the given `GRDBQueue`.
-    public init(dbQueue: GRDBQueue, userDefaults: UserDefaults = .standard) {
+    /// - Parameter logger: Receives the migration that failed during init, if any.
+    public init(dbQueue: GRDBQueue, logger: ErrorLogger? = nil, userDefaults: UserDefaults = .standard) {
         self.dbQueue = dbQueue
 
-        self.databaseWasCreated = DatabaseHelper.setup(queue: dbQueue)
+        let setup = DatabaseHelper.setup(queue: dbQueue)
+        self.databaseWasCreated = setup.databaseWasCreated
+        self.migrationError = setup.migrationError
+        if let migrationError = setup.migrationError {
+            logger?.log(error: migrationError, context: [
+                "step": "\(migrationError.step)",
+                "code": "\(migrationError.code)",
+                "message": migrationError.message
+            ])
+        }
         episodeManager = EpisodeDataManager(databaseWasCreated: databaseWasCreated, userDefaults: userDefaults)
 
         autoAddCandidates = AutoAddCandidatesDataManager(dbQueue: dbQueue)
@@ -131,7 +145,7 @@ public class DataManager {
 
     /// Rebuilds the database to reclaim free pages, skipping it when less than
     /// `minimumFreePageRatio` of the file is free, since it rewrites the whole file.
-    public func vacuumDatabase(minimumFreePageRatio: Double = 0.2) {
+    public func vacuumDatabase(minimumFreePageRatio: Double = 0.15) {
         do {
             let freePageRatio = try dbQueue.freePageRatio()
             guard freePageRatio >= minimumFreePageRatio else {
@@ -786,10 +800,6 @@ public class DataManager {
         }
     }
 
-    public func saveEpisode(downloadUrl: String, episodeUuid: String) {
-        episodeManager.saveEpisode(downloadUrl: downloadUrl, episodeUuid: episodeUuid, dbQueue: dbQueue)
-    }
-
     public func updateEpisodePlaybackInteractionDate(episode: BaseEpisode) {
         // only Episodes have playback interaction dates, we don't have those for UserEpisodes
         if let episode = episode as? Episode {
@@ -851,10 +861,6 @@ public class DataManager {
 
     public func bulkUnarchive(episodes: [Episode], updateSyncFlag: Bool) {
         episodeManager.bulkUnarchive(episodes: episodes, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
-    }
-
-    public func markAllSynced(episodes: [Episode]) {
-        episodeManager.markAllSynced(episodes: episodes, dbQueue: dbQueue)
     }
 
     public func markAllSynced(episodeIDs: [String]) {
@@ -982,15 +988,15 @@ public class DataManager {
     }
 
     public func playlistEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: false, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: false, dataManager: self, dbQueue: dbQueue)
     }
 
     public func playlistArchivedEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: true, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .episodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: true, dataManager: self, dbQueue: dbQueue)
     }
 
     public func allPlaylistEpisodeCount(for playlist: EpisodeFilter, episodeUuidToAdd: String?, includingArchivedEpisodes: Bool = false) -> Int {
-        playlistManager.playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: includingArchivedEpisodes, dbQueue: dbQueue)
+        playlistManager.playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: includingArchivedEpisodes, dataManager: self, dbQueue: dbQueue)
     }
 
     public func playlistEpisodes(for playlist: EpisodeFilter, limit: Int? = nil, sortType: PlaylistSort? = nil) -> [Episode] {
@@ -1000,7 +1006,8 @@ public class DataManager {
             for: playlist,
             episodeUuidToAdd: nil,
             limit: limit,
-            sortType: sortType
+            sortType: sortType,
+            dataManager: self
         )
         return episodeManager.findPlaylistEpisodesWhere(query: query, arguments: nil, dbQueue: dbQueue)
     }
@@ -1023,7 +1030,7 @@ public class DataManager {
 
     @discardableResult
     public func add(episodes: [Episode], to playlist: EpisodeFilter) -> Bool {
-        playlistManager.add(episodes: episodes, to: playlist, dbQueue: dbQueue)
+        playlistManager.add(episodes: episodes, to: playlist, dataManager: self, dbQueue: dbQueue)
     }
 
     public func delete(playlist: EpisodeFilter) {
@@ -1211,19 +1218,19 @@ public class DataManager {
         let pushOnQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1 AND pushEnabled = 1"
         let totalQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1"
 
-        let pushOnCount = DataManager.shared.count(query: pushOnQuery, values: nil)
-        let totalCount = (DataManager.shared.count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
+        let pushOnCount = count(query: pushOnQuery, values: nil)
+        let totalCount = (count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
         if totalCount > 0, pushOnCount >= totalCount {
             podcast.pushEnabled = true
         } else {
             podcast.pushEnabled = false
         }
 
-        DataManager.shared.save(podcast: podcast)
+        save(podcast: podcast)
     }
 
     public func pushEnabledPodcastsCount() -> Int {
-        DataManager.shared.count(query: "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE pushEnabled = 1 AND subscribed = 1", values: nil)
+        count(query: "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE pushEnabled = 1 AND subscribed = 1", values: nil)
     }
 
     // MARK: - Up Next History Manager

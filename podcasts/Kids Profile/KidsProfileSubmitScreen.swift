@@ -47,7 +47,6 @@ struct KidsProfileSubmitScreen: View {
         static let buttonHeight = 56.0
 
         static let titleSize = 18.0
-        static let textSize = 14.0
 
         static let vPadding = 16.0
 

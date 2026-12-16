@@ -71,22 +71,6 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
 
             return cell
 
-
-        case .supporterContributions:
-            let cell = tableView.dequeueReusableCell(withIdentifier: AccountViewController.actionCellId, for: indexPath) as! AccountActionCell
-            cell.cellLabel.text = L10n.supporterContributions
-            cell.cellImage.image = UIImage(named: "account-heart")
-            cell.iconStyle = .primaryInteractive01
-
-            let activeSubscriptionsCount = SubscriptionHelper.numActiveSubscriptionBundles()
-            if activeSubscriptionsCount > 0 {
-                cell.counterView.isHidden = false
-                cell.counterLabel.text = "\(activeSubscriptionsCount)"
-            } else {
-                cell.counterView.isHidden = true
-            }
-            cell.showsDisclosureIndicator = true
-            return cell
         case .changeAvatar:
             let cell = tableView.dequeueReusableCell(withIdentifier: AccountViewController.actionCellId, for: indexPath) as! AccountActionCell
             cell.cellLabel.text = L10n.settingsChangeAvatar
@@ -180,9 +164,6 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
         case .upgradeAccount:
                 let controller = OnboardingFlow.shared.begin(flow: .patronAccountUpgrade, in: self, source: .account, traitCollection: traitCollection)
             navigationController?.present(controller, animated: true)
-        case .supporterContributions:
-            let supporterVC = SupporterContributionsViewController()
-            navigationController?.pushViewController(supporterVC, animated: true)
         case .changeAvatar:
             guard let email = headerViewModel.profile.email,
                   let safariViewController = GravatarSafariViewController(destination: .avatarUpdate(email: email)) else { return }
@@ -212,10 +193,10 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
             present(controller, animated: true, completion: nil)
             Analytics.track(.accountDetailsCancelTapped)
         case .privacyPolicy:
-            NavigationManager.shared.navigateTo(NavigationManager.showPrivacyPolicyPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.showPrivacyPolicyPage)
             Analytics.track(.accountDetailsShowPrivacyPolicy)
         case .termsOfUse:
-            NavigationManager.shared.navigateTo(NavigationManager.showTermsOfUsePageKey, data: nil)
+            NavigationManager.shared.navigateTo(.showTermsOfUsePage)
             Analytics.track(.accountDetailsShowTOS)
         }
         tableView.deselectRow(at: indexPath, animated: false)

@@ -6,6 +6,7 @@ import SafariServices
 import UIKit
 import PocketCastsUtils
 import SwiftUI
+import PocketCastsDataModel
 import PocketCastsServer
 
 @MainActor
@@ -258,9 +259,25 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 
     var lastShelfLoadState = ShelfLoadState()
 
-    /// The shelf button the Smart Bookmarks tip points at: the bookmark button when it's on the shelf, the overflow button otherwise.
-    weak var smartBookmarksTipAnchor: UIView?
-    var smartBookmarksTip: UIViewController?
+    lazy var overflowButton: UIButton = {
+        let button = UIButton(frame: .zero)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.isPointerInteractionEnabled = true
+        button.setImage(UIImage(named: "more"), for: .normal)
+        button.addTarget(self, action: #selector(overflowTapped), for: .touchUpInside)
+        button.accessibilityLabel = L10n.accessibilityMoreActions
+        NSLayoutConstraint.activate([
+            button.widthAnchor.constraint(equalToConstant: shelfIconSize),
+            button.heightAnchor.constraint(equalToConstant: shelfIconSize)
+        ])
+        return button
+    }()
+
+    /// The buttons on the shelf by action, which shelf popovers point at.
+    var shelfButtons: [PlayerAction: UIView] = [:]
+    /// The action of the open shelf popover (nil for the More menu) and the button it points at, so a reload of the shelf can point it at the new button.
+    var shelfPopoverAction: PlayerAction?
+    weak var shelfPopoverAnchor: UIView?
 
     private var bannerAdHostingController: PCHostingController<AnyView>?
     private var bannerAdHeightConstraint: NSLayoutConstraint?
@@ -317,8 +334,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         // Show the overflow menu
         if AnnouncementFlow.current == .bookmarksPlayer {
             overflowTapped()
-        } else {
-            showSmartBookmarksTipIfNeeded()
         }
         #endif
     }
@@ -341,9 +356,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         bannerTask?.cancel()
-        #if !APPCLIP
-        dismissSmartBookmarksTip()
-        #endif
     }
 
     private var lastBoundsAdjustedFor = CGRect.zero

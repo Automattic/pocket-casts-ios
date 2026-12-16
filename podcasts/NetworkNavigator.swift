@@ -90,12 +90,6 @@ extension NetworkNavigator: DiscoverDelegate {
         show(podcastInfo: podcastInfo, placeholderImage: placeholderImage, isFeatured: isFeatured, listUuid: listUuid)
     }
 
-    func show(podcast: Podcast) {
-        let podcastController = PodcastViewController(podcast: podcast)
-        podcastController.screenSource = .discover
-        navController()?.pushViewController(podcastController, animated: true)
-    }
-
     func isSubscribed(podcast: DiscoverPodcast) -> Bool {
         guard let uuid = podcast.uuid else { return false }
 

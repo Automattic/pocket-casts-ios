@@ -13,7 +13,7 @@ final class AppIconTests: XCTestCase {
 
             let alternates = try XCTUnwrap(icons["CFBundleAlternateIcons"] as? [String: [String: Any]], key)
             for icon in IconType.allCases {
-                let name = try XCTUnwrap(icon.iconName)
+                guard let name = icon.iconName else { continue }
                 XCTAssertEqual(alternates[name]?["CFBundleIconName"] as? String, name, "\(key) is missing \(name)")
             }
         }

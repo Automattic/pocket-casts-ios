@@ -44,6 +44,7 @@ class BookmarksPlayerTabController: PlayerItemViewController {
     // MARK: - Player Events
 
     override func willBeAddedToPlayer() {
+        cancellables.removeAll()
         updateCurrentEpisode()
 
         // Listen when the track changes and update the view model with the current episode

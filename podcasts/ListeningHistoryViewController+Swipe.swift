@@ -31,7 +31,7 @@ extension ListeningHistoryViewController: SwipeHandler {
         false
     }
 
-    func actionPerformed(willBeRemoved: Bool) {
+    func actionPerformed(willBeRemoved: Bool, episodeUuid: String) {
         refreshEpisodes(animated: true)
     }
 
@@ -42,12 +42,7 @@ extension ListeningHistoryViewController: SwipeHandler {
     }
 
     func addToManualPlaylist(episode: PocketCastsDataModel.Episode, at: IndexPath) {
-        NavigationManager.shared.navigateTo(
-            NavigationManager.manualPlaylistsChooserKey,
-            data: [
-                NavigationManager.manualPlaylistsChooserEpisodeKey: episode
-            ]
-        )
+        NavigationManager.shared.navigateTo(.manualPlaylistsChooser(episode: episode))
     }
 
     func removeFromManualPlaylist(episode: PocketCastsDataModel.Episode, at: IndexPath) { }

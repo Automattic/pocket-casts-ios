@@ -86,6 +86,9 @@ class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, 
             Constants.Notifications.userEpisodeUpdated,
             Constants.Notifications.userEpisodeDeleted,
             ServerNotifications.userEpisodesRefreshed,
+
+            // Artwork that was missing when the list was built
+            NSNotification.Name.artworkDownloaded,
         ]
 
         for notification in notifications {

@@ -39,7 +39,7 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
             actions: [
                 .init(title: L10n.podcastGridDiscoverPodcasts, action: {
                     Analytics.track(.podcastsListDiscoverButtonTapped)
-                    NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey)
+                    NavigationManager.shared.navigateTo(.discoverPage())
                 })
             ],
             style: DefaultEmptyStateStyle.defaultStyle
@@ -122,10 +122,10 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
 
         if let podcast = selectedItem?.podcast {
             Analytics.track(.podcastsListPodcastTapped)
-            NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcast, NavigationManager.podcastSourceKey: PodcastScreenSource.podcastList])
+            NavigationManager.shared.navigateTo(.podcastPage(.podcast(podcast), source: .podcastList))
         } else if let folder = selectedItem?.folder {
             Analytics.track(.podcastsListFolderTapped)
-            NavigationManager.shared.navigateTo(NavigationManager.folderPageKey, data: [NavigationManager.folderKey: folder])
+            NavigationManager.shared.navigateTo(.folderPage(folder))
         }
     }
 

@@ -60,7 +60,7 @@ class PlaylistDetailViewModel: ObservableObject {
     private(set) var hasCachedHeader = false
     private(set) var archivedEpisodesCount: Int = 0
 
-    private var searchTerm: String = ""
+    private(set) var searchTerm: String = ""
     private var artworkLoadingTask: Task<Void, Never>?
     private let imageManager: ImageManager
     private let onChange: (StagedChangeset<DataSourceValue>, Bool, Bool) -> Void
@@ -210,6 +210,22 @@ class PlaylistDetailViewModel: ObservableObject {
         onChange(changeSetTuple.1, true, changeSetTuple.0)
 
         delete(episodes: [uuid])
+    }
+
+    /// Removes the episode's row right away, without waiting for the playlist query.
+    func removeFromList(episodeUuid uuid: String) {
+        guard !isSearching, let index = episodes.firstIndex(where: { $0.episode.uuid == uuid }) else {
+            reloadEpisodeList()
+            return
+        }
+        operationQueue.cancelAllOperations()
+        if isManualPlaylist, !shouldShowArchived {
+            archivedEpisodesCount += 1
+        }
+        var newData = episodes
+        newData.remove(at: index)
+        let changeSetTuple = buildChangeSet(source: episodes, newData: newData)
+        onChange(changeSetTuple.1, true, changeSetTuple.0)
     }
 
     func move(episode: ListEpisode, toIndex index: Int) {

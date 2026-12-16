@@ -1468,21 +1468,6 @@
 /* Format used to indicate the current page and total in a custom page control. '%1$@' is a placeholder for the current page. '%2$@' is a placeholder for the total pages. */
 "page_control_page_progress_format" = "Page %1$@ of %2$@";
 
-/* A label indicating the number of podcasts the user has subscribed to compared to the total number of podcasts in the bundle. '%1$@' is a placeholder for the number of subscribed podcasts. '%2$@' is a placeholder for the number of podcasts in the bundle. */
-"paid_podcast_bundled_subscriptions" = "%1$@ / %2$@ SUBSCRIBED";
-
-/* Option to allow the user to cancel their subscription to a paid podcast feed. */
-"paid_podcast_cancel" = "Cancel Contribution";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the user is canceling multiple subscriptions. '%1$@' is a placeholder for the last date that the current subscriptions will remain active. */
-"paid_podcast_cancel_msg_plural" = "Supporter status will remain active until %1$@. After that you won't be able to play these podcast anymore.";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the podcast allows the user to access episodes that were available to them during their subscription window. '%1$@' is a placeholder for the last date that the current subscription will remain active. */
-"paid_podcast_cancel_msg_retain_access" = "Supporter status will remain active until %1$@. You will only be able to listen to episodes released before this date.";
-
-/* Message displayed when the user selects to cancel their paid podcast subscription. This message is used when the user is only canceling a singular subscription. '%1$@' is a placeholder for the last date that the current subscription will remain active. */
-"paid_podcast_cancel_msg_singular" = "Supporter status will remain active until %1$@. After that you won't be able to play this podcast anymore.";
-
 /* A generic error indicating that the app failed to load information about the paid feed. */
 "paid_podcast_generic_error" = "Unable to load info";
 
@@ -1500,21 +1485,6 @@
 
 /* Prompt to get the user to sign in to see updates. This acts as the title for a section. */
 "paid_podcast_signin_prompt_title" = "Sign in for new episodes";
-
-/* Format used to indicate the subscription for the paid podcast has ended. '%1$@' is a placeholder for the date that the subscription ended on. */
-"paid_podcast_subscription_ended" = "ENDED: %1$@";
-
-/* Format used to indicate the subscription for the paid podcast will end on the specified date. '%1$@' is a placeholder for the date that the subscription will end. */
-"paid_podcast_subscription_ends" = "ENDS: %1$@";
-
-/* A label used to inform the user that the selected podcast feed is for paid supporters only. */
-"paid_podcast_supporter_only_msg" = "Supporter-only feed";
-
-/* Prompt to get the user to sign in after selecting to support a podcast while signed out. '%1$@' is a placeholder for the name of the podcast the user has subscribed to. */
-"paid_podcast_supporter_signin_prompt" =  "Thanks for signing up as a %1$@ supporter. To access your special content, you’ll need to sign in.";
-
-/* A confirmation message for when a user has selected too unsubscribe and has downloaded files. */
-"paid_podcast_unsubscribe_msg" = "Unsubscribing from all these podcasts will delete any downloaded files they have, are you sure?";
 
 /* A common string used throughout the app. Prompt to pause the playback. */
 "pause" = "Pause";
@@ -3463,6 +3433,9 @@
 /* Label indicating that the user is currently following to the selected podcast. */
 "unfollow" = "Unfollow";
 
+/* Title of the alert that asks the user to confirm unfollowing a podcast. '%1$@' is a placeholder for the podcast title. */
+"podcast_unfollow_confirmation_title" = "Unfollow “%1$@”?";
+
 /* Prompt to subscribe to all of the selected podcast. */
 "subscribe_all" = "Subscribe All";
 
@@ -3474,24 +3447,6 @@
 
 /* A common string used throughout the app. Thanks the user for their support. Used for paid feeds and Pocket Casts Plus. */
 "subscriptions_thank_you" = "Thanks for your support!";
-
-/* A label used to identify that a user is a supporter of the selected podcast. */
-"supporter" = "Supporter";
-
-/* Menu option to open details on available podcast supporter contribution options. */
-"supporter_contributions" = "Supporter Contributions";
-
-/* Message on the Supporter Contributions screen, shown when the account has no supporter contributions. */
-"supporter_contributions_empty_message" = "Podcasts you support with a paid contribution will show up here.";
-
-/* Title on the Supporter Contributions screen, shown when the account has no supporter contributions. */
-"supporter_contributions_empty_title" = "No supporter contributions";
-
-/* Subtitle to prompt the user to review their supports contribution details for more information. */
-"supporter_contributions_subtitle" = "Check contributions for details";
-
-/* Informational message informing the user that their recurring payments for supporter contributions have been canceled. */
-"supporter_payment_canceled" = "Supporter: Cancelled";
 
 /* Notice the sync failed due to an account error. */
 "sync_account_error" = "Check your username and password.";
@@ -3935,8 +3890,8 @@
 /* Label for the delete folder button */
 "folder_delete" = "Delete Folder";
 
-/* Confirmation prompt title after you try to delete a folder */
-"folder_delete_prompt_title" = "Are You Sure?";
+/* Title of the alert that asks the user to confirm deleting a folder. '%1$@' is a placeholder for the folder name. */
+"folder_delete_confirmation_title" = "Delete “%1$@”?";
 
 /* Confirmation prompt message after you try to delete a folder */
 "folder_delete_prompt_msg" = "This folder will be deleted, and its contents will be moved back to the Podcasts screen.";
@@ -4600,12 +4555,6 @@
 /* The title of the sheet where the user edits a saved bookmark */
 "edit_bookmark" = "Edit Bookmark";
 
-/* The subtitle of a view where the user can edit their bookmark title */
-"change_bookmark_subtitle" = "Change the title that identifies this bookmark";
-
-/* The subtitle of a view where the user can edit their bookmark title */
-"add_bookmark_subtitle" = "Add an optional title to identify this bookmark";
-
 /* Title of a button that allows the user to save their changes */
 "save_bookmark" = "Save Bookmark";
 
@@ -4648,12 +4597,6 @@
 /* Badge marking a menu item as a feature introduced in the current release */
 "badge_new" = "New";
 
-/* Title of the tip shown in the player that points at the action used to add a bookmark */
-"bookmarks_player_tip_title" = "Add bookmark";
-
-/* Body of the tip shown in the player that points at the action used to add a bookmark */
-"bookmarks_player_tip_message" = "Keep the part you wanted";
-
 /* Title of the example bookmark shown on the bookmarks upgrade screen. It is a sample of a title generated for the user. */
 "bookmarks_upgrade_example_title" = "The audition room";
 
@@ -4674,6 +4617,24 @@
 
 /* Label for the Add button on the episode detail page. Opens a bottom sheet with options to add to Up Next or playlist. */
 "episode_detail_add" = "Add";
+
+/* Label for the Add button on the episode detail page when the episode is already in the Up Next queue. Keep it short, it sits under an icon. */
+"episode_detail_in_up_next" = "In Up Next";
+
+/* Confirmation message shown after adding an episode to the Up Next queue from the episode detail page. */
+"episode_detail_added_to_up_next" = "Added to Up Next";
+
+/* Confirmation message shown after removing an episode from the Up Next queue from the episode detail page. */
+"episode_detail_removed_from_up_next" = "Removed from Up Next";
+
+/* Confirmation message shown after tapping Play next in Up Next on the episode detail page for an episode that is already in the Up Next queue. */
+"episode_detail_moved_to_top_of_up_next" = "Moved to the top of Up Next";
+
+/* Confirmation message shown after tapping Play last in Up Next on the episode detail page for an episode that is already in the Up Next queue. */
+"episode_detail_moved_to_bottom_of_up_next" = "Moved to the bottom of Up Next";
+
+/* Button on a confirmation message that reverts the action the message confirms, such as removing an episode from Up Next. */
+"undo" = "Undo";
 
 /* Title of the Episode description */
 "episode_description_title" = "Episode Description";
@@ -6387,6 +6348,12 @@
 
 /* tv starred episodes empty subtitle */
 "tv_starred_empty_subtitle" = "Star episodes to keep them handy, and they'll show up here";
+
+/* tv files empty title — shown on the Files screen when the user has no uploaded files */
+"tv_files_empty_title" = "No files";
+
+/* tv files empty subtitle — shown on the Files screen when the user has no uploaded files */
+"tv_files_empty_subtitle" = "Files you upload to Pocket Casts from your phone or the web will show up here";
 
 /* tv listening history empty title */
 "tv_history_empty_title" = "No listening history";

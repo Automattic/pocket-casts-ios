@@ -33,8 +33,6 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
         }
     }
 
-    var sourceIndexPath: IndexPath?
-    var snapshot: UIView?
     var previouslyDisplayedDetail = false
     var presentingPlaylistDetail: Bool = false
 

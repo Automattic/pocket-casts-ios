@@ -1283,17 +1283,6 @@ class Settings: NSObject {
         }
     }
 
-    // MARK: - Smart Bookmarks Promo
-
-    static var shouldShowBookmarksPlayerTip: Bool {
-        get {
-            UserDefaults.standard.value(forKey: Constants.UserDefaults.bookmarks.showPlayerTip) as? Bool ?? true
-        }
-        set {
-            UserDefaults.standard.setValue(newValue, forKey: Constants.UserDefaults.bookmarks.showPlayerTip)
-        }
-    }
-
     // MARK: - Playlists
 
     static var shouldShowNewFilterTip: Bool {
@@ -1534,10 +1523,6 @@ class Settings: NSObject {
             RemoteConfig.remoteConfig().configValue(forKey: Constants.RemoteParams.patronCloudStorageGB).numberValue.intValue
         }
 
-        static var errorLogoutHandling: Bool {
-            return RemoteConfig.remoteConfig().configValue(forKey: Constants.RemoteParams.errorLogoutHandling).boolValue
-        }
-
     static var slumberPromoCode: String? {
         RemoteConfig.remoteConfig().configValue(forKey: Constants.RemoteParams.slumberStudiosPromoCode).stringValue
     }
@@ -1573,21 +1558,6 @@ extension L10n {
 #endif
 
 extension HeadphoneControl {
-    init(action: HeadphoneControlAction) {
-        switch action {
-        case .addBookmark:
-            self = .addBookmark
-        case .nextChapter:
-            self = .nextChapter
-        case .previousChapter:
-            self = .previousChapter
-        case .skipBack:
-            self = .skipBack
-        case .skipForward:
-            self = .skipForward
-        }
-    }
-
     var action: HeadphoneControlAction {
         switch self {
         case .addBookmark:

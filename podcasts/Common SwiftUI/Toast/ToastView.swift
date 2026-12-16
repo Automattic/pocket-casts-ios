@@ -196,7 +196,8 @@ private extension View {
     @ViewBuilder
     func toastBackground(_ color: Color) -> some View {
         if LiquidGlass.isEnabled, #available(iOS 26.0, *) {
-            glassEffect(.regular.tint(color.opacity(ToastConstants.glassTintOpacity)), in: .capsule)
+            glassEffect(.regular, in: .capsule)
+                .background(color, in: .capsule)
         } else {
             self.background(color)
                 .cornerRadius(ToastConstants.cornerRadius)
@@ -213,7 +214,6 @@ private enum ToastConstants {
     static let cornerRadius = 4.0
     static let glassSpacing = 8.0
     static let glassHorizontalPadding = 32.0
-    static let glassTintOpacity = 0.85
     static let padding = 16.0
     static let dismissPercent = 0.3
     static let animation: Animation = .interpolatingSpring(stiffness: 350, damping: 50, initialVelocity: 10)

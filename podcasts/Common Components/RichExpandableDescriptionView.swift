@@ -29,6 +29,8 @@ class RichExpandableLabel: WKWebView {
 
     var heightChanged: ((CGFloat) -> ())?
 
+    var linkColor: UIColor?
+
     init(maxLines: Int = 3, heightChanged: ((CGFloat) -> ())? = nil) {
         self.maxLines = maxLines
         self.heightChanged = heightChanged
@@ -96,7 +98,7 @@ class RichExpandableLabel: WKWebView {
     private func style(html: String) -> String {
         let  backgroundColor: UIColor = ThemeColor.primaryUi02()
         let textColor: UIColor = ThemeColor.primaryText01()
-        let linkColor: UIColor = ThemeColor.primaryIcon01()
+        let linkColor: UIColor = self.linkColor ?? ThemeColor.primaryIcon01()
         let font = UIFont.preferredFont(forTextStyle: .body)
         let styledHTML: String = """
         <html>

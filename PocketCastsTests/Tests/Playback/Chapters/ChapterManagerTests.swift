@@ -132,24 +132,12 @@ class ChapterManagerTests: XCTestCase {
 class PodcastChapterParserMock: PodcastChapterParser {
     var chapters: [ChapterInfo] = []
 
-    override func parseRemoteFile(_ remoteUrl: String, episodeDuration: TimeInterval, completion: @escaping (([ChapterInfo]) -> Void)) {
-        completion(chapters)
-    }
-
     override func parseRemoteFile(_ remoteUrl: String, episodeDuration: TimeInterval) async -> [ChapterInfo] {
         chapters
     }
 }
 
 private class ShowInfoCoordinatorMock: ShowInfoCoordinating {
-    func loadShowNotes(podcastUuid: String, episodeUuid: String) async throws -> String {
-        ""
-    }
-
-    func loadEpisodeArtworkUrl(podcastUuid: String, episodeUuid: String) async throws -> URL? {
-        nil
-    }
-
     func loadChapters(podcastUuid: String, episodeUuid: String) async throws -> ([PocketCastsDataModel.Episode.Metadata.EpisodeChapter]?, [podcasts.PodcastIndexChapter]?, [GeneratedChapter]?) {
         (nil, nil, nil)
     }

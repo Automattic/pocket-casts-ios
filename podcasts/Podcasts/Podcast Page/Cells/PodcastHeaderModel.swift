@@ -102,9 +102,9 @@ class PodcastHeaderViewModel: NSObject, ObservableObject {
         return result
     }
 
-    /// The network the podcast belongs to, while the app shows networks at all.
+    /// The network the podcast belongs to.
     var networkListId: String? {
-        FeatureFlag.networkDiscovery.enabled ? podcast.networkListId : nil
+        podcast.networkListId
     }
 
     func networkTapped() {

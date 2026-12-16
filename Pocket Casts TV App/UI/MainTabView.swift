@@ -173,6 +173,8 @@ struct MainTabView: View {
                 switch destination {
                 case .starred:
                     StarredEpisodesView()
+                case .files:
+                    FilesView()
                 case .history:
                     ListeningHistoryView()
                 }

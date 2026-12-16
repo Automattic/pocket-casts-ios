@@ -7,15 +7,6 @@ enum IAPProductID: String {
     case patronMonthly = "com.pocketcasts.patron_monthly"
     case yearlyReferral = "com.pocketcasts.plus.yearly.referral"
 
-    var renewalPrompt: String {
-        switch self {
-        case .yearly, .patronYearly, .yearlyReferral:
-            return L10n.accountPaymentRenewsYearly
-        case .monthly, .patronMonthly:
-            return L10n.accountPaymentRenewsMonthly
-        }
-    }
-
     var isYearlyProduct: Bool {
         switch self {
         case .yearly, .yearlyReferral, .patronYearly:

@@ -39,8 +39,4 @@ public class PodcastHeader {
     public init(uuid: String) {
         self.uuid = uuid
     }
-
-    public func iTunesOnly() -> Bool {
-        uuid == nil && itunesId != nil
-    }
 }

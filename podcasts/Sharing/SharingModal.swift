@@ -71,15 +71,16 @@ enum SharingModal {
 
     /// - Parameter usePlayerStyle: When `true` the options picker uses the dark player colors (e.g. from the Now Playing screen).
     ///   When `false` it uses the app theme, matching the other option pickers.
-    static func showModal(episode: Episode, from source: AnalyticsSource, in viewController: UIViewController, usePlayerStyle: Bool = true, themeOverride: Theme.ThemeType? = nil) {
+    /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this view instead of a sheet.
+    static func showModal(episode: Episode, from source: AnalyticsSource, in viewController: UIViewController, usePlayerStyle: Bool = true, themeOverride: Theme.ThemeType? = nil, popoverAnchor: UIView? = nil) {
         guard let podcast = episode.parentPodcast() else {
             assertionFailure("Podcast should exist for episode")
             return
         }
-        showModal(podcast: podcast, episode: episode, from: source, in: viewController, usePlayerStyle: usePlayerStyle, themeOverride: themeOverride)
+        showModal(podcast: podcast, episode: episode, from: source, in: viewController, usePlayerStyle: usePlayerStyle, themeOverride: themeOverride, popoverAnchor: popoverAnchor)
     }
 
-    static func showModal(podcast: Podcast, episode: Episode?, from source: AnalyticsSource, in viewController: UIViewController, usePlayerStyle: Bool = true, themeOverride: Theme.ThemeType? = nil) {
+    static func showModal(podcast: Podcast, episode: Episode?, from source: AnalyticsSource, in viewController: UIViewController, usePlayerStyle: Bool = true, themeOverride: Theme.ThemeType? = nil, popoverAnchor: UIView? = nil) {
 
         if podcast.isPrivate {
             Toast.show(L10n.sharePodcastPrivateNotAvailable)
@@ -113,7 +114,7 @@ enum SharingModal {
             optionPicker.addAction(action: fileAction)
         }
 
-        optionPicker.present(from: viewController)
+        optionPicker.present(from: viewController, popoverAnchor: popoverAnchor)
     }
 
     static func show(option: Option, from source: AnalyticsSource, in viewController: UIViewController) {

@@ -13,7 +13,7 @@ enum IconType: Int, CaseIterable, AnalyticsDescribable {
     case patronChrome, patronRound, patronGlow, patronDark
 
     /// Finds the IconType for the given iconName or .primary if there isn't a match
-    init(iconName: String) {
+    init(iconName: String?) {
         self = Self.availableIcons.first(where: { $0.iconName == iconName }) ?? .primary
     }
 
@@ -112,7 +112,7 @@ enum IconType: Int, CaseIterable, AnalyticsDescribable {
     var iconName: String? {
         switch self {
         case .primary:
-            return "AppIcon-Default"
+            return nil
         case .dark:
             return "AppIcon-Dark"
         case .roundLight:
@@ -238,7 +238,7 @@ class IconSelectorCell: ThemeableCell, UICollectionViewDataSource, UICollectionV
             cell.collectionView.collectionViewLayout.invalidateLayout()
         }
 
-        selectedIcon = IconType(iconName: UIApplication.shared.alternateIconName ?? "AppIcon-Default")
+        selectedIcon = IconType(iconName: UIApplication.shared.alternateIconName)
 
         if let gridLayout = collectionView.collectionViewLayout as? GridLayout {
             gridLayout.delegate = self

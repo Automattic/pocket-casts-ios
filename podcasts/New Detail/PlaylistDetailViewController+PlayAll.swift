@@ -9,8 +9,7 @@ extension PlaylistDetailViewController: UISheetPresentationControllerDelegate, P
 
         track(.filterPlayAllTapped)
 
-        let playlistEpisodeIDs = viewModel.episodes.map { $0.episode.uuid }
-        if !PlaybackManager.shared.playIfSafe(playlist: viewModel.playlist, episodeIDs: playlistEpisodeIDs) {
+        if !PlaybackManager.shared.playIfSafe(playlist: viewModel.playlist, episodes: viewModel.episodesToPlay) {
             let sheet = PlaylistPlayAllSheetHost(delegate: self)
             present(sheet, animated: true)
         }

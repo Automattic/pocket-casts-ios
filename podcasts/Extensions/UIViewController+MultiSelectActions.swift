@@ -17,12 +17,32 @@ extension UIViewController {
             excludingCellTypes: excludingCellTypes
         ) else { return }
 
+        longPressSelectOptions(
+            for: indexPath,
+            in: tableView,
+            firstIndexPath: firstIndexPath,
+            lastSection: lastSection,
+            themeOverride: themeOverride,
+            allAboveAction: allAboveAction,
+            allBelowAction: allBelowAction
+        )
+    }
+
+    func longPressSelectOptions(
+        for indexPath: IndexPath,
+        in list: some MultiSelectList,
+        firstIndexPath: IndexPath,
+        lastSection: Int? = nil,
+        themeOverride: Theme.ThemeType? = nil,
+        allAboveAction: ((Bool) -> Void)? = nil,
+        allBelowAction: ((Bool) -> Void)? = nil
+    ) {
         let lastSectionIndex = lastSection ?? indexPath.section
-        let lastRowIndex = tableView.numberOfRows(inSection: lastSectionIndex) - 1
+        let lastRowIndex = list.numberOfRows(inSection: lastSectionIndex) - 1
         let lastIndexPath = IndexPath(row: lastRowIndex, section: lastSectionIndex)
 
-        let allAboveAreSelected = tableView.allAboveAreSelected(fromIndexPath: firstIndexPath, to: indexPath) == true
-        let allBelowAreSelected = tableView.allBelowAreSelected(indexPath: indexPath) == true
+        let allAboveAreSelected = list.allAboveAreSelected(fromIndexPath: firstIndexPath, to: indexPath) == true
+        let allBelowAreSelected = list.allBelowAreSelected(indexPath: indexPath) == true
 
         let optionPicker = OptionsPicker(title: nil, themeOverride: themeOverride, iconTintStyle: .primaryIcon02)
 
@@ -33,12 +53,12 @@ extension UIViewController {
                 action: { [] in
                     allAboveAction?(allAboveAreSelected)
                     if allAboveAreSelected {
-                        tableView.deselectAllAbove(
+                        list.deselectAllAbove(
                             fromIndexPath: firstIndexPath,
                             to: indexPath
                         )
                     } else {
-                        tableView.selectAllAbove(
+                        list.selectAllAbove(
                             fromIndexPath: firstIndexPath,
                             to: indexPath
                         )
@@ -54,9 +74,9 @@ extension UIViewController {
                 action: { [] in
                     allBelowAction?(allBelowAreSelected)
                     if allBelowAreSelected {
-                        tableView.deselectAllBelow(indexPath: indexPath)
+                        list.deselectAllBelow(indexPath: indexPath)
                     } else {
-                        tableView.selectAllBelow(fromIndexPath: indexPath)
+                        list.selectAllBelow(fromIndexPath: indexPath)
                     }
             })
             optionPicker.addAction(action: allBelowAction)
