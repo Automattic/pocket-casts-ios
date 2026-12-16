@@ -6,6 +6,7 @@
 - Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 - Read Clip start instead of Clip end for the start handle when trimming a clip in VoiceOver [#5918](https://github.com/Automattic/pocket-casts-ios/pull/5918)
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
+- Use less memory for large episode, chapter and Discover artwork by decoding it at the size it's shown [#5931](https://github.com/Automattic/pocket-casts-ios/pull/5931)
 
 8.27
 -----
