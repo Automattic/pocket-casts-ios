@@ -21,12 +21,14 @@ class ShelfCell: UITableViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        setHighlightedState(false)
-        overrideUserInterfaceStyle = .dark
-        updateSize()
+        MainActor.assumeIsolated {
+            setHighlightedState(false)
+            overrideUserInterfaceStyle = .dark
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: ShelfCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: ShelfCell, _) in
+                view.updateSize()
+            }
         }
     }
 

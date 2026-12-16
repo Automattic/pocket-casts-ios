@@ -5,10 +5,12 @@ class ThemeSecondaryIcon: UIImageView {
     var originalImage: UIImage?
 
     override func awakeFromNib() {
-        originalImage = image
+        MainActor.assumeIsolated {
+            originalImage = image
 
-        NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange), name: Constants.Notifications.themeChanged, object: nil)
-        setTintColorForTheme()
+            NotificationCenter.default.addObserver(self, selector: #selector(themeDidChange), name: Constants.Notifications.themeChanged, object: nil)
+            setTintColorForTheme()
+        }
     }
 
     deinit {

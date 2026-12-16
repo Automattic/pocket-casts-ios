@@ -13,8 +13,10 @@ class SiriShortcutSuggestedCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SiriShortcutSuggestedCell, _) in
-            view.updateSize()
+        MainActor.assumeIsolated {
+            _ = registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SiriShortcutSuggestedCell, _) in
+                view.updateSize()
+            }
         }
     }
 

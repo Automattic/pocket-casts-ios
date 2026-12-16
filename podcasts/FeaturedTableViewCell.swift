@@ -21,10 +21,12 @@ class FeaturedTableViewCell: UITableViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        // Push the separator off-screen so the featured cell renders edge-to-edge.
-        separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
+        MainActor.assumeIsolated {
+            // Push the separator off-screen so the featured cell renders edge-to-edge.
+            separatorInset = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: .greatestFiniteMagnitude)
 
-        contentView.clipsToBounds = false
+            contentView.clipsToBounds = false
+        }
     }
 
     override func safeAreaInsetsDidChange() {

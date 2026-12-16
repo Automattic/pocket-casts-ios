@@ -16,7 +16,9 @@ class TintableImageView: UIImageView {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        super.image = image?.tintedImage(tintColor)
+        MainActor.assumeIsolated {
+            super.image = image?.tintedImage(tintColor)
+        }
     }
 
     override var tintColor: UIColor! {
