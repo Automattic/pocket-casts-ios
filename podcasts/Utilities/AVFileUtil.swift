@@ -58,7 +58,7 @@ class AVFileUtil: NSObject {
         for item in artworks {
             var embeddedImage: UIImage
 
-            if let data = try? await item.load(.dataValue), SJMediaMetadataHelper.isValidEmbeddedImage(data), let image = ImageManager.image(with: data, maxPixelSize: ImageManager.maxArtworkPixelSize) {
+            if let data = try? await item.load(.dataValue), SJMediaMetadataHelper.isValidEmbeddedImage(data), let image = UIImage(data: data) {
                 embeddedImage = image
                 artworkImages.append(embeddedImage)
             }
