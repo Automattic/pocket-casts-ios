@@ -166,16 +166,16 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
-        updateDatabaseIndexes()
-        optimizeDatabaseIfNeeded()
-
         let isFirstAppearance = !viewDidAppearBefore
         viewDidAppearBefore = true
 
         // This can run inside the deferred-commit flush of a modal dismissal, where
         // presenting or dismissing runs into the transition that is still tearing down.
         DispatchQueue.main.async { [weak self] in
-            self?.showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
+            guard let self else { return }
+            showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
+            updateDatabaseIndexes()
+            optimizeDatabaseIfNeeded()
         }
     }
 
@@ -187,15 +187,13 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
 
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-
-            if DataManager.shared.podcastCount() > 100 {
-                self.presentLoader()
-            }
-            DataManager.shared.cleanUp()
-            self.dismissLoader()
+        let loader = presentLoader()
+        Task {
+            await Task.detached(priority: .userInitiated) {
+                DataManager.shared.cleanUp()
+            }.value
             Settings.upgradedIndexes = true
+            loader?.hideAlert(true)
         }
     }
 
@@ -208,13 +206,12 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             return
         }
         Settings.lastAppVersionThatRunVacuum = appVersion
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-            if DataManager.shared.podcastCount() > 100 {
-                presentLoader()
-            }
-            DataManager.shared.vacuumDatabase()
-            dismissLoader()
+        let loader = presentLoader()
+        Task {
+            await Task.detached(priority: .userInitiated) {
+                DataManager.shared.vacuumDatabase()
+            }.value
+            loader?.hideAlert(true)
         }
     }
 
