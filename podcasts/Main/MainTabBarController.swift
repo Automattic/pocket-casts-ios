@@ -189,7 +189,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 
         Task {
             let loader = await presentLoader()
-            await Task.detached(priority: .background) {
+            await Task.detached(priority: .userInitiated) {
                 DataManager.shared.cleanUp()
             }.value
             Settings.upgradedIndexes = true
@@ -208,7 +208,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         Settings.lastAppVersionThatRunVacuum = appVersion
         Task {
             let loader = await presentLoader()
-            await Task.detached(priority: .background) {
+            await Task.detached(priority: .userInitiated) {
                 DataManager.shared.vacuumDatabase()
             }.value
             loader?.hideAlert(true)
