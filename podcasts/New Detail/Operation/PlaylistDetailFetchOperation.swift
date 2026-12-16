@@ -9,18 +9,21 @@ class PlaylistDetailFetchOperation: Operation, @unchecked Sendable {
     private let playlist: EpisodeFilter
     private let completion: CompletionHandler
     private let shouldShowArchived: Bool
+    private let searchTerm: String?
 
     init(
         dataManager: DataManager = .shared,
         episodesDataManager: EpisodesDataManager = .init(),
         playlist: EpisodeFilter,
         shouldShowArchived: Bool = false,
+        searchTerm: String? = nil,
         completion: @escaping CompletionHandler
     ) {
         self.dataManager = dataManager
         self.episodesDataManager = episodesDataManager
         self.playlist = playlist
         self.shouldShowArchived = shouldShowArchived
+        self.searchTerm = searchTerm
         self.completion = completion
 
         super.init()
@@ -30,7 +33,7 @@ class PlaylistDetailFetchOperation: Operation, @unchecked Sendable {
         autoreleasepool {
             if self.isCancelled { return }
 
-            let newData = episodesDataManager.playlistEpisodes(for: playlist, shouldShowArchived: shouldShowArchived)
+            let newData = episodesDataManager.playlistEpisodes(for: playlist, shouldShowArchived: shouldShowArchived, search: searchTerm)
 
             let archivedEpisodesCount = loadArchivedEpisodesCount(hasEpisodes: !newData.isEmpty)
 
@@ -46,7 +49,7 @@ class PlaylistDetailFetchOperation: Operation, @unchecked Sendable {
     }
 
     private func loadArchivedEpisodesCount(hasEpisodes: Bool) -> Int {
-        guard playlist.manual || !hasEpisodes else { return 0 }
+        guard searchTerm == nil, playlist.manual || !hasEpisodes else { return 0 }
 
         return dataManager.playlistArchivedEpisodeCount(
             for: playlist,
