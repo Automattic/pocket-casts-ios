@@ -13,57 +13,68 @@ class ImageManager {
     /// The longest side, in pixels, of artwork the app decodes: the biggest podcast artwork size the server has.
     static let maxArtworkPixelSize = 960
 
-    /// Kingfisher's `DefaultImageProcessor`, except that an image larger than `maxPixelSize` is
-    /// downsampled while it's decoded, so its full-size bitmap is never created.
+    /// Options for loading artwork. An image larger than `maxArtworkPixelSize` is downsampled
+    /// as it's decoded, after a download and when it's read from the disk cache.
+    static let artworkOptions: KingfisherOptionsInfo = [
+        .processor(ArtworkImageProcessor()),
+        .cacheSerializer(OriginalDataCacheSerializer(maxPixelSize: maxArtworkPixelSize))
+    ]
+
+    /// Kingfisher's `DefaultImageProcessor`, except that an image larger than `maxArtworkPixelSize`
+    /// is downsampled as it's decoded.
     ///
     /// Its identifier is the default processor's empty one, so images keep the cache keys they had.
-    struct SizeLimitedImageProcessor: ImageProcessor {
+    private struct ArtworkImageProcessor: ImageProcessor {
         let identifier = ""
-        let maxPixelSize: Int
 
         func process(item: ImageProcessItem, options: KingfisherParsedOptionsInfo) -> UIImage? {
             switch item {
             case .image:
                 return DefaultImageProcessor.default.process(item: item, options: options)
             case .data(let data):
-                return ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+                return ImageManager.image(with: data, maxPixelSize: ImageManager.maxArtworkPixelSize, options: options)
             }
         }
     }
 
-    /// Decodes cached images the way `SizeLimitedImageProcessor` does.
-    ///
-    /// With `preferCacheOriginalData`, it writes the downloaded bytes to the disk cache as they are,
-    /// instead of re-encoding the decoded image (a JPEG at quality 1.0, which costs CPU and is larger
-    /// than the download), unless the downloaded image is larger than `maxPixelSize`.
+    /// Writes the downloaded bytes to the disk cache as they are, instead of
+    /// re-encoding the decoded image (a JPEG at quality 1.0, which costs CPU
+    /// and is larger than the download). With a `maxPixelSize`, an image larger
+    /// than that is downsampled when it's read back.
     ///
     /// Not a plain `DefaultCacheSerializer` with `preferCacheOriginalData`:
     /// that one also reports `originalDataUsed == true`, and Kingfisher then
     /// re-runs the processor on every cache hit on its processing queue,
     /// including memory hits. That pass does nothing useful here, but it makes
     /// memory hits asynchronous: reused cells show the placeholder for a frame
-    /// before the cached artwork. This serializer keeps the protocol's default
+    /// before the cached artwork. This wrapper keeps the protocol's default
     /// `originalDataUsed` of `false`.
-    struct SizeLimitedCacheSerializer: CacheSerializer {
-        let maxPixelSize: Int
-        var preferCacheOriginalData = false
+    private struct OriginalDataCacheSerializer: CacheSerializer {
+        let maxPixelSize: Int?
+
+        private let serializer: DefaultCacheSerializer = {
+            var serializer = DefaultCacheSerializer()
+            serializer.preferCacheOriginalData = true
+            return serializer
+        }()
+
+        init(maxPixelSize: Int? = nil) {
+            self.maxPixelSize = maxPixelSize
+        }
 
         func data(with image: UIImage, original: Data?) -> Data? {
-            var serializer = DefaultCacheSerializer()
-            if preferCacheOriginalData, let original, !ImageManager.isImage(original, largerThan: maxPixelSize) {
-                serializer.preferCacheOriginalData = true
-            }
-            return serializer.data(with: image, original: original)
+            serializer.data(with: image, original: original)
         }
 
         func image(with data: Data, options: KingfisherParsedOptionsInfo) -> UIImage? {
-            ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+            if let maxPixelSize {
+                return ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+            }
+            return serializer.image(with: data, options: options)
         }
     }
 
-    static let artworkProcessor = SizeLimitedImageProcessor(maxPixelSize: maxArtworkPixelSize)
-
-    static let originalDataSerializer: CacheSerializer = SizeLimitedCacheSerializer(maxPixelSize: maxArtworkPixelSize, preferCacheOriginalData: true)
+    static let originalDataSerializer: CacheSerializer = OriginalDataCacheSerializer()
 
     /// Decodes `data`, downsampled to `maxPixelSize` on its longest side if it's larger.
     ///
@@ -71,8 +82,10 @@ class ImageManager {
     /// Images that fit are decoded the way Kingfisher's `DefaultImageProcessor` decodes them.
     static func image(with data: Data, maxPixelSize: Int, options: KingfisherParsedOptionsInfo = .init(nil)) -> UIImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, nil),
-              let pixelSize = pixelSize(of: source),
-              max(pixelSize.width, pixelSize.height) > maxPixelSize else {
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              max(width, height) > maxPixelSize else {
             return DefaultImageProcessor.default.process(item: .data(data), options: options)
         }
         let thumbnailOptions: [CFString: Any] = [
@@ -85,22 +98,6 @@ class ImageManager {
             return nil
         }
         return UIImage(cgImage: cgImage, scale: options.scaleFactor, orientation: .up)
-    }
-
-    static func isImage(_ data: Data, largerThan maxPixelSize: Int) -> Bool {
-        guard let source = CGImageSourceCreateWithData(data as CFData, nil), let pixelSize = pixelSize(of: source) else {
-            return false
-        }
-        return max(pixelSize.width, pixelSize.height) > maxPixelSize
-    }
-
-    private static func pixelSize(of source: CGImageSource) -> (width: Int, height: Int)? {
-        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
-              let width = properties[kCGImagePropertyPixelWidth] as? Int,
-              let height = properties[kCGImagePropertyPixelHeight] as? Int else {
-            return nil
-        }
-        return (width, height)
     }
 
     /// Decoded images for every image cache in the app. Each cache keeps its own disk storage.
@@ -271,11 +268,11 @@ class ImageManager {
     }
 
     private var userEpisodeImageOptions: KingfisherOptionsInfo {
-        [.targetCache(userEpisodeCache), .processor(Self.artworkProcessor), .cacheSerializer(Self.originalDataSerializer)]
+        [.targetCache(userEpisodeCache)] + Self.artworkOptions
     }
 
     var podcastImageOptions: KingfisherOptionsInfo {
-        [.targetCache(subscribedPodcastsCache), .processor(Self.artworkProcessor), .cacheSerializer(Self.originalDataSerializer), .backgroundDecode]
+        [.targetCache(subscribedPodcastsCache), .backgroundDecode] + Self.artworkOptions
     }
 
     func loadImage(episode: BaseEpisode, imageView: UIImageView, size: PodcastThumbnailSize) {
@@ -540,7 +537,7 @@ class ImageManager {
     }
 
     private var podcastImageDiskPrefetchOptions: KingfisherOptionsInfo {
-        [.targetCache(subscribedPodcastsCache), .processor(Self.artworkProcessor), .cacheSerializer(Self.originalDataSerializer), .memoryCacheExpiration(.expired), .forceRefresh]
+        [.targetCache(subscribedPodcastsCache), .memoryCacheExpiration(.expired), .forceRefresh] + Self.artworkOptions
     }
 
     // this method is designed to be called on app startup (eg: regularly) to check if our image cache needs to be updated
