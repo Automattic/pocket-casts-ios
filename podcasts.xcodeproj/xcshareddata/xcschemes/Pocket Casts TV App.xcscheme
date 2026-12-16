@@ -16,7 +16,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "FF4B83AD2F981D8E001B8C56"
-               BuildableName = ".app"
+               BuildableName = "Pocket Casts TV App.app"
                BlueprintName = "Pocket Casts TV App"
                ReferencedContainer = "container:podcasts.xcodeproj">
             </BuildableReference>
@@ -46,7 +46,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FF4B83AD2F981D8E001B8C56"
-            BuildableName = ".app"
+            BuildableName = "Pocket Casts TV App.app"
             BlueprintName = "Pocket Casts TV App"
             ReferencedContainer = "container:podcasts.xcodeproj">
          </BuildableReference>
@@ -73,7 +73,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "FF4B83AD2F981D8E001B8C56"
-            BuildableName = ".app"
+            BuildableName = "Pocket Casts TV App.app"
             BlueprintName = "Pocket Casts TV App"
             ReferencedContainer = "container:podcasts.xcodeproj">
          </BuildableReference>
