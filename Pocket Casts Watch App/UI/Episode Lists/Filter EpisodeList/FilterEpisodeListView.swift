@@ -2,25 +2,8 @@ import SwiftUI
 import PocketCastsUtils
 
 struct FilterEpisodeListView: View {
-    private static let filterUUIDKey = "filterUUID"
-
-    static func context(withFilter filter: PlaylistRepresentable) -> [String: Any] {
-        [filterUUIDKey: filter.uuid]
-    }
-
     @ObservedObject var viewModel: FilterEpisodeListViewModel
     private let iconSize: CGFloat = 21
-
-    init?(context: Any?) {
-        guard let context = context as? [String: Any],
-              let uuid = context[Self.filterUUIDKey] as? String,
-              let viewModel = FilterEpisodeListViewModel(filterUUID: uuid)
-        else {
-            return nil
-        }
-
-        self.init(viewModel: viewModel)
-    }
 
     init(viewModel: FilterEpisodeListViewModel) {
         self.viewModel = viewModel

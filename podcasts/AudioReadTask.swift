@@ -403,7 +403,7 @@ class AudioReadTask {
     private func framePositionForTime(_ time: TimeInterval) -> (framePosition: Int64, passedEndOfFile: Bool) {
         let totalFrames = Double(cachedFrameCount)
         let totalSeconds = totalFrames / audioFile.fileFormat.sampleRate
-        let percentSeek = time / totalSeconds
+        let percentSeek = max(0, time) / totalSeconds
 
         return (Int64(totalFrames * percentSeek), percentSeek >= 1)
     }

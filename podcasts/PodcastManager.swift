@@ -8,18 +8,6 @@ class PodcastManager: NSObject {
 
     @objc static let shared = PodcastManager(dataManager: DataManager.shared, downloadManager: DownloadManager.shared)
 
-    lazy var isoFormatter: ISO8601DateFormatter = {
-        let formatter = ISO8601DateFormatter()
-        return formatter
-    }()
-
-    lazy var subscribeQueue: OperationQueue = {
-        let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-
-        return queue
-    }()
-
     lazy var importerQueue: OperationQueue = {
         let queue = OperationQueue()
         queue.maxConcurrentOperationCount = 1

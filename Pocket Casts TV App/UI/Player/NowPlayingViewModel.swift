@@ -163,18 +163,6 @@ class NowPlayingViewModel: Identifiable {
         return podcast?.title ?? ""
     }
 
-    var displayInfo: String {
-        return episode?.displayableInfo() ?? ""
-    }
-
-    var displayDate: String {
-        return episode?.shortPublishedDate() ?? ""
-    }
-
-    var displayDuration: String {
-        return episode?.displayableDuration ?? ""
-    }
-
     var displayImageData: Data? {
         return imageData
     }

@@ -14,7 +14,11 @@ class EmptyStateCell: UITableViewCell {
     }
 
     func configure<Style: EmptyStateViewStyle>(title: String, message: String? = nil, icon: (() -> Image)? = nil, style: Style = DefaultEmptyStateStyle.defaultStyle, actions: [EmptyStateAction] = []) {
-        self.contentConfiguration = UIHostingConfiguration {
+        contentConfiguration = Self.makeContentConfiguration(title: title, message: message, icon: icon, style: style, actions: actions)
+    }
+
+    static func makeContentConfiguration<Style: EmptyStateViewStyle>(title: String, message: String? = nil, icon: (() -> Image)? = nil, style: Style = DefaultEmptyStateStyle.defaultStyle, actions: [EmptyStateAction] = []) -> some UIContentConfiguration {
+        UIHostingConfiguration {
             VStack {
                 EmptyStateView(
                     title: title,

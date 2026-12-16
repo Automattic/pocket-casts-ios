@@ -45,6 +45,14 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
     }
 
+    func testEpisodesMatchWithAndWithoutTheFlag() throws {
+        for (name, playlist) in smartPlaylists() {
+            let before = try episodes(for: playlist, flag: false)
+            let after = try episodes(for: playlist, flag: true)
+            XCTAssertEqual(before, after, name)
+        }
+    }
+
     func testTheRulesMatchEpisodes() throws {
         for (name, playlist) in smartPlaylists() {
             let count = try counts(for: playlist, flag: true)[0]
@@ -128,6 +136,34 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
     }
 
+    func testEpisodesReadTheTableForInProgressAndStarred() throws {
+        let starred = EpisodeFilter.makeDefault()
+        starred.filterStarred = true
+
+        for playlist in [inProgress(), starred] {
+            let query = { PlaylistQueryBuilder.query(clause: .episode, for: playlist, limit: 1000) }
+
+            try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: false)
+            XCTAssertTrue(try plan(query()).contains("SCAN episode USING INDEX episode_pub_date"))
+
+            try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
+            XCTAssertFalse(try plan(query()).contains("USING INDEX episode_pub_date"))
+        }
+    }
+
+    func testEpisodesKeepThePublishedDateIndexForUnplayedAndRecentEpisodes() throws {
+        try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
+
+        let unplayed = EpisodeFilter.makeDefault()
+        unplayed.filterPartiallyPlayed = false
+        unplayed.filterFinished = false
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: unplayed, limit: 1000)).contains("SCAN episode USING INDEX episode_pub_date"))
+
+        let recentInProgress = inProgress()
+        recentInProgress.filterHours = 24 * 31
+        XCTAssertTrue(try plan(PlaylistQueryBuilder.query(clause: .episode, for: recentInProgress, limit: 1000)).contains("SEARCH episode USING INDEX episode_pub_date (publishedDate>?)"))
+    }
+
     func testFirstDistinctEpisodesKeepThePublishedDateIndexForUnplayedAndRecentEpisodes() throws {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
 
@@ -159,6 +195,15 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)
         let query = PlaylistQueryBuilder.query(clause: .firstDistinctEpisodes, for: playlist, limit: 4)
         return dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil).map { "\($0.uuid) \($0.id)" }
+    }
+
+    private func episodes(for playlist: EpisodeFilter, flag: Bool) throws -> [String] {
+        try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)
+        let added = episodes[9].uuid
+        return [nil, added].flatMap { episodeUuidToAdd in
+            let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: episodeUuidToAdd, limit: 1000)
+            return dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil).map { "\($0.uuid) \($0.id)" }
+        }
     }
 
     private func plan(_ query: String) throws -> String {

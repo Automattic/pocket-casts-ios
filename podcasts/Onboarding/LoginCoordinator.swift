@@ -249,7 +249,7 @@ extension LoginCoordinator: SyncSigninDelegate, CreateAccountDelegate {
         SJUIUtils.showAlert(title: L10n.accountSsoFailed, message: nil, from: navigationController)
     }
 
-    private func goToPlus(from source: PlusLandingViewModel.Source) {
+    private func goToPlus(from source: UpgradeAccountViewModel.FlowSource) {
         // Update the flow to make sure the correct analytics source is passed on
         OnboardingFlow.shared.updateAnalyticsSource(source == .login ? .login: .accountCreated)
         let controller = UpgradeAccountViewModel.make(in: navigationController,

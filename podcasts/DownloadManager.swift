@@ -111,7 +111,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         return directory
     }()
 
-    private lazy var streamingBufferDirectory: String = {
+    private(set) lazy var streamingBufferDirectory: String = {
 #if os(tvOS)
         let directory = (NSTemporaryDirectory() as NSString).appendingPathComponent("Documents/podcasts_buffered")
 #else

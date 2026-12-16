@@ -13,7 +13,7 @@
             <connections>
                 <outlet property="multiSelectActionBar" destination="VqG-ZR-Alm" id="EQY-VN-093"/>
                 <outlet property="multiSelectActionBarBottomConstraint" destination="i5Q-Q3-dx3" id="Quu-ag-edd"/>
-                <outlet property="upNextTable" destination="lik-kf-6rP" id="2rT-Fq-qYb"/>
+                <outlet property="upNextList" destination="lik-kf-6rP" id="2rT-Fq-qYb"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
         </placeholder>
@@ -22,15 +22,17 @@
             <rect key="frame" x="0.0" y="0.0" width="320" height="568"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
-                <tableView clipsSubviews="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" style="grouped" separatorStyle="none" allowsSelectionDuringEditing="YES" rowHeight="-1" estimatedRowHeight="-1" sectionHeaderHeight="1" sectionFooterHeight="1" translatesAutoresizingMaskIntoConstraints="NO" id="lik-kf-6rP" customClass="ThemeableTable" customModule="podcasts" customModuleProvider="target">
+                <collectionView clipsSubviews="YES" multipleTouchEnabled="YES" contentMode="scaleToFill" alwaysBounceVertical="YES" showsHorizontalScrollIndicator="NO" showsVerticalScrollIndicator="NO" dataMode="prototypes" translatesAutoresizingMaskIntoConstraints="NO" id="lik-kf-6rP" customClass="ThemeableCollectionView" customModule="podcasts" customModuleProvider="target">
                     <rect key="frame" x="0.0" y="0.0" width="320" height="568"/>
                     <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                    <collectionViewFlowLayout key="collectionViewLayout" id="UpN-fl-001">
+                        <size key="itemSize" width="50" height="50"/>
+                    </collectionViewFlowLayout>
                     <connections>
                         <outlet property="dataSource" destination="-1" id="sUz-Vc-XiD"/>
                         <outlet property="delegate" destination="-1" id="Tem-gi-Iir"/>
-                        <outlet property="prefetchDataSource" destination="-1" id="KRR-fO-LJd"/>
                     </connections>
-                </tableView>
+                </collectionView>
                 <view hidden="YES" contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="VqG-ZR-Alm" customClass="MultiSelectFooterView" customModule="podcasts" customModuleProvider="target">
                     <rect key="frame" x="8" y="488" width="304" height="64"/>
                     <color key="backgroundColor" systemColor="systemBackgroundColor"/>

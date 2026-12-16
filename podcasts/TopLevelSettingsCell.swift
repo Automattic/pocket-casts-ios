@@ -22,17 +22,6 @@ class TopLevelSettingsCell: ThemeableCell {
     private let baseSettingsImageSize: CGFloat = 24
     private let baseDisclosureSize: CGFloat = 32
 
-    var showsDisclosureIndicator = true {
-        didSet {
-            if showsDisclosureIndicator {
-                setupDisclosureImageView()
-            } else {
-                disclosureImageView = nil
-                accessoryView = nil
-            }
-        }
-    }
-
     override func awakeFromNib() {
         super.awakeFromNib()
 

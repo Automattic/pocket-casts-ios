@@ -95,7 +95,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
     var bundleCollection: PodcastCollection?
     var bundleSubscription: BundleSubscription
     var firstPodcastSubscription: PodcastSubscription?
-    var podcasts = [Podcast]()
     init(bundleSubscription: BundleSubscription, bundleCollection: PodcastCollection? = nil) {
         self.bundleSubscription = bundleSubscription
         self.bundleCollection = bundleCollection
@@ -138,7 +137,6 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
 
     enum TableRow { case goToPodcast, lastSupporterPodcast, cancelSubscription, bundlePodcast }
     private enum TableSection { case bundlePodcasts, manageSubscription }
-    var tableData: [[TableRow]] = [[]]
 
     private func tableSections() -> [TableSection] {
         var sections = [TableSection]()
@@ -245,7 +243,7 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
         switch row {
         case .goToPodcast:
             if let podcastUserUuid = bundleSubscription.podcasts.first?.uuid {
-                NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcastUserUuid])
+                NavigationManager.shared.navigateTo(.podcastPage(.uuid(podcastUserUuid)))
             }
         case .cancelSubscription:
             showCancelPrompt()
@@ -254,7 +252,7 @@ class SupporterPodcastViewController: PCViewController, UITableViewDataSource, U
         case .bundlePodcast:
             reloadRequired = true
             let podcastUserUuid = bundleSubscription.podcasts[indexPath.row].uuid
-            NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcastUserUuid])
+            NavigationManager.shared.navigateTo(.podcastPage(.uuid(podcastUserUuid)))
         }
     }
 

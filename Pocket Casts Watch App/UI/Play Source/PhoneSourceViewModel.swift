@@ -182,10 +182,6 @@ class PhoneSourceViewModel: PlaySourceViewModel {
         return Just(playlists).setFailureType(to: PlaySourceError.self).eraseToAnyPublisher()
     }
 
-    func fetchPlaylist(_ uuid: String) -> PlaylistRepresentable? {
-        WatchDataManager.playlists()?.first(where: { $0.uuid == uuid })
-    }
-
     internal func fetchPlaylistEpisodes(_ playlist: PlaylistRepresentable) -> AnyPublisher<[BaseEpisode], PlaySourceError> {
         guard let playlist = playlist as? WatchPlaylist else {
             /// Play Source should be communicating using `WatchPlaylist`. This is likely a developer error.

@@ -39,11 +39,15 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
             actions: [
                 .init(title: L10n.podcastGridDiscoverPodcasts, action: {
                     Analytics.track(.podcastsListDiscoverButtonTapped)
-                    NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey)
+                    NavigationManager.shared.navigateTo(.discoverPage())
                 })
             ],
             style: DefaultEmptyStateStyle.defaultStyle
         )
+    }
+
+    private func emptyStateHorizontalMargin(in collectionView: UICollectionView) -> CGFloat {
+        16 - collectionView.contentInset.left
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -55,7 +59,7 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
             cell.contentConfiguration = UIHostingConfiguration {
                 makeEmptyStateView()
             }
-            .margins(.horizontal, 16)
+            .margins(.horizontal, emptyStateHorizontalMargin(in: collectionView))
             .margins(.vertical, 8)
             return cell
         }
@@ -118,10 +122,10 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
 
         if let podcast = selectedItem?.podcast {
             Analytics.track(.podcastsListPodcastTapped)
-            NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcast, NavigationManager.podcastSourceKey: PodcastScreenSource.podcastList])
+            NavigationManager.shared.navigateTo(.podcastPage(.podcast(podcast), source: .podcastList))
         } else if let folder = selectedItem?.folder {
             Analytics.track(.podcastsListFolderTapped)
-            NavigationManager.shared.navigateTo(NavigationManager.folderPageKey, data: [NavigationManager.folderKey: folder])
+            NavigationManager.shared.navigateTo(.folderPage(folder))
         }
     }
 
@@ -159,10 +163,11 @@ extension PodcastListViewController: UICollectionViewDelegate, UICollectionViewD
                 .environmentObject(Theme.shared)
 
             let hostingController = UIHostingController(rootView: sizingView)
-            let targetSize = CGSize(width: collectionView.bounds.width - 32, height: .greatestFiniteMagnitude)
+            let width = collectionView.bounds.width - collectionView.adjustedContentInset.left - collectionView.adjustedContentInset.right
+            let targetSize = CGSize(width: width - emptyStateHorizontalMargin(in: collectionView) * 2, height: .greatestFiniteMagnitude)
             let size = hostingController.sizeThatFits(in: targetSize)
 
-            return CGSize(width: collectionView.bounds.width, height: size.height + 16)
+            return CGSize(width: width, height: size.height + 16)
         }
         return gridHelper.collectionView(collectionView, sizeForItemAt: indexPath, itemCount: itemCount())
     }

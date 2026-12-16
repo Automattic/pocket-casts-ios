@@ -26,8 +26,4 @@ public struct Queue<T> {
     public mutating func removeAll() {
         array.removeAll()
     }
-
-    public var front: T? {
-        array.first
-    }
 }

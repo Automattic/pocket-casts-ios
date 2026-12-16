@@ -64,7 +64,7 @@ class OpmlImporter: Operation, @unchecked Sendable {
 
             DispatchQueue.main.async {
                 if let progressWindow = self.progressWindow {
-                    NavigationManager.shared.navigateTo(NavigationManager.podcastListPageKey, data: nil)
+                    NavigationManager.shared.navigateTo(.podcastList)
                     progressWindow.hideAlert(true)
                 }
 

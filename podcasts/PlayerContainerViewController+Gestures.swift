@@ -79,6 +79,9 @@ extension PlayerContainerViewController: UIGestureRecognizerDelegate {
     // still dismiss the player instead of being captured by the tab scroll view.
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+        // The time slider handles its own touches rather than being a UIControl, so `shouldReceive`
+        // doesn't exclude it. Recognizing here would cancel its touch and end the scrub.
+        if nowPlayingItem.timeSlider.isScrubbing() { return false }
         let velocity = pan.velocity(in: view)
         guard velocity.y > 0 && velocity.y * 2 >= abs(velocity.x) else { return false }
 

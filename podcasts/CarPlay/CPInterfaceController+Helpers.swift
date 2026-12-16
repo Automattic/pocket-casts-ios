@@ -12,15 +12,6 @@ extension CPInterfaceController {
         templates.contains(template) ? pop(to: template) : push(template)
     }
 
-    /// Sets the root template of the controller, and will log any errors on failure
-    func setRootTemplate(_ template: CPTemplate) {
-        setRootTemplate(template, animated: true) { _, error in
-            if let error {
-                FileLog.shared.addMessage("[CarPlay] Could not set the root template to \(template.debugTitle). Error: \(error)")
-            }
-        }
-    }
-
     /// Pops back to the given template, and will log any errors on failure
     func pop(to template: CPTemplate, animated: Bool = true) {
         pop(to: template, animated: true) { _, error in

@@ -70,10 +70,6 @@ class ShareProfileViewModel: ObservableObject {
         selectedPhotoItem = nil
     }
 
-    func podcastName(for episode: Episode) -> String? {
-        DataManager.shared.findPodcast(uuid: episode.podcastUuid, includeUnsubscribed: true)?.title
-    }
-
     @MainActor
     func generateShareItems() -> [Any] {
         let cardView = ShareProfileCardView(viewModel: self)

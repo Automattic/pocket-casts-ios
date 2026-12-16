@@ -432,11 +432,6 @@ class SiriShortcutsManager: CustomObserver {
         return true
     }
 
-    func sleepTimer(newTime: Int) -> Bool {
-        guard let duration = TimeInterval(exactly: newTime) else { return false }
-        return setSleepTimer(duration: duration)
-    }
-
     func extendSleepTimer(addTime: Int) -> Bool {
         AnalyticsHelper.siriSleeptimer()
         guard let minutes = TimeInterval(exactly: addTime) else { return false }

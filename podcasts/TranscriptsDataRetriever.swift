@@ -5,8 +5,6 @@ import PocketCastsDataModel
 
 actor TranscriptsDataRetriever {
 
-    typealias Transcript = Episode.Metadata.Transcript
-
     private var dataRequestMap: [URL: Task<Data, Error>] = [:]
 
     private let cache: URLCache

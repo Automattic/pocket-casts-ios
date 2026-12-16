@@ -76,16 +76,19 @@ public class FolderHistoryManager {
 public class FolderHistoryHelper {
     public static let shared = FolderHistoryHelper()
 
-    private var podcastAndFolderUuids: [String: String] = [:]
+    private let podcastAndFolderUuids = Mutex<[String: String]>([:])
 
     public func add(podcastUuid: String, folderUuid: String) {
-        podcastAndFolderUuids[podcastUuid] = folderUuid
+        podcastAndFolderUuids.withLock { $0[podcastUuid] = folderUuid }
     }
 
     public func snapshot() {
-        if !podcastAndFolderUuids.isEmpty {
-            DataManager.shared.snapshot(podcastsAndFolders: podcastAndFolderUuids)
-            podcastAndFolderUuids = [:]
+        let uuids = podcastAndFolderUuids.withLock { stored in
+            defer { stored = [:] }
+            return stored
+        }
+        if !uuids.isEmpty {
+            DataManager.shared.snapshot(podcastsAndFolders: uuids)
         }
     }
 }

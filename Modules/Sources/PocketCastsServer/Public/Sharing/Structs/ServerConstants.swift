@@ -119,7 +119,21 @@ public enum ServerConstants {
         static let syncingV2TokenKey = "SJSyncV2Token"
         static let refreshTokenKey = "SJRefreshToken"
         static let appleAuthUserIDKey = "SJAppleAuthUserID"
-        public static let appUserAgent = "Pocket Casts"
+        /// The User-Agent sent on every request, to Pocket Casts servers and to podcast hosts,
+        /// for example `PocketCasts/8.25 (iOS; Phone)` or `PocketCasts/8.25 (iPadOS; Tablet)`.
+        public static let appUserAgent = userAgent(
+            version: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
+            platform: UserAgentPlatform.current
+        )
+
+        static func userAgent(version: String?, platform: UserAgentPlatform) -> String {
+            let details = "(\(platform.os); \(platform.device))"
+            guard let version, !version.isEmpty else {
+                return "PocketCasts \(details)"
+            }
+            return "PocketCasts/\(version) \(details)"
+        }
+
         static let customStorageUsed = "SJCustomStorageUsed"
         static let customStorageNumFiles = "SJCustomStorageNumFiles"
         static let customStorageUserLimit = "SJCustomStorageUserLimit"

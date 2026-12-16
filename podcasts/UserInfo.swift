@@ -44,10 +44,6 @@ struct UserInfo {
 
             expirationProgress = (expiration / maxDisplayTime).clamped(to: 0..<1)
         }
-
-        func isExpiring(_ type: SubscriptionTier) -> Bool {
-            self.tier == type && expirationProgress < 1
-        }
     }
 
     struct Stats {

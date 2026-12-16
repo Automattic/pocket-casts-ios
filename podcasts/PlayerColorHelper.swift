@@ -1,5 +1,6 @@
 import Foundation
 import PocketCastsDataModel
+import PocketCastsUtils
 import UIKit
 
 struct PlayerColorHelper {
@@ -21,7 +22,7 @@ struct PlayerColorHelper {
                                        episode: BaseEpisode? = PlaybackManager.shared.currentEpisode) -> UIColor {
         guard let podcastColor = tint(for: episode, with: theme) else { return UIColor.white }
 
-        return ThemeColor.playerHighlight01(podcastColor: podcastColor)
+        return ThemeColor.playerHighlight01(podcastColor: theme.isDark ? podcastColor.readable(onDarkBackground: UIColor(hex: "#404040")) : podcastColor)
     }
 
     static func playerHighlightColor02(for theme: Theme.ThemeType = Theme.shared.activeTheme,

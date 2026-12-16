@@ -35,10 +35,6 @@ class PlayBufferManager {
         playBuffer.removeAll()
     }
 
-    var canPop: Bool {
-        playBuffer.canPop()
-    }
-
     var bufferLength: Int {
         playBuffer.count()
     }

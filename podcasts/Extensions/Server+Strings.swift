@@ -2,11 +2,6 @@ import Foundation
 import PocketCastsServer
 
 public extension SubscriptionHelper {
-    class func subscriptionFrequency() -> String {
-        let frequency = UserDefaults.standard.integer(forKey: ServerConstants.UserDefaults.subscriptionFrequency)
-        return readableSubscriptionFrequency(frequency: frequency)
-    }
-
     class func readableSubscriptionFrequency(frequency: Int) -> String {
         switch frequency {
         case SubscriptionFrequency.monthly.rawValue:

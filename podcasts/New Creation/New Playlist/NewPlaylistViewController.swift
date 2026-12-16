@@ -266,12 +266,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                NavigationManager.filterPageKey,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }
@@ -306,12 +301,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                NavigationManager.filterPageKey,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }
@@ -331,6 +321,8 @@ class NewPlaylistViewController: PCViewController {
 
     private func createSmartPlaylist() {
         Analytics.track(.filterCreateAsSmartPlaylistTapped)
+
+        view.endEditing(true)
 
         let playlistName = self.playlistName.isEmpty ? L10n.playlistsDefaultNewPlaylist : self.playlistName
         let createPlaylistVC = PlaylistPreviewViewController(playlistName: playlistName)

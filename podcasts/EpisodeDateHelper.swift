@@ -82,11 +82,6 @@ struct EpisodeDateHelper {
     #endif
 
     #if os(watchOS)
-        static func setDate(episode: BaseEpisode, on label: WKInterfaceLabel) {
-            let episodeDate = displayDate(forEpisode: episode)
-            label.setText(episodeDate)
-        }
-
         static func displayDate(forEpisode episode: BaseEpisode) -> String {
             let episodeDate = DateFormatHelper.shared.tinyLocalizedFormat(episode.publishedDate)
 

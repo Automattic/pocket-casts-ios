@@ -2,10 +2,9 @@ import PocketCastsUtils
 import SwiftUI
 import UIKit
 
-private func widgetArtworkImage(from imageData: Data?, accented: Bool) -> UIImage? {
-    guard let imageData, let image = UIImage(data: imageData) else { return nil }
-    guard accented else { return image }
-    return WidgetArtworkCache.tintedImage(for: imageData, source: image)
+private func widgetArtworkImage(from imageData: Data?) -> UIImage? {
+    guard let imageData else { return nil }
+    return UIImage(data: imageData)
 }
 
 private func widgetPlaceholderImage(accented: Bool) -> UIImage {
@@ -13,28 +12,6 @@ private func widgetPlaceholderImage(accented: Bool) -> UIImage {
         ?? UIImage(named: "no-podcast-artwork")
         ?? UIImage()
     return accented ? base.withRenderingMode(.alwaysTemplate) : base
-}
-
-/// Caches the result of converting podcast artwork into a luminance-based template,
-/// so the expensive pixel pass doesn't run on every SwiftUI body recomputation.
-private enum WidgetArtworkCache {
-    private static let cache: NSCache<NSData, UIImage> = {
-        let cache = NSCache<NSData, UIImage>()
-        cache.countLimit = 32
-        return cache
-    }()
-
-    static func tintedImage(for imageData: Data, source: UIImage) -> UIImage? {
-        let key = imageData as NSData
-        if let cached = cache.object(forKey: key) {
-            return cached
-        }
-        guard let processed = source.addingAlphaFromLuminance()?.withRenderingMode(.alwaysTemplate) else {
-            return nil
-        }
-        cache.setObject(processed, forKey: key)
-        return processed
-    }
 }
 
 struct LargeArtworkView: View {
@@ -56,10 +33,10 @@ struct LargeArtworkView: View {
                     .secondaryShadow()
                     .backwardWidgetAccentable(isAccentedRenderingMode)
             }
-            if let uiImage = widgetArtworkImage(from: imageData, accented: isAccentedRenderingMode) {
+            if let uiImage = widgetArtworkImage(from: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .backwardWidgetAccentedRenderingMode(isAccentedRenderingMode)
+                    .backwardWidgetAccentedRenderingMode(false)
                     .aspectRatio(1, contentMode: .fit)
                     .frame(maxHeight: size)
                     .cornerRadius(8)
@@ -96,10 +73,10 @@ struct SmallArtworkView: View {
                     .secondaryShadow()
                     .backwardWidgetAccentable(isAccentedRenderingMode)
             }
-            if let uiImage = widgetArtworkImage(from: imageData, accented: isAccentedRenderingMode) {
+            if let uiImage = widgetArtworkImage(from: imageData) {
                 Image(uiImage: uiImage)
                     .resizable()
-                    .backwardWidgetAccentedRenderingMode(isAccentedRenderingMode)
+                    .backwardWidgetAccentedRenderingMode(false)
                     .aspectRatio(1, contentMode: .fit)
                     .cornerRadius(4)
                     .if(!isAccentedRenderingMode) { view in

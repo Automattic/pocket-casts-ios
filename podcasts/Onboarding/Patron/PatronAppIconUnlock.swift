@@ -26,10 +26,6 @@ struct PatronAppIconUnlock: View {
     @Namespace var namespace
     @State private var selectedIconIndex: Int? = nil
 
-    var isPlus: Bool {
-        SubscriptionHelper.hasActiveSubscription()
-    }
-
     var body: some View {
         GeometryReader { proxy in
             let isSmallScreen = proxy.size.height <= 667

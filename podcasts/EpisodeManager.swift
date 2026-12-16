@@ -560,6 +560,11 @@ class EpisodeManager: NSObject {
         do {
             try fileManager.removeItem(atPath: downloadManager.tempPath(for: episode))
         } catch {}
+
+        #if !os(watchOS) && !APPCLIP && !os(tvOS)
+        // and the fingerprint files saved next to them
+        FingerprintTimingManager.removeFiles(for: episode)
+        #endif
     }
 
     class func removeDownload(for episodes: [BaseEpisode]) {

@@ -149,10 +149,6 @@ class CategoryPodcastsViewController: PCViewController, UITableViewDelegate, UIT
         })
     }
 
-    private func handleLoadFailed() {
-        noNetworkView.isHidden = false
-    }
-
     func registerDiscoverDelegate(_ delegate: DiscoverDelegate) {
         self.delegate = delegate
     }

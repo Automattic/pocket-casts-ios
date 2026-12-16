@@ -205,8 +205,6 @@ private enum TabConstants {
     static let spacing: CGFloat = 0
     static let titleInset: CGFloat = 12
 
-    static let lineHeight: CGFloat = 2
-
     static let fadeSize: CGFloat = 50
 }
 

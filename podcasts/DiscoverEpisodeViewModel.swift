@@ -24,8 +24,6 @@ class DiscoverEpisodeViewModel: ObservableObject {
     @Published var publishedDate: String? = nil
     @Published var isTrailer: Bool = false
 
-    @Published var listTitle: String = ""
-
     @Published var discoverEpisode: DiscoverEpisode? = nil
     @Published var discoverCollection: PodcastCollection? = nil
     @Published var discoverItem: DiscoverItem? = nil

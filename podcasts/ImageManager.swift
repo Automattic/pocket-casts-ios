@@ -68,7 +68,9 @@ class ImageManager {
         #else
         let path = (NSHomeDirectory() as NSString).appendingPathComponent("Documents/artworkv3")
         #endif
-        let cache = ImageManager.makeCache(name: "subscribedPodcastsCache", directory: URL(fileURLWithPath: path))
+        let url = URL(fileURLWithPath: path)
+        let cache = ImageManager.makeCache(name: "subscribedPodcastsCache", directory: url)
+        Self.excludeFromBackup(url)
         #if os(tvOS)
         cache.diskStorage.config.sizeLimit = UInt(200.megabytes)
         #else
@@ -77,6 +79,17 @@ class ImageManager {
         cache.diskStorage.config.expiration = .days(365) // cache artwork for a full year, so that users don't have their artwork disappeared
         return cache
     }()
+
+    // missing images being fetched by `fetchMissingImage`, and when recent fetches failed
+    private struct MissingImageFetches {
+        var inFlight = Set<String>()
+        var failedAt = [String: Date]()
+    }
+
+    private let missingImageFetches = Mutex(MissingImageFetches())
+
+    /// How long to wait before fetching a missing image again after a failed attempt
+    private static let missingImageRetryInterval: TimeInterval = 5.minutes
 
     // user episode image cache
     private var userEpisodeCache = ImageManager.makeCache(name: "userEpisodeImageCache")
@@ -171,13 +184,6 @@ class ImageManager {
 
     // MARK: - Other images
 
-    func loadSearchImage(imageUrl: String, imageView: UIImageView, placeHolderImage: UIImage? = nil) {
-        if let url = URL(string: imageUrl) {
-            let processor = DefaultImageProcessor.default
-            imageView.kf.setImage(with: url, placeholder: placeHolderImage, options: [.processor(processor), .targetCache(searchImageCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
-        }
-    }
-
     func loadSearchImage(imageUrl: String, imageView: UIImageView, placeholderSize: PodcastThumbnailSize) {
         if let url = URL(string: imageUrl) {
             let image = placeHolderImage(placeholderSize)
@@ -251,8 +257,7 @@ class ImageManager {
 
         if !cache.diskStorage.isCached(forKey: key) {
             if fetchIfMissing {
-                let prefetcher = ImagePrefetcher(resources: [url], options: options)
-                prefetcher.start()
+                fetchMissingImage(url: url, options: options)
             }
 
             return nil
@@ -272,6 +277,32 @@ class ImageManager {
         }
 
         return nil
+    }
+
+    /// Downloads an image that isn't cached yet, and posts `artworkDownloaded` once it's stored
+    /// so screens that could only show a placeholder (like CarPlay) can reload.
+    private func fetchMissingImage(url: URL, options: KingfisherOptionsInfo) {
+        let key = url.cacheKey
+        let shouldFetch = missingImageFetches.withLock { fetches in
+            // Skip images that failed recently (404 or offline), so frequent reloads don't keep requesting them
+            if let failedAt = fetches.failedAt[key], Date().timeIntervalSince(failedAt) < Self.missingImageRetryInterval {
+                return false
+            }
+            return fetches.inFlight.insert(key).inserted
+        }
+        guard shouldFetch else { return }
+
+        let prefetcher = ImagePrefetcher(resources: [url], options: options, completionHandler: { _, failed, completed in
+            self.missingImageFetches.withLock { fetches in
+                fetches.inFlight.remove(key)
+                fetches.failedAt[key] = failed.isEmpty ? nil : Date()
+            }
+
+            if !completed.isEmpty {
+                NotificationCenter.postOnMainThread(notification: .artworkDownloaded)
+            }
+        })
+        prefetcher.start()
     }
 
     func image(for episode: BaseEpisode, size: PodcastThumbnailSize) async -> UIImage? {
@@ -562,6 +593,21 @@ class ImageManager {
         })
     }
 
+    // MARK: - Backup
+
+    private static func excludeFromBackup(_ url: URL) {
+        guard (try? url.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup != true else { return }
+
+        var url = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try url.setResourceValues(values)
+        } catch {
+            FileLog.shared.addMessage("ImageManager: failed to exclude \(url.lastPathComponent) from backup: \(error)")
+        }
+    }
+
     // MARK: - Subscription Bundle Image
 
     func loadBundleImage(imageUrl: String, imageView: UIImageView, placeholderSize: PodcastThumbnailSize? = nil) {
@@ -659,8 +705,16 @@ class ImageManager {
     }
 
     @MainActor
-    static func setUpMemoryStorage() {
+    static func setupManager() {
         KingfisherManager.shared.cache = ImageCache(memoryStorage: memoryStorage, diskStorage: ImageCache.default.diskStorage)
+        KingfisherManager.shared.defaultOptions.append(.requestModifier(userAgentModifier))
+    }
+
+    /// Sends the Pocket Casts User-Agent on artwork requests, instead of the system default.
+    static let userAgentModifier = AnyModifier { request in
+        var request = request
+        request.addUserAgent()
+        return request
     }
 
     class func sizeFor(imageSize: PodcastThumbnailSize) -> Int {

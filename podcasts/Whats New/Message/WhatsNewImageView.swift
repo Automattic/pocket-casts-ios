@@ -32,9 +32,11 @@ struct WhatsNewImageView: View {
                        cache: ImageManager.shared.discoverCache,
                        aspectRatio: aspectRatio,
                        contentMode: .fit)
+            // Round the image itself. The max-size frame below takes the full column width, so a
+            // clip after it rounds that box instead, and square or tall images kept square corners.
+            .clipShape(RoundedRectangle(cornerRadius: 8))
             .frame(width: size?.width, height: size?.height)
             .frame(maxWidth: contentSize.width, maxHeight: WhatsNewImageLayout.maximumHeight(in: contentSize))
-            .clipShape(RoundedRectangle(cornerRadius: 8))
             .frame(maxWidth: .infinity)
             .accessibilityLabel(image.alt ?? "")
             .accessibilityAddTraits(.isImage)

@@ -1,5 +1,5 @@
 {
-  "originHash" : "371d379f260a6c772d8e629f8001339eaeb4f33ccc8e2d4bda32c55fb4c2f318",
+  "originHash" : "ce0f83219dd478c8157295e1a037be96ab2015141cdd2ef37be473518b704f63",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -296,15 +296,6 @@
       "state" : {
         "branch" : "master",
         "revision" : "6a507c6480de4603bc5b6f178d4b1855b9c05a8c"
-      }
-    },
-    {
-      "identity" : "swipecellkit",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/shiftyjelly/SwipeCellKit",
-      "state" : {
-        "revision" : "3395be59bf5f60d55fb8298170ad0e3db3a99e18",
-        "version" : "2.7.7"
       }
     },
     {

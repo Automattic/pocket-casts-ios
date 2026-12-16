@@ -18,16 +18,4 @@ extension GRDBQueue {
             return false
         }
     }
-
-    /// Execute a write block with direct GRDB Database access and return a value
-    /// - Parameter block: Block that receives a GRDB Database instance and returns a value
-    /// - Returns: The value returned by the block, or nil on error
-    func write<T>(_ block: (Database) throws -> T) -> T? {
-        do {
-            return try dbPool.write(block)
-        } catch {
-            logger?.log(error: error, context: [:])
-            return nil
-        }
-    }
 }

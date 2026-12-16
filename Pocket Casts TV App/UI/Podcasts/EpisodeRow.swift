@@ -38,6 +38,8 @@ struct EpisodeRow: View {
         } else {
             if let uuid = model.podcastUuid {
                 PodcastImage(uuid: uuid, size: .list)
+            } else if model.episode is UserEpisode {
+                EpisodeArtworkView(episode: model.episode, size: .list, showEpisodeNotesImage: false)
             } else {
                 Image(ImageResource.pcLogo)
                    .accessibilityHidden(true)

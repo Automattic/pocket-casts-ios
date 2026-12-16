@@ -12,13 +12,6 @@ public class ServerPodcastManager: NSObject {
         return queue
     }()
 
-    lazy var importerQueue: OperationQueue = {
-        let queue = OperationQueue()
-        queue.maxConcurrentOperationCount = 1
-
-        return queue
-    }()
-
     private let urlConnection = URLConnection(handler: URLSession.shared)
 
     // MARK: - Podcast add functions
@@ -327,6 +320,7 @@ public class ServerPodcastManager: NSObject {
         request.addValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.accept)
         request.setValue("application/json; charset=UTF8", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
         request.addLocalizationHeaders()
+        request.addUserAgent()
         let (data, response) = try await urlConnection.send(request: request)
 
         if (response as? HTTPURLResponse)?.statusCode == ServerConstants.HttpConstants.notModified {
@@ -350,6 +344,7 @@ public class ServerPodcastManager: NSObject {
         request.addValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.accept)
         request.setValue("application/json; charset=UTF8", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
         request.addLocalizationHeaders()
+        request.addUserAgent()
 
         let (data, response) = try await urlConnection.send(request: request)
 
@@ -371,6 +366,7 @@ public class ServerPodcastManager: NSObject {
         request.addValue("application/json", forHTTPHeaderField: ServerConstants.HttpHeaders.accept)
         request.setValue("application/json; charset=UTF8", forHTTPHeaderField: ServerConstants.HttpHeaders.contentType)
         request.addLocalizationHeaders()
+        request.addUserAgent()
         do {
             let (responseData, response) = try urlConnection.sendSynchronousRequest(with: request)
             guard let data = responseData else { return nil }

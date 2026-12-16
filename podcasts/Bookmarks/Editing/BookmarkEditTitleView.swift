@@ -250,7 +250,7 @@ class BookmarkEditTheme: ThemeObserver {
 
     var saveButton: Color {
         switch style {
-        case .player: saveButtonBackground.luminance() < 0.5 ? .white : .black
+        case .player: .black
         case .themed: theme.primaryInteractive02
         }
     }

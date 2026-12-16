@@ -25,7 +25,7 @@ class ToastPlayerTheme: ThemeObserver, ToastTheme {
 
         // If the contrast between the background and highlight color is too low, then we'll default to the player background color
         let contrast = theme.playerHighlight01.contrast(with: background)
-        return contrast > 2 ? theme.playerHighlight01 : theme.playerBackground01
+        return contrast > 3 ? theme.playerHighlight01 : theme.playerBackground01
     }
 }
 

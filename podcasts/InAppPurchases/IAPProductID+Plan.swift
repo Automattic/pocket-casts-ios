@@ -27,8 +27,4 @@ extension IAPProductID {
             return .yearly
         }
     }
-
-    var productInfo: ProductInfo {
-        .init(plan: plan, frequency: frequency)
-    }
 }

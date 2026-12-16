@@ -66,6 +66,7 @@ public actor ShowInfoDataRetriever {
         let cachePolicy: URLRequest.CachePolicy = .reloadRevalidatingCacheData
         var request = URLRequest(url: url, cachePolicy: cachePolicy)
         request.addLocalizationHeaders()
+        request.addUserAgent()
 
         if let cachedResponse = cache.cachedResponse(for: URLRequest(url: url)) {
             if let etag = cachedResponse.response.etag {

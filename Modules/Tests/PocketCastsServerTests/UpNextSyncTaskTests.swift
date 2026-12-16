@@ -1,0 +1,142 @@
+import GRDB
+@testable import PocketCastsDataModel
+@testable import PocketCastsServer
+import PocketCastsUtils
+import XCTest
+
+final class UpNextSyncTaskTests: XCTestCase {
+    private var dbPool: DatabasePool!
+    private var podcast: Podcast!
+    private let delegate = QueueDelegate()
+
+    override func setUpWithError() throws {
+        dbPool = try DatabasePool(path: NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite"))
+        DataManager.shared = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
+        ServerConfig.shared.playbackDelegate = delegate
+        SyncManager.syncReason = nil
+        setEfficientSaves(FeatureFlag.efficientUpNextSaves.default)
+
+        podcast = Podcast()
+        podcast.uuid = "podcast"
+        podcast.addedDate = Date()
+        DataManager.shared.save(podcast: podcast)
+    }
+
+    override func tearDown() {
+        setEfficientSaves(FeatureFlag.efficientUpNextSaves.default)
+        ServerConfig.shared.playbackDelegate = nil
+    }
+
+    func testFetchedEpisodeDoesNotJumpToTopOfEmptyQueue() throws {
+        for isEnabled in [true, false] {
+            setEfficientSaves(isEnabled)
+            DataManager.shared.deleteAllUpNextEpisodes()
+            let first = saveEpisode("first-\(isEnabled)")
+            let missing = "missing-\(isEnabled)"
+            let last = saveEpisode("last-\(isEnabled)")
+
+            let observer = observeQueue()
+            try process([first, missing, last])
+
+            XCTAssertEqual(queue(), [first, missing, last], "flag \(isEnabled)")
+            XCTAssertEqual(Set(observer.history.compactMap(\.first)), [first], "flag \(isEnabled)")
+        }
+    }
+
+    func testMovesAreSavedBeforeFetchingAMissingEpisode() throws {
+        for isEnabled in [true, false] {
+            setEfficientSaves(isEnabled)
+            DataManager.shared.deleteAllUpNextEpisodes()
+            let first = saveEpisode("first-\(isEnabled)")
+            let second = saveEpisode("second-\(isEnabled)")
+            let missing = "missing-\(isEnabled)"
+            saveQueue([first, second])
+
+            let observer = observeQueue()
+            try process([second, missing, first])
+
+            XCTAssertEqual(queue(), [second, missing, first], "flag \(isEnabled)")
+            XCTAssertEqual(observer.history.first { $0.contains(missing) }, [second, missing, first], "flag \(isEnabled)")
+        }
+    }
+
+    private func setEfficientSaves(_ value: Bool) {
+        try? FeatureFlagOverrideStore().override(FeatureFlag.efficientUpNextSaves, withValue: value)
+    }
+
+    private func saveEpisode(_ uuid: String) -> String {
+        let episode = Episode()
+        episode.uuid = uuid
+        episode.podcastUuid = podcast.uuid
+        episode.podcast_id = podcast.id
+        episode.addedDate = Date()
+        DataManager.shared.save(episode: episode)
+        return uuid
+    }
+
+    private func saveQueue(_ uuids: [String]) {
+        DataManager.shared.save(playlistEpisodes: uuids.enumerated().map { index, uuid in
+            let item = PlaylistEpisode()
+            item.episodeUuid = uuid
+            item.podcastUuid = podcast.uuid
+            item.episodePosition = Int32(index)
+            return item
+        })
+    }
+
+    private func observeQueue() -> QueueObserver {
+        let observer = QueueObserver()
+        dbPool.add(transactionObserver: observer, extent: .observerLifetime)
+        return observer
+    }
+
+    private func process(_ uuids: [String]) throws {
+        var response = Api_UpNextResponse()
+        response.episodes = uuids.map { uuid in
+            var episode = Api_UpNextResponse.EpisodeResponse()
+            episode.uuid = uuid
+            episode.podcast = podcast.uuid
+            return episode
+        }
+        try UpNextSyncTask().process(serverData: response.serializedData(), latestActionTime: 0)
+    }
+
+    private func queue() -> [String] {
+        DataManager.shared.allUpNextPlaylistEpisodes().map(\.episodeUuid)
+    }
+}
+
+/// Records the queue after every committed write.
+private final class QueueObserver: TransactionObserver {
+    private(set) var history = [[String]]()
+
+    func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
+        eventKind.tableName == DataManager.playlistEpisodeTableName
+    }
+
+    func databaseDidChange(with event: DatabaseEvent) {}
+    func databaseDidRollback(_ db: Database) {}
+
+    func databaseDidCommit(_ db: Database) {
+        let queue = try? String.fetchAll(db, sql: "SELECT episodeUuid FROM \(DataManager.playlistEpisodeTableName) ORDER BY episodePosition")
+        history.append(queue ?? [])
+    }
+}
+
+private final class QueueDelegate: ServerPlaybackDelegate {
+    var isPlaying: Bool { false }
+    var currentEpisode: BaseEpisode? { DataManager.shared.episodeInUpNextAt(index: 0) }
+    var upNextQueueCount: Int { DataManager.shared.playlistEpisodeCount() }
+
+    func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { DataManager.shared.allUpNextEpisodes() }
+    func isCurrentEpisode(uuid: String) -> Bool { currentEpisode?.uuid == uuid }
+    func isActivelyPlaying(episodeUuid: String) -> Bool { false }
+    func inUpNext(episode: BaseEpisode?) -> Bool { false }
+    func addToUpNext(episode: BaseEpisode, ignoringQueueLimit: Bool, toTop: Bool) {}
+    func removeLastEpisodeFromUpNext() {}
+    func queuePersistLocalCopyAsReplace() {}
+    func queueRefreshList(checkForAutoDownload: Bool) {}
+    func playingEpisodeChangedExternally() {}
+    func upNextQueueChanged() {}
+    func seekToFromSync(time: TimeInterval, syncChanges: Bool, startPlaybackAfterSeek: Bool) {}
+}

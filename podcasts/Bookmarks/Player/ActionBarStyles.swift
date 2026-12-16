@@ -23,12 +23,6 @@ struct PlayerActionBarStyle: ActionBarStyle {
     }
 }
 
-extension ActionBarStyle where Self == PlayerActionBarStyle {
-    static var player: PlayerActionBarStyle {
-        PlayerActionBarStyle()
-    }
-}
-
 // MARK: - ThemedActionBarStyle
 
 /// A style that should be used if the action bar appears in the full screen player
@@ -49,11 +43,5 @@ struct ThemedActionBarStyle: ActionBarStyle {
 
     var iconColor: Color {
         theme.primaryInteractive02
-    }
-}
-
-extension ActionBarStyle where Self == ThemedActionBarStyle {
-    static var themed: ThemedActionBarStyle {
-        ThemedActionBarStyle()
     }
 }

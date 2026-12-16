@@ -243,9 +243,7 @@ class SearchViewModel: SearchableViewModel {
                     case .episode(let episode):
                         episodes.append(episode)
                     case .network(let network):
-                        if FeatureFlag.networkDiscovery.enabled {
-                            networks.append(network)
-                        }
+                        networks.append(network)
                     }
                 }
 

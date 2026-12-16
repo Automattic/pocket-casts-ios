@@ -128,22 +128,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
     }
 }
 
-extension PlusPurchaseModel {
-    static func make(in parentController: UIViewController?, plan: Plan, selectedPrice: PlanFrequency, customTitle: String? = nil) -> UIViewController {
-        let viewModel = PlusPurchaseModel()
-        viewModel.parentController = parentController
-        viewModel.plan = plan
-        viewModel.customTitle = customTitle
-
-        let backgroundColor = UIColor(hex: PlusPurchaseModal.Config.backgroundColorHex)
-        let modal = PlusPurchaseModal(coordinator: viewModel, selectedPrice: selectedPrice).setupDefaultEnvironment()
-        let controller = OnboardingModalHostingViewController(rootView: modal, backgroundColor: backgroundColor)
-        controller.viewModel = viewModel
-
-        return controller
-    }
-}
-
 private extension PlusPurchaseModel {
     private func addPaymentObservers() {
         let notificationCenter = NotificationCenter.default

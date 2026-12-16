@@ -8,11 +8,6 @@ class FilterEpisodeListViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
     let filter: PlaylistRepresentable
 
-    convenience init?(filterUUID: String) {
-        guard let filter = PlaySourceHelper.playSourceViewModel.fetchPlaylist(filterUUID) else { return nil }
-        self.init(filter: filter)
-    }
-
     init(filter: PlaylistRepresentable) {
         self.filter = filter
         episodes = []

@@ -17,11 +17,6 @@ class UserStateModel {
     var platform: SubscriptionPlatform = .iOS
     var subscriptionStatus: SubscriptionStatus = .freeAccount
 
-    var usernameLabel: String {
-        let usernameLabel = isLoggedIn ? (usernameEmail ?? "") : L10n.signedOut
-        return usernameLabel
-    }
-
     init() {
         refresh()
         setupObservers()

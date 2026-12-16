@@ -132,10 +132,6 @@ class ChapterManagerTests: XCTestCase {
 class PodcastChapterParserMock: PodcastChapterParser {
     var chapters: [ChapterInfo] = []
 
-    override func parseRemoteFile(_ remoteUrl: String, episodeDuration: TimeInterval, completion: @escaping (([ChapterInfo]) -> Void)) {
-        completion(chapters)
-    }
-
     override func parseRemoteFile(_ remoteUrl: String, episodeDuration: TimeInterval) async -> [ChapterInfo] {
         chapters
     }

@@ -13,6 +13,13 @@ class UpgradeAccountViewModel: PlusPurchaseModel {
 
     weak var navigationController: UINavigationController? = nil
 
+    enum FlowSource {
+        case upsell
+        case login
+        case accountCreated
+        case accountScreen
+    }
+
     @Published var upgradeTier: UpgradeTier = .plus
     @Published var selectedProduct: IAPProductID = .yearly
     @Published var products: [PlusProductPricingInfo] = []
@@ -21,11 +28,11 @@ class UpgradeAccountViewModel: PlusPurchaseModel {
 
     let viewSource: PlusUpgradeViewSource
 
-    let flowSource: PlusLandingViewModel.Source
+    let flowSource: FlowSource
 
     let style: PresentationStyle
 
-    init(upgradeTier: UpgradeTier = .plus, selectedProduct: IAPProductID = .yearly, viewSource: PlusUpgradeViewSource = .unknown, flowSource: PlusLandingViewModel.Source, style: PresentationStyle = .generic) {
+    init(upgradeTier: UpgradeTier = .plus, selectedProduct: IAPProductID = .yearly, viewSource: PlusUpgradeViewSource = .unknown, flowSource: FlowSource, style: PresentationStyle = .generic) {
         self.upgradeTier = upgradeTier
         self.selectedProduct = selectedProduct
         self.viewSource = viewSource
@@ -212,7 +219,7 @@ class UpgradeAccountViewModel: PlusPurchaseModel {
 extension UpgradeAccountViewModel {
 
     static func make(in parentController: UIViewController? = nil,
-                     flowSource: PlusLandingViewModel.Source,
+                     flowSource: FlowSource,
                      viewSource: PlusUpgradeViewSource,
                      plan: Plan, frequency: PlanFrequency) -> UIViewController {
 

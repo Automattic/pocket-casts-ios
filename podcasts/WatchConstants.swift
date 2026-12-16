@@ -52,7 +52,6 @@ public enum WatchConstants {
 
     public enum Values {
         public static let messageVersion = "wappv4"
-        public static let userEpisodeFakePodcastId = "da7aba5e-f11e-f11e-f11e-da7aba5ef11e"
     }
 
     public enum UserDefaults {
