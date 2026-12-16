@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import UIKit
 import Kingfisher
 import PocketCastsDataModel
@@ -37,6 +38,75 @@ class ImageManager {
     }
 
     static let originalDataSerializer: CacheSerializer = OriginalDataCacheSerializer()
+
+    /// The longest side, in pixels, of any image the app decodes.
+    static let maxImagePixelSize = 2048
+
+    /// Kingfisher's `DefaultImageProcessor`, except that an image larger than `maxPixelSize` is
+    /// downsampled while it's decoded, so its full-size bitmap is never created.
+    ///
+    /// Its identifier is the default processor's empty one, so images keep the cache keys they had.
+    struct SizeLimitedImageProcessor: ImageProcessor {
+        let identifier = ""
+        let maxPixelSize: Int
+
+        func process(item: ImageProcessItem, options: KingfisherParsedOptionsInfo) -> UIImage? {
+            switch item {
+            case .image:
+                return DefaultImageProcessor.default.process(item: item, options: options)
+            case .data(let data):
+                return ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+            }
+        }
+    }
+
+    /// `DefaultCacheSerializer`, except that it decodes cached images the way `SizeLimitedImageProcessor` does.
+    struct SizeLimitedCacheSerializer: CacheSerializer {
+        let maxPixelSize: Int
+
+        func data(with image: UIImage, original: Data?) -> Data? {
+            DefaultCacheSerializer.default.data(with: image, original: original)
+        }
+
+        func image(with data: Data, options: KingfisherParsedOptionsInfo) -> UIImage? {
+            ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+        }
+    }
+
+    private static let imageProcessor = SizeLimitedImageProcessor(maxPixelSize: maxImagePixelSize)
+
+    private static let imageSerializer = SizeLimitedCacheSerializer(maxPixelSize: maxImagePixelSize)
+
+    /// Decodes `data`, downsampled to `maxPixelSize` on its longest side if it's larger.
+    ///
+    /// ImageIO decodes straight to the smaller size, so the full-size bitmap is never created.
+    /// Images that fit are decoded the way Kingfisher's `DefaultImageProcessor` decodes them.
+    static func image(with data: Data, maxPixelSize: Int, options: KingfisherParsedOptionsInfo = .init(nil)) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let pixelSize = pixelSize(of: source),
+              max(pixelSize.width, pixelSize.height) > maxPixelSize else {
+            return DefaultImageProcessor.default.process(item: .data(data), options: options)
+        }
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage, scale: options.scaleFactor, orientation: .up)
+    }
+
+    private static func pixelSize(of source: CGImageSource) -> (width: Int, height: Int)? {
+        guard let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int else {
+            return nil
+        }
+        return (width, height)
+    }
 
     /// Decoded images for every image cache in the app. Each cache keeps its own disk storage.
     static let memoryStorage = MemoryStorage.Backend<UIImage>(config: .init(totalCostLimit: memoryCostLimit))
@@ -135,21 +205,20 @@ class ImageManager {
     func loadDiscoverImage(imageUrl: String, imageView: UIImageView, placeholderSize: PodcastThumbnailSize? = nil) {
         if let url = URL(string: imageUrl) {
             let image = (placeholderSize == nil) ? nil : placeHolderImage(placeholderSize!)
-            let processor = DefaultImageProcessor.default
-            imageView.kf.setImage(with: url, placeholder: image, options: [.processor(processor), .targetCache(discoverCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
+            imageView.kf.setImage(with: url, placeholder: image, options: [.targetCache(discoverCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
         }
     }
 
     func retrieveDiscoverImage(imageUrl: String, completionHandler: @escaping ((UIImage?) -> Void)) {
         let cache = discoverCache
-        cache.retrieveImage(forKey: imageUrl) { result in
+        cache.retrieveImage(forKey: imageUrl, options: [.cacheSerializer(Self.imageSerializer)]) { result in
             do {
                 let image = try result.get().image
                 completionHandler(image)
 
                 if let url = URL(string: imageUrl), image == nil {
                     // if we don't have the image, tell the system to try and cache it
-                    let prefetcher = ImagePrefetcher(urls: [url], options: [.targetCache(self.discoverCache)])
+                    let prefetcher = ImagePrefetcher(urls: [url], options: [.targetCache(self.discoverCache), .processor(Self.imageProcessor), .cacheSerializer(Self.imageSerializer)])
                     prefetcher.start()
                 }
             } catch {
@@ -171,7 +240,7 @@ class ImageManager {
     func retrieveDiscoverVideoThumbnail(imageUrl: String) async -> UIImage? {
         await withCheckedContinuation { continuation in
             let cache = discoverVideoThumbnailCache
-            cache.retrieveImage(forKey: imageUrl) { result in
+            cache.retrieveImage(forKey: imageUrl, options: [.cacheSerializer(Self.imageSerializer)]) { result in
                 do {
                     let image = try result.get().image
                     continuation.resume(returning: image)
@@ -187,8 +256,7 @@ class ImageManager {
     func loadSearchImage(imageUrl: String, imageView: UIImageView, placeholderSize: PodcastThumbnailSize) {
         if let url = URL(string: imageUrl) {
             let image = placeHolderImage(placeholderSize)
-            let processor = DefaultImageProcessor.default
-            imageView.kf.setImage(with: url, placeholder: image, options: [.processor(processor), .targetCache(searchImageCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
+            imageView.kf.setImage(with: url, placeholder: image, options: [.targetCache(searchImageCache), .transition(.fade(Constants.Animation.defaultAnimationTime))])
         }
     }
 
@@ -707,7 +775,11 @@ class ImageManager {
     @MainActor
     static func setupManager() {
         KingfisherManager.shared.cache = ImageCache(memoryStorage: memoryStorage, diskStorage: ImageCache.default.diskStorage)
-        KingfisherManager.shared.defaultOptions.append(.requestModifier(userAgentModifier))
+        KingfisherManager.shared.defaultOptions += [
+            .requestModifier(userAgentModifier),
+            .processor(imageProcessor),
+            .cacheSerializer(imageSerializer)
+        ]
     }
 
     /// Sends the Pocket Casts User-Agent on artwork requests, instead of the system default.
