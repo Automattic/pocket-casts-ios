@@ -48,10 +48,12 @@ class SmallListCell: ThemeableCollectionCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SmallListCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SmallListCell, _) in
+                view.updateSize()
+            }
         }
     }
 

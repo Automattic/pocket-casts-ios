@@ -61,11 +61,13 @@ class LargeListCell: ThemeableCollectionCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        setupExplicitBadge()
-        updateSize()
+        MainActor.assumeIsolated {
+            setupExplicitBadge()
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: LargeListCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: LargeListCell, _) in
+                view.updateSize()
+            }
         }
     }
 

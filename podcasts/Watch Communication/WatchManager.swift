@@ -129,13 +129,16 @@ class WatchManager: NSObject, WCSessionDelegate {
             return
         }
 
-        handleWatchAction(messageType: messageType, payload: message)
+        MainActor.runOrDispatch {
+            self.handleWatchAction(messageType: messageType, payload: message)
+        }
     }
 
     // MARK: - Watch Action Handler
 
     /// Handles actions from the Watch, whether received via sendMessage or transferUserInfo.
     /// This unified handler ensures consistent behavior for both delivery mechanisms.
+    @MainActor
     private func handleWatchAction(messageType: String, payload: [String: Any]) {
         if WatchConstants.Messages.DataRequest.type == messageType {
             updateWatchData()
@@ -154,9 +157,7 @@ class WatchManager: NSObject, WCSessionDelegate {
             }
         } else if WatchConstants.Messages.SkipBackRequest.type == messageType {
             AnalyticsPlaybackHelper.shared.currentSource = .watch
-            DispatchQueue.main.async {
-                PlaybackManager.shared.skipBack()
-            }
+            PlaybackManager.shared.skipBack()
         } else if WatchConstants.Messages.SkipForwardRequest.type == messageType {
             AnalyticsPlaybackHelper.shared.currentSource = .watch
             PlaybackManager.shared.skipForward()
@@ -272,7 +273,9 @@ class WatchManager: NSObject, WCSessionDelegate {
             return
         }
 
-        handleWatchAction(messageType: messageType, payload: userInfo)
+        MainActor.runOrDispatch {
+            self.handleWatchAction(messageType: messageType, payload: userInfo)
+        }
     }
 
     func session(_ session: WCSession, didReceiveMessage message: [String: Any], replyHandler: @escaping ([String: Any]) -> Void) {
@@ -394,9 +397,7 @@ class WatchManager: NSObject, WCSessionDelegate {
         // how the server sync applies a remote position (see SyncTask+ServerChanges). Otherwise just
         // refresh any visible episode cell via the notification.
         if PlaybackManager.shared.isCurrentEpisode(uuid: uuid), !PlaybackManager.shared.isPlaying {
-            DispatchQueue.main.async {
-                PlaybackManager.shared.seekToFromSync(time: playedUpTo, syncChanges: false, startPlaybackAfterSeek: false)
-            }
+            PlaybackManager.shared.seekToFromSync(time: playedUpTo, syncChanges: false, startPlaybackAfterSeek: false)
         } else {
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPositionSaved, object: uuid)
         }

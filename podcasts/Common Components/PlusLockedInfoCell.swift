@@ -6,6 +6,8 @@ class PlusLockedInfoCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        isAccessibilityElement = false
+        MainActor.assumeIsolated {
+            isAccessibilityElement = false
+        }
     }
 }
