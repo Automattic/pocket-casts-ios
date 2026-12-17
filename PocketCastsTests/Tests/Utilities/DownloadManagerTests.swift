@@ -106,7 +106,7 @@ final class DownloadManagerTests: DBTestCase {
         downloadManager.processEpisode(episode, downloadedFile: tempURL, reportedContentType: "audio/mpeg", copyFile: false)
 
         XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.episodeStatus, DownloadStatus.downloadFailed.rawValue)
-        guard case .suspiciousContent = downloadManager.taskFailure[episode.uuid] else {
+        guard case .suspiciousContent = downloadManager.tracking.withLock({ $0.taskFailure[episode.uuid] }) else {
             XCTFail("Expected the download to fail as suspicious content")
             return
         }
