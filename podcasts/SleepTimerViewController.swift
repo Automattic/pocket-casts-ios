@@ -230,8 +230,8 @@ class SleepTimerViewController: SimpleNotificationsViewController {
 
     @objc private func updateColors() {
         view.backgroundColor = PlayerColorHelper.sheetBackgroundColor
-        sleepTimerActiveView.backgroundColor = PlayerColorHelper.sheetBackgroundColor
-        sleepTimerOffView.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        sleepTimerActiveView.backgroundColor = PlayerColorHelper.sheetContentBackgroundColor
+        sleepTimerOffView.backgroundColor = PlayerColorHelper.sheetContentBackgroundColor
 
         plusFiveBtn.layer.borderColor = PlayerColorHelper.podcastInteractive03(for: .dark).cgColor
         plusFiveBtn.setTitleColor(PlayerColorHelper.podcastInteractive05(for: .dark), for: .normal)

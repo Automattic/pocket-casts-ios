@@ -193,7 +193,7 @@ class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability 
     @objc private func updateColors() {
         let isFullHeightSheet = actionsTable.isEditing && modalPresentationStyle != .popover
         view.backgroundColor = LiquidGlass.isEnabled && isFullHeightSheet ? .systemBackground : PlayerColorHelper.sheetBackgroundColor
-        actionsTable.backgroundColor = PlayerColorHelper.sheetBackgroundColor
+        actionsTable.backgroundColor = PlayerColorHelper.sheetContentBackgroundColor
         headingView.backgroundColor = PlayerColorHelper.sheetHeaderColor
         actionsTable.reloadData()
     }
