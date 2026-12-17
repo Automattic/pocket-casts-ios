@@ -664,7 +664,6 @@ class DatabaseHelper {
         if schemaVersion < 43 {
             do {
                 try db.executeUpdate("ALTER TABLE SJEpisode ADD COLUMN deselectedChapters TEXT;", values: nil)
-                try db.executeUpdate("ALTER TABLE SJPodcast ADD COLUMN settings TEXT NOT NULL DEFAULT '';", values: nil)
                 schemaVersion = 43
             } catch {
                 failedAt(43)
@@ -700,7 +699,6 @@ class DatabaseHelper {
         if schemaVersion < 46 {
             do {
                 try db.executeUpdate("DROP TABLE EpisodeMetadata;", values: nil)
-                try db.executeUpdate("ALTER TABLE SJEpisode ADD COLUMN metadata TEXT;", values: nil)
                 schemaVersion = 46
             } catch {
                 failedAt(46)
@@ -970,6 +968,16 @@ class DatabaseHelper {
                 schemaVersion = 78
             } catch {
                 failedAt(78)
+                return
+            }
+        }
+
+        if schemaVersion < 79 {
+            do {
+                try db.executeUpdate("DROP INDEX IF EXISTS episode_archived;", values: nil)
+                schemaVersion = 79
+            } catch {
+                failedAt(79)
                 return
             }
         }
