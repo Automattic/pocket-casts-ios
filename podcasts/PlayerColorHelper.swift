@@ -20,7 +20,7 @@ struct PlayerColorHelper {
     }
 
     static var sheetBackgroundColor: UIColor {
-        LiquidGlass.isEnabled ? AppTheme.optionPickerBackgroundColor(for: .dark).withAlphaComponent(0.85) : playerBackgroundColor01()
+        LiquidGlass.isEnabled ? UIColor.black.withAlphaComponent(0.25) : playerBackgroundColor01()
     }
 
     static var sheetContentBackgroundColor: UIColor {
