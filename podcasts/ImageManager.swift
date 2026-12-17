@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import UIKit
 import Kingfisher
 import PocketCastsDataModel
@@ -9,34 +10,95 @@ import SJUtils
 class ImageManager {
     static let shared = ImageManager()
 
+    /// The longest side, in pixels, of artwork the app decodes: the biggest podcast artwork size the server has.
+    static let maxArtworkPixelSize = 960
+
+    /// Options for loading artwork. An image larger than `maxArtworkPixelSize` is downsampled
+    /// as it's decoded, after a download and when it's read from the disk cache.
+    static let artworkOptions: KingfisherOptionsInfo = [
+        .processor(ArtworkImageProcessor()),
+        .cacheSerializer(OriginalDataCacheSerializer(maxPixelSize: maxArtworkPixelSize))
+    ]
+
+    /// Kingfisher's `DefaultImageProcessor`, except that an image larger than `maxArtworkPixelSize`
+    /// is downsampled as it's decoded.
+    ///
+    /// Its identifier is the default processor's empty one, so images keep the cache keys they had.
+    private struct ArtworkImageProcessor: ImageProcessor {
+        let identifier = ""
+
+        func process(item: ImageProcessItem, options: KingfisherParsedOptionsInfo) -> UIImage? {
+            switch item {
+            case .image:
+                return DefaultImageProcessor.default.process(item: item, options: options)
+            case .data(let data):
+                return ImageManager.image(with: data, maxPixelSize: ImageManager.maxArtworkPixelSize, options: options)
+            }
+        }
+    }
+
     /// Writes the downloaded bytes to the disk cache as they are, instead of
     /// re-encoding the decoded image (a JPEG at quality 1.0, which costs CPU
-    /// and is larger than the download).
+    /// and is larger than the download). With a `maxPixelSize`, an image larger
+    /// than that is downsampled when it's read back.
     ///
     /// Not a plain `DefaultCacheSerializer` with `preferCacheOriginalData`:
     /// that one also reports `originalDataUsed == true`, and Kingfisher then
     /// re-runs the processor on every cache hit on its processing queue,
-    /// including memory hits. Our processor is `DefaultImageProcessor`, so that
-    /// pass does nothing useful, but it makes memory hits asynchronous: reused
-    /// cells show the placeholder for a frame before the cached artwork. This
-    /// wrapper keeps the protocol's default `originalDataUsed` of `false`.
+    /// including memory hits. That pass does nothing useful here, but it makes
+    /// memory hits asynchronous: reused cells show the placeholder for a frame
+    /// before the cached artwork. This wrapper keeps the protocol's default
+    /// `originalDataUsed` of `false`.
     private struct OriginalDataCacheSerializer: CacheSerializer {
+        let maxPixelSize: Int?
+
         private let serializer: DefaultCacheSerializer = {
             var serializer = DefaultCacheSerializer()
             serializer.preferCacheOriginalData = true
             return serializer
         }()
 
+        init(maxPixelSize: Int? = nil) {
+            self.maxPixelSize = maxPixelSize
+        }
+
         func data(with image: UIImage, original: Data?) -> Data? {
             serializer.data(with: image, original: original)
         }
 
         func image(with data: Data, options: KingfisherParsedOptionsInfo) -> UIImage? {
-            serializer.image(with: data, options: options)
+            if let maxPixelSize {
+                return ImageManager.image(with: data, maxPixelSize: maxPixelSize, options: options)
+            }
+            return serializer.image(with: data, options: options)
         }
     }
 
     static let originalDataSerializer: CacheSerializer = OriginalDataCacheSerializer()
+
+    /// Decodes `data`, downsampled to `maxPixelSize` on its longest side if it's larger.
+    ///
+    /// ImageIO decodes straight to the smaller size, so the full-size bitmap is never created.
+    /// Images that fit are decoded the way Kingfisher's `DefaultImageProcessor` decodes them.
+    static func image(with data: Data, maxPixelSize: Int, options: KingfisherParsedOptionsInfo = .init(nil)) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let width = properties[kCGImagePropertyPixelWidth] as? Int,
+              let height = properties[kCGImagePropertyPixelHeight] as? Int,
+              max(width, height) > maxPixelSize else {
+            return DefaultImageProcessor.default.process(item: .data(data), options: options)
+        }
+        let thumbnailOptions: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceShouldCacheImmediately: true,
+            kCGImageSourceThumbnailMaxPixelSize: maxPixelSize
+        ]
+        guard let cgImage = CGImageSourceCreateThumbnailAtIndex(source, 0, thumbnailOptions as CFDictionary) else {
+            return nil
+        }
+        return UIImage(cgImage: cgImage, scale: options.scaleFactor, orientation: .up)
+    }
 
     /// Decoded images for every image cache in the app. Each cache keeps its own disk storage.
     static let memoryStorage = MemoryStorage.Backend<UIImage>(config: .init(totalCostLimit: memoryCostLimit))
@@ -205,8 +267,12 @@ class ImageManager {
         KingfisherManager.shared.retrieveImage(with: url, options: podcastImageOptions, completionHandler: nil)
     }
 
+    private var userEpisodeImageOptions: KingfisherOptionsInfo {
+        [.targetCache(userEpisodeCache)] + Self.artworkOptions
+    }
+
     var podcastImageOptions: KingfisherOptionsInfo {
-        [.targetCache(subscribedPodcastsCache), .cacheSerializer(Self.originalDataSerializer), .backgroundDecode]
+        [.targetCache(subscribedPodcastsCache), .backgroundDecode] + Self.artworkOptions
     }
 
     func loadImage(episode: BaseEpisode, imageView: UIImageView, size: PodcastThumbnailSize) {
@@ -247,7 +313,7 @@ class ImageManager {
     func cachedImageForUserEpisode(episode: UserEpisode, size: PodcastThumbnailSize) -> UIImage? {
         let url = episode.urlForImage()
 
-        return retrieveImageFromCache(url: url, cache: userEpisodeCache, options: [.targetCache(userEpisodeCache), .cacheSerializer(Self.originalDataSerializer)], fetchIfMissing: true)
+        return retrieveImageFromCache(url: url, cache: userEpisodeCache, options: userEpisodeImageOptions, fetchIfMissing: true)
     }
 
     private func retrieveImageFromCache(url: URL, cache: ImageCache, options: KingfisherOptionsInfo, fetchIfMissing: Bool) -> UIImage? {
@@ -265,7 +331,7 @@ class ImageManager {
 
         do {
             let data = try Data(contentsOf: cache.diskStorage.cacheFileURL(forKey: key))
-            guard let image = UIImage(data: data)?.kf.decoded else {
+            guard let image = Self.image(with: data, maxPixelSize: Self.maxArtworkPixelSize)?.kf.decoded else {
                 try? cache.diskStorage.remove(forKey: key)
                 return nil
             }
@@ -324,7 +390,7 @@ class ImageManager {
         let options: KingfisherOptionsInfo
         if let userEpisode = episode as? UserEpisode {
             imageURL = userEpisode.urlForImage()
-            options = [.targetCache(userEpisodeCache), .cacheSerializer(Self.originalDataSerializer)]
+            options = userEpisodeImageOptions
         } else if let episode = episode as? Episode, let parentPodcast = episode.parentPodcast() {
             imageURL = podcastUrl(imageSize: size, uuid: parentPodcast.uuid)
             options = podcastImageOptions
@@ -405,7 +471,7 @@ class ImageManager {
         let url = userEpisode?.urlForImage(size: imageSize) ?? ServerHelper.userEpisodeDefaultImageUrl(isDark: Theme.isDarkTheme, color: 1, size: imageSize)
         if url.isFileURL {
             let provider = LocalFileImageDataProvider(fileURL: url)
-            imageView.kf.setImage(with: provider, placeholder: placeHolderImage(size), options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+            imageView.kf.setImage(with: provider, placeholder: placeHolderImage(size), options: userEpisodeImageOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
                 switch result {
                 case .success:
                     completionHandler?(true)
@@ -414,7 +480,7 @@ class ImageManager {
                 }
             })
         } else {
-            imageView.kf.setImage(with: url, placeholder: placeHolderImage(size), options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+            imageView.kf.setImage(with: url, placeholder: placeHolderImage(size), options: userEpisodeImageOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
                 switch result {
                 case .success:
                     completionHandler?(true)
@@ -431,7 +497,7 @@ class ImageManager {
         let url = ServerHelper.userEpisodeDefaultImageUrl(isDark: Theme.isDarkTheme, color: color, size: imageSize)
 
         imageView.backgroundColor = AppTheme.userEpisodeColor(number: color)
-        imageView.kf.setImage(with: url, placeholder: nil, options: [.targetCache(userEpisodeCache), .transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
+        imageView.kf.setImage(with: url, placeholder: nil, options: userEpisodeImageOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))], completionHandler: { result in
 
             switch result {
             case .success:
@@ -471,7 +537,7 @@ class ImageManager {
     }
 
     private var podcastImageDiskPrefetchOptions: KingfisherOptionsInfo {
-        [.targetCache(subscribedPodcastsCache), .cacheSerializer(Self.originalDataSerializer), .memoryCacheExpiration(.expired), .forceRefresh]
+        [.targetCache(subscribedPodcastsCache), .memoryCacheExpiration(.expired), .forceRefresh] + Self.artworkOptions
     }
 
     // this method is designed to be called on app startup (eg: regularly) to check if our image cache needs to be updated
