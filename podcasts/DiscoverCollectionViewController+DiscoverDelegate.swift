@@ -123,7 +123,11 @@ extension DiscoverCollectionViewController: DiscoverDelegate {
             let listView = PodcastHeaderListViewController(podcasts: podcasts, source: source, isAuthenticated: item.isAuthenticated)
             var title = replaceRegionName(string: item.title?.localized ?? "")
             if item.cellType() == .largeListWithPodcast, let podcastTitle = podcastCollection?.title {
-                title += " \(podcastTitle)"
+                if #available(iOS 26.0, *) {
+                    listView.navigationItem.subtitle = podcastTitle
+                } else {
+                    title += " \(podcastTitle)"
+                }
             }
             listView.title = title
             listView.showFeaturedCell = item.expandedStyle == "ranked_list"
