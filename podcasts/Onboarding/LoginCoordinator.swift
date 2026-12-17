@@ -4,7 +4,8 @@ import SwiftUI
 import PocketCastsDataModel
 import PocketCastsUtils
 
-class LoginCoordinator: NSObject, OnboardingModel {
+@MainActor
+class LoginCoordinator: NSObject, @MainActor OnboardingModel {
     weak var navigationController: UINavigationController? = nil
     let headerImages: [LoginHeaderImage]
     var continuePurchasing: ProductInfo? = nil
@@ -129,7 +130,6 @@ class LoginCoordinator: NSObject, OnboardingModel {
 
 // MARK: - Social Buttons
 extension LoginCoordinator {
-    @MainActor
     func signIn(with provider: SocialAuthProvider) {
         guard let navigationController else {
             return
@@ -175,25 +175,25 @@ extension LoginCoordinator {
     }
 }
 
-extension LoginCoordinator: SyncSigninDelegate, CreateAccountDelegate {
+extension LoginCoordinator: @MainActor SyncSigninDelegate, @MainActor CreateAccountDelegate {
     private func listenToSync() {
         NotificationCenter.default.addObserver(self, selector: #selector(syncCompleted), name: ServerNotifications.syncCompleted, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(syncCompleted), name: ServerNotifications.syncFailed, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(syncCompleted), name: ServerNotifications.podcastRefreshFailed, object: nil)
     }
 
-    @objc private func syncCompleted() {
-         DispatchQueue.main.async {
-             self.progressAlert?.hideAlert(false)
-             self.progressAlert = nil
+    @objc nonisolated private func syncCompleted() {
+        MainActor.runOrDispatch {
+            self.progressAlert?.hideAlert(false)
+            self.progressAlert = nil
 
-             if self.newAccountCreated {
-                 self.handleAccountCreated()
-             } else {
-                 self.signingProcessCompleted()
-             }
-         }
-     }
+            if self.newAccountCreated {
+                self.handleAccountCreated()
+            } else {
+                self.signingProcessCompleted()
+            }
+        }
+    }
 
     func signingProcessCompleted() {
         // Due to connection issues this might be called even if the user didn't actually
@@ -213,7 +213,7 @@ extension LoginCoordinator: SyncSigninDelegate, CreateAccountDelegate {
     }
 
     func handleAccountCreated() {
-        var properties: [String: Any] = ["source": socialAuthProvider ?? "password", "flow": OnboardingFlow.shared.currentFlow]
+        var properties: [String: Sendable] = ["source": socialAuthProvider ?? "password", "flow": OnboardingFlow.shared.currentFlow]
         if let originSource = OnboardingFlow.shared.originSource {
             properties["flow_source"] = originSource.rawValue
         }
