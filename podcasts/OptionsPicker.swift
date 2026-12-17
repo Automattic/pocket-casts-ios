@@ -23,6 +23,7 @@ class OptionsPicker {
         let colors = OptionsPickerRootController.Colors(title: UIColor.white.withAlphaComponent(0.5), background: AppTheme.optionPickerBackgroundColor(for: .dark))
         let picker = OptionsPicker(title: title, themeOverride: .dark, colors: colors)
         picker.isAlwaysDark = true
+        picker.optionsController?.materialTint = UIColor.black.withAlphaComponent(0.25)
         return picker
     }
 

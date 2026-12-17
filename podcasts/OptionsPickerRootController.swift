@@ -26,6 +26,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
 
     private var themeOverride: Theme.ThemeType?
     private var iconTintStyle: ThemeStyle = .primaryIcon01
+    var materialTint: UIColor?
     // this is not a weak var on purpose, nothing retains an OptionsPicker so we will until it dismisses
     var delegate: OptionsPicker?
 
@@ -159,7 +160,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
     /// shown in a natively-presented sheet.
     func configureForSheetPresentation() {
         if LiquidGlass.isEnabled {
-            view.backgroundColor = scrollView.backgroundColor?.withAlphaComponent(0.85)
+            view.backgroundColor = materialTint ?? scrollView.backgroundColor?.withAlphaComponent(0.85)
             scrollView.backgroundColor = .clear
         } else {
             view.backgroundColor = scrollView.backgroundColor
