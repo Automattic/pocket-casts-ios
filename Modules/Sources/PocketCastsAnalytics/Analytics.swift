@@ -101,17 +101,10 @@ public protocol AnalyticsAppThemeProviding {
     var appThemeProperties: [String: Sendable] { get }
 }
 
-// MARK: - Dynamic Event Name
+// MARK: - Event Name
 
 extension AnalyticsEvent {
-    private static let eventNames = Mutex([AnalyticsEvent: String]())
-
     public var eventName: String {
-        if let eventName = Self.eventNames.withLock({ $0[self] }) {
-            return eventName
-        }
-        let eventName = rawValue.toSnakeCaseFromCamelCase()
-        Self.eventNames.withLock { $0[self] = eventName }
-        return eventName
+        rawValue
     }
 }
