@@ -180,6 +180,14 @@ class EpisodeDataManager {
         loadMultiple(query: query, values: arguments, dbQueue: dbQueue)
     }
 
+    func findPlaylistEpisodesWhere(query: String, arguments: [Any]?, dbQueue: GRDBQueue, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [Episode]? {
+        var episodes = [Episode]()
+        let isComplete = dbQueue.read(interruptingWhen: shouldInterrupt) { db in
+            episodes = loadMultiple(query: query, values: arguments, db: db)
+        }
+        return isComplete ? episodes : nil
+    }
+
     func unsyncedEpisodes(limit: Int, dbQueue: GRDBQueue) -> [Episode] {
         loadMultiple(query: Self.unsyncedEpisodesQuery(limit: limit), values: nil, dbQueue: dbQueue)
     }
@@ -327,19 +335,25 @@ class EpisodeDataManager {
     private func loadMultiple(query: String, values: [Any]?, dbQueue: GRDBQueue) -> [Episode] {
         var episodes = [Episode]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
-
-                while resultSet.next() {
-                    if let episode = self.createEpisodeFrom(resultSet: resultSet) {
-                        episodes.append(episode)
-                    }
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
-            }
+            episodes = loadMultiple(query: query, values: values, db: db)
         }
 
+        return episodes
+    }
+
+    private func loadMultiple(query: String, values: [Any]?, db: any PCDatabase) -> [Episode] {
+        var episodes = [Episode]()
+        do {
+            let resultSet = try db.executeQuery(query, values: values)
+
+            while resultSet.next() {
+                if let episode = self.createEpisodeFrom(resultSet: resultSet) {
+                    episodes.append(episode)
+                }
+            }
+        } catch {
+            FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
+        }
         return episodes
     }
 

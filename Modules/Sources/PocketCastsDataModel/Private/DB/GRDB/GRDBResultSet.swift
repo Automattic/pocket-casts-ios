@@ -21,7 +21,9 @@ class GRDBResultSet: PCDBResultSet {
             // truncates the result set: callers see end-of-results and get
             // whatever rows were read so far. Log it so partial reads are
             // diagnosable rather than invisible.
-            FileLog.shared.addMessage("GRDBResultSet.next() cursor error: \(error)")
+            if (error as? DatabaseError)?.resultCode != .SQLITE_INTERRUPT {
+                FileLog.shared.addMessage("GRDBResultSet.next() cursor error: \(error)")
+            }
             row = nil
         }
         return row != nil

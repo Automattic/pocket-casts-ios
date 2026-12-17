@@ -392,19 +392,17 @@ extension PlaylistDetailViewModel {
         self.searchTerm = searchTerm
         operationQueue.cancelAllOperations()
 
-        let searchOperation = PlaylistDetailFetchOperation(
-            dataManager: dataManager,
+        let searchOperation = PlaylistSearchOperation(
             episodesDataManager: episodesDataManager,
             playlist: playlist,
-            shouldShowArchived: true,
             searchTerm: searchTerm.escapeLike(escapeChar: "\\")
-        ) { [weak self] newData, _ in
-            self?.handleSearchCompletion(newData: newData, searchTerm: searchTerm)
+        ) { [weak self] newData in
+            self?.handleSearchResults(newData: newData, searchTerm: searchTerm)
         }
         operationQueue.addOperation(searchOperation)
     }
 
-    private func handleSearchCompletion(newData: [ListEpisode], searchTerm: String) {
+    private func handleSearchResults(newData: [ListEpisode], searchTerm: String) {
         guard self.searchTerm == searchTerm else { return }
         let changeSetTuple = buildChangeSet(source: episodes, newData: newData)
         // Avoid animation as long we use the current diffable framework

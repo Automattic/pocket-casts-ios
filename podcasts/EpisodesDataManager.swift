@@ -170,6 +170,18 @@ class EpisodesDataManager {
         return EpisodeTableHelper.loadPlaylistEpisodes(query: query)
     }
 
+    /// Returns `nil` if `shouldInterrupt` stopped the query before it finished.
+    func playlistEpisodes(
+        for playlist: EpisodeFilter,
+        limit: Int,
+        search: String,
+        usesDateIndexForSorting: Bool,
+        interruptingWhen shouldInterrupt: @escaping () -> Bool
+    ) -> [ListEpisode]? {
+        let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: playlist.episodeUuidToAddToQueries(), searchTerm: search, limit: limit, shouldShowArchived: true, usesDateIndexForSorting: usesDateIndexForSorting)
+        return EpisodeTableHelper.loadPlaylistEpisodes(query: query, interruptingWhen: shouldInterrupt)
+    }
+
     func playlistFirstDistinctEpisodes(
         for playlist: EpisodeFilter,
         limit: Int = 4,

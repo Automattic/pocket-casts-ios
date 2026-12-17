@@ -38,6 +38,7 @@ public class PlaylistQueryBuilder {
         limit: Int = 0,
         shouldShowArchived: Bool = false,
         sortType: PlaylistSort? = nil,
+        usesDateIndexForSorting: Bool = true,
         dataManager: DataManager = .shared
     ) -> String {
 
@@ -266,10 +267,10 @@ public class PlaylistQueryBuilder {
             let searchClause = mainQueryHasWhere ? "AND" : "WHERE"
             let safeSearchTerm = searchTerm.uppercased().replacingOccurrences(of: "'", with: "''")
             queryString += " \(searchClause) (UPPER(episode.title) LIKE '%\(safeSearchTerm)%' ESCAPE '\\'"
-            queryString += " OR UPPER(podcast.title) LIKE '%\(safeSearchTerm)%'  ESCAPE '\\')"
+            queryString += " OR episode.podcast_id IN (SELECT id FROM \(DataManager.podcastTableName) WHERE UPPER(title) LIKE '%\(safeSearchTerm)%' ESCAPE '\\'))"
         }
         if var sort = add(sortFor: sortType), clause != .episodeCount, clause != .allEpisodeCount {
-            if !playlist.manual, matchesFewEpisodes(playlist), FeatureFlag.efficientPlaylistQueries.enabled {
+            if !playlist.manual, !usesDateIndexForSorting || (matchesFewEpisodes(playlist) && FeatureFlag.efficientPlaylistQueries.enabled) {
                 sort = sort.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate")
             }
             queryString += " \(sort) "
@@ -670,6 +671,17 @@ public class PlaylistQueryBuilder {
         case .dragAndDrop:
             return "ORDER BY p.pos ASC" // Only for manual playlist
         }
+    }
+
+    /// Whether SQLite reads a smart playlist's episodes in sort order through the publish date index,
+    /// which lets a query with a `LIMIT` stop as soon as it has enough matches.
+    public static func sortsUsingDateIndex(_ playlist: EpisodeFilter) -> Bool {
+        guard !playlist.manual,
+              let sort = PlaylistSort(rawValue: playlist.sortType),
+              sort == .newestToOldest || sort == .oldestToNewest else {
+            return false
+        }
+        return !(matchesFewEpisodes(playlist) && FeatureFlag.efficientPlaylistQueries.enabled)
     }
 
     private static func matchesFewEpisodes(_ playlist: EpisodeFilter) -> Bool {
