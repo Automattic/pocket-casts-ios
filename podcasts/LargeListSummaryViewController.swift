@@ -27,6 +27,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
         }
     }
     private var podcasts = [DiscoverPodcast]()
+    private var podcastCollection: PodcastCollection?
     private var datetime: String? // Used to track the generation of recommendations
     private weak var delegate: DiscoverDelegate?
 
@@ -194,6 +195,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
 
     func populateFrom(item: DiscoverItem, region: String?, category: DiscoverCategory?) {
         podcasts = []
+        podcastCollection = nil
         collectionView.reloadData()
 
         guard let source = item.source else { return }
@@ -224,6 +226,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
                 strongSelf.datetime = podcastCollection?.datetime
 
                 DispatchQueue.main.async {
+                    strongSelf.podcastCollection = podcastCollection
                     strongSelf.relatedPodcastID = podcastCollection?.featureImage
                     strongSelf.podcastHeaderView?.bottomText = podcastCollection?.title
                     strongSelf.divider.isHidden = false
@@ -263,7 +266,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
     @IBAction func showAllTapped(_ sender: Any) {
         guard let delegate, let item else { return }
 
-        delegate.showExpanded(item: item, podcasts: podcasts, podcastCollection: nil, datetime: datetime)
+        delegate.showExpanded(item: item, podcasts: podcasts, podcastCollection: podcastCollection, datetime: datetime)
     }
 
     // MARK: - Page Changed

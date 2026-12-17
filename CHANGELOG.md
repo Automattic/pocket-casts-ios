@@ -1,5 +1,6 @@
 8.28
 -----
+- Show the podcast under the title of the list that Show All opens for "Loved by listeners of" and "Because you like" on Discover [#5965](https://github.com/Automattic/pocket-casts-ios/pull/5965)
 - Sort the Discover region list in the order of your language, so names with accents and umlauts like Österreich no longer end up at the bottom [#5962](https://github.com/Automattic/pocket-casts-ios/pull/5962)
 - Open the Playlists tab directly on the playlist you last had open, without sliding it in over the playlist list [#5966](https://github.com/Automattic/pocket-casts-ios/pull/5966)
 - Fix Download in the multi-select menu doing nothing in Up Next opened from the player when 5 or more episodes are selected [#5938](https://github.com/Automattic/pocket-casts-ios/pull/5938)
