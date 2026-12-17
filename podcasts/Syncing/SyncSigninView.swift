@@ -115,7 +115,7 @@ struct SyncSigninView: View {
                     Image(model.showPassword ? "eye" : "eye-crossed")
                         .renderingMode(.template)
                 }
-                .accessibilityLabel(model.showPassword ? L10n.signInHidePasswordLabel : L10n.signInShowPasswordLabel)
+                .accessibilityLabel(model.showPassword ? L10n.signInShowPasswordLabel : L10n.signInHidePasswordLabel)
                 .tint(theme.primaryIcon03)
             }
             .onChange(of: model.password) { model.textFieldChanged() }

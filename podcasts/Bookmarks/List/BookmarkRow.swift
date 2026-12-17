@@ -73,6 +73,7 @@ struct BookmarkRow<Style: BookmarksStyle>: View {
                     .cornerRadius(8)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(episode.displayableTitle())
         } else {
             Rectangle()
                 .foregroundColor(style.tertiaryText)
