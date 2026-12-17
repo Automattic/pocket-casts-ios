@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix the time left next to the player's scrubber showing -00:00 while you drag it in an episode with chapters [#5967](https://github.com/Automattic/pocket-casts-ios/pull/5967)
 - Show the podcast under the title of the list that Show All opens for "Loved by listeners of" and "Because you like" on Discover [#5965](https://github.com/Automattic/pocket-casts-ios/pull/5965)
 - Sort the Discover region list in the order of your language, so names with accents and umlauts like Österreich no longer end up at the bottom [#5962](https://github.com/Automattic/pocket-casts-ios/pull/5962)
 - Open the Playlists tab directly on the playlist you last had open, without sliding it in over the playlist list [#5966](https://github.com/Automattic/pocket-casts-ios/pull/5966)
