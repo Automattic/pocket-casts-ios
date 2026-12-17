@@ -1,6 +1,7 @@
 8.28
 -----
 - Sort the Discover region list in the order of your language, so names with accents and umlauts like Österreich no longer end up at the bottom [#5962](https://github.com/Automattic/pocket-casts-ios/pull/5962)
+- Open the Playlists tab directly on the playlist you last had open, without sliding it in over the playlist list [#5966](https://github.com/Automattic/pocket-casts-ios/pull/5966)
 - Fix Download in the multi-select menu doing nothing in Up Next opened from the player when 5 or more episodes are selected [#5938](https://github.com/Automattic/pocket-casts-ios/pull/5938)
 - Fix generated transcripts sometimes not highlighting along with playback when the episode finishes downloading right after you open the transcript [#5921](https://github.com/Automattic/pocket-casts-ios/pull/5921)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
@@ -10,6 +11,7 @@
 - Read Clip start instead of Clip end for the start handle when trimming a clip in VoiceOver [#5918](https://github.com/Automattic/pocket-casts-ios/pull/5918)
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
 - Fail the download instead of saving a web page as the episode when a podcast host returns a sign-in or error page in place of the audio [#5927](https://github.com/Automattic/pocket-casts-ios/pull/5927)
+- Fix a large empty gap under the category filter on the Discover screen [#4862](https://github.com/Automattic/pocket-casts-ios/pull/4862)
 
 8.27
 -----

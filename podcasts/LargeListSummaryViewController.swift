@@ -80,10 +80,17 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
         return max(baseHeight, metric.scaledValue(for: baseHeight))
     }
 
+    /// Tighter top padding when this list is shown on a selected-category page (directly
+    /// under the category pills), so the title doesn't sit far below the pills (PCIOS-193).
+    /// The larger xib default is kept for large lists elsewhere in the Discover feed.
+    private static let categoryPageTitleTopPadding: CGFloat = 20
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        if let padding {
+        if category != nil {
+            titleTopConstraint.constant = Self.categoryPageTitleTopPadding
+        } else if let padding {
             titleTopConstraint.constant = padding / 2
         }
 

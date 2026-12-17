@@ -19,12 +19,18 @@ final class EpisodeIndexesTests: DataManagerTestCase {
         }
     }
 
-    func testCleanUpKeepsTheEpisodeIndexes() throws {
-        try runWithDataManager { dataManager in
-            dataManager.cleanUp()
-
-            XCTAssertEqual(try self.episodeIndexes(dataManager: dataManager), self.expectedIndexes)
+    func testMigrationDropsTheArchivedIndex() throws {
+        let dbPool = try XCTUnwrap(DatabasePool.newTestDatabase())
+        _ = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
+        try dbPool.write { db in
+            try db.execute(sql: "CREATE INDEX episode_archived ON SJEpisode (archived)")
+            try db.execute(sql: "PRAGMA user_version = 78")
         }
+
+        let dataManager = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
+
+        XCTAssertNil(dataManager.migrationError)
+        XCTAssertEqual(try episodeIndexes(dataManager: dataManager), expectedIndexes)
     }
 
     // MARK: - Helpers
