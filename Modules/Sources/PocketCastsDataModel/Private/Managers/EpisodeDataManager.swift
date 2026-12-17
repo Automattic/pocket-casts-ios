@@ -586,7 +586,7 @@ class EpisodeDataManager {
                         values.append(duration)
                     }
 
-                    if let playingStatus = episode.playingStatus {
+                    if let playingStatus = episode.playingStatus, playingStatus > 0 {
                         let actualStatus = PlayingStatus(rawValue: Int32(playingStatus))?.rawValue ?? PlayingStatus.notPlayed.rawValue
                         fields.append("playingStatus")
                         values.append(actualStatus)
