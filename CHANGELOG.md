@@ -13,6 +13,7 @@
 - Use US spelling ("Customize") in the Headphone Controls settings footer [#5963](https://github.com/Automattic/pocket-casts-ios/pull/5963)
 - Read the episode title for the artwork on each bookmark row in VoiceOver [#5964](https://github.com/Automattic/pocket-casts-ios/pull/5964)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
+- Read Show Password or Hide Password for the password button on the Log in and Create Account screens in VoiceOver [#5960](https://github.com/Automattic/pocket-casts-ios/pull/5960)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 
 8.27
