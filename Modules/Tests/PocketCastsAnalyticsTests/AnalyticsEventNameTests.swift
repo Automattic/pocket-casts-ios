@@ -2,22 +2,19 @@
 import XCTest
 
 final class AnalyticsEventNameTests: XCTestCase {
-    func testEventNameIsSnakeCased() {
-        XCTAssertEqual(AnalyticsEvent.episodeAddedToList.eventName, "episode_added_to_list")
-        XCTAssertEqual(AnalyticsEvent.episodeBulkAddToUpNext.eventName, "episode_bulk_add_to_up_next")
-    }
-
-    func testEventNameIsStableAcrossCalls() {
-        let first = AnalyticsEvent.applicationOpened.eventName
-        let second = AnalyticsEvent.applicationOpened.eventName
-
-        XCTAssertEqual(first, "application_opened")
-        XCTAssertEqual(second, first)
-    }
-
-    func testEventNameMatchesSnakeCaseConversion() {
-        for event in [AnalyticsEvent.userSignedIn, .settingsImportShown, .discoverListShowAllTapped, .purchaseSuccessful] {
-            XCTAssertEqual(event.eventName, event.rawValue.toSnakeCaseFromCamelCase())
+    func testEveryEventNameIsTheSnakeCasedCaseName() {
+        for event in AnalyticsEvent.allCases {
+            XCTAssertEqual(event.eventName, snakeCased(String(describing: event)))
         }
+    }
+
+    func testAcronymIsSnakeCasedAsOneWord() {
+        XCTAssertEqual(AnalyticsEvent.accountDetailsShowTOS.eventName, "account_details_show_tos")
+    }
+
+    private func snakeCased(_ name: String) -> String {
+        ["([A-Z0-9]+)([A-Z0-9][a-z]|[0-9])", "([a-z0-9])([A-Z])"]
+            .reduce(name) { $0.replacingOccurrences(of: $1, with: "$1_$2", options: .regularExpression) }
+            .lowercased()
     }
 }
