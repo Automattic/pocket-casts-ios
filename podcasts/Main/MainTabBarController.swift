@@ -166,7 +166,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
-        updateDatabaseIndexes()
         optimizeDatabaseIfNeeded()
 
         let isFirstAppearance = !viewDidAppearBefore
@@ -176,26 +175,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         // presenting or dismissing runs into the transition that is still tearing down.
         DispatchQueue.main.async { [weak self] in
             self?.showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
-        }
-    }
-
-    /// Update database indexes and delete unused columns
-    /// This is outside of migrations and done just once
-    /// because for larger databases it's very time consuming
-    private func updateDatabaseIndexes() {
-        guard !Settings.upgradedIndexes else {
-            return
-        }
-
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-
-            if DataManager.shared.podcastCount() > 100 {
-                self.presentLoader()
-            }
-            DataManager.shared.cleanUp()
-            self.dismissLoader()
-            Settings.upgradedIndexes = true
         }
     }
 
