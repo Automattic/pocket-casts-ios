@@ -75,7 +75,26 @@ final class DownloadManagerTests: DBTestCase {
         downloadManager.urlSession(.shared, task: task, didCompleteWithError: NSError(domain: NSURLErrorDomain, code: NSURLErrorTimedOut))
 
         XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.episodeStatus, DownloadStatus.downloadFailed.rawValue)
-        XCTAssertNil(downloadManager.downloadingEpisodesCache[episode.uuid])
-        XCTAssertNil(downloadManager.taskFailure[episode.uuid])
+        XCTAssertFalse(downloadManager.isEpisodeDownloading(episode))
+        XCTAssertNil(downloadManager.tracking.withLock { $0.taskFailure[episode.uuid] })
+    }
+
+    func testDownloadCancelledBySystemIsNotReportedAsDownloading() throws {
+        episode.downloadTaskId = episode.uuid
+        episode.episodeStatus = DownloadStatus.downloading.rawValue
+        dataManager.save(episode: episode)
+
+        let url = try XCTUnwrap(URL(string: "https://example.com/episode.mp3"))
+        let task = URLSession.shared.downloadTask(with: url)
+        task.taskDescription = episode.uuid
+
+        let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled, userInfo: [
+            NSURLErrorBackgroundTaskCancelledReasonKey: NSURLErrorCancelledReasonInsufficientSystemResources
+        ])
+        downloadManager.urlSession(.shared, task: task, didCompleteWithError: error)
+
+        XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.episodeStatus, DownloadStatus.queued.rawValue)
+        XCTAssertFalse(downloadManager.isEpisodeDownloading(episode), "A finished task must not leave its episode in the downloading cache")
+        XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
     }
 }
