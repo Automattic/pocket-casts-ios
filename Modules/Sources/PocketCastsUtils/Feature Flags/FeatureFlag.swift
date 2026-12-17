@@ -285,6 +285,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Start a new fingerprint reference request instead of reusing one that was cancelled
     case fingerprintReferenceCancellationFix
 
+    /// Read the exact duration of downloaded episode files instead of estimating it from the first frames
+    case preciseDownloadedEpisodeDuration
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -482,6 +485,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .efficientUpNextSaves:
             true
         case .fingerprintReferenceCancellationFix:
+            true
+        case .preciseDownloadedEpisodeDuration:
             true
         }
     }

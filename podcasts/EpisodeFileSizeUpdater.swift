@@ -7,7 +7,8 @@ class EpisodeFileSizeUpdater {
     class func updateEpisodeDuration(episode: BaseEpisode) {
         let fileLocation = episode.pathToDownloadedFile(pathFinder: DownloadManager.shared)
         let url = URL(fileURLWithPath: fileLocation)
-        let asset = AVURLAsset(url: url)
+        let options: [String: Any]? = FeatureFlag.preciseDownloadedEpisodeDuration.enabled ? [AVURLAssetPreferPreciseDurationAndTimingKey: true] : nil
+        let asset = AVURLAsset(url: url, options: options)
 
         Task {
             let duration: CMTime
