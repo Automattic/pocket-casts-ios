@@ -500,7 +500,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
         showNotesWebView.backgroundColor = bgColor
         view.backgroundColor = bgColor
 
-        let podcastColor = (themeOverride?.isDark ?? Theme.isDarkTheme) ? ColorManager.darkThemeTint(for: podcast) : ColorManager.lightThemeTint(for: podcast)
+        let podcastColor = podcast.readableTint(for: themeOverride)
         podcastName.textColor = ThemeColor.podcastText02(podcastColor: podcastColor, for: themeOverride)
         episodeChevron.tintColor = ThemeColor.podcastIcon02(podcastColor: podcastColor, for: themeOverride)
         progressView.backgroundColor = ThemeColor.podcastIcon02(podcastColor: podcastColor, for: themeOverride)

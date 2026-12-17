@@ -4,6 +4,7 @@
 
 8.27
 -----
+- Fix the hard-to-read podcast name and progress bar on the episode details sheet on podcasts with dark, saturated colors [#5956](https://github.com/Automattic/pocket-casts-ios/pull/5956)
 - Fix hard-to-read links and play buttons on the podcast page on podcasts with dark, saturated colors, and use the podcast color for links in its description [#5907](https://github.com/Automattic/pocket-casts-ios/pull/5907)
 - [tvOS] Allow to show archived episodes of podcast, when all are archive [#5886](https://github.com/Automattic/pocket-casts-ios/pull/5886)
 - Fix importing podcasts from another app's OPML export while the Import screen is open [#5892](https://github.com/Automattic/pocket-casts-ios/pull/5892)
