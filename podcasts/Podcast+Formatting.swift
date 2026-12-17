@@ -64,9 +64,12 @@ extension Podcast {
     #if !os(watchOS)
         func iconTintColor(for theme: Theme.ThemeType? = nil) -> UIColor {
             let theme = theme ?? Theme.shared.activeTheme
-            let podcastColor = theme.isDark ? ColorManager.darkThemeTint(for: self).readable(onDarkBackground: ThemeColor.primaryUi02(for: theme)) : ColorManager.lightThemeTint(for: self)
+            return ThemeColor.podcastIcon02(podcastColor: readableTint(for: theme), for: theme)
+        }
 
-            return ThemeColor.podcastIcon02(podcastColor: podcastColor, for: theme)
+        func readableTint(for theme: Theme.ThemeType? = nil) -> UIColor {
+            let theme = theme ?? Theme.shared.activeTheme
+            return theme.isDark ? ColorManager.darkThemeTint(for: self).readable(onDarkBackground: ThemeColor.primaryUi02(for: theme)) : ColorManager.lightThemeTint(for: self)
         }
 
         func navigationBarTintColor(for theme: Theme.ThemeType? = nil) -> UIColor {
