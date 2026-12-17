@@ -104,7 +104,14 @@ public protocol AnalyticsAppThemeProviding {
 // MARK: - Dynamic Event Name
 
 extension AnalyticsEvent {
+    private static let eventNames = Mutex([AnalyticsEvent: String]())
+
     public var eventName: String {
-        return rawValue.toSnakeCaseFromCamelCase()
+        if let eventName = Self.eventNames.withLock({ $0[self] }) {
+            return eventName
+        }
+        let eventName = rawValue.toSnakeCaseFromCamelCase()
+        Self.eventNames.withLock { $0[self] = eventName }
+        return eventName
     }
 }
