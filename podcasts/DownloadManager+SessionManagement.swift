@@ -28,12 +28,10 @@ extension DownloadManager {
                 // clear the task description here so that when we cancel it we don't update the episode associated with it, since we're about to resume it straight after
                 let savedTaskDescription = foregroundTask.taskDescription
                 foregroundTask.taskDescription = nil
+                let attempt = self.tracking.withLock { $0.downloadAttempts.removeValue(forKey: foregroundTask) }
 
                 // cancel the foreground task, and transfer it to the background. Try to use the resume data if some is returned so it doesn't have to start again
                 foregroundTask.cancel { data in
-                    // Transfer tracking data from foreground to background task
-                    let oldAttempt = self.downloadAttempts.removeValue(forKey: foregroundTask.taskIdentifier)
-
                     let backgroundTask: URLSessionDownloadTask
                     if let data {
                         backgroundTask = self.cellularBackgroundSession.downloadTask(withResumeData: data)
@@ -43,8 +41,8 @@ extension DownloadManager {
                     backgroundTask.taskDescription = savedTaskDescription
 
                     // Transfer the tracking data to the new task
-                    if let attempt = oldAttempt {
-                        self.downloadAttempts[backgroundTask.taskIdentifier] = attempt
+                    if let attempt {
+                        self.tracking.withLock { $0.downloadAttempts[backgroundTask] = attempt }
                     }
 
                     backgroundTask.resume()
