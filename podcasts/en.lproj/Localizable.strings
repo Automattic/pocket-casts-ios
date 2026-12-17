@@ -784,6 +784,9 @@
 /* Informative label letting the users know that the displayed podcast is a paid placement ad. */
 "discover_sponsored" = "SPONSORED";
 
+/* Badge shown on the #1 podcast at the top of a ranked Discover list (for example Trending). Means top-ranked, the number one podcast in the chart, not a position at the beginning of a list. Displayed in uppercase. */
+"discover_top_ranked" = "Top";
+
 /* Title used for promotional purposes to highlight trending podcasts. */
 "discover_trending" = "Trending";
 
