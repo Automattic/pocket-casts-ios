@@ -47,6 +47,10 @@ class GridLayout: UICollectionViewLayout, GridLayoutDelegate {
         CGSize(width: contentWidth, height: contentHeight)
     }
 
+    override var flipsHorizontallyInOppositeLayoutDirection: Bool {
+        true
+    }
+
     // User-configurable
     var scrollDirection: UICollectionView.ScrollDirection = .vertical
 
