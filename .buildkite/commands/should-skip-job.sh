@@ -1,6 +1,6 @@
 #!/bin/bash -eu
 
-# Usage: should-skip-job.sh <job> [verified-push-base]
+# Usage: should-skip-job.sh <job> [diff-base]
 # Prints the reason to skip the job, or `false` to run it. Exits 0 either way, and 15 for invalid arguments.
 # `shared-pipeline-vars` exports the result as SKIP_<JOB TYPE>, used as the step's `skip:` (`false` runs the step).
 # Webhook PRs and verified trunk pushes filter changed files. POCKET_CASTS_CI_FULL_BUILD=1 forces a full run.
@@ -19,13 +19,7 @@ if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false ]]; then
   exit 0
 fi
 [[ "${PIPELINE:-pipeline.yml}" == pipeline.yml && -z ${BUILDKITE_TAG:-} ]] || run_job
-if [[ ${BUILDKITE_SOURCE:-} == webhook && ${BUILDKITE_PULL_REQUEST:-} =~ ^[0-9]+$ ]]; then
-  changed_files=(pr_changed_files)
-elif [[ -n ${2:-} ]]; then
-  changed_files=(check_changed_files --base "$2")
-else
-  run_job
-fi
+[[ -n ${2:-} ]] || run_job
 
 # Documentation and release metadata. The builds and tests run Fastlane through Bundler,
 # so only its store listings and its own tests can be skipped.
@@ -60,12 +54,12 @@ esac
 
 if [[ ${#REQUIRED_PATTERNS[@]} -gt 0 ]]; then
   # An empty/failed diff must run the check too, not look like "no matching inputs".
-  "${changed_files[@]}" || run_job
-  relevant=$("${changed_files[@]}" --stdout --any-match "${REQUIRED_PATTERNS[@]}") || run_job
+  check_changed_files --base "$2" || run_job
+  relevant=$(check_changed_files --base "$2" --stdout --any-match "${REQUIRED_PATTERNS[@]}") || run_job
   [[ "$relevant" == false ]] || run_job
 else
   # Empty diffs, errors and unknown paths run builds: skipping requires success.
-  "${changed_files[@]}" --all-match "${SKIP_PATTERNS[@]}" || run_job
+  check_changed_files --base "$2" --all-match "${SKIP_PATTERNS[@]}" || run_job
 fi
 
 echo "No relevant files changed"

@@ -14,7 +14,7 @@ fi
 XCODE_VERSION=$(sed -E 's/^~> ?//' "$XCODE_VERSION_FILE")
 RUBY_VERSION="$(cat .ruby-version)"
 
-CI_TOOLKIT_PLUGIN_VERSION="8.3.1"
+CI_TOOLKIT_PLUGIN_VERSION="d6aab8538228fde8ce24d70089c87afaa03ca054"
 
 TEST_COLLECTOR_PLUGIN_VERSION="1.11.0"
 
@@ -24,11 +24,11 @@ export TEST_COLLECTOR="test-collector#v$TEST_COLLECTOR_PLUGIN_VERSION"
 export RUBY_VERSION
 export DOCKER_RUBY_IMAGE="public.ecr.aws/docker/library/ruby:$RUBY_VERSION"
 
-# An unavailable push base leaves the pipeline running in full.
-push_base=$(.buildkite/commands/push-base.sh) || push_base=''
+# Run all checks if the uploader can't determine the range.
+diff_base=$(command -v buildkite_diff_base >/dev/null 2>&1 && buildkite_diff_base) || diff_base=''
 for job_type in build ios-tests tvos-build localization themes fastlane-tests; do
   skip_var="SKIP_$(printf '%s' "$job_type" | tr 'a-z-' 'A-Z_')"
-  skip_reason=$(.buildkite/commands/should-skip-job.sh "$job_type" "$push_base") || skip_reason=false
+  skip_reason=$(.buildkite/commands/should-skip-job.sh "$job_type" "$diff_base") || skip_reason=false
   export "$skip_var=$skip_reason"
   echo "$skip_var=$skip_reason"
 done
