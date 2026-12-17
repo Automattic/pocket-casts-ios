@@ -4496,7 +4496,7 @@
 "settings_previous_action" = "Previous Action";
 
 /* Settings section subtitle that explains what the section does . */
-"settings_headphone_controls_footer" = "Customise the actions done by the most common headphone controls.";
+"settings_headphone_controls_footer" = "Customize the actions done by the most common headphone controls.";
 
 /* Settings section subtitle that explains what the bookmark sound section does . */
 "settings_bookmark_sound_footer" = "Play a confirmation sound after creating a bookmark with your headphones.";
