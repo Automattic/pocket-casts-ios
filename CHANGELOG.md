@@ -1,5 +1,6 @@
 8.28
 -----
+- Make episode search faster in playlists with a very large number of episodes, and keep the screen from freezing while it runs [#5949](https://github.com/Automattic/pocket-casts-ios/pull/5949)
 - Fix Download in the multi-select menu doing nothing in Up Next opened from the player when 5 or more episodes are selected [#5938](https://github.com/Automattic/pocket-casts-ios/pull/5938)
 - Fix generated transcripts sometimes not highlighting along with playback when the episode finishes downloading right after you open the transcript [#5921](https://github.com/Automattic/pocket-casts-ios/pull/5921)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
