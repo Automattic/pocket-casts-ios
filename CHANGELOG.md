@@ -1,5 +1,6 @@
 8.28
 -----
+- Use US spelling ("Customize") in the Headphone Controls settings footer [#5963](https://github.com/Automattic/pocket-casts-ios/pull/5963)
 - Fix Download in the multi-select menu doing nothing in Up Next opened from the player when 5 or more episodes are selected [#5938](https://github.com/Automattic/pocket-casts-ios/pull/5938)
 - Fix generated transcripts sometimes not highlighting along with playback when the episode finishes downloading right after you open the transcript [#5921](https://github.com/Automattic/pocket-casts-ios/pull/5921)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
