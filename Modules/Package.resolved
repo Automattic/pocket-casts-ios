@@ -281,15 +281,6 @@
       }
     },
     {
-      "identity" : "swime",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/danielebogo/Swime",
-      "state" : {
-        "branch" : "master",
-        "revision" : "6a507c6480de4603bc5b6f178d4b1855b9c05a8c"
-      }
-    },
-    {
       "identity" : "tinycsv",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dagronf/TinyCSV",

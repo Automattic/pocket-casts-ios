@@ -97,4 +97,34 @@ final class DownloadManagerTests: DBTestCase {
         XCTAssertFalse(downloadManager.isEpisodeDownloading(episode), "A finished task must not leave its episode in the downloading cache")
         XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
     }
+
+    func testProcessEpisodeRejectsWebPage() throws {
+        let tempURL = URL(fileURLWithPath: downloadManager.tempPath(for: episode))
+        let page = "<html><body>" + String(repeating: "Sign in to continue. ", count: 1000) + "</body></html>"
+        try Data(page.utf8).write(to: tempURL)
+
+        downloadManager.processEpisode(episode, downloadedFile: tempURL, reportedContentType: "audio/mpeg", copyFile: false)
+
+        XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.episodeStatus, DownloadStatus.downloadFailed.rawValue)
+        guard case .suspiciousContent = downloadManager.taskFailure[episode.uuid] else {
+            XCTFail("Expected the download to fail as suspicious content")
+            return
+        }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: tempURL.path))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: downloadManager.path(for: episode)))
+    }
+
+    func testProcessEpisodeKeepsContentTypeWhenFileFormatIsUnknown() {
+        episode.contentType = "audio/mp4"
+        let tempPath = downloadManager.tempPath(for: episode)
+        FileManager.default.createFile(atPath: tempPath, contents: Data(repeating: 0, count: 10 * 1024))
+
+        downloadManager.processEpisode(episode, downloadedFile: URL(fileURLWithPath: tempPath), reportedContentType: "audio/mp4", copyFile: false)
+
+        XCTAssertEqual(episode.contentType, "audio/mp4")
+        let destinationPath = downloadManager.path(for: episode)
+        XCTAssertEqual((destinationPath as NSString).pathExtension, "mp4")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: destinationPath))
+        try? FileManager.default.removeItem(atPath: destinationPath)
+    }
 }

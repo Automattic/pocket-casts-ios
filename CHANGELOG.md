@@ -8,6 +8,7 @@
 - Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 - Read Clip start instead of Clip end for the start handle when trimming a clip in VoiceOver [#5918](https://github.com/Automattic/pocket-casts-ios/pull/5918)
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
+- Fail the download instead of saving a web page as the episode when a podcast host returns a sign-in or error page in place of the audio [#5927](https://github.com/Automattic/pocket-casts-ios/pull/5927)
 
 8.27
 -----

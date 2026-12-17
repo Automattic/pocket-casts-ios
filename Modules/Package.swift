@@ -36,7 +36,6 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/groue/GRDB.swift.git", from: "7.0.0"),
         .package(url: "https://github.com/apple/swift-protobuf.git", from: "1.0.0"),
-        .package(url: "https://github.com/danielebogo/Swime", branch: "master"),
         .package(url: "https://github.com/airbnb/lottie-ios.git", from: "4.4.0"),
         .package(url: "https://github.com/ra1028/DifferenceKit", from: "1.2.0"),
         .package(url: "https://github.com/Automattic/Automattic-Tracks-iOS", exact: "4.3.0"),
@@ -85,7 +84,6 @@ let package = Package(
             name: "PocketCastsServer",
             dependencies: [
                 .product(name: "SwiftProtobuf", package: "swift-protobuf"),
-                .product(name: "Swime", package: "Swime"),
                 "PocketCastsDataModel",
                 "PocketCastsUtils",
             ],

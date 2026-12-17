@@ -176,13 +176,13 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
     }
 
     func processEpisode(_ episode: BaseEpisode, downloadedFile location: URL, reportedContentType: String?, copyFile: Bool) {
-        let contentType = MimetypeHelper.contetType(for: location)
-        if let contentType, contentType != episode.contentType {
+        let content = MimetypeHelper.content(ofFileAt: location)
+        if case let .media(contentType) = content, contentType != episode.contentType {
             DataManager.shared.saveEpisode(contentType: contentType, episode: episode)
         }
 
         let fileSize = FileManager.default.fileSize(of: location) ?? 0
-        guard isEpisodeFileValid(contentType: contentType, fileSize: fileSize) else {
+        guard isEpisodeFileValid(isText: content == .text, fileSize: fileSize) else {
             markEpisode(episode, asFailedWithMessage: L10n.downloadErrorContactAuthorVersion2, reason: .suspiciousContent(fileSize))
             if !copyFile {
                 StorageManager.removeItem(at: location)
@@ -314,9 +314,9 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         }
     }
 
-    func isEpisodeFileValid(contentType: String?, fileSize: Int64) -> Bool {
-        // basic sanity checks to make sure the file looks big enough and it's content type isn't text
-        if fileSize < DownloadManager.badEpisodeSize || (fileSize < DownloadManager.suspectEpisodeSize && contentType?.contains("text") ?? false) {
+    func isEpisodeFileValid(isText: Bool, fileSize: Int64) -> Bool {
+        // basic sanity checks to make sure the file looks big enough and it isn't text
+        if fileSize < DownloadManager.badEpisodeSize || (fileSize < DownloadManager.suspectEpisodeSize && isText) {
             return false
         }
 
