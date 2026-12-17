@@ -12,13 +12,11 @@ case "$job" in
   build|ios-tests|tvos-build|localization|themes|fastlane-tests) ;;
   *) echo "Unknown job type: $job" >&2; exit 15 ;;
 esac
-[[ ${POCKET_CASTS_CI_FULL_BUILD:-} != 1 ]] || run_job
 # Preserve the existing PR-only Fastlane check.
-if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false ]]; then
+if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false && ${POCKET_CASTS_CI_FULL_BUILD:-} != 1 ]]; then
   echo 'Fastlane helper tests only run on pull requests'
   exit 0
 fi
-[[ "${PIPELINE:-pipeline.yml}" == pipeline.yml && -z ${BUILDKITE_TAG:-} ]] || run_job
 [[ -n ${2:-} ]] || run_job
 
 # Documentation and release metadata. The builds and tests run Fastlane through Bundler,

@@ -14,7 +14,7 @@ fi
 XCODE_VERSION=$(sed -E 's/^~> ?//' "$XCODE_VERSION_FILE")
 RUBY_VERSION="$(cat .ruby-version)"
 
-CI_TOOLKIT_PLUGIN_VERSION="d6aab8538228fde8ce24d70089c87afaa03ca054"
+CI_TOOLKIT_PLUGIN_VERSION="60ab5a403149e60b398eed7749066c2f340b2005"
 
 TEST_COLLECTOR_PLUGIN_VERSION="1.11.0"
 
@@ -25,7 +25,11 @@ export RUBY_VERSION
 export DOCKER_RUBY_IMAGE="public.ecr.aws/docker/library/ruby:$RUBY_VERSION"
 
 # Run all checks if the uploader can't determine the range.
-diff_base=$(command -v buildkite_diff_base >/dev/null 2>&1 && buildkite_diff_base) || diff_base=''
+diff_base=''
+if [ "${PIPELINE:-pipeline.yml}" = pipeline.yml ] && [ "${POCKET_CASTS_CI_FULL_BUILD:-}" != 1 ] &&
+  command -v buildkite_diff_base >/dev/null 2>&1; then
+  diff_base=$(buildkite_diff_base) || diff_base=''
+fi
 for job_type in build ios-tests tvos-build localization themes fastlane-tests; do
   skip_var="SKIP_$(printf '%s' "$job_type" | tr 'a-z-' 'A-Z_')"
   skip_reason=$(.buildkite/commands/should-skip-job.sh "$job_type" "$diff_base") || skip_reason=false
