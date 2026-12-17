@@ -153,3 +153,11 @@ steps:
         agents:
           queue: mac
         plugins: [$CI_TOOLKIT]
+
+# Only this push status is used to decide whether the next push can skip checks.
+notify:
+  - github_commit_status:
+      context: buildkite/pocket-casts-ios/trunk-push
+      # Optional deployment prompts can stay open after the checks pass.
+      blocked_builds_as_pending: false
+    if: build.source == "webhook" && build.branch == "trunk" && build.pull_request.id == null && build.tag == null

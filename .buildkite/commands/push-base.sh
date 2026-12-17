@@ -30,10 +30,18 @@ if grep -qiE '\[(ci[ -]skip|skip[ -]ci)\]' <<< "$message"; then
   exit 1
 fi
 
-# A cancelled build can leave app changes untested even on a docs-only push.
-# Require the previous tip's overall Buildkite status. A missing status or API error runs all jobs.
+# Require a successful default-branch push for this exact commit.
+# Scheduled runs on the same SHA can overwrite the pipeline's general status.
 if [[ $BUILDKITE_SOURCE == webhook ]]; then
-  curl -fsS --max-time 5 "https://api.github.com/repos/Automattic/pocket-casts-ios/commits/$base/status" |
-    jq -e 'any(.statuses[]; .context == "buildkite/pocket-casts-ios" and .state == "success")' >/dev/null
+  curl -fsS --max-time 5 "https://api.github.com/repos/Automattic/pocket-casts-ios/commits/$base/status?per_page=100" |
+    jq -e --arg base "$base" '
+      .sha == $base and any(.statuses[];
+        .context == "buildkite/pocket-casts-ios/trunk-push" and .state == "success" and
+        (.target_url | startswith("https://buildkite.com/automattic/pocket-casts-ios/builds/")))
+    ' >/dev/null || {
+      echo "No successful trunk push status for ${base:0:12}. Running all checks." >&2
+      exit 1
+    }
 fi
+
 echo "$base"
