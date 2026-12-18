@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix the time left next to the player's scrubber showing -00:00 while you drag it in an episode with chapters [#5967](https://github.com/Automattic/pocket-casts-ios/pull/5967)
 - Fix a crash that could happen when an episode's chapters finished loading while the Lock Screen info was updating [#5973](https://github.com/Automattic/pocket-casts-ios/pull/5973)
 - Use the system dark sheet appearance for the player’s More Actions, Sleep Timer and Playback Effects menus on iOS 26 and later [#5869](https://github.com/Automattic/pocket-casts-ios/pull/5869)
 - Show the podcast under the title of the list that Show All opens for "Loved by listeners of" and "Because you like" on Discover [#5965](https://github.com/Automattic/pocket-casts-ios/pull/5965)
