@@ -67,6 +67,32 @@ extension AppDelegate {
         Analytics.track(.episodeDownloadsStale, properties: properties.compactMapValues({ $0 }))
     }
 
+    /// Reports the episodes saved more than once, once per install, a while after launch so the scan doesn't compete with it.
+    func logEpisodeDuplicatesDryRunIfNeeded() {
+        let reportedKey = "episodeDuplicatesDryRunReported"
+        guard FeatureFlag.episodeDuplicatesDryRun.enabled, !Settings.analyticsOptOut(), !UserDefaults.standard.bool(forKey: reportedKey) else {
+            return
+        }
+
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 30) {
+            guard let scan = DataManager.shared.scanForDuplicateEpisodes(), scan.episodes > 0 else {
+                return
+            }
+
+            Analytics.track(.episodeDuplicatesDryRun, properties: [
+                "episodes": scan.episodes,
+                "duplicated_episodes": scan.duplicatedEpisodes,
+                "duplicate_rows": scan.duplicateRows,
+                "orphaned_rows": scan.orphanedRows,
+                "placeholder_rows": scan.placeholderRows,
+                "conflicting_episodes": scan.conflictingEpisodes,
+                "scan_ms": Int(scan.scanDuration * 1000),
+                "sort_ms": Int(scan.sortDuration * 1000)
+            ])
+            UserDefaults.standard.set(true, forKey: reportedKey)
+        }
+    }
+
     func addAnalyticsObservers() {
         // Signed out events
         NotificationCenter.default.addObserver(forName: .serverUserWillBeSignedOut, object: nil, queue: .main) { notification in
@@ -79,6 +105,17 @@ extension AppDelegate {
 
         NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { [weak self] _ in
             self?.setupAnalytics()
+        }
+
+        NotificationCenter.default.addObserver(forName: .duplicateEpisodeSavesDetected, object: nil, queue: .main) { notification in
+            guard let saves = notification.object as? DuplicateEpisodeSaves else {
+                return
+            }
+
+            Analytics.track(.episodeDuplicateSaveDetected, properties: [
+                "episodes": saves.episodes,
+                "placeholders": saves.placeholders
+            ])
         }
     }
 

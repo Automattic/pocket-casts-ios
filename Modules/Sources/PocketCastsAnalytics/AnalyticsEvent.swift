@@ -517,6 +517,9 @@ public enum AnalyticsEvent: String {
     case episodeDownloadsStale
     case episodeDownloadTasks
 
+    case episodeDuplicatesDryRun
+    case episodeDuplicateSaveDetected
+
     case episodeUploadQueued
     case episodeUploadFinished
     case episodeUploadFailed
