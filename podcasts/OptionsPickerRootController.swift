@@ -285,7 +285,14 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
         stackView.addArrangedSubview(containerView)
 
         let dividerView = UIView()
-        dividerView.backgroundColor = dividerColor
+        if LiquidGlass.isEnabled {
+            dividerView.backgroundColor = .separator
+            if let themeOverride {
+                dividerView.overrideUserInterfaceStyle = themeOverride.isDark ? .dark : .light
+            }
+        } else {
+            dividerView.backgroundColor = AppTheme.tableDividerColor(for: themeOverride)
+        }
         dividerView.translatesAutoresizingMaskIntoConstraints = false
 
         containerView.addSubview(dividerView)
@@ -300,11 +307,5 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
             dividerView.topAnchor.constraint(equalTo: containerView.topAnchor)
         ])
         return dividerView
-    }
-
-    private var dividerColor: UIColor {
-        guard LiquidGlass.isEnabled else { return AppTheme.tableDividerColor(for: themeOverride) }
-        guard let themeOverride else { return .separator }
-        return UIColor.separator.resolvedColor(with: UITraitCollection(userInterfaceStyle: themeOverride.isDark ? .dark : .light))
     }
 }
