@@ -649,7 +649,7 @@ class EpisodeDataManager {
         save(fieldName: "playbackErrorDetails", value: DBUtils.replaceNilWithNull(value: episode.playbackErrorDetails), episodeId: episode.id, dbQueue: dbQueue)
     }
 
-    func saveEpisode(playedUpTo: Double, episode: Episode, updateSyncFlag: Bool, dbQueue: GRDBQueue) {
+    func saveEpisode(playedUpTo: Double, episode: Episode, updateSyncFlag: Bool, waitUntilSaved: Bool, dbQueue: GRDBQueue) {
         episode.playedUpTo = playedUpTo
         var fields = ["playedUpTo"]
         var values = [episode.playedUpTo] as [Any]
@@ -661,10 +661,10 @@ class EpisodeDataManager {
         }
         values.append(episode.id)
 
-        save(fields: fields, values: values, dbQueue: dbQueue)
+        save(fields: fields, values: values, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
     }
 
-    func updateEpisodePlaybackInteractionDate(episode: Episode, dbQueue: GRDBQueue) {
+    func updateEpisodePlaybackInteractionDate(episode: Episode, waitUntilSaved: Bool, dbQueue: GRDBQueue) {
         let now = Date()
         let syncStatus = SyncStatus.notSynced.rawValue
         episode.lastPlaybackInteractionDate = now
@@ -672,7 +672,7 @@ class EpisodeDataManager {
         let fields = ["lastPlaybackInteractionDate", "lastPlaybackInteractionSyncStatus"]
         let values = [now, syncStatus, episode.id] as [Any]
         FileLog.shared.console("[Episode Save] Episode id \(episode.id) - title: \(episode.title ?? "no title")")
-        save(fields: fields, values: values, dbQueue: dbQueue)
+        save(fields: fields, values: values, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
     }
 
     func clearEpisodePlaybackInteractionDate(episodeUuid: String, dbQueue: GRDBQueue) {
@@ -713,7 +713,7 @@ class EpisodeDataManager {
         }
     }
 
-    func saveEpisode(playingStatus: PlayingStatus, episode: Episode, updateSyncFlag: Bool, dbQueue: GRDBQueue) {
+    func saveEpisode(playingStatus: PlayingStatus, episode: Episode, updateSyncFlag: Bool, waitUntilSaved: Bool, dbQueue: GRDBQueue) {
         episode.playingStatus = playingStatus.rawValue
         var fields = ["playingStatus"]
         var values = [episode.playingStatus] as [Any]
@@ -725,7 +725,7 @@ class EpisodeDataManager {
         }
         values.append(episode.id)
 
-        save(fields: fields, values: values, dbQueue: dbQueue)
+        save(fields: fields, values: values, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
     }
 
     func saveEpisode(archived: Bool, episode: Episode, updateSyncFlag: Bool, dbQueue: GRDBQueue) {
@@ -1034,8 +1034,8 @@ class EpisodeDataManager {
         }
     }
 
-    private func save(fields: [String], values: [Any], useId: Bool = true, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
+    private func save(fields: [String], values: [Any], useId: Bool = true, waitUntilSaved: Bool = true, dbQueue: GRDBQueue) {
+        let update: (any PCDatabase) -> Void = { db in
             do {
                 let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
                 let idColumn = useId ? "id" : "uuid"
@@ -1044,6 +1044,11 @@ class EpisodeDataManager {
             } catch {
                 FileLog.shared.addMessage("EpisodeDataManager.save fields error: \(error)")
             }
+        }
+        if waitUntilSaved {
+            dbQueue.write(update)
+        } else {
+            dbQueue.asyncWrite(update)
         }
     }
 
