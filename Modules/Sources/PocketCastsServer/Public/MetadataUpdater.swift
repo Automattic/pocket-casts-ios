@@ -4,9 +4,11 @@ import PocketCastsDataModel
 public class MetadataUpdater {
     public static let shared = MetadataUpdater()
 
+    private let dataManager: DataManager
     private let operationQueue = OperationQueue()
 
-    public init() {
+    public init(dataManager: DataManager = .shared) {
+        self.dataManager = dataManager
         operationQueue.maxConcurrentOperationCount = 2
     }
 
@@ -16,7 +18,7 @@ public class MetadataUpdater {
         // if this episode is already in the queue, ignore it
         if let _ = taskFor(episodeUuid: uuid) { return }
 
-        let metadataTask = MetadataTask()
+        let metadataTask = MetadataTask(dataManager: dataManager)
         metadataTask.episodeUuid = uuid
         operationQueue.addOperation(metadataTask)
     }
@@ -24,7 +26,7 @@ public class MetadataUpdater {
     public func updateMetadataFrom(response: HTTPURLResponse?, episode: Episode?) {
         guard let episode, let response else { return }
 
-        MetadataTask.updateEpisodeFrom(response: response, episode: episode)
+        MetadataTask.updateEpisodeFrom(response: response, episode: episode, dataManager: dataManager)
     }
 
     private func taskFor(episodeUuid: String) -> MetadataTask? {

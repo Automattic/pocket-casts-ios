@@ -5,3 +5,7 @@
 - detector: GoogleGeminiAPIKey
   digest: 801f359e12cc1b1c
   reason: Firebase API key from GoogleService-Info.plist, restricted to the au.com.shiftyjelly.podcasts bundle ID (AINFRA-2724). TruffleHog labels any AIza key as Gemini.
+
+- detector: URLWithCredentials
+  digest: 8e1fccfcba7fde3c
+  reason: Sentry DSN. Its user part is Sentry's public client key, which can only submit events (AINFRA-3586).

@@ -686,18 +686,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             }
 
             if animated {
-                let oldData = self.episodeInfo
-                let changeSet = StagedChangeset(source: oldData, target: finalData)
-                do {
-                    try SJCommonUtils.catchException {
-                        self.episodesTable.reload(using: changeSet, with: .none, setData: { data in
-                            self.episodeInfo = data
-                        })
-                    }
-                } catch {
-                    self.episodeInfo = finalData
-                    reloadData()
-                }
+                self.updateEpisodeInfo(finalData, animation: .none)
             } else {
                 self.episodeInfo = finalData
                 reloadData()
@@ -709,6 +698,32 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
 
         operationQueue.addOperation(refreshOperation)
+    }
+
+    func removeEpisodeRow(uuid: String) {
+        for (section, items) in episodeInfo.enumerated() {
+            guard let row = items.elements.firstIndex(where: { ($0 as? ListEpisode)?.episode.uuid == uuid }) else { continue }
+
+            operationQueue.cancelAllOperations()
+            var newData = episodeInfo
+            newData[section].elements.remove(at: row)
+            updateEpisodeInfo(newData, animation: .automatic)
+            return
+        }
+    }
+
+    private func updateEpisodeInfo(_ newData: [ArraySection<String, ListItem>], animation: UITableView.RowAnimation) {
+        let changeSet = StagedChangeset(source: episodeInfo, target: newData)
+        do {
+            try SJCommonUtils.catchException {
+                self.episodesTable.reload(using: changeSet, with: animation, setData: { data in
+                    self.episodeInfo = data
+                })
+            }
+        } catch {
+            episodeInfo = newData
+            reloadData()
+        }
     }
 
     @objc func hideSearchKeyboard() {
@@ -745,7 +760,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             title = L10n.downloadedFilesConf(downloadedCount)
             message = L10n.downloadedFilesConfMessageNew
         } else {
-            title = L10n.areYouSure
+            title = L10n.podcastUnfollowConfirmationTitle(podcast?.title ?? "")
             message = nil
         }
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
@@ -988,7 +1003,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             DataManager.shared.markAllUnarchived(forPodcastId: podcast.id)
 
             AnalyticsEpisodeHelper.shared.currentSource = .podcastScreen
-            AnalyticsEpisodeHelper.shared.bulkUnarchiveEpisodes(count: self.episodeCount())
+            AnalyticsEpisodeHelper.shared.bulkUnarchiveEpisodes(count: EpisodesDataManager().episodeCount(for: podcast))
 
             DispatchQueue.main.async { [weak self] in
                 guard let strongSelf = self else { return }
@@ -999,11 +1014,9 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func archiveAll(playedOnly: Bool = false) {
-        guard let podcast else { return }
+        guard let podcast, let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
 
         DispatchQueue.global().async { [weak self] in
-            guard let allObjects = self?.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
-
             var count = 0
             for object in allObjects {
                 guard let listEpisode = object as? ListEpisode else { continue }
@@ -1025,8 +1038,10 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func downloadAll() {
+        guard let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+
         DispatchQueue.global().async { [weak self] in
-            guard let self, let allObjects = self.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+            guard let self else { return }
 
             let episodes = allObjects.compactMap { ($0 as? ListEpisode)?.episode }
             AnalyticsEpisodeHelper.shared.currentSource = .podcastScreen
@@ -1154,7 +1169,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         EpisodeManager.bulkUnarchive(episodes: episodes)
     }
 
-    func downloadItems(allObjects: [ListItem]) {
+    nonisolated func downloadItems(allObjects: [ListItem]) {
         var queuedEpisodes = 0
         for object in allObjects {
             guard let listEpisode = object as? ListEpisode else { continue }
@@ -1172,13 +1187,15 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func queueAll() {
+        guard let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+
         DispatchQueue.global().async { [weak self] in
-            guard let self, let allObjects = self.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+            guard let self else { return }
             self.queueItems(allObjects: allObjects)
         }
     }
 
-    func queueItems(allObjects: [ListItem]) {
+    nonisolated func queueItems(allObjects: [ListItem]) {
         var queuedEpisodes = 0
         for object in allObjects {
             guard let listEpisode = object as? ListEpisode else { continue }

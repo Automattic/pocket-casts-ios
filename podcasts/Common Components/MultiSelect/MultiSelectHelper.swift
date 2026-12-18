@@ -239,7 +239,7 @@ enum MultiSelectHelper {
             confirmPicker.addAttributedDescriptiveActions(title: L10n.notOnWifi, message: warningMessage, icon: "option-alert", actions: [downloadAction, queueAction])
         }
 
-        confirmPicker.present()
+        confirmPicker.present(from: actionDelegate.multiSelectPresentingViewController())
     }
 
     private static func downloadEpisodes(_ episodes: [BaseEpisode], actionDelegate: MultiSelectActionDelegate) {

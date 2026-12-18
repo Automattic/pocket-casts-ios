@@ -175,34 +175,39 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
 
     let viewSource: EpisodeDetailViewSource
 
+    let dataManager: DataManager
+
     let fromPlaylist: AutoplayHelper.Playlist?
 
     private var currentTab: Tab = .details
 
     // MARK: - Init
 
-    init(episodeUuid: String, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil, timestamp: TimeInterval? = nil) {
+    init(episodeUuid: String, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil, timestamp: TimeInterval? = nil, dataManager: DataManager = .shared) {
         // it's ok to crash here, an episode card with no episode or podcast is invalid
-        episode = DataManager.shared.findEpisode(uuid: episodeUuid)!
-        podcast = DataManager.shared.findPodcast(uuid: episode.podcastUuid, includeUnsubscribed: true)!
+        episode = dataManager.findEpisode(uuid: episodeUuid)!
+        podcast = dataManager.findPodcast(uuid: episode.podcastUuid, includeUnsubscribed: true)!
+        self.dataManager = dataManager
         viewSource = source
         fromPlaylist = playlist
         self.timestamp = timestamp
         super.init(nibName: "EpisodeDetailViewController", bundle: nil)
     }
 
-    init(episodeUuid: String, podcast: Podcast, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil) {
-        episode = DataManager.shared.findEpisode(uuid: episodeUuid)! // it's ok to crash here, an episode card with no episode is invalid
+    init(episodeUuid: String, podcast: Podcast, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil, dataManager: DataManager = .shared) {
+        episode = dataManager.findEpisode(uuid: episodeUuid)! // it's ok to crash here, an episode card with no episode is invalid
         self.podcast = podcast
+        self.dataManager = dataManager
         viewSource = source
         fromPlaylist = playlist
 
         super.init(nibName: "EpisodeDetailViewController", bundle: nil)
     }
 
-    init(episode: Episode, podcast: Podcast, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil) {
+    init(episode: Episode, podcast: Podcast, source: EpisodeDetailViewSource, playlist: AutoplayHelper.Playlist? = nil, dataManager: DataManager = .shared) {
         self.episode = episode
         self.podcast = podcast
+        self.dataManager = dataManager
         viewSource = source
         fromPlaylist = playlist
 
@@ -403,7 +408,7 @@ class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionC
 
     private func performUpdateDisplayedData(reloadingEpisode: Bool = true) {
         if reloadingEpisode {
-            guard let updatedEpisode = DataManager.shared.findEpisode(uuid: episode.uuid) else { return }
+            guard let updatedEpisode = dataManager.findEpisode(uuid: episode.uuid) else { return }
             episode = updatedEpisode
         }
 

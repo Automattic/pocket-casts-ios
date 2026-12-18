@@ -76,6 +76,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
     @IBOutlet var showPasswordButton: UIButton! {
         didSet {
             showPasswordButton.tintColor = ThemeColor.primaryIcon03()
+            showPasswordButton.accessibilityLabel = L10n.signInHidePasswordLabel
         }
     }
 
@@ -152,8 +153,10 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
         passwordField.isSecureTextEntry.toggle()
         if passwordField.isSecureTextEntry {
             showPasswordButton.setImage(UIImage(named: "eye-crossed"), for: .normal)
+            showPasswordButton.accessibilityLabel = L10n.signInHidePasswordLabel
         } else {
             showPasswordButton.setImage(UIImage(named: "eye"), for: .normal)
+            showPasswordButton.accessibilityLabel = L10n.signInShowPasswordLabel
         }
     }
 

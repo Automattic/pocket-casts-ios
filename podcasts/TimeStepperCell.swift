@@ -27,14 +27,16 @@ class TimeStepperCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: TimeStepperCell, _) in
-            view.updateSize()
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: TimeStepperCell, _) in
+                view.updateSize()
+            }
+
+            cellTextToImageConstraint.isActive = false
+            cellTextToMarginConstraint.isActive = true
+
+            timeStepper.addTarget(self, action: #selector(stepperChanged(_:)), for: .valueChanged)
         }
-
-        cellTextToImageConstraint.isActive = false
-        cellTextToMarginConstraint.isActive = true
-
-        timeStepper.addTarget(self, action: #selector(stepperChanged(_:)), for: .valueChanged)
     }
 
     override func prepareForReuse() {

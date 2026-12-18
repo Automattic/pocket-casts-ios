@@ -31,11 +31,13 @@ class SwitchCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        accessoryView = cellSwitch
-        setNoImage()
+        MainActor.assumeIsolated {
+            accessoryView = cellSwitch
+            setNoImage()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SwitchCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: SwitchCell, _) in
+                view.updateSize()
+            }
         }
     }
 

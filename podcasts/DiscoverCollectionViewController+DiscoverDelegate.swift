@@ -121,7 +121,15 @@ extension DiscoverCollectionViewController: DiscoverDelegate {
         } else { // item == expandedStylw == "plain_list" || item.expandedStyle == "ranked_list"
             let source = replaceRegionCode(string: item.source ?? "")
             let listView = PodcastHeaderListViewController(podcasts: podcasts, source: source, isAuthenticated: item.isAuthenticated)
-            listView.title = replaceRegionName(string: item.title?.localized ?? "")
+            var title = replaceRegionName(string: item.title?.localized ?? "")
+            if item.cellType() == .largeListWithPodcast, let podcastTitle = podcastCollection?.title {
+                if #available(iOS 26.0, *) {
+                    listView.navigationItem.subtitle = podcastTitle
+                } else {
+                    title += " \(podcastTitle)"
+                }
+            }
+            listView.title = title
             listView.showFeaturedCell = item.expandedStyle == "ranked_list"
             listView.showRankingNumber = item.expandedStyle == "ranked_list"
             listView.registerDiscoverDelegate(self)

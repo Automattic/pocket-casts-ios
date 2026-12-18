@@ -37,9 +37,7 @@ final class LocalSearchCoordinator {
             return Set(playlistEpisodes.map { $0.uuid })
         }.value
 
-        await MainActor.run {
-            self.playlistEpisodeUUIDs = uuids
-        }
+        playlistEpisodeUUIDs = uuids
     }
 
     func scheduleSearch(for trimmedTerm: String, podcastUuid: String?) {
@@ -110,7 +108,7 @@ final class LocalSearchCoordinator {
         preloadTask = Task { [weak self] in
             guard let self else { return }
 
-            let playlistUUIDs = await MainActor.run { self.playlistEpisodeUUIDs }
+            let playlistUUIDs = playlistEpisodeUUIDs
 
             let episodeResults = await Task.detached { [dataManager] in
                 let podcastEpisodes = dataManager.allEpisodes(forPodcastId: podcast.id)
@@ -123,14 +121,11 @@ final class LocalSearchCoordinator {
                 return availableEpisodes.map { EpisodeSearchResult(episode: $0) }
             }.value
 
-            await MainActor.run {
-                self.episodes = episodeResults
-                self.isSearchInFlight = false
-            }
+            episodes = episodeResults
+            isSearchInFlight = false
         }
     }
 
-    @MainActor
     private func cancelPreloadTask() {
         preloadTask?.cancel()
         preloadTask = nil
@@ -179,20 +174,16 @@ final class LocalSearchCoordinator {
                     ]
             )
 
-            await MainActor.run {
-                self.playlistEpisodeUUIDs.insert(searchResult.uuid)
-                self.episodes.removeAll { $0.uuid == searchResult.uuid }
-                self.addedEpisodeCount += 1
-            }
+            playlistEpisodeUUIDs.insert(searchResult.uuid)
+            episodes.removeAll { $0.uuid == searchResult.uuid }
+            addedEpisodeCount += 1
         }
     }
 
     private func performSearch(term: String, podcastUuid: String) async {
-        await MainActor.run {
-            self.currentEpisodeSearchTerm = term
-            self.currentSearchPodcastUUID = podcastUuid
-            self.episodes = []
-        }
+        currentEpisodeSearchTerm = term
+        currentSearchPodcastUUID = podcastUuid
+        episodes = []
 
         let episodeResults = await Task.detached {
             let matchedEpisodes = DataManager.shared.findEpisodes(with: term, podcastUUID: podcastUuid)
@@ -200,22 +191,18 @@ final class LocalSearchCoordinator {
         }.value
 
         guard !Task.isCancelled else {
-            await MainActor.run {
-                if self.currentEpisodeSearchTerm == term, self.currentSearchPodcastUUID == podcastUuid {
-                    self.isSearchInFlight = false
-                }
+            if currentEpisodeSearchTerm == term, currentSearchPodcastUUID == podcastUuid {
+                isSearchInFlight = false
             }
             return
         }
 
-        await MainActor.run {
-            guard self.currentEpisodeSearchTerm == term,
-                  self.currentSearchPodcastUUID == podcastUuid else {
-                return
-            }
-
-            self.episodes = episodeResults
-            self.isSearchInFlight = false
+        guard currentEpisodeSearchTerm == term,
+              currentSearchPodcastUUID == podcastUuid else {
+            return
         }
+
+        episodes = episodeResults
+        isSearchInFlight = false
     }
 }

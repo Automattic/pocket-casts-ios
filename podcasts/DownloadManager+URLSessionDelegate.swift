@@ -60,7 +60,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
     }
 
     func reportProgress(episodeUUID: String, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
-        guard let downloadingEpisode = downloadingEpisodesCache[episodeUUID] else {
+        guard let downloadingEpisode = tracking.withLock({ $0.downloadingEpisodesCache[episodeUUID] }) else {
             return
         }
 
@@ -82,17 +82,21 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         guard let downloadTask = task as? URLSessionDownloadTask else { return }
 
         guard let error = error as NSError? else {
-            downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
             return
         }
 
         // Check for downloads that were cancelled
         guard let episode = episode(for: downloadTask, forceReload: true) else {
-            downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
             return
         }
 
         removeEpisodeFromCache(episode)
+        tracking.withLock {
+            $0.downloadAttempts[downloadTask] = nil
+            $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+        }
 
         let sessionType = session === wifiOnlyBackgroundSession ? "wifi-only" : (session === cellularBackgroundSession ? "cellular" : "foreground")
         let isOnUnexpensiveConnection = NetworkUtils.shared.isConnectedToUnexpensiveConnection()
@@ -127,9 +131,6 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             FileLog.shared.addMessage("DownloadManager: Download error for episode \(episode.displayableTitle()), session: \(sessionType), network: \(networkDescription), error code: \(error.code), description: \(error.localizedDescription)")
         }
 
-        downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
-        downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
-
         dataManager.saveEpisode(downloadStatus: .downloadFailed, downloadError: error.localizedDescription, downloadTaskId: nil, episode: episode)
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
@@ -137,7 +138,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
 
     func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         guard let episode = episode(for: downloadTask, forceReload: true) else {
-            downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
             return
         }
 
@@ -145,7 +146,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         guard let response = downloadTask.response as? HTTPURLResponse else {
             // invalid download since we can't check things like the status code and headers if it's not a HTTPURLResponse
             markEpisode(episode, asFailedWithMessage: L10n.downloadFailed, reason: .badResponse)
-            downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
             return
         }
 
@@ -157,7 +158,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
                 }
                 return
             }
-            downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
             let message: String
             if response.statusCode == ServerConstants.HttpConstants.notFound {
                 message = L10n.downloadErrorContactAuthorVersion2
@@ -169,19 +170,19 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             markEpisode(episode, asFailedWithMessage: message, reason: .statusCode(response.statusCode))
             return
         }
-        downloadAttempts.removeValue(forKey: downloadTask.taskIdentifier)
+        tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
         let responseContentType = response.allHeaderFields[ServerConstants.HttpHeaders.contentType] as? String
         processEpisode(episode, downloadedFile: location, reportedContentType: responseContentType, copyFile: false)
     }
 
     func processEpisode(_ episode: BaseEpisode, downloadedFile location: URL, reportedContentType: String?, copyFile: Bool) {
-        let contentType = MimetypeHelper.contetType(for: location)
-        if let contentType, contentType != episode.contentType {
+        let content = MimetypeHelper.content(ofFileAt: location)
+        if case let .media(contentType) = content, contentType != episode.contentType {
             DataManager.shared.saveEpisode(contentType: contentType, episode: episode)
         }
 
         let fileSize = FileManager.default.fileSize(of: location) ?? 0
-        guard isEpisodeFileValid(contentType: contentType, fileSize: fileSize) else {
+        guard isEpisodeFileValid(isText: content == .text, fileSize: fileSize) else {
             markEpisode(episode, asFailedWithMessage: L10n.downloadErrorContactAuthorVersion2, reason: .suspiciousContent(fileSize))
             if !copyFile {
                 StorageManager.removeItem(at: location)
@@ -255,27 +256,27 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             }
         }
 
-        if let failure = taskFailure[episode.uuid] ?? failureReason(for: task.error) {
-            logDownload(episode, failure: failure, metrics: metrics, session: session)
-            taskFailure.removeValue(forKey: episode.uuid)
+        let taskFailure = tracking.withLock {
+            $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            return $0.taskFailure.removeValue(forKey: episode.uuid)
         }
-
-        let taskId = episode.downloadTaskId ?? episode.uuid
-        downloadingEpisodesCache[taskId] = nil
+        if let failure = taskFailure ?? failureReason(for: task.error) {
+            logDownload(episode, failure: failure, metrics: metrics, session: session)
+        }
     }
 
     private func episode(for task: URLSessionDownloadTask, forceReload: Bool) -> BaseEpisode? {
         guard let taskDescription = task.taskDescription else { return nil }
 
         if !forceReload {
-            if let episode = downloadingEpisodesCache[taskDescription] {
+            if let episode = tracking.withLock({ $0.downloadingEpisodesCache[taskDescription] }) {
                 return episode
             }
         }
 
         let episode = dataManager.findBaseEpisode(downloadTaskId: taskDescription)
         if let episode {
-            downloadingEpisodesCache[taskDescription] = episode
+            tracking.withLock { $0.downloadingEpisodesCache[taskDescription] = episode }
         }
 
         return episode
@@ -313,9 +314,9 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         }
     }
 
-    func isEpisodeFileValid(contentType: String?, fileSize: Int64) -> Bool {
-        // basic sanity checks to make sure the file looks big enough and it's content type isn't text
-        if fileSize < DownloadManager.badEpisodeSize || (fileSize < DownloadManager.suspectEpisodeSize && contentType?.contains("text") ?? false) {
+    func isEpisodeFileValid(isText: Bool, fileSize: Int64) -> Bool {
+        // basic sanity checks to make sure the file looks big enough and it isn't text
+        if fileSize < DownloadManager.badEpisodeSize || (fileSize < DownloadManager.suspectEpisodeSize && isText) {
             return false
         }
 
@@ -328,7 +329,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         dataManager.saveEpisode(downloadStatus: .downloadFailed, downloadError: message, downloadTaskId: nil, episode: episode)
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
 
-        taskFailure[episode.uuid] = reason
+        tracking.withLock { $0.taskFailure[episode.uuid] = reason }
     }
 
     private func failureReason(for error: Error?) -> FailureReason? {
@@ -343,7 +344,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
     }
 
     private func shouldRetryWithoutUserAgent(task: URLSessionDownloadTask) -> Bool {
-        guard let attempt = downloadAttempts[task.taskIdentifier] else { return true }
+        guard let attempt = tracking.withLock({ $0.downloadAttempts[task] }) else { return true }
         return !attempt.hasRetriedWithoutUserAgent
     }
 

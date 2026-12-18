@@ -3,18 +3,20 @@ import PocketCastsUtils
 
 class DatabaseHelper {
     /// Sets up the database schema, running any required migrations.
-    /// - Returns: `true` if the database was created from scratch this call (starting
-    ///   schema version 0) — i.e. there were no tables to begin with.
+    /// - Returns: `databaseWasCreated` is `true` if the database was created from scratch
+    ///   this call (starting schema version 0) — i.e. there were no tables to begin with.
+    ///   `migrationError` is the migration that failed and was rolled back, if any.
     @discardableResult
-    class func setup(queue: GRDBQueue) -> Bool {
+    class func setup(queue: GRDBQueue) -> (databaseWasCreated: Bool, migrationError: DatabaseMigrationError?) {
         var databaseWasCreated = false
+        var migrationError: DatabaseMigrationError?
         queue.write { db in
             do {
                 let startingSchemaVersion = db.pragmaUserVersion() ?? 0
                 databaseWasCreated = startingSchemaVersion < 1
 
                 var newSchemaVersion = startingSchemaVersion
-                upgradeIfRequired(schemaVersion: &newSchemaVersion, db: db)
+                upgradeIfRequired(schemaVersion: &newSchemaVersion, migrationError: &migrationError, db: db)
 
                 if newSchemaVersion != startingSchemaVersion {
                     FileLog.shared.addMessage("Schema update from \(startingSchemaVersion) to \(newSchemaVersion)")
@@ -25,15 +27,16 @@ class DatabaseHelper {
                 FileLog.shared.addMessage("Failed to setup database \(db.lastErrorCode()): \(db.lastErrorMessage()) actual error: \(error)")
             }
         }
-        return databaseWasCreated
+        return (databaseWasCreated, migrationError)
     }
 
-    private class func upgradeIfRequired(schemaVersion: inout Int32, db: PCDatabase) {
-        let failedAt = { (statement: Int) in
+    private class func upgradeIfRequired(schemaVersion: inout Int32, migrationError: inout DatabaseMigrationError?, db: PCDatabase) {
+        func failedAt(_ statement: Int) {
             let lastErrorCode = db.lastErrorCode()
             let lastErrorMessage = db.lastErrorMessage()
             db.rollback()
             FileLog.shared.addMessage("Schema update \(statement) failed, code \(lastErrorCode): \(lastErrorMessage)")
+            migrationError = DatabaseMigrationError(step: statement, code: lastErrorCode, message: lastErrorMessage)
         }
 
         if schemaVersion < 1 {
@@ -661,7 +664,6 @@ class DatabaseHelper {
         if schemaVersion < 43 {
             do {
                 try db.executeUpdate("ALTER TABLE SJEpisode ADD COLUMN deselectedChapters TEXT;", values: nil)
-                try db.executeUpdate("ALTER TABLE SJPodcast ADD COLUMN settings TEXT NOT NULL DEFAULT '';", values: nil)
                 schemaVersion = 43
             } catch {
                 failedAt(43)
@@ -697,7 +699,6 @@ class DatabaseHelper {
         if schemaVersion < 46 {
             do {
                 try db.executeUpdate("DROP TABLE EpisodeMetadata;", values: nil)
-                try db.executeUpdate("ALTER TABLE SJEpisode ADD COLUMN metadata TEXT;", values: nil)
                 schemaVersion = 46
             } catch {
                 failedAt(46)
@@ -967,6 +968,16 @@ class DatabaseHelper {
                 schemaVersion = 78
             } catch {
                 failedAt(78)
+                return
+            }
+        }
+
+        if schemaVersion < 79 {
+            do {
+                try db.executeUpdate("DROP INDEX IF EXISTS episode_archived;", values: nil)
+                schemaVersion = 79
+            } catch {
+                failedAt(79)
                 return
             }
         }

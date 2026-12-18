@@ -1283,17 +1283,6 @@ class Settings: NSObject {
         }
     }
 
-    // MARK: - Smart Bookmarks Promo
-
-    static var shouldShowBookmarksPlayerTip: Bool {
-        get {
-            UserDefaults.standard.value(forKey: Constants.UserDefaults.bookmarks.showPlayerTip) as? Bool ?? true
-        }
-        set {
-            UserDefaults.standard.setValue(newValue, forKey: Constants.UserDefaults.bookmarks.showPlayerTip)
-        }
-    }
-
     // MARK: - Playlists
 
     static var shouldShowNewFilterTip: Bool {
@@ -1476,16 +1465,6 @@ class Settings: NSObject {
     }
 
     // MARK: - Database (internal)
-
-    class var upgradedIndexes: Bool {
-        set {
-            UserDefaults.standard.setValue(newValue, forKey: "upgraded_indexes_v4")
-        }
-
-        get {
-            UserDefaults.standard.bool(forKey: "upgraded_indexes_v4")
-        }
-    }
 
     class var lastAppVersionThatRunVacuum: String? {
         set {

@@ -23,6 +23,7 @@ struct OnboardingFlow {
         didCreateAccount = true
     }
 
+    @preconcurrency @MainActor
     mutating func begin(flow: Flow, in controller: UIViewController? = nil, source: PlusUpgradeViewSource, context: Context? = nil, customTitle: String? = nil, traitCollection: UITraitCollection, accountCreated: ((Bool)->())? = nil) -> UIViewController {
         self.currentFlow = flow
         self.source = source
