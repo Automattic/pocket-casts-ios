@@ -1,6 +1,7 @@
 import XCTest
 import PocketCastsDataModel
 import PocketCastsServer
+import GRDB
 @testable import podcasts
 
 final class PodcastManagerTests: DBTestCase {
@@ -125,7 +126,15 @@ final class PodcastManagerTests: DBTestCase {
         orphan.playedUpTo = 123.4
         orphan.archived = true
         orphan.lastPlaybackInteractionDate = Date()
-        dataManager.save(episode: orphan)
+        let dbPool = try XCTUnwrap(DatabasePool.currentDatabasePool)
+        try dbPool.write { db in
+            try db.execute(sql: "DROP INDEX IF EXISTS episode_uuid; CREATE INDEX episode_uuid ON SJEpisode (uuid)")
+            orphan.id = try Int64.fetchOne(db, sql: "SELECT MAX(id) + 1 FROM SJEpisode") ?? 1
+            try orphan.insert(db)
+        }
+        defer {
+            try? dbPool.write { try $0.execute(sql: "DROP INDEX IF EXISTS episode_uuid; CREATE UNIQUE INDEX episode_uuid ON SJEpisode (uuid)") }
+        }
 
         let podcastManager = PodcastManager(dataManager: dataManager, downloadManager: downloadManager)
         podcastManager.deleteOrphanedEpisodesIfNeeded()

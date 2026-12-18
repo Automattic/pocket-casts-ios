@@ -425,9 +425,12 @@ class EpisodeDataManager {
 
     func save(episode: Episode, dbQueue: GRDBQueue) {
         do {
-            try dbQueue.dbPool.write { db in
-                try insertOrSave(episode, in: db)
+            let duplicates = try dbQueue.dbPool.write { db in
+                var duplicates = DuplicateSaves()
+                try insertOrSave(episode, duplicates: &duplicates, in: db)
+                return duplicates
             }
+            duplicates.post()
         } catch {
             FileLog.shared.addMessage("EpisodeDataManager.save Episode error: \(error)")
         }
@@ -435,11 +438,14 @@ class EpisodeDataManager {
 
     func bulkSave(episodes: [Episode], dbQueue: GRDBQueue) {
         do {
-            try dbQueue.dbPool.write { db in
+            let duplicates = try dbQueue.dbPool.write { db in
+                var duplicates = DuplicateSaves()
                 for episode in episodes {
-                    try insertOrSave(episode, in: db)
+                    try insertOrSave(episode, duplicates: &duplicates, in: db)
                 }
+                return duplicates
             }
+            duplicates.post()
         } catch {
             FileLog.shared.addMessage("EpisodeDataManager.bulkSave error: \(error)")
         }
@@ -468,13 +474,61 @@ class EpisodeDataManager {
         }
     }
 
-    private func insertOrSave(_ episode: Episode, in db: Database) throws {
+    /// Updates the episode's row, or inserts one if it has none. An episode whose uuid is already saved
+    /// under another row takes that row's values instead, after the row gets what it was missing from it.
+    private func insertOrSave(_ episode: Episode, duplicates: inout DuplicateSaves, in db: Database) throws {
+        if episode.id != 0 {
+            do {
+                try episode.update(db)
+                return
+            } catch RecordError.recordNotFound {}
+        }
+
+        if let stored = try storedEpisode(uuid: episode.uuid, in: db) {
+            let wasPlaceholder = stored.wasDeleted
+            let repaired = try repair(stored, from: episode, in: db)
+            if repaired {
+                try stored.update(db)
+            }
+            episode.copyStoredFields(from: stored)
+            duplicates.add(placeholder: wasPlaceholder, repaired: repaired)
+            return
+        }
+
         if episode.id == 0 {
             episode.id = try newEpisodeId(in: db)
-            try episode.insert(db)
-        } else {
-            try episode.save(db)
         }
+        try episode.insert(db)
+    }
+
+    private func storedEpisode(uuid: String, in db: Database) throws -> Episode? {
+        let resultSet = try GRDBDatabase(database: db).executeQuery("SELECT * FROM \(DataManager.episodeTableName) WHERE uuid = ? LIMIT 1", values: [uuid])
+        let episode = resultSet.next() ? Episode.from(resultSet: resultSet) : nil
+        while resultSet.next() {}
+        return episode
+    }
+
+    /// Gives a placeholder or an episode of a deleted podcast the podcast, visibility and statuses of an episode about to be saved as new.
+    private func repair(_ stored: Episode, from episode: Episode, in db: Database) throws -> Bool {
+        var repaired = false
+        if stored.wasDeleted, !episode.wasDeleted {
+            stored.wasDeleted = false
+            repaired = true
+        }
+        if episode.podcast_id != 0, stored.podcast_id != episode.podcast_id,
+           try Bool.fetchOne(db, sql: "SELECT EXISTS(SELECT 1 FROM \(DataManager.podcastTableName) WHERE id = ?)", arguments: [stored.podcast_id]) == false {
+            stored.podcast_id = episode.podcast_id
+            repaired = true
+        }
+        if stored.playingStatus == 0, episode.playingStatus != 0 {
+            stored.playingStatus = episode.playingStatus
+            repaired = true
+        }
+        if stored.episodeStatus == 0, episode.episodeStatus != 0 {
+            stored.episodeStatus = episode.episodeStatus
+            repaired = true
+        }
+        return repaired
     }
 
     private func newEpisodeId(in db: Database) throws -> Int64 {
@@ -1188,5 +1242,72 @@ extension EpisodeDataManager {
                 FileLog.shared.addMessage("EpisodeDataManager.reconcileOrphanedEpisode error: \(error)")
             }
         }
+    }
+}
+
+private struct DuplicateSaves {
+    private var episodes = 0
+    private var placeholders = 0
+    private var repaired = 0
+
+    mutating func add(placeholder: Bool, repaired: Bool) {
+        episodes += 1
+        placeholders += placeholder ? 1 : 0
+        self.repaired += repaired ? 1 : 0
+    }
+
+    func post() {
+        guard episodes > 0 else { return }
+        FileLog.shared.addMessage("EpisodeDataManager: kept \(episodes) episodes from being saved twice (\(placeholders) placeholders, \(repaired) repaired)")
+        let saves = DuplicateEpisodeSaves(episodes: episodes, placeholders: placeholders, repaired: repaired)
+        NotificationCenter.default.post(name: .duplicateEpisodeSavesPrevented, object: saves)
+    }
+}
+
+private extension Episode {
+    func copyStoredFields(from stored: Episode) {
+        id = stored.id
+        addedDate = stored.addedDate
+        lastDownloadAttemptDate = stored.lastDownloadAttemptDate
+        detailedDescription = stored.detailedDescription
+        downloadErrorDetails = stored.downloadErrorDetails
+        downloadTaskId = stored.downloadTaskId
+        downloadUrl = stored.downloadUrl
+        hlsUrl = stored.hlsUrl
+        episodeDescription = stored.episodeDescription
+        episodeStatus = stored.episodeStatus
+        fileType = stored.fileType
+        contentType = stored.contentType
+        keepEpisode = stored.keepEpisode
+        playedUpTo = stored.playedUpTo
+        duration = stored.duration
+        playingStatus = stored.playingStatus
+        autoDownloadStatus = stored.autoDownloadStatus
+        publishedDate = stored.publishedDate
+        sizeInBytes = stored.sizeInBytes
+        playingStatusModified = stored.playingStatusModified
+        playedUpToModified = stored.playedUpToModified
+        durationModified = stored.durationModified
+        keepEpisodeModified = stored.keepEpisodeModified
+        starredModified = stored.starredModified
+        lastPlaybackInteractionDate = stored.lastPlaybackInteractionDate
+        lastPlaybackInteractionSyncStatus = stored.lastPlaybackInteractionSyncStatus
+        title = stored.title
+        uuid = stored.uuid
+        podcastUuid = stored.podcastUuid
+        playbackErrorDetails = stored.playbackErrorDetails
+        cachedFrameCount = stored.cachedFrameCount
+        podcast_id = stored.podcast_id
+        episodeNumber = stored.episodeNumber
+        seasonNumber = stored.seasonNumber
+        episodeType = stored.episodeType
+        archived = stored.archived
+        archivedModified = stored.archivedModified
+        lastArchiveInteractionDate = stored.lastArchiveInteractionDate
+        excludeFromEpisodeLimit = stored.excludeFromEpisodeLimit
+        deselectedChapters = stored.deselectedChapters
+        deselectedChaptersModified = stored.deselectedChaptersModified
+        wasDeleted = stored.wasDeleted
+        hasGeneratedTranscript = stored.hasGeneratedTranscript
     }
 }

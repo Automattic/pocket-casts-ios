@@ -17,7 +17,7 @@ final class OrphanedEpisodeDataManagerTests: DataManagerTestCase {
         let orphan: Episode
     }
 
-    private func makeFixture(dataManager: DataManager) -> Fixture {
+    private func makeFixture(dataManager: DataManager) throws -> Fixture {
         let podcast = createTestPodcast(uuid: podcastUuid, title: "When In Romance", dataManager: dataManager)
 
         let live = createTestEpisode(
@@ -40,14 +40,14 @@ final class OrphanedEpisodeDataManagerTests: DataManagerTestCase {
         orphan.episodeStatus = DownloadStatus.downloaded.rawValue
         orphan.playingStatus = PlayingStatus.inProgress.rawValue
         orphan.archived = true
-        dataManager.save(episode: orphan)
+        try dataManager.insertDuplicate(orphan)
 
         return Fixture(podcast: podcast, live: live, orphan: orphan)
     }
 
     func testOrphanedEpisodeIsNotCaughtByGhostEpisodeCleanup() throws {
         try runWithDataManager { dataManager in
-            let fixture = self.makeFixture(dataManager: dataManager)
+            let fixture = try self.makeFixture(dataManager: dataManager)
 
             let ghosts = dataManager.findGhostEpisodes()
 
@@ -57,7 +57,7 @@ final class OrphanedEpisodeDataManagerTests: DataManagerTestCase {
 
     func testFindOrphanedEpisodesReturnsOnlyThePhantomRow() throws {
         try runWithDataManager { dataManager in
-            let fixture = self.makeFixture(dataManager: dataManager)
+            let fixture = try self.makeFixture(dataManager: dataManager)
 
             let orphans = dataManager.findOrphanedEpisodes()
 
@@ -67,7 +67,7 @@ final class OrphanedEpisodeDataManagerTests: DataManagerTestCase {
 
     func testDeleteOrphanedEpisodesRemovesOnlyTheOrphanRow() throws {
         try runWithDataManager { dataManager in
-            let fixture = self.makeFixture(dataManager: dataManager)
+            let fixture = try self.makeFixture(dataManager: dataManager)
 
             let orphans = dataManager.findOrphanedEpisodes()
             dataManager.deleteOrphanedEpisodes(ids: orphans.map(\.id))
@@ -80,7 +80,7 @@ final class OrphanedEpisodeDataManagerTests: DataManagerTestCase {
 
     func testReconcileOrphanedEpisodeRepointsSurvivorAndDeletesOthersInOneWrite() throws {
         try runWithDataManager { dataManager in
-            let fixture = self.makeFixture(dataManager: dataManager)
+            let fixture = try self.makeFixture(dataManager: dataManager)
 
             dataManager.reconcileOrphanedEpisode(survivorId: fixture.orphan.id, realPodcastId: fixture.podcast.id, idsToDelete: [fixture.live.id])
 
