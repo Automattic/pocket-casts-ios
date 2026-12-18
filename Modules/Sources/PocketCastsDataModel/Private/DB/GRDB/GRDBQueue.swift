@@ -36,6 +36,26 @@ public final class GRDBQueue {
         }
     }
 
+    /// Queues `block` to run in a transaction after the writes already queued, and returns without
+    /// waiting for it. If it throws, the transaction rolls back and the error is logged.
+    func asyncWrite(fileID: String = #fileID, function: String = #function, _ block: @escaping (any PCDatabase) throws -> Void) {
+        dbPool.asyncWrite({ db in
+            try block(GRDBDatabase(database: db))
+        }, completion: { [logger] _, result in
+            if case .failure(let error) = result {
+                FileLog.shared.addMessage("\(fileID) \(function) error: \(error)")
+                logger?.log(error: error, context: [:])
+            }
+        })
+    }
+
+    /// Calls `completion` on the main queue once the writes queued before this call have finished.
+    func afterQueuedWrites(_ completion: @escaping () -> Void) {
+        dbPool.asyncWriteWithoutTransaction { _ in
+            DispatchQueue.main.async(execute: completion)
+        }
+    }
+
     /// Runs `VACUUM`, which SQLite rejects inside a transaction, so it can't go through `write`.
     func vacuum() throws {
         try dbPool.vacuum()

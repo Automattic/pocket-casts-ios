@@ -632,20 +632,30 @@ public class DataManager {
         episodeManager.saveIfNotModified(chapters: chapters, remoteModified: remoteModified, episodeUuid: episodeUuid, dbQueue: dbQueue)
     }
 
-    public func saveEpisode(playedUpTo: Double, episode: BaseEpisode, updateSyncFlag: Bool) {
+    /// Pass `false` for `waitUntilSaved` to return without waiting for the writes in progress. The change is
+    /// saved after them, and `afterPendingWrites(_:)` tells when.
+    public func saveEpisode(playedUpTo: Double, episode: BaseEpisode, updateSyncFlag: Bool, waitUntilSaved: Bool = true) {
         if let episode = episode as? Episode {
-            episodeManager.saveEpisode(playedUpTo: playedUpTo, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
+            episodeManager.saveEpisode(playedUpTo: playedUpTo, episode: episode, updateSyncFlag: updateSyncFlag, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
         } else if let episode = episode as? UserEpisode {
-            userEpisodeManager.saveEpisode(playedUpTo: playedUpTo, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
+            userEpisodeManager.saveEpisode(playedUpTo: playedUpTo, episode: episode, updateSyncFlag: updateSyncFlag, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
         }
     }
 
-    public func saveEpisode(playingStatus: PlayingStatus, episode: BaseEpisode, updateSyncFlag: Bool) {
+    /// Pass `false` for `waitUntilSaved` to return without waiting for the writes in progress. The change is
+    /// saved after them, and `afterPendingWrites(_:)` tells when.
+    public func saveEpisode(playingStatus: PlayingStatus, episode: BaseEpisode, updateSyncFlag: Bool, waitUntilSaved: Bool = true) {
         if let episode = episode as? Episode {
-            episodeManager.saveEpisode(playingStatus: playingStatus, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
+            episodeManager.saveEpisode(playingStatus: playingStatus, episode: episode, updateSyncFlag: updateSyncFlag, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
         } else if let episode = episode as? UserEpisode {
-            userEpisodeManager.saveEpisode(playingStatus: playingStatus, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
+            userEpisodeManager.saveEpisode(playingStatus: playingStatus, episode: episode, updateSyncFlag: updateSyncFlag, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
         }
+    }
+
+    /// Calls `completion` on the main queue once every write started before this call is saved, including
+    /// the ones that didn't wait.
+    public func afterPendingWrites(_ completion: @escaping () -> Void) {
+        dbQueue.afterQueuedWrites(completion)
     }
 
     public func saveEpisode(archived: Bool, episode: Episode, updateSyncFlag: Bool) {
@@ -765,10 +775,12 @@ public class DataManager {
         }
     }
 
-    public func updateEpisodePlaybackInteractionDate(episode: BaseEpisode) {
+    /// Pass `false` for `waitUntilSaved` to return without waiting for the writes in progress. The change is
+    /// saved after them, and `afterPendingWrites(_:)` tells when.
+    public func updateEpisodePlaybackInteractionDate(episode: BaseEpisode, waitUntilSaved: Bool = true) {
         // only Episodes have playback interaction dates, we don't have those for UserEpisodes
         if let episode = episode as? Episode {
-            episodeManager.updateEpisodePlaybackInteractionDate(episode: episode, dbQueue: dbQueue)
+            episodeManager.updateEpisodePlaybackInteractionDate(episode: episode, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
         }
     }
 

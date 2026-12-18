@@ -186,7 +186,7 @@ class UserEpisodeDataManager {
         }
     }
 
-    func saveEpisode(playingStatus: PlayingStatus, episode: UserEpisode, updateSyncFlag: Bool, dbQueue: GRDBQueue) {
+    func saveEpisode(playingStatus: PlayingStatus, episode: UserEpisode, updateSyncFlag: Bool, waitUntilSaved: Bool, dbQueue: GRDBQueue) {
         episode.playingStatus = playingStatus.rawValue
         var fields = ["playingStatus"]
         var values = [episode.playingStatus] as [Any]
@@ -198,7 +198,7 @@ class UserEpisodeDataManager {
         }
         values.append(episode.id)
 
-        save(fields: fields, values: values, dbQueue: dbQueue)
+        save(fields: fields, values: values, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
     }
 
     func saveEpisode(downloadStatus: DownloadStatus, sizeInBytes: Int64, downloadTaskId: String?, episode: UserEpisode, dbQueue: GRDBQueue) {
@@ -437,7 +437,7 @@ class UserEpisodeDataManager {
         save(fieldName: "cachedFrameCount", value: frameCount, episodeId: episodeId, dbQueue: dbQueue)
     }
 
-    func saveEpisode(playedUpTo: Double, episode: UserEpisode, updateSyncFlag: Bool, dbQueue: GRDBQueue) {
+    func saveEpisode(playedUpTo: Double, episode: UserEpisode, updateSyncFlag: Bool, waitUntilSaved: Bool, dbQueue: GRDBQueue) {
         episode.playedUpTo = playedUpTo
         var fields = ["playedUpTo"]
         var values = [episode.playedUpTo] as [Any]
@@ -449,7 +449,7 @@ class UserEpisodeDataManager {
         }
         values.append(episode.id)
 
-        save(fields: fields, values: values, dbQueue: dbQueue)
+        save(fields: fields, values: values, waitUntilSaved: waitUntilSaved, dbQueue: dbQueue)
     }
 
     func markEpisodeImageUploaded(episode: UserEpisode, dbQueue: GRDBQueue) {
@@ -472,8 +472,8 @@ class UserEpisodeDataManager {
         }
     }
 
-    private func save(fields: [String], values: [Any], useId: Bool = true, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
+    private func save(fields: [String], values: [Any], useId: Bool = true, waitUntilSaved: Bool = true, dbQueue: GRDBQueue) {
+        let update: (any PCDatabase) -> Void = { db in
             do {
                 let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
                 let idColumn = useId ? "id" : "uuid"
@@ -481,6 +481,11 @@ class UserEpisodeDataManager {
             } catch {
                 FileLog.shared.addMessage("UserEpisodeDataManager.save fieldnames error: \(error)")
             }
+        }
+        if waitUntilSaved {
+            dbQueue.write(update)
+        } else {
+            dbQueue.asyncWrite(update)
         }
     }
 

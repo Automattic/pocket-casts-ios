@@ -368,7 +368,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
         FileLog.shared.addMessage("PlaybackManager pausing playback \(episode.title ?? "unknown episode")")
 
-        recordPlaybackPosition(sendToServerImmediately: isPlaying, fireNotifications: true)
+        recordPlaybackPosition(sendToServerImmediately: isPlaying, fireNotifications: true, waitUntilSaved: false)
 
         player?.pause()
         updateNowPlayingInfo()
@@ -577,7 +577,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
                 strongSelf.seekingTo = PlaybackManager.notSeeking
 
-                strongSelf.recordPlaybackPosition(sendToServerImmediately: false, fireNotifications: true)
+                strongSelf.recordPlaybackPosition(sendToServerImmediately: false, fireNotifications: true, waitUntilSaved: false)
                 strongSelf.checkForChapterChange()
                 strongSelf.fireProgressNotification()
                 strongSelf.updateNowPlayingInfo()
@@ -1724,22 +1724,29 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     // MARK: - Playback Position
 
-    private func recordPlaybackPosition(sendToServerImmediately: Bool, fireNotifications: Bool) {
+    private func recordPlaybackPosition(sendToServerImmediately: Bool, fireNotifications: Bool, waitUntilSaved: Bool = true) {
         guard let currEpisode = currentEpisode else { return }
 
         let upTo = currentTime
         if upTo <= 0 { return }
 
         let isUserLoggedIn = SyncManager.isUserLoggedIn()
-        DataManager.shared.saveEpisode(playedUpTo: upTo, episode: currEpisode, updateSyncFlag: isUserLoggedIn)
-        DataManager.shared.updateEpisodePlaybackInteractionDate(episode: currEpisode)
+        DataManager.shared.saveEpisode(playedUpTo: upTo, episode: currEpisode, updateSyncFlag: isUserLoggedIn, waitUntilSaved: waitUntilSaved)
+        DataManager.shared.updateEpisodePlaybackInteractionDate(episode: currEpisode, waitUntilSaved: waitUntilSaved)
         FileLog.shared.addMessage("saving played up to \(upTo) for episode \(currEpisode.displayableTitle())")
         if sendToServerImmediately, isUserLoggedIn {
             ApiServerHandler.saveUpTo(time: upTo, duration: duration, episode: currEpisode)
         }
 
         if fireNotifications {
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPositionSaved, object: currEpisode.uuid)
+            let episodeUuid = currEpisode.uuid
+            if waitUntilSaved {
+                NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPositionSaved, object: episodeUuid)
+            } else {
+                DataManager.shared.afterPendingWrites {
+                    NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPositionSaved, object: episodeUuid)
+                }
+            }
             updateNowPlayingInfo()
         }
 
@@ -1794,7 +1801,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         fireProgressNotification()
 
         if updateCount > updatesPerSave {
-            recordPlaybackPosition(sendToServerImmediately: isPlaying, fireNotifications: true)
+            recordPlaybackPosition(sendToServerImmediately: isPlaying, fireNotifications: true, waitUntilSaved: false)
             updateCount = 0
         } else {
             let upTo = currentTime
@@ -2030,14 +2037,38 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
         analyticsPlaybackHelper.currentSource = self.commandCenterSource
         FileLog.shared.addMessage("Remote control: togglePlayPauseCommand")
-        playPause()
+        remotePlayPause()
     }
 
-    /// Since iOS 26, MediaPlayer crashes the app when a handler returns after the command times out, so
-    /// handlers respond right away and do the work, which can block on the database, on the next main queue pass.
+    /// Since iOS 26, MediaPlayer crashes the app when a remote command handler returns after the command times out,
+    /// so work that can wait on the database runs on the next main queue pass, after the handler has responded.
     private func performAfterResponding(_ work: @escaping () -> Void) -> MPRemoteCommandHandlerStatus {
         DispatchQueue.main.async(execute: work)
         return .success
+    }
+
+    private func remotePlayPause() {
+        if isPlaying {
+            pause()
+        } else {
+            remotePlay()
+        }
+    }
+
+    private func remotePlay() {
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            analyticsPlaybackHelper.currentSource = commandCenterSource
+            play()
+        }
+    }
+
+    private func remoteSeek(_ seek: @escaping () -> Void) {
+        if isReadyToPlay {
+            seek()
+        } else {
+            DispatchQueue.main.async(execute: seek)
+        }
     }
 
     private func setupRemoteControlSupport() {
@@ -2045,60 +2076,56 @@ class PlaybackManager: ServerPlaybackDelegate {
 
         commandCenter.togglePlayPauseCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
             guard let self, currentEpisode != nil else { return .noActionableNowPlayingItem }
-            return performAfterResponding { self.remotePlayPauseToggle() }
+            remotePlayPauseToggle()
+            return .success
         }
 
         commandCenter.pauseCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
             guard let strongSelf = self, let _ = strongSelf.currentEpisode else { return .noActionableNowPlayingItem }
 
-            FileLog.shared.addMessage("Remote control: pauseCommand")
+            strongSelf.analyticsPlaybackHelper.currentSource = strongSelf.commandCenterSource
 
-            return strongSelf.performAfterResponding {
-                strongSelf.analyticsPlaybackHelper.currentSource = strongSelf.commandCenterSource
-                strongSelf.pause()
-            }
+            FileLog.shared.addMessage("Remote control: pauseCommand")
+            strongSelf.pause()
+
+            return .success
         }
 
         commandCenter.playCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
             guard let strongSelf = self, let _ = strongSelf.currentEpisode else { return .noActionableNowPlayingItem }
 
-            let shouldTogglePlayPause: Bool
+            strongSelf.analyticsPlaybackHelper.currentSource = strongSelf.commandCenterSource
+
             if Settings.legacyBluetoothModeEnabled {
                 FileLog.shared.addMessage("Remote control: playCommand, treating as play (Legacy BT Mode is on)")
-                shouldTogglePlayPause = false
+                if !strongSelf.isPlaying { strongSelf.remotePlay() }
             } else if let lastPlayTime = UserDefaults.standard.object(forKey: Constants.UserDefaults.lastPlayEvent) as? Date, fabs(lastPlayTime.timeIntervalSinceNow) < 10.seconds {
                 // iOS will sometimes issue two remotePlay commands, so if it's been less than 10 seconds since the last one, just play don't try to playPause
                 FileLog.shared.addMessage("Remote control: playCommand, treating as play")
-                shouldTogglePlayPause = false
+                if !strongSelf.isPlaying { strongSelf.remotePlay() }
             } else {
                 if strongSelf.isPlayingOverAirplay {
                     // during handoff iOS will call us to play even if we already are, so honour that here
                     FileLog.shared.addMessage("Remote control: playCommand, treating as play because playing over AirPlay")
-                    shouldTogglePlayPause = false
+                    if !strongSelf.isPlaying { strongSelf.remotePlay() }
                 } else {
                     // we hook play up to play/pause because that's how some headphones/car stereos do it instead of sending distinct play/pause events
                     FileLog.shared.addMessage("Remote control: playCommand, treating as playPause")
-                    shouldTogglePlayPause = true
+                    strongSelf.remotePlayPause()
                 }
             }
             UserDefaults.standard.set(Date(), forKey: Constants.UserDefaults.lastPlayEvent)
 
-            return strongSelf.performAfterResponding {
-                strongSelf.analyticsPlaybackHelper.currentSource = strongSelf.commandCenterSource
-                if shouldTogglePlayPause {
-                    strongSelf.playPause()
-                } else if !strongSelf.isPlaying {
-                    strongSelf.play()
-                }
-            }
+            return .success
         }
 
         commandCenter.stopCommand.addTarget { [weak self] _ -> MPRemoteCommandHandlerStatus in
             guard let strongSelf = self, let _ = strongSelf.currentEpisode else { return .noActionableNowPlayingItem }
 
             FileLog.shared.addMessage("Remote control: stopCommand")
+            strongSelf.pause()
 
-            return strongSelf.performAfterResponding { strongSelf.pause() }
+            return .success
         }
 
         commandCenter.previousTrackCommand.addTarget { [weak self] event -> MPRemoteCommandHandlerStatus in
@@ -2106,15 +2133,15 @@ class PlaybackManager: ServerPlaybackDelegate {
 
             FileLog.shared.addMessage("Remote control: previousTrackCommand")
 
-            let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
-            return strongSelf.performAfterResponding {
-                // you can ask Siri to say 'rewind 2 minutes' and it will set the skip interval to a custom number, here we honour that number
-                if interval > 0 {
-                    strongSelf.skipBack(amount: interval)
-                } else {
-                    strongSelf.handleRemoteAction(Settings.headphonesPreviousAction)
-                }
+            // you can ask Siri to say 'rewind 2 minutes' and it will set the skip interval to a custom number, here we honour that number
+            if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
+                let interval = skipEvent.interval
+                strongSelf.remoteSeek { strongSelf.skipBack(amount: interval) }
+            } else {
+                strongSelf.handleRemoteAction(Settings.headphonesPreviousAction)
             }
+
+            return .success
         }
 
         commandCenter.nextTrackCommand.addTarget { [weak self] event -> MPRemoteCommandHandlerStatus in
@@ -2122,15 +2149,15 @@ class PlaybackManager: ServerPlaybackDelegate {
 
             FileLog.shared.addMessage("Remote control: nextTrackCommand")
 
-            let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
-            return strongSelf.performAfterResponding {
-                // you can ask Siri to say 'skip forward 2 minutes' and it will set the skip interval to a custom number, here we honour that number
-                if interval > 0 {
-                    strongSelf.skipForward(amount: interval)
-                } else {
-                    strongSelf.handleRemoteAction(Settings.headphonesNextAction)
-                }
+            // you can ask Siri to say 'skip forward 2 minutes' and it will set the skip interval to a custom number, here we honour that number
+            if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
+                let interval = skipEvent.interval
+                strongSelf.remoteSeek { strongSelf.skipForward(amount: interval) }
+            } else {
+                strongSelf.handleRemoteAction(Settings.headphonesNextAction)
             }
+
+            return .success
         }
 
         commandCenter.changePlaybackRateCommand.supportedPlaybackRates = [0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
@@ -2139,7 +2166,6 @@ class PlaybackManager: ServerPlaybackDelegate {
 
             if let rateEvent = event as? MPChangePlaybackRateCommandEvent {
                 FileLog.shared.addMessage("Remote control: changePlaybackRateCommand")
-
                 let playbackSpeed = Double(rateEvent.playbackRate)
                 return strongSelf.performAfterResponding {
                     let currentEffects = strongSelf.effects
@@ -2168,6 +2194,8 @@ class PlaybackManager: ServerPlaybackDelegate {
 
                 guard let self, currentEpisode != nil else { return .noActionableNowPlayingItem }
 
+                analyticsPlaybackHelper.currentSource = commandCenterSource
+
                 if let seekEvent = event as? MPChangePlaybackPositionCommandEvent {
                     if Settings.legacyBluetoothModeEnabled, seekEvent.positionTime < 1 {
                         FileLog.shared.addMessage("Remote control: ignoring changePlaybackPositionCommand, it's to 0 and legacy bluetooth mode is on")
@@ -2184,10 +2212,7 @@ class PlaybackManager: ServerPlaybackDelegate {
                         }
 
                         let positionTime = seekEvent.positionTime
-                        return performAfterResponding {
-                            self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
-                            self.seekTo(time: positionTime)
-                        }
+                        remoteSeek { self.seekTo(time: positionTime) }
                     }
 
                     return .success
@@ -2260,16 +2285,18 @@ class PlaybackManager: ServerPlaybackDelegate {
             // setting is applied in the next/previousTrackCommand handlers instead, which is where
             // hardware next/previous buttons actually arrive.
             setInterval(commandCenter.skipBackwardCommand, interval: skipBackAmount) { event -> MPRemoteCommandHandlerStatus in
-                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
-                return self.performAfterResponding {
-                    self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
+                self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
 
+                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
+                self.remoteSeek {
                     if interval > 0 {
                         self.skipBack(amount: interval)
                     } else {
                         self.skipBack()
                     }
                 }
+
+                return .success
             }
         } else {
             setInterval(commandCenter.skipBackwardCommand, interval: skipBackAmount, handler: nil)
@@ -2280,16 +2307,18 @@ class PlaybackManager: ServerPlaybackDelegate {
             // See the note on skipBackwardCommand above: the Headphone Controls setting is applied
             // in the next/previousTrackCommand handlers, not here.
             setInterval(commandCenter.skipForwardCommand, interval: skipFwdAmount) { event -> MPRemoteCommandHandlerStatus in
-                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
-                return self.performAfterResponding {
-                    self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
+                self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
 
+                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
+                self.remoteSeek {
                     if interval > 0 {
                         self.skipForward(amount: interval)
                     } else {
                         self.skipForward()
                     }
                 }
+
+                return .success
             }
         } else {
             setInterval(commandCenter.skipForwardCommand, interval: skipFwdAmount, handler: nil)
@@ -2666,13 +2695,13 @@ private extension PlaybackManager {
         switch action {
         case .addBookmark:
             #if !APPCLIP
-            bookmark(source: .headphones)
+            DispatchQueue.main.async { self.bookmark(source: .headphones) }
             #endif
 
         case .previousChapter:
             guard let chapter = chapterManager.previousVisibleChapter() else { fallthrough }
             FileLog.shared.addMessage("Skipping to previous chapter because Remote Skip Chapters is turned on")
-            seekTo(time: ceil(chapter.startTime.seconds))
+            remoteSeek { self.seekTo(time: ceil(chapter.startTime.seconds)) }
 
         case .skipBack:
             skipFromRemote(isBack: true)
@@ -2680,7 +2709,7 @@ private extension PlaybackManager {
         case .nextChapter:
             guard let chapter = chapterManager.nextVisiblePlayableChapter() else { fallthrough }
             FileLog.shared.addMessage("Skipping to next chapter because Remote Skip Chapters is turned on")
-            seekTo(time: ceil(chapter.startTime.seconds))
+            remoteSeek { self.seekTo(time: ceil(chapter.startTime.seconds)) }
 
         case .skipForward:
             skipFromRemote(isBack: false)
@@ -2695,7 +2724,7 @@ private extension PlaybackManager {
         }
 
         lastSeekTime = Date()
-        isBack ? skipBack() : skipForward()
+        remoteSeek { isBack ? self.skipBack() : self.skipForward() }
     }
 }
 
