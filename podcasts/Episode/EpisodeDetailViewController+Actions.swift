@@ -252,9 +252,11 @@ extension EpisodeDetailViewController {
     }
 
     private func deleteDownloadedFile() {
+        // Keep the file of the playing episode so playback isn't interrupted
+        guard !PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid) else { return }
+
         EpisodeManager.analyticsHelper.currentSource = analyticsSource
 
-        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: false)
         EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
