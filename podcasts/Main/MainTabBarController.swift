@@ -7,7 +7,7 @@ import Kingfisher
 import PocketCastsUtils
 import SwiftUI
 
-class MainTabBarController: UITabBarController, NavigationProtocol {
+class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
 
     enum Tab: Int { case podcasts, filter, discover, profile, upNext }
 

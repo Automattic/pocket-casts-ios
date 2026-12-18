@@ -5,7 +5,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
-class VideoViewController: SimpleNotificationsViewController, AVPictureInPictureControllerDelegate, UIGestureRecognizerDelegate {
+class VideoViewController: SimpleNotificationsViewController, @MainActor AVPictureInPictureControllerDelegate, UIGestureRecognizerDelegate {
     var willAttachPlayer: (() -> Void)?
     var willDeattachPlayer: (() -> Void)?
 

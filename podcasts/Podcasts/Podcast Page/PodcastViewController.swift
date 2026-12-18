@@ -64,7 +64,7 @@ protocol PodcastActionsDelegate: AnyObject {
     func open(url: URL)
 }
 
-class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSelectActionDelegate {
+class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate {
     var podcast: Podcast?
     var episodeInfo = [ArraySection<String, ListItem>]()
     var uuidsThatMatchSearch = [String]()
@@ -1594,7 +1594,7 @@ extension PodcastViewController: UIPopoverPresentationControllerDelegate {
     }
 }
 
-extension PodcastViewController: SFSafariViewControllerDelegate {
+extension PodcastViewController: @MainActor SFSafariViewControllerDelegate {
     func safariViewControllerDidFinish(_ controller: SFSafariViewController) {
         controller.delegate = nil
     }
