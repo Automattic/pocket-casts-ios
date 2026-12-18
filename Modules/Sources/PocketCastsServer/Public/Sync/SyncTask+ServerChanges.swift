@@ -208,12 +208,12 @@ extension SyncTask {
             }
         }
 
-        if episodeItem.hasPlayingStatus, episode.playingStatus != episodeItem.playingStatus.value {
+        // Ignore an unknown or zero status, so it never overwrites the one stored locally
+        if episodeItem.hasPlayingStatus, let playingStatus = PlayingStatus(rawValue: episodeItem.playingStatus.value), episode.playingStatus != playingStatus.rawValue {
             if isPlayerPlaying(episode: episode) {
                 // if we're actively playing this episode, mark the status as unsynced because ours is considered more current
                 dataManager.saveEpisode(playingStatus: .inProgress, episode: episode, updateSyncFlag: true)
             } else {
-                let playingStatus = PlayingStatus(rawValue: episodeItem.playingStatus.value) ?? PlayingStatus.notPlayed
                 let updateSaved = dataManager.saveIfNotModified(playingStatus: playingStatus, episodeUuid: episode.uuid)
                 if updateSaved, playingStatus == .completed {
                     // if an episode has been marked as played on one device, give it the same treatment on this one, including deletions, etc
