@@ -535,8 +535,8 @@ public class DataManager {
     }
 
     /// Stops the query as soon as `shouldInterrupt` returns `true`, and returns `nil` if it did.
-    public func findPlaylistEpisodesWhere(query: String, arguments: [Any]?, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [Episode]? {
-        episodeManager.findPlaylistEpisodesWhere(query: query, arguments: arguments, dbQueue: dbQueue, interruptingWhen: shouldInterrupt)
+    public func findPlaylistEpisodesWhere(query: String, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [Episode]? {
+        episodeManager.findPlaylistEpisodesWhere(query: query, dbQueue: dbQueue, interruptingWhen: shouldInterrupt)
     }
 
     public func findEpisodesAndPodcastsWhere(customWhere: String, listenedTo: Bool) -> [Episode] {

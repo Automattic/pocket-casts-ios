@@ -29,40 +29,45 @@ class PlaylistSearchOperation: Operation, @unchecked Sendable {
 
     override func main() {
         autoreleasepool {
-            if isCancelled { return }
+            if searchUsingDateIndex() { return }
 
-            if PlaylistQueryBuilder.sortsUsingDateIndex(playlist) {
-                let start = DispatchTime.now()
-                if let firstPage = search(limit: Self.firstPageSize, usesDateIndexForSorting: true, timeLimit: 0.1) {
-                    let firstPageDuration = Double(DispatchTime.now().uptimeNanoseconds - start.uptimeNanoseconds) / 1_000_000_000
-                    deliver(firstPage)
-                    if firstPage.count < Self.firstPageSize { return }
-
-                    let estimatedDuration = firstPageDuration * Double(Constants.Limits.maxFilterItems / Self.firstPageSize)
-                    if estimatedDuration < 0.25, let episodes = search(limit: Constants.Limits.maxFilterItems, usesDateIndexForSorting: true, timeLimit: 0.25) {
-                        deliver(episodes)
-                        return
-                    }
-                }
-            }
-
-            if isCancelled { return }
-
-            if let episodes = search(limit: Constants.Limits.maxFilterItems, usesDateIndexForSorting: false, timeLimit: nil) {
+            if let episodes = search(limit: Constants.Limits.maxFilterItems, usesDateIndexForSorting: false, deadline: nil) {
                 deliver(episodes)
             }
         }
     }
 
-    private func search(limit: Int, usesDateIndexForSorting: Bool, timeLimit: TimeInterval?) -> [ListEpisode]? {
-        let deadline = timeLimit.map { DispatchTime.now() + $0 }
+    /// Returns `true` once it has delivered all the matches.
+    private func searchUsingDateIndex() -> Bool {
+        guard PlaylistQueryBuilder.sortsUsingDateIndex(playlist) else { return false }
+
+        let start = ContinuousClock.now
+        guard let firstPage = search(limit: Self.firstPageSize, usesDateIndexForSorting: true, deadline: start + .milliseconds(100)) else {
+            return false
+        }
+        let firstPageDuration = start.duration(to: .now)
+        deliver(firstPage)
+        if firstPage.count < Self.firstPageSize { return true }
+
+        let timeLimit = Duration.milliseconds(250)
+        guard firstPageDuration * (Constants.Limits.maxFilterItems / Self.firstPageSize) < timeLimit,
+              let episodes = search(limit: Constants.Limits.maxFilterItems, usesDateIndexForSorting: true, deadline: ContinuousClock.now + timeLimit) else {
+            return false
+        }
+        deliver(episodes)
+        return true
+    }
+
+    private func search(limit: Int, usesDateIndexForSorting: Bool, deadline: ContinuousClock.Instant?) -> [ListEpisode]? {
+        if isCancelled { return nil }
+
         return episodesDataManager.playlistEpisodes(
             for: playlist,
             limit: limit,
             search: searchTerm,
             usesDateIndexForSorting: usesDateIndexForSorting,
             interruptingWhen: { [unowned self] in
-                isCancelled || deadline.map { DispatchTime.now() >= $0 } == true
+                isCancelled || deadline.map { .now >= $0 } ?? false
             }
         )
     }

@@ -180,10 +180,10 @@ class EpisodeDataManager {
         loadMultiple(query: query, values: arguments, dbQueue: dbQueue)
     }
 
-    func findPlaylistEpisodesWhere(query: String, arguments: [Any]?, dbQueue: GRDBQueue, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [Episode]? {
+    func findPlaylistEpisodesWhere(query: String, dbQueue: GRDBQueue, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [Episode]? {
         var episodes = [Episode]()
         let isComplete = dbQueue.read(interruptingWhen: shouldInterrupt) { db in
-            episodes = loadMultiple(query: query, values: arguments, db: db)
+            episodes = loadMultiple(query: query, values: nil, db: db)
         }
         return isComplete ? episodes : nil
     }

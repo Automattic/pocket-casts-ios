@@ -14,9 +14,9 @@ struct EpisodeTableHelper {
         return loadedEpisodes.map { ListEpisode(episode: $0, tintColor: tintColor) }
     }
 
-    static func loadPlaylistEpisodes(tintColor: UIColor = AppTheme.appTintColor, query: String, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [ListEpisode]? {
-        let loadedEpisodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: nil, interruptingWhen: shouldInterrupt)
-        return loadedEpisodes?.map { ListEpisode(episode: $0, tintColor: tintColor) }
+    static func loadPlaylistEpisodes(query: String, interruptingWhen shouldInterrupt: @escaping () -> Bool) -> [ListEpisode]? {
+        let loadedEpisodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, interruptingWhen: shouldInterrupt)
+        return loadedEpisodes?.map { ListEpisode(episode: $0, tintColor: AppTheme.appTintColor) }
     }
 
     static func loadSectionedEpisodes(tintColor: UIColor = AppTheme.appTintColor, query: String, arguments: [Any]?, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListEpisode>] {

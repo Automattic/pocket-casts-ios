@@ -243,7 +243,7 @@ public class PlaylistQueryBuilder {
                     limit: limit,
                     values: stringifiedValues,
                     addedUuid: addedUuid.boolValue,
-                    matchesFewEpisodes: matchesFewEpisodes(playlist)
+                    skipsDateIndex: skipsDateIndex(playlist)
                 )
             }
             if clause == .episodeCount || clause == .allEpisodeCount {
@@ -270,7 +270,7 @@ public class PlaylistQueryBuilder {
             queryString += " OR episode.podcast_id IN (SELECT id FROM \(DataManager.podcastTableName) WHERE UPPER(title) LIKE '%\(safeSearchTerm)%' ESCAPE '\\'))"
         }
         if var sort = add(sortFor: sortType), clause != .episodeCount, clause != .allEpisodeCount {
-            if !playlist.manual, !usesDateIndexForSorting || (matchesFewEpisodes(playlist) && FeatureFlag.efficientPlaylistQueries.enabled) {
+            if !playlist.manual, !usesDateIndexForSorting || skipsDateIndex(playlist) {
                 sort = sort.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate")
             }
             queryString += " \(sort) "
@@ -289,14 +289,14 @@ public class PlaylistQueryBuilder {
         limit: Int,
         values: String,
         addedUuid: Bool,
-        matchesFewEpisodes: Bool
+        skipsDateIndex: Bool
     ) -> String {
         let sortClause = add(sortFor: sortType) ?? ""
         var sortClauseStripped = sortClause.replacingOccurrences(of: "ORDER BY", with: "")
         sortClauseStripped = sortClauseStripped.replacingOccurrences(of: "episode.", with: "")
 
         var limitedSortClause = sortClause
-        if matchesFewEpisodes, FeatureFlag.efficientPlaylistQueries.enabled {
+        if skipsDateIndex {
             limitedSortClause = sortClause.replacingOccurrences(of: "episode.publishedDate", with: "+episode.publishedDate")
         }
 
@@ -681,7 +681,11 @@ public class PlaylistQueryBuilder {
               sort == .newestToOldest || sort == .oldestToNewest else {
             return false
         }
-        return !(matchesFewEpisodes(playlist) && FeatureFlag.efficientPlaylistQueries.enabled)
+        return !skipsDateIndex(playlist)
+    }
+
+    private static func skipsDateIndex(_ playlist: EpisodeFilter) -> Bool {
+        matchesFewEpisodes(playlist) && FeatureFlag.efficientPlaylistQueries.enabled
     }
 
     private static func matchesFewEpisodes(_ playlist: EpisodeFilter) -> Bool {

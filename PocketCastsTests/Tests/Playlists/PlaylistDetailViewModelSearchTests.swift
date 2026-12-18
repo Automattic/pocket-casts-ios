@@ -1,4 +1,5 @@
 import PocketCastsDataModel
+import PocketCastsUtils
 import XCTest
 @testable import podcasts
 
@@ -64,12 +65,11 @@ private final class SearchRecordingEpisodesDataManager: EpisodesDataManager {
         let isMainThread: Bool
     }
 
-    private let lock = NSLock()
-    private var _queries: [Query] = []
+    private let recordedQueries = Mutex<[Query]>([])
     private let resultCount: (Query) -> Int?
 
     var queries: [Query] {
-        lock.withLock { _queries }
+        recordedQueries.value
     }
 
     init(resultCount: @escaping (Query) -> Int?) {
@@ -85,7 +85,7 @@ private final class SearchRecordingEpisodesDataManager: EpisodesDataManager {
         interruptingWhen shouldInterrupt: @escaping () -> Bool
     ) -> [ListEpisode]? {
         let query = Query(search: search, limit: limit, usesDateIndexForSorting: usesDateIndexForSorting, isMainThread: Thread.isMainThread)
-        lock.withLock { _queries.append(query) }
+        recordedQueries.withLock { $0.append(query) }
         return resultCount(query).map { count in
             (0..<count).map { index in
                 let episode = Episode()

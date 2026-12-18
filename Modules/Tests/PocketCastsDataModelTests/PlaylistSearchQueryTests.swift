@@ -53,8 +53,8 @@ final class PlaylistSearchQueryTests: DataManagerTestCase {
                 dataManager: dataManager
             )
 
-            XCTAssertNil(dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil, interruptingWhen: { true }))
-            XCTAssertEqual(dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil, interruptingWhen: { false })?.count, 0)
+            XCTAssertNil(dataManager.findPlaylistEpisodesWhere(query: query, interruptingWhen: { true }))
+            XCTAssertEqual(dataManager.findPlaylistEpisodesWhere(query: query, interruptingWhen: { false })?.count, 0)
             XCTAssertEqual(dataManager.findPlaylistEpisodesWhere(query: query.replacingOccurrences(of: "ZZQX", with: "EPISODE"), arguments: nil).count, 500)
         }
     }

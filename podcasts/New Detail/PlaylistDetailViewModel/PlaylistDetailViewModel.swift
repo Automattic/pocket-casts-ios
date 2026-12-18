@@ -361,6 +361,7 @@ extension PlaylistDetailViewModel {
     func endSearch() {
         isSearching = false
         searchTerm = ""
+        operationQueue.cancelAllOperations()
         replaceEpisodesSection(with: tempEpisodes)
         tempEpisodes.removeAll()
 
@@ -397,13 +398,12 @@ extension PlaylistDetailViewModel {
             playlist: playlist,
             searchTerm: searchTerm.escapeLike(escapeChar: "\\")
         ) { [weak self] newData in
-            self?.handleSearchResults(newData: newData, searchTerm: searchTerm)
+            self?.handleSearchResults(newData: newData)
         }
         operationQueue.addOperation(searchOperation)
     }
 
-    private func handleSearchResults(newData: [ListEpisode], searchTerm: String) {
-        guard self.searchTerm == searchTerm else { return }
+    private func handleSearchResults(newData: [ListEpisode]) {
         let changeSetTuple = buildChangeSet(source: episodes, newData: newData)
         // Avoid animation as long we use the current diffable framework
         onChange(changeSetTuple.1, false, changeSetTuple.0)
