@@ -108,11 +108,18 @@ class PlaylistDetailViewModel: ObservableObject {
 
         // Capture the newly updated episodes on the main thread before entering the async task
         let currentEpisodes = self.episodes
+        let listedCount = listedEpisodesCount(currentEpisodes)
 
         artworkLoadingTask = Task { [weak self] in
             guard let self else { return }
             do {
-                let count = await self.playlistMetadataLoader.loadCount(for: self.playlist)
+                let count: Int
+                if let listedCount {
+                    count = listedCount
+                    await self.playlistMetadataLoader.store(count: listedCount, for: self.playlist.uuid)
+                } else {
+                    count = await self.playlistMetadataLoader.loadCount(for: self.playlist)
+                }
                 if self.isSearching {
                     await MainActor.run {
                         self.playlistEpisodesCount = count
@@ -329,6 +336,11 @@ class PlaylistDetailViewModel: ObservableObject {
                 return lhsIndex < rhsIndex
             }
         }
+    }
+
+    private func listedEpisodesCount(_ episodes: [ListEpisode]) -> Int? {
+        guard !isManualPlaylist, !isSearching, !firstTimeLoading, episodes.count < Constants.Limits.maxFilterItems else { return nil }
+        return Set(episodes.map(\.episode.uuid)).count
     }
 
     private func firstDistinctPodcasts(from episodes: [ListEpisode], limit: Int) -> [ListEpisode] {

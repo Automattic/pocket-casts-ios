@@ -48,6 +48,20 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
     }
 
+    func testListsHoldAsManyEpisodesAsTheCountCounts() throws {
+        let added = episodes[9].uuid
+        for flag in [false, true] {
+            try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: flag)
+            for (name, playlist) in smartPlaylists() {
+                for episodeUuidToAdd in [nil, added] {
+                    let query = PlaylistQueryBuilder.query(clause: .episode, for: playlist, episodeUuidToAdd: episodeUuidToAdd, limit: 1000, dataManager: dataManager)
+                    let listed = Set(dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil).map(\.uuid)).count
+                    XCTAssertEqual(listed, dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: episodeUuidToAdd), "\(name), flag \(flag), added \(episodeUuidToAdd ?? "none")")
+                }
+            }
+        }
+    }
+
     func testTheRulesMatchEpisodes() throws {
         for (name, playlist) in smartPlaylists() {
             let count = try counts(for: playlist, flag: true)[0]

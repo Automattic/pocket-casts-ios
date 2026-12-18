@@ -166,25 +166,28 @@ actor PlaylistMetadataLoader {
             }
 
             countTasks[playlistID] = nil
-
-            // Check if the count actually changed
-            if let cached = cache.counts[playlistID], cached.count == newCount {
-                // Update to valid state if it was stale
-                if cached.isStale {
-                    cache.counts[playlistID] = .valid(count: newCount)
-                }
-                return newCount
-            }
-
-            cache.counts[playlistID] = .valid(count: newCount)
-
-            // Publish the update for subscribers
-            updatesSubject.send(.count(playlistID: playlistID, count: newCount))
-
+            store(count: newCount, for: playlistID)
             return newCount
         }
         countTasks[playlistID] = task
         return await task.value
+    }
+
+    /// Caches a count read some other way, such as from a playlist's complete episode list, and publishes it if it changed.
+    func store(count newCount: Int, for playlistID: String) {
+        // Check if the count actually changed
+        if let cached = cache.counts[playlistID], cached.count == newCount {
+            // Update to valid state if it was stale
+            if cached.isStale {
+                cache.counts[playlistID] = .valid(count: newCount)
+            }
+            return
+        }
+
+        cache.counts[playlistID] = .valid(count: newCount)
+
+        // Publish the update for subscribers
+        updatesSubject.send(.count(playlistID: playlistID, count: newCount))
     }
 
     func loadImages(for playlist: EpisodeFilter) async -> [PlaylistArtworkView.ImageItem] {
