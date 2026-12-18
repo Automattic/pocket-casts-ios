@@ -6,8 +6,21 @@ final class ManageStorageViewModel: ObservableObject {
     @Published private(set) var usage: StorageUsage?
     @Published private(set) var clearingCategory: StorageCategory?
 
+    /// Whether the app asks before streaming or downloading on mobile data.
+    @Published var warnBeforeUsingData = !Settings.mobileDataAllowed() {
+        didSet {
+            guard warnBeforeUsingData != oldValue else { return }
+            Settings.setMobileDataAllowed(!warnBeforeUsingData, userInitiated: true)
+        }
+    }
+
     /// Opens the screen that manages a category, such as Downloaded Files for downloads.
     var onManage: (StorageCategory) -> Void = { _ in }
+
+    /// Called the first time the screen appears.
+    var onFirstAppear: () -> Void = {}
+
+    private var hasAppeared = false
 
     private var measureTask: Task<Void, Never>?
 
@@ -20,6 +33,16 @@ final class ManageStorageViewModel: ObservableObject {
             guard !Task.isCancelled else { return }
             self.usage = usage
         }
+    }
+
+    func didAppear() {
+        if !hasAppeared {
+            hasAppeared = true
+            Analytics.track(.settingsStorageShown)
+            onFirstAppear()
+        }
+        warnBeforeUsingData = !Settings.mobileDataAllowed()
+        reload()
     }
 
     func manage(_ category: StorageCategory) {

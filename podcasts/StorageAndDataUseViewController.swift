@@ -86,12 +86,6 @@ class StorageAndDataUseViewController: PCViewController, UITableViewDelegate, UI
         if indexPath.section == usageSection {
             let cell = tableView.dequeueReusableCell(withIdentifier: disclosureCellId, for: indexPath) as! DisclosureCell
 
-            if FeatureFlag.manageStorage.enabled {
-                cell.cellLabel.text = L10n.manageStorageTitle
-                cell.cellSecondaryLabel.text = nil
-                return cell
-            }
-
             cell.cellLabel.text = L10n.downloadedFiles
 
             let fileSize = EpisodeManager.downloadSizeOfAllEpisodes()
@@ -116,11 +110,7 @@ class StorageAndDataUseViewController: PCViewController, UITableViewDelegate, UI
         tableView.deselectRow(at: indexPath, animated: true)
         if indexPath.section == usageSection {
             if indexPath.row == 0 {
-                if FeatureFlag.manageStorage.enabled {
-                    navigationController?.pushViewController(ManageStorageView.makeViewController(), animated: true)
-                } else {
-                    navigationController?.pushViewController(DownloadedFilesViewController(), animated: true)
-                }
+                navigationController?.pushViewController(DownloadedFilesViewController(), animated: true)
             }
         }
     }

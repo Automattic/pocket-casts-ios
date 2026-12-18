@@ -25,6 +25,7 @@ struct ManageStorageView: View {
                         }
                     }
                 }
+                dataUseCard
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)
@@ -33,10 +34,10 @@ struct ManageStorageView: View {
         }
         .miniPlayerSafeAreaInset()
         .background(theme.primaryUi04)
-        .navigationTitle(L10n.manageStorageTitle)
+        .navigationTitle(L10n.settingsStorage)
         .applyDefaultThemeOptions(backgroundOverride: .primaryUi04)
         .onAppear {
-            model.reload()
+            model.didAppear()
         }
     }
 
@@ -155,6 +156,37 @@ struct ManageStorageView: View {
         }
         .background(theme.primaryUi01)
         .clipShape(cardShape)
+    }
+
+    // MARK: - Data Use
+
+    private var dataUseCard: some View {
+        Toggle(isOn: $model.warnBeforeUsingData) {
+            HStack(spacing: 16) {
+                Image("settings_wifi")
+                    .renderingMode(.template)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
+                    .foregroundStyle(theme.primaryIcon01)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(L10n.settingsStorageDataWarning)
+                        .font(size: 15, style: .subheadline)
+                        .foregroundStyle(theme.primaryText01)
+                    Text(L10n.manageStorageDataWarningDescription)
+                        .font(size: 13, style: .footnote)
+                        .foregroundStyle(theme.primaryText02)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .tint(theme.primaryInteractive01)
+        .padding(.leading, 16)
+        .padding(.trailing, 18)
+        .padding(.vertical, 12)
+        .frame(minHeight: 60)
+        .background(theme.primaryUi01, in: cardShape)
     }
 
     // MARK: - Rows
@@ -335,7 +367,7 @@ extension ManageStorageView {
     static func makeViewController() -> UIViewController {
         let model = ManageStorageViewModel()
         let controller = ThemedHostingController(rootView: ManageStorageView(model: model))
-        controller.title = L10n.manageStorageTitle
+        controller.title = L10n.settingsStorage
         model.onManage = { [weak controller] category in
             let destination: UIViewController
             switch category {
@@ -347,6 +379,10 @@ extension ManageStorageView {
                 return
             }
             controller?.navigationController?.pushViewController(destination, animated: true)
+        }
+        model.onFirstAppear = { [weak controller] in
+            guard let controller else { return }
+            ManageDownloadsCoordinator.showModalIfNeeded(from: controller, source: "storage_and_data_usage")
         }
         return controller
     }

@@ -53,7 +53,7 @@ struct StorageUsageBar: View {
             newValue != nil
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L10n.manageStorageTitle)
+        .accessibilityLabel(L10n.manageStorageBarLabel)
         .accessibilityValue(accessibilityValue)
     }
 
