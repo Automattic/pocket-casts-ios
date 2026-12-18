@@ -1,29 +1,43 @@
+import Combine
+import PocketCastsServer
 import UIKit
 
+/// Selectors run on the posting thread. That must be the main thread, except for `offMainNotifications`,
+/// whose selectors hop to main themselves. Debug builds assert it.
 class SimpleNotificationsViewController: UIViewController {
-    private var customObservers = [Notification.Name]()
+    nonisolated private static let offMainNotifications: Set<Notification.Name> = [
+        ServerNotifications.episodeTypeOrLengthChanged,
+        ServerNotifications.podcastRefreshFailed,
+        ServerNotifications.podcastRefreshThrottled,
+        ServerNotifications.podcastsRefreshed,
+        ServerNotifications.subscriptionStatusChanged,
+        ServerNotifications.syncCompleted,
+        ServerNotifications.syncFailed,
+        ServerNotifications.syncProgressImportedPodcasts,
+        ServerNotifications.syncProgressPodcastCount,
+        ServerNotifications.syncProgressPodcastUpto,
+        ServerNotifications.syncStarted,
+        ServerNotifications.userEpisodeUploadProgress,
+        ServerNotifications.userEpisodeUploadStatusChanged,
+        ServerNotifications.userEpisodesRefreshFailed,
+        ServerNotifications.userEpisodesRefreshed,
+        .userLoginDidChange
+    ]
+
+    private var customObservers = [Notification.Name: AnyCancellable]()
 
     func addCustomObserver(_ name: Notification.Name, selector: Selector) {
-        if containsObserver(name) { return } // we already have this one
+        guard customObservers[name] == nil else { return }
 
-        customObservers.append(name)
-
-        NotificationCenter.default.addObserver(self, selector: selector, name: name, object: nil)
+        let center = NotificationCenter.default
+        let observer = center.addObserver(forName: name, object: nil, queue: nil) { [weak self] notification in
+            assert(Thread.isMainThread || Self.offMainNotifications.contains(name), "\(name.rawValue) was posted off the main thread")
+            _ = self?.perform(selector, with: notification)
+        }
+        customObservers[name] = AnyCancellable { center.removeObserver(observer) }
     }
 
     func removeAllCustomObservers() {
-        if customObservers.isEmpty { return }
-
-        let notCenter = NotificationCenter.default
-        for name in customObservers {
-            notCenter.removeObserver(self, name: name, object: nil)
-        }
         customObservers.removeAll()
-    }
-
-    private func containsObserver(_ name: Notification.Name) -> Bool {
-        if customObservers.isEmpty { return false }
-
-        return customObservers.contains(name)
     }
 }
