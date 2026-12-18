@@ -3,7 +3,7 @@ import Combine
 import PocketCastsDataModel
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class UpNextViewModel {
     private var cancellables: Set<AnyCancellable> = []
     private let dataManager: DataManager
@@ -37,17 +37,14 @@ class UpNextViewModel {
     }
 
     private func fetchLocalData() {
-        Task.detached { [dataManager] in
-            let episodes = self.loadEpisodeViewModels(using: dataManager)
-            await MainActor.run { [weak self] in
-                guard let self else { return }
-                state = episodes.isEmpty ? .empty : .ready
-                self.episodes = episodes
-            }
+        Task { [dataManager] in
+            let episodes = await Self.loadEpisodeViewModels(using: dataManager)
+            state = episodes.isEmpty ? .empty : .ready
+            self.episodes = episodes
         }
     }
 
-    private func loadEpisodeViewModels(using dataManager: DataManager) -> [EpisodeRowViewModel] {
+    @concurrent private static func loadEpisodeViewModels(using dataManager: DataManager) async -> [EpisodeRowViewModel] {
         dataManager.allUpNextEpisodes().dropFirst().map { episode in
             let podcast = (episode as? Episode).flatMap { $0.parentPodcast(dataManager: dataManager) }
             return EpisodeRowViewModel(episode: episode, podcast: podcast, source: .upNext)

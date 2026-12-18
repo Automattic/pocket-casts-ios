@@ -3,7 +3,7 @@ import Combine
 import PocketCastsDataModel
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class PlaylistsViewModel {
 
     private var cancellables: Set<AnyCancellable> = []
@@ -28,8 +28,15 @@ class PlaylistsViewModel {
         if state == .loading {
             RefreshManager.shared.refreshPodcasts()
         }
-        let originalPlaylists = dataManager.allPlaylists(includeDeleted: false)
-        let playlists = originalPlaylists.sorted { a, b in
+        let playlists = await Self.loadPlaylists(using: dataManager)
+        self.playlists = playlists.map({ playlist in
+            PlaylistItem(playlist: playlist)
+        })
+        self.state = playlists.isEmpty ? .empty : .ready
+    }
+
+    @concurrent private static func loadPlaylists(using dataManager: DataManager) async -> [EpisodeFilter] {
+        dataManager.allPlaylists(includeDeleted: false).sorted { a, b in
             switch (a.isDownloadFilterActive, b.isDownloadFilterActive) {
             case (true, true), (false, false):
                 return a.sortPosition < b.sortPosition
@@ -38,12 +45,6 @@ class PlaylistsViewModel {
             case (false, true):
                 return true
             }
-        }
-        await MainActor.run {
-            self.playlists = playlists.map({ playlist in
-                PlaylistItem(playlist: playlist)
-            })
-            self.state = playlists.isEmpty ? .empty : .ready
         }
     }
 

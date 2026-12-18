@@ -1,7 +1,7 @@
 import Foundation
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class DiscoverCategoriesModel {
     private let discoverManager: DiscoverManager
 
@@ -36,19 +36,16 @@ class DiscoverCategoriesModel {
         do {
             categories = try await discoverManager.loadDiscoverCategories(sourceItem: item, popularOnly: popularOnly)
         } catch {
-            await MainActor.run { state = .failed }
+            state = .failed
             return
         }
         let region = await discoverManager.currentRegion()
 
-        await MainActor.run {
-            state = categories.isEmpty ? .empty : .ready
-            self.categories = categories
-            self.region = region
-        }
+        state = categories.isEmpty ? .empty : .ready
+        self.categories = categories
+        self.region = region
     }
 
-    @MainActor
     func retry() async {
         state = .loading
         await load()

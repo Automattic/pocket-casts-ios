@@ -3,7 +3,7 @@ import Combine
 import PocketCastsUtils
 import PocketCastsDataModel
 
-@Observable
+@MainActor @Observable
 class PlaylistDetailsViewModel {
 
     @ObservationIgnored private var cancellables: Set<AnyCancellable> = []
@@ -85,29 +85,32 @@ class PlaylistDetailsViewModel {
     }
 
     func load() {
-        Task {
-            // `DataManager.playlistEpisodes(for:)` always filters archived out, so query directly
-            // with `shouldShowArchived` depending of the list type and let the local toggle decide what to display.
-            let query = PlaylistQueryBuilder.query(
-                clause: .episode,
-                for: playlist.playlist,
-                limit: Self.playlistEpisodeLimit,
-                shouldShowArchived: playlist.playlist.manual
-            )
-            let playlistEpisodes = dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil)
-            let count = dataManager.allPlaylistEpisodeCount(for: playlist.playlist, episodeUuidToAdd: nil, includingArchivedEpisodes: playlist.playlist.manual)
-            await MainActor.run {
-                allEpisodes = playlistEpisodes
-                episodesCount = count
-                applyArchivedFilter()
-                refreshPlaylistColor()
-                state = playlistEpisodes.isEmpty ? .empty : .ready
-            }
+        Task { [dataManager, playlist] in
+            let (playlistEpisodes, count) = await Self.loadEpisodes(for: playlist.playlist, using: dataManager)
+            allEpisodes = playlistEpisodes
+            episodesCount = count
+            applyArchivedFilter()
+            refreshPlaylistColor()
+            state = playlistEpisodes.isEmpty ? .empty : .ready
         }
     }
 
+    @concurrent private static func loadEpisodes(for playlist: EpisodeFilter, using dataManager: DataManager) async -> ([Episode], Int) {
+        // `DataManager.playlistEpisodes(for:)` always filters archived out, so query directly
+        // with `shouldShowArchived` depending of the list type and let the local toggle decide what to display.
+        let query = PlaylistQueryBuilder.query(
+            clause: .episode,
+            for: playlist,
+            limit: playlistEpisodeLimit,
+            shouldShowArchived: playlist.manual
+        )
+        let playlistEpisodes = dataManager.findPlaylistEpisodesWhere(query: query, arguments: nil)
+        let count = dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: nil, includingArchivedEpisodes: playlist.manual)
+        return (playlistEpisodes, count)
+    }
+
     /// Mirrors `EpisodeDataManager.Constants.Limits.maxPlaylistItems`, which is private to the data module.
-    private static let playlistEpisodeLimit = 1000
+    nonisolated private static let playlistEpisodeLimit = 1000
 
     func setShowArchived(_ value: Bool) {
         guard value != showArchived else { return }
@@ -139,22 +142,23 @@ class PlaylistDetailsViewModel {
 
     func saveUpNextAndPlay() {
         Analytics.track(.filterPlayAllReplaceAndPlayTapped, properties: analyticsProperties(["save_up_next": true]))
-        Task { await _saveUpNextAndPlay() }
-    }
-
-    @concurrent private func _saveUpNextAndPlay() async {
-        let episodes = currentUpNextEpisodes()
-        let baseName = "\(L10n.upNext) - \(Date().monthDayString())"
-        let created = dataManager.createManualPlaylists(from: episodes, batchSize: Constants.Limits.maxFilterItems, baseName: baseName)
-        await MainActor.run {
-            self.playbackManager.play(playlist: self.playlist.playlist)
-            self.isShowingNowPlaying = true
+        Task { [dataManager] in
+            let created = await Self.saveUpNextAsPlaylists(using: dataManager)
+            playbackManager.play(playlist: playlist.playlist)
+            isShowingNowPlaying = true
 
             if created > 0 {
                 NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
                 ToastManager.shared.show(created > 1 ? L10n.playlistPlayAllUpNextSavedPlural : L10n.playlistPlayAllUpNextSaved)
             }
         }
+    }
+
+    @concurrent private static func saveUpNextAsPlaylists(using dataManager: DataManager) async -> Int {
+        let uuids = dataManager.allUpNextEpisodeUuids().compactMap(\.uuid)
+        let episodes = dataManager.allUpNextEpisodes(from: uuids)
+        let baseName = "\(L10n.upNext) - \(Date().monthDayString())"
+        return dataManager.createManualPlaylists(from: episodes, batchSize: Constants.Limits.maxFilterItems, baseName: baseName)
     }
 
     func playWithoutSaving() {
@@ -171,11 +175,6 @@ class PlaylistDetailsViewModel {
         var properties: [String: Sendable] = ["filter_type": isManual ? "manual" : "smart"]
         additional.forEach { properties[$0.key] = $0.value }
         return properties
-    }
-
-    private func currentUpNextEpisodes() -> [Episode] {
-        let uuids = dataManager.allUpNextEpisodeUuids().compactMap(\.uuid)
-        return dataManager.allUpNextEpisodes(from: uuids)
     }
 
     var playlistName: String {
