@@ -27,18 +27,6 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         }
     }
 
-    var subtitle: String {
-        switch self {
-        case .downloads: L10n.manageStorageDownloadsDescription
-        case .files: L10n.manageStorageFilesDescription
-        case .streamingCache: L10n.manageStorageStreamingCacheDescription
-        case .artwork: L10n.manageStorageArtworkDescription
-        case .cachedContent: L10n.manageStorageCachedContentDescription
-        case .database: L10n.manageStorageDatabaseDescription
-        case .other: L10n.manageStorageOtherDescription
-        }
-    }
-
     var systemImage: String {
         switch self {
         case .downloads: "arrow.down.circle.fill"
@@ -67,6 +55,39 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         case clear
         case none
     }
+
+    /// The form sections that list the categories.
+    enum Group: CaseIterable, Identifiable {
+        case downloads
+        case caches
+        case appData
+
+        var id: Self { self }
+
+        var title: String {
+            switch self {
+            case .downloads: L10n.downloads
+            case .caches: L10n.manageStorageCaches
+            case .appData: L10n.manageStorageAppData
+            }
+        }
+
+        var footer: String? {
+            switch self {
+            case .downloads: nil
+            case .caches: L10n.manageStorageCachesFooter
+            case .appData: L10n.manageStorageAppDataFooter
+            }
+        }
+
+        var categories: [StorageCategory] {
+            switch self {
+            case .downloads: [.downloads, .files]
+            case .caches: [.streamingCache, .artwork, .cachedContent]
+            case .appData: [.database, .other]
+            }
+        }
+    }
 }
 
 /// How much space each part of the app's storage takes up on the device.
@@ -89,12 +110,6 @@ struct StorageUsage: Equatable {
         StorageCategory.allCases
             .filter { size(of: $0) > 0 }
             .sorted { size(of: $0) > size(of: $1) }
-    }
-
-    /// The categories to list: those that take up space, largest first, then the ones that open a screen to manage
-    /// them even when empty, so that those screens are always reachable.
-    var listedCategories: [StorageCategory] {
-        categoriesBySize + StorageCategory.allCases.filter { $0.action == .manage && size(of: $0) == 0 }
     }
 }
 

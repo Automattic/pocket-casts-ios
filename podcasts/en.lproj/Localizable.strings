@@ -5126,47 +5126,35 @@
 /* Footer under the storage bar on the Manage Storage screen. '%1$@' is the free space left on the device, e.g. '12 GB'. '%2$@' is the device model name, e.g. 'iPhone' or 'iPad'. */
 "manage_storage_available" = "%1$@ available on this %2$@";
 
-/* Footer under the list of storage categories on the Manage Storage screen. */
-"manage_storage_footer" = "Cleared caches download again when they’re needed.";
+/* Section header on the Manage Storage screen for the caches the user can clear (streaming cache, artwork, show notes). */
+"manage_storage_caches" = "Caches";
+
+/* Footer under the caches section on the Manage Storage screen. */
+"manage_storage_caches_footer" = "Caches download again when they’re needed. The streaming cache includes unfinished downloads and keeps the episode that’s playing.";
+
+/* Section header on the Manage Storage screen for the app's own data (the library database and everything else). */
+"manage_storage_app_data" = "App Data";
+
+/* Footer under the app data section on the Manage Storage screen. 'Library' and 'Other' are the names of the rows above it. */
+"manage_storage_app_data_footer" = "Library holds your podcasts, episodes, playlists and history. Other includes settings, logs and system data.";
 
 /* Name of the storage category for downloaded podcast episodes on the Manage Storage screen. */
 "manage_storage_downloads" = "Downloaded Episodes";
 
-/* Description of the storage category for downloaded podcast episodes on the Manage Storage screen. */
-"manage_storage_downloads_description" = "Episodes saved for offline listening";
-
-/* Description of the storage category for the user's own uploaded or imported audio files on the Manage Storage screen. */
-"manage_storage_files_description" = "Your own audio and video files";
-
 /* Name of the storage category for the copies of episodes the app keeps while streaming them, on the Manage Storage screen. */
 "manage_storage_streaming_cache" = "Streaming Cache";
-
-/* Description of the storage category for the copies of episodes the app keeps while streaming them, on the Manage Storage screen. */
-"manage_storage_streaming_cache_description" = "Streamed episodes and unfinished downloads";
 
 /* Name of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
 "manage_storage_artwork" = "Artwork";
 
-/* Description of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
-"manage_storage_artwork_description" = "Podcast and episode artwork";
-
 /* Name of the storage category for cached show notes, transcripts and chapters on the Manage Storage screen. */
 "manage_storage_cached_content" = "Show Notes & Transcripts";
-
-/* Description of the storage category for cached show notes, transcripts and chapters on the Manage Storage screen. */
-"manage_storage_cached_content_description" = "Show notes, transcripts, chapters and Discover";
 
 /* Name of the storage category for the app's database (the user's podcasts, episodes and history) on the Manage Storage screen. */
 "manage_storage_database" = "Library";
 
-/* Description of the storage category for the app's database on the Manage Storage screen. */
-"manage_storage_database_description" = "Your podcasts, episodes, playlists and history";
-
 /* Name of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
 "manage_storage_other" = "Other";
-
-/* Description of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
-"manage_storage_other_description" = "Settings, logs and system data";
 
 /* Title of the confirmation shown before clearing a storage category on the Manage Storage screen. '%1$@' is the category name, e.g. 'Artwork'. */
 "manage_storage_clear_title" = "Clear %1$@?";
