@@ -10,7 +10,11 @@ actor TranscriptsDataRetriever {
     private let cache: URLCache
 
     public init() {
-        cache = URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "transcripts")
+        cache = Self.makeCache()
+    }
+
+    static func makeCache() -> URLCache {
+        URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "transcripts")
     }
 
     public func loadTranscript(url: URL) async throws -> String? {

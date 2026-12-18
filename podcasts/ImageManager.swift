@@ -593,6 +593,29 @@ class ImageManager {
         })
     }
 
+    // MARK: - Storage
+
+    /// Every image cache that keeps artwork on disk, including Kingfisher's default cache.
+    private var diskCaches: [ImageCache] {
+        [searchImageCache, subscribedPodcastsCache, userEpisodeCache, discoverCache, discoverVideoThumbnailCache, KingfisherManager.shared.cache]
+    }
+
+    /// The folders where the image caches keep artwork on disk.
+    var diskCacheDirectories: [URL] {
+        diskCaches.map(\.diskStorage.directoryURL)
+    }
+
+    /// Removes the artwork that every image cache keeps on disk. Artwork loads from the network again when it's needed.
+    func clearDiskCaches() async {
+        for cache in diskCaches {
+            await withCheckedContinuation { continuation in
+                cache.clearDiskCache {
+                    continuation.resume()
+                }
+            }
+        }
+    }
+
     // MARK: - Backup
 
     private static func excludeFromBackup(_ url: URL) {

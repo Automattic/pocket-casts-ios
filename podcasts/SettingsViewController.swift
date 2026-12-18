@@ -167,7 +167,11 @@ class SettingsViewController: PCViewController, UITableViewDataSource, UITableVi
         case .appearance:
             navigationController?.pushViewController(AppearanceViewController(), animated: true)
         case .storageAndDataUse:
-            navigationController?.pushViewController(StorageAndDataUseViewController(), animated: true)
+            if FeatureFlag.manageStorage.enabled {
+                navigationController?.pushViewController(ManageStorageView.makeViewController(), animated: true)
+            } else {
+                navigationController?.pushViewController(StorageAndDataUseViewController(), animated: true)
+            }
         case .autoAddToUpNext:
             navigationController?.pushViewController(AutoAddToUpNextViewController(), animated: true)
         case .autoArchive:

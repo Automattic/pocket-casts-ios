@@ -285,6 +285,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Start a new fingerprint reference request instead of reusing one that was cancelled
     case fingerprintReferenceCancellationFix
 
+    /// Replace Settings > Storage & Data Use with a screen that breaks down the space the app uses on
+    /// the device, with a way to clear each part
+    case manageStorage
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -483,6 +487,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .fingerprintReferenceCancellationFix:
             true
+        case .manageStorage:
+            BuildEnvironment.current == .debug
         }
     }
 
