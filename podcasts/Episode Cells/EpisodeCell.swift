@@ -1,5 +1,6 @@
 import PocketCastsDataModel
 import PocketCastsServer
+import PocketCastsUtils
 import UIKit
 
 @MainActor
@@ -535,10 +536,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     }
 
     @objc private func uploadProgressDidUpdate() {
-        if Thread.isMainThread {
-            MainActor.assumeIsolated { uploadProgressDidUpdateOnMain() }
-        } else {
-            Task { @MainActor in uploadProgressDidUpdateOnMain() }
+        MainActor.runOrDispatch { [weak self] in
+            self?.uploadProgressDidUpdateOnMain()
         }
     }
 
