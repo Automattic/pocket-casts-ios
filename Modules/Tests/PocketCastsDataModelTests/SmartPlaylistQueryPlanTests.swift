@@ -13,7 +13,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         try super.setUpWithError()
         FeatureFlagOverrideStore().resetOverrides()
         dataManager = DataManager.newTestDataManager()
-        insertLibrary()
+        try insertLibrary()
     }
 
     override func tearDownWithError() throws {
@@ -245,7 +245,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
 
     /// 5 podcasts (one unsubscribed) with 300 episodes that cover every play, download, starred, archived, media type
     /// and duration combination, with distinct dates, plus three episodes (one archived) saved twice under the same UUID.
-    private func insertLibrary() {
+    private func insertLibrary() throws {
         podcasts = (0..<5).map { index in
             createTestPodcast(uuid: "podcast-\(index)", title: "Podcast \(index)", subscribed: index == 4 ? 0 : 1, dataManager: dataManager)
         }
@@ -288,7 +288,7 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
             duplicate.archived = original.archived
             duplicate.fileType = original.fileType
             duplicate.duration = original.duration
-            dataManager.save(episode: duplicate)
+            try dataManager.insertDuplicate(duplicate)
         }
     }
 }

@@ -43,3 +43,21 @@ extension DataManager {
         try! DataManager(dbQueue: GRDBQueue(dbPool: DatabasePool.newTestDatabase()!))
     }
 }
+
+extension DataManager {
+    /// Saves `episode` as one more row for its uuid, in a database whose uuid index is plain again, as it stays when migration 80 fails.
+    func insertDuplicate(_ episode: Episode) throws {
+        try dbQueue.dbPool.write { db in
+            try db.allowDuplicateEpisodeUuids()
+            episode.id = try Int64.fetchOne(db, sql: "SELECT COALESCE(MAX(id), 0) + 1 FROM \(DataManager.episodeTableName)") ?? 1
+            try episode.insert(db)
+        }
+    }
+}
+
+extension Database {
+    /// Replaces the unique uuid index with the plain one it was before migration 80, so that tests can save an episode twice.
+    func allowDuplicateEpisodeUuids() throws {
+        try execute(sql: "DROP INDEX IF EXISTS episode_uuid; CREATE INDEX episode_uuid ON SJEpisode (uuid)")
+    }
+}

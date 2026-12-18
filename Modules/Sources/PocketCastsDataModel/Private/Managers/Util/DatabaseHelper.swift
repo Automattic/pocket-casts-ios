@@ -6,17 +6,19 @@ class DatabaseHelper {
     /// - Returns: `databaseWasCreated` is `true` if the database was created from scratch
     ///   this call (starting schema version 0) — i.e. there were no tables to begin with.
     ///   `migrationError` is the migration that failed and was rolled back, if any.
+    ///   `duplicateEpisodesCleanup` is what migration 80 removed from an existing database, if it ran and was kept.
     @discardableResult
-    class func setup(queue: GRDBQueue) -> (databaseWasCreated: Bool, migrationError: DatabaseMigrationError?) {
+    class func setup(queue: GRDBQueue) -> (databaseWasCreated: Bool, migrationError: DatabaseMigrationError?, duplicateEpisodesCleanup: DuplicateEpisodesCleanup?) {
         var databaseWasCreated = false
         var migrationError: DatabaseMigrationError?
+        var duplicateEpisodesCleanup: DuplicateEpisodesCleanup?
         queue.write { db in
             do {
                 let startingSchemaVersion = db.pragmaUserVersion() ?? 0
                 databaseWasCreated = startingSchemaVersion < 1
 
                 var newSchemaVersion = startingSchemaVersion
-                upgradeIfRequired(schemaVersion: &newSchemaVersion, migrationError: &migrationError, db: db)
+                upgradeIfRequired(schemaVersion: &newSchemaVersion, migrationError: &migrationError, duplicateEpisodesCleanup: &duplicateEpisodesCleanup, db: db)
 
                 if newSchemaVersion != startingSchemaVersion {
                     FileLog.shared.addMessage("Schema update from \(startingSchemaVersion) to \(newSchemaVersion)")
@@ -27,10 +29,11 @@ class DatabaseHelper {
                 FileLog.shared.addMessage("Failed to setup database \(db.lastErrorCode()): \(db.lastErrorMessage()) actual error: \(error)")
             }
         }
-        return (databaseWasCreated, migrationError)
+        let keptCleanup = databaseWasCreated || migrationError != nil ? nil : duplicateEpisodesCleanup
+        return (databaseWasCreated, migrationError, keptCleanup)
     }
 
-    private class func upgradeIfRequired(schemaVersion: inout Int32, migrationError: inout DatabaseMigrationError?, db: PCDatabase) {
+    private class func upgradeIfRequired(schemaVersion: inout Int32, migrationError: inout DatabaseMigrationError?, duplicateEpisodesCleanup: inout DuplicateEpisodesCleanup?, db: PCDatabase) {
         func failedAt(_ statement: Int) {
             let lastErrorCode = db.lastErrorCode()
             let lastErrorMessage = db.lastErrorMessage()
@@ -981,5 +984,94 @@ class DatabaseHelper {
                 return
             }
         }
+
+        if schemaVersion < 80 {
+            do {
+                duplicateEpisodesCleanup = try removeDuplicateEpisodes(db: db)
+                schemaVersion = 80
+            } catch {
+                failedAt(80)
+                return
+            }
+        }
+    }
+
+    /// Keeps one row per episode uuid and makes `episode_uuid` a unique index.
+    ///
+    /// The row kept is the one the user interacted with most recently, then a visible one, then one whose
+    /// podcast exists. It's repaired from the rows removed: a missing podcast is looked up by `podcastUuid`,
+    /// a placeholder becomes visible if another row was, and zeroed statuses get their defaults.
+    private class func removeDuplicateEpisodes(db: PCDatabase) throws -> DuplicateEpisodesCleanup {
+        let start = Date()
+        let interacted = """
+            keepEpisode = 1 OR archived = 1 OR episodeStatus = \(DownloadStatus.downloaded.rawValue) \
+            OR playingStatus IN (\(PlayingStatus.inProgress.rawValue), \(PlayingStatus.completed.rawValue)) \
+            OR playedUpTo > 0 OR lastPlaybackInteractionDate IS NOT NULL
+            """
+        try db.executeUpdate("DROP TABLE IF EXISTS temp.episode_duplicates", values: nil)
+        try db.executeUpdate("""
+            CREATE TEMP TABLE episode_duplicates AS
+            SELECT id, uuid, ROW_NUMBER() OVER (
+                PARTITION BY uuid
+                ORDER BY (\(interacted)) DESC,
+                    COALESCE(lastPlaybackInteractionDate, 0) DESC,
+                    wasDeleted,
+                    podcast_id IN (SELECT id FROM SJPodcast) DESC,
+                    id
+            ) AS position
+            FROM SJEpisode
+            WHERE uuid IN (SELECT uuid FROM SJEpisode GROUP BY uuid HAVING COUNT(*) > 1)
+            """, values: nil)
+
+        let counts = try fetchIntegers("""
+            SELECT COUNT(DISTINCT d.uuid) AS episodes, COUNT(*) AS duplicate_rows,
+                COALESCE(SUM(e.podcast_id NOT IN (SELECT id FROM SJPodcast)), 0) AS orphaned,
+                COALESCE(SUM(e.wasDeleted = 1), 0) AS placeholders
+            FROM temp.episode_duplicates d JOIN SJEpisode e ON e.id = d.id
+            """, columns: ["episodes", "duplicate_rows", "orphaned", "placeholders"], db: db)
+        let duplicatedEpisodes = counts[0]
+
+        if duplicatedEpisodes > 0 {
+            let kept = "id IN (SELECT id FROM temp.episode_duplicates WHERE position = 1)"
+            try db.executeUpdate("""
+                UPDATE SJEpisode SET podcast_id = (SELECT p.id FROM SJPodcast p WHERE p.uuid = SJEpisode.podcastUuid)
+                WHERE \(kept) AND podcast_id NOT IN (SELECT id FROM SJPodcast) AND podcastUuid IN (SELECT uuid FROM SJPodcast)
+                """, values: nil)
+            try db.executeUpdate("""
+                UPDATE SJEpisode SET wasDeleted = 0
+                WHERE \(kept) AND wasDeleted = 1 AND uuid IN (
+                    SELECT d.uuid FROM temp.episode_duplicates d JOIN SJEpisode e ON e.id = d.id WHERE d.position > 1 AND e.wasDeleted = 0
+                )
+                """, values: nil)
+            try db.executeUpdate("UPDATE SJEpisode SET playingStatus = \(PlayingStatus.notPlayed.rawValue) WHERE \(kept) AND playingStatus = 0", values: nil)
+            try db.executeUpdate("UPDATE SJEpisode SET episodeStatus = \(DownloadStatus.notDownloaded.rawValue) WHERE \(kept) AND episodeStatus = 0", values: nil)
+            try db.executeUpdate("DELETE FROM SJEpisode WHERE id IN (SELECT id FROM temp.episode_duplicates WHERE position > 1)", values: nil)
+        }
+        try db.executeUpdate("DROP TABLE temp.episode_duplicates", values: nil)
+
+        try db.executeUpdate("DROP INDEX IF EXISTS episode_uuid", values: nil)
+        try db.executeUpdate("CREATE UNIQUE INDEX episode_uuid ON SJEpisode (uuid)", values: nil)
+
+        let episodes = try fetchIntegers("SELECT COUNT(*) AS episodes FROM SJEpisode", columns: ["episodes"], db: db)[0]
+
+        return DuplicateEpisodesCleanup(
+            episodes: episodes,
+            duplicatedEpisodes: duplicatedEpisodes,
+            removedRows: counts[1] - duplicatedEpisodes,
+            orphanedRows: counts[2],
+            placeholderRows: counts[3],
+            duration: Date().timeIntervalSince(start)
+        )
+    }
+
+    /// Reads the integer columns of a one-row query, then finishes the query so that later statements can change the tables it read.
+    private class func fetchIntegers(_ sql: String, columns: [String], db: PCDatabase) throws -> [Int] {
+        let resultSet = try db.executeQuery(sql, values: nil)
+        var values = Array(repeating: 0, count: columns.count)
+        if resultSet.next() {
+            values = columns.map { resultSet.long(forColumn: $0) }
+        }
+        while resultSet.next() {}
+        return values
     }
 }

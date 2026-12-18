@@ -67,6 +67,25 @@ extension AppDelegate {
         Analytics.track(.episodeDownloadsStale, properties: properties.compactMapValues({ $0 }))
     }
 
+    func logDuplicateEpisodesCleanup() {
+        let dataManager = DataManager.shared
+        if let cleanup = dataManager.duplicateEpisodesCleanup {
+            Analytics.track(.episodeDuplicatesCleanupFinished, properties: [
+                "episodes": cleanup.episodes,
+                "duplicated_episodes": cleanup.duplicatedEpisodes,
+                "removed_rows": cleanup.removedRows,
+                "orphaned_rows": cleanup.orphanedRows,
+                "placeholder_rows": cleanup.placeholderRows,
+                "duration_ms": Int(cleanup.duration * 1000)
+            ])
+        } else if let migrationError = dataManager.migrationError, migrationError.step == 80 {
+            Analytics.track(.episodeDuplicatesCleanupFailed, properties: [
+                "code": migrationError.code,
+                "message": migrationError.message
+            ])
+        }
+    }
+
     func addAnalyticsObservers() {
         // Signed out events
         NotificationCenter.default.addObserver(forName: .serverUserWillBeSignedOut, object: nil, queue: .main) { notification in
@@ -79,6 +98,18 @@ extension AppDelegate {
 
         NotificationCenter.default.addObserver(forName: UIApplication.protectedDataDidBecomeAvailableNotification, object: nil, queue: .main) { [weak self] _ in
             self?.setupAnalytics()
+        }
+
+        NotificationCenter.default.addObserver(forName: .duplicateEpisodeSavesPrevented, object: nil, queue: .main) { notification in
+            guard let saves = notification.object as? DuplicateEpisodeSaves else {
+                return
+            }
+
+            Analytics.track(.episodeDuplicateSavesPrevented, properties: [
+                "episodes": saves.episodes,
+                "placeholders": saves.placeholders,
+                "repaired": saves.repaired
+            ])
         }
     }
 

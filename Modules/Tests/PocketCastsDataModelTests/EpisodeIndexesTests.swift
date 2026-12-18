@@ -19,6 +19,15 @@ final class EpisodeIndexesTests: DataManagerTestCase {
         }
     }
 
+    func testUuidIndexIsUnique() throws {
+        try runWithDataManager { dataManager in
+            let unique = try dataManager.dbQueue.dbPool.read { db in
+                try Bool.fetchOne(db, sql: "SELECT \"unique\" FROM pragma_index_list(?) WHERE name = 'episode_uuid'", arguments: [DataManager.episodeTableName])
+            }
+            XCTAssertEqual(unique, true)
+        }
+    }
+
     func testMigrationDropsTheArchivedIndex() throws {
         let dbPool = try XCTUnwrap(DatabasePool.newTestDatabase())
         _ = DataManager(dbQueue: GRDBQueue(dbPool: dbPool))

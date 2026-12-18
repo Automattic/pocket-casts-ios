@@ -40,6 +40,9 @@ public class DataManager {
     /// The migration that failed during init, if any. The app continues after a failed migration.
     public let migrationError: DatabaseMigrationError?
 
+    /// What migration 80 removed during init, if it ran on an existing database.
+    public let duplicateEpisodesCleanup: DuplicateEpisodesCleanup?
+
     public static let shared = DataManager()
 
     public static var logger: ErrorLogger?
@@ -67,6 +70,7 @@ public class DataManager {
         let setup = DatabaseHelper.setup(queue: dbQueue)
         self.databaseWasCreated = setup.databaseWasCreated
         self.migrationError = setup.migrationError
+        self.duplicateEpisodesCleanup = setup.duplicateEpisodesCleanup
         if let migrationError = setup.migrationError {
             logger?.log(error: migrationError, context: [
                 "step": "\(migrationError.step)",

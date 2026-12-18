@@ -96,6 +96,8 @@ final class PlaylistQueryBuilderTests: XCTestCase {
                     """, arguments: [i, "podcast-\(i)", "Podcast \(i)", 0.0])
             }
 
+            try db.allowDuplicateEpisodeUuids()
+
             // Insert episodes - some duplicates across podcasts, some with same UUID but different status
             let now = Date().timeIntervalSince1970
             var episodeId = 1
