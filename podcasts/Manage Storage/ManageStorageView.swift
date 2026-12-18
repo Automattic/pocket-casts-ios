@@ -3,46 +3,26 @@ import PocketCastsUtils
 
 struct ManageStorageView: View {
     @EnvironmentObject private var theme: Theme
+    @Environment(\.displayScale) private var displayScale
     @ObservedObject var model: ManageStorageViewModel
 
     @State private var highlightedCategory: StorageCategory?
     @State private var categoryToClear: StorageCategory?
 
     var body: some View {
-        List {
-            Section {
-                summary
-                    .listRowBackground(theme.primaryUi02)
-            } header: {
-                header(L10n.settingsStorageUsage)
-            } footer: {
-                if let available = model.usage?.availableCapacity {
-                    footer(L10n.manageStorageAvailable(format(available), UIDevice.current.localizedModel))
+        ScrollView {
+            VStack(spacing: 32) {
+                summaryCard
+                ForEach(StorageCategory.groups, id: \.self) { categories in
+                    card(for: categories)
                 }
             }
-            .listSectionSeparatorTint(theme.primaryUi05)
-
-            ForEach(StorageCategory.Group.allCases) { group in
-                Section {
-                    ForEach(group.categories) { category in
-                        row(for: category)
-                            .listRowBackground(rowBackground(for: category))
-                            .listRowSeparatorTint(theme.primaryUi05)
-                    }
-                } header: {
-                    header(group.title)
-                } footer: {
-                    if let text = group.footer {
-                        footer(text)
-                    }
-                }
-                .listSectionSeparatorTint(theme.primaryUi05)
-            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 32)
+            .redacted(reason: model.usage == nil ? .placeholder : [])
         }
-        .listStyle(.grouped)
-        .environment(\.defaultMinListRowHeight, 65)
         .miniPlayerSafeAreaInset()
-        .scrollContentBackground(.hidden)
         .background(theme.primaryUi04)
         .navigationTitle(L10n.manageStorageTitle)
         .applyDefaultThemeOptions(backgroundOverride: .primaryUi04)
@@ -53,187 +33,254 @@ struct ManageStorageView: View {
 
     // MARK: - Summary
 
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                if let highlightedCategory {
-                    Circle()
-                        .fill(color(for: highlightedCategory))
-                        .frame(width: 10, height: 10)
-                }
-                Text(highlightedCategory?.title ?? L10n.manageStorageTotal)
-                    .font(size: 16, style: .callout)
-                    .foregroundStyle(theme.primaryText01)
-                Spacer(minLength: 8)
-                if let usage = model.usage {
-                    Text(format(highlightedCategory.map { usage.size(of: $0) } ?? usage.total))
-                        .font(size: 16, style: .callout)
-                        .monospacedDigit()
-                        .foregroundStyle(theme.primaryText02)
-                        .contentTransition(.numericText())
-                } else {
-                    ProgressView()
-                }
+    private var summaryCard: some View {
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                hero
+                StorageUsageBar(
+                    segments: segments,
+                    highlightedCategory: $highlightedCategory,
+                    emptyColor: theme.primaryUi05
+                )
             }
+            .padding(16)
+            .padding(.top, 4)
 
-            StorageUsageBar(
-                segments: segments,
-                highlightedCategory: $highlightedCategory,
-                emptyColor: theme.primaryUi05
-            )
+            separator
 
-            if !segments.isEmpty {
-                StorageLegendLayout(spacing: 12, lineSpacing: 6) {
-                    ForEach(segments) { segment in
-                        HStack(spacing: 5) {
-                            Circle()
-                                .fill(segment.color)
-                                .frame(width: 8, height: 8)
-                            Text(segment.category.title)
-                                .font(size: 13, style: .footnote)
-                                .foregroundStyle(theme.primaryText02)
-                        }
-                    }
-                }
-                .accessibilityHidden(true)
+            HStack(alignment: .top, spacing: 0) {
+                summaryValue(format(model.usage?.clearableSize ?? 0), label: L10n.manageStorageClearable)
+                summaryValue(format(model.usage?.availableCapacity ?? 0), label: L10n.manageStorageAvailableSpace)
+                summaryValue(
+                    downloadedEpisodeCount.formatted(),
+                    label: downloadedEpisodeCount == 1 ? L10n.manageStorageDownloadsCountSingular : L10n.manageStorageDownloadsCountPlural
+                )
             }
+            .padding(.vertical, 16)
         }
-        .padding(.vertical, 14)
+        .background(theme.primaryUi02, in: cardShape)
         .animation(.snappy(duration: 0.2), value: highlightedCategory)
     }
 
+    private var hero: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text(format(highlightedCategory.map(size(of:)) ?? model.usage?.total ?? 0))
+                .font(size: 40, style: .largeTitle, weight: .bold)
+                .monospacedDigit()
+                .foregroundStyle(theme.primaryText01)
+                .contentTransition(.numericText())
+                .lineLimit(1)
+                .fixedSize()
+
+            if let highlightedCategory {
+                Circle()
+                    .fill(color(for: highlightedCategory))
+                    .frame(width: 10, height: 10)
+                    .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+            }
+
+            Text(highlightedCategory?.title ?? L10n.manageStorageUsed)
+                .font(size: 20, style: .title3, weight: .semibold)
+                .foregroundStyle(theme.primaryText02)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func summaryValue(_ value: String, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text(value)
+                .font(size: 18, style: .headline, weight: .bold)
+                .monospacedDigit()
+                .foregroundStyle(theme.primaryText01)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(label)
+                .font(size: 11, style: .caption2, weight: .semibold)
+                .textCase(.uppercase)
+                .tracking(0.3)
+                .foregroundStyle(theme.primaryText02)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, 4)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var downloadedEpisodeCount: Int {
+        model.usage?.downloadedEpisodeCount ?? 0
+    }
+
+    /// The bar's segments, in the same order as the rows below it.
     private var segments: [StorageUsageBar.Segment] {
         guard let usage = model.usage else { return [] }
-        return usage.categoriesBySize.map {
-            StorageUsageBar.Segment(category: $0, size: usage.size(of: $0), color: color(for: $0))
+        return StorageCategory.groups
+            .flatMap { $0 }
+            .filter { usage.size(of: $0) > 0 }
+            .map { StorageUsageBar.Segment(category: $0, size: usage.size(of: $0), color: color(for: $0)) }
+    }
+
+    // MARK: - Cards
+
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 26, style: .continuous)
+    }
+
+    private var separator: some View {
+        Rectangle()
+            .fill(theme.primaryUi05)
+            .frame(height: 1 / displayScale)
+    }
+
+    private func card(for categories: [StorageCategory]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(categories.enumerated()), id: \.element) { index, category in
+                if index > 0 {
+                    separator
+                        .padding(.leading, 56)
+                }
+                row(for: category)
+            }
         }
+        .background(theme.primaryUi02)
+        .clipShape(cardShape)
     }
 
     // MARK: - Rows
 
     @ViewBuilder
     private func row(for category: StorageCategory) -> some View {
-        switch category.action {
-        case .manage:
-            Button {
-                model.manage(category)
-            } label: {
-                rowContent(for: category)
-            }
-            .accessibilityHint(L10n.manageStorageManageHint)
-        case .clear:
-            Button {
-                guard model.clearingCategory == nil else { return }
-                categoryToClear = category
-            } label: {
-                rowContent(for: category)
-            }
-            .disabled(size(of: category) == 0)
-            .accessibilityHint(L10n.manageStorageClearHint)
-            .confirmationDialog(
-                L10n.manageStorageClearTitle(category.title),
-                isPresented: Binding(
-                    get: { categoryToClear == category },
-                    set: { if !$0 { categoryToClear = nil } }
-                ),
-                titleVisibility: .visible
-            ) {
-                Button(L10n.clear, role: .destructive) {
-                    model.clear(category)
+        Group {
+            switch category.action {
+            case .manage:
+                Button {
+                    model.manage(category)
+                } label: {
+                    rowContent(for: category) {
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(theme.primaryIcon02)
+                            .accessibilityHidden(true)
+                    }
                 }
-                Button(L10n.cancel, role: .cancel) {}
-            } message: {
-                Text(clearMessage(for: category))
+                .buttonStyle(StorageRowButtonStyle(highlight: theme.primaryUi02Active))
+                .accessibilityHint(L10n.manageStorageManageHint)
+            case .clear:
+                rowContent(for: category) {
+                    clearButton(for: category)
+                }
+            case .none:
+                rowContent(for: category) {
+                    EmptyView()
+                }
             }
-        case .none:
-            rowContent(for: category)
-                .accessibilityElement(children: .combine)
         }
+        .opacity(highlightedCategory == nil || highlightedCategory == category ? 1 : 0.35)
     }
 
-    private func rowContent(for category: StorageCategory) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: category.systemImage)
-                .font(.system(size: 17, weight: .medium))
-                .foregroundStyle(color(for: category))
+    private func rowContent<Accessory: View>(for category: StorageCategory, @ViewBuilder accessory: () -> Accessory) -> some View {
+        HStack(spacing: 16) {
+            icon(for: category)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
                 .frame(width: 24, height: 24)
+                .foregroundStyle(theme.primaryIcon01)
                 .accessibilityHidden(true)
 
-            Text(category.title)
-                .font(size: 16, style: .callout)
-                .foregroundStyle(theme.primaryText01)
+            HStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(category.title)
+                        .font(size: 15, style: .subheadline)
+                        .foregroundStyle(theme.primaryText01)
+                    Text(category.subtitle)
+                        .font(size: 13, style: .footnote)
+                        .foregroundStyle(theme.primaryText02)
+                }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .combine)
 
-            if let usage = model.usage {
-                Text(format(usage.size(of: category)))
-                    .font(size: 16, style: .callout)
-                    .monospacedDigit()
-                    .foregroundStyle(theme.primaryText02)
-                    .fixedSize()
-            }
-
-            accessory(for: category)
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(color(for: category))
+                        .frame(width: 8, height: 8)
+                        .accessibilityHidden(true)
+                    Text(format(size(of: category)))
+                        .font(size: 15, style: .subheadline)
+                        .monospacedDigit()
+                        .foregroundStyle(theme.primaryText02)
+                }
                 .fixedSize()
+
+                accessory()
+            }
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .frame(minHeight: 60)
         .contentShape(Rectangle())
     }
 
-    @ViewBuilder
-    private func accessory(for category: StorageCategory) -> some View {
-        switch category.action {
-        case .manage:
-            Image("chevron")
-                .renderingMode(.template)
-                .foregroundStyle(theme.primaryIcon02)
-                .frame(width: 8, height: 24)
-                .flipsForRightToLeftLayoutDirection(true)
-                .accessibilityHidden(true)
-        case .clear:
-            if model.clearingCategory == category {
-                ProgressView()
-            } else {
+    private func clearButton(for category: StorageCategory) -> some View {
+        Button {
+            categoryToClear = category
+        } label: {
+            ZStack {
                 Text(L10n.clear)
-                    .font(size: 16, style: .callout)
-                    .foregroundStyle(theme.primaryInteractive01)
-                    .opacity(size(of: category) == 0 ? 0.4 : 1)
+                    .opacity(model.clearingCategory == category ? 0 : 1)
+                if model.clearingCategory == category {
+                    ProgressView()
+                        .controlSize(.small)
+                }
             }
-        case .none:
-            EmptyView()
+            .font(size: 15, style: .subheadline, weight: .semibold)
+            .foregroundStyle(theme.primaryInteractive01)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .background(theme.primaryUi02Selected, in: Capsule())
+            .fixedSize()
         }
-    }
-
-    private func rowBackground(for category: StorageCategory) -> some View {
-        ZStack {
-            theme.primaryUi02
-            if highlightedCategory == category {
-                color(for: category).opacity(0.15)
+        .buttonStyle(.plain)
+        .disabled(size(of: category) == 0 || model.clearingCategory != nil)
+        .opacity(size(of: category) == 0 ? 0.4 : 1)
+        .accessibilityLabel(L10n.manageStorageClearAction(category.title))
+        .accessibilityHint(L10n.manageStorageClearHint)
+        .confirmationDialog(
+            L10n.manageStorageClearTitle(category.title),
+            isPresented: Binding(
+                get: { categoryToClear == category },
+                set: { if !$0 { categoryToClear = nil } }
+            ),
+            titleVisibility: .visible
+        ) {
+            Button(L10n.clear, role: .destructive) {
+                model.clear(category)
             }
+            Button(L10n.cancel, role: .cancel) {}
+        } message: {
+            Text(clearMessage(for: category))
         }
-    }
-
-    // MARK: - Headers and Footers
-
-    private func header(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(size: 13, style: .footnote)
-            .foregroundStyle(theme.primaryText02)
-            .textCase(nil)
-            .padding(.top, 2)
-            .padding(.bottom, 1)
-    }
-
-    private func footer(_ text: String) -> some View {
-        Text(text)
-            .font(size: 13, style: .footnote)
-            .foregroundStyle(theme.primaryText02)
-            .padding(.top, 4)
-            .padding(.bottom, 6)
     }
 
     // MARK: - Helpers
 
     private func size(of category: StorageCategory) -> Int64 {
         model.usage?.size(of: category) ?? 0
+    }
+
+    private func icon(for category: StorageCategory) -> Image {
+        switch category {
+        case .downloads: Image("profile-download")
+        case .files: Image("profile_files")
+        case .streamingCache: Image("filter_headphones")
+        case .artwork: Image("podcastlist_smallgrid")
+        case .cachedContent: Image("show_notes")
+        case .app: Image("settings_about")
+        case .database: Image("settings_storage")
+        case .other: Image("more")
+        }
     }
 
     private func color(for category: StorageCategory) -> Color {
@@ -243,13 +290,14 @@ struct ManageStorageView: View {
         case .streamingCache: theme.filter02
         case .artwork: theme.filter03
         case .cachedContent: theme.filter04
+        case .app: theme.filter01
         case .database: theme.filter07
         case .other: theme.primaryIcon02
         }
     }
 
     private func format(_ bytes: Int64) -> String {
-        SizeFormatter.shared.noDecimalFormat(bytes: bytes)
+        SizeFormatter.shared.defaultFormat(bytes: bytes)
     }
 
     private func clearMessage(for category: StorageCategory) -> String {
@@ -257,8 +305,18 @@ struct ManageStorageView: View {
         case .streamingCache: L10n.manageStorageClearStreamingCacheMessage
         case .artwork: L10n.manageStorageClearArtworkMessage
         case .cachedContent: L10n.manageStorageClearCachedContentMessage
-        case .downloads, .files, .database, .other: ""
+        case .downloads, .files, .app, .database, .other: ""
         }
+    }
+}
+
+/// Highlights a row while it's pressed, like a table row.
+private struct StorageRowButtonStyle: ButtonStyle {
+    let highlight: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(configuration.isPressed ? highlight : .clear)
     }
 }
 
@@ -278,65 +336,11 @@ extension ManageStorageView {
                 destination = DownloadedFilesViewController()
             case .files:
                 destination = UploadedViewController()
-            case .streamingCache, .artwork, .cachedContent, .database, .other:
+            case .streamingCache, .artwork, .cachedContent, .app, .database, .other:
                 return
             }
             controller?.navigationController?.pushViewController(destination, animated: true)
         }
         return controller
-    }
-}
-
-// MARK: - Legend
-
-/// Lays out the legend items in rows, wrapping to a new row when one is full.
-private struct StorageLegendLayout: Layout {
-    var spacing: CGFloat
-    var lineSpacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let rows = arrange(subviews: subviews, width: proposal.width ?? .infinity)
-        let width = rows.map(\.width).max() ?? 0
-        let height = rows.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, rows.count - 1))
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var y = bounds.minY
-        for row in arrange(subviews: subviews, width: bounds.width) {
-            var x = bounds.minX
-            for index in row.indices {
-                let size = subviews[index].sizeThatFits(.unspecified)
-                subviews[index].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
-                x += size.width + spacing
-            }
-            y += row.height + lineSpacing
-        }
-    }
-
-    private struct Row {
-        var indices: [Int] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
-    }
-
-    private func arrange(subviews: Subviews, width: CGFloat) -> [Row] {
-        var rows: [Row] = []
-        var current = Row()
-        for index in subviews.indices {
-            let size = subviews[index].sizeThatFits(.unspecified)
-            let proposedWidth = current.indices.isEmpty ? size.width : current.width + spacing + size.width
-            if proposedWidth > width, !current.indices.isEmpty {
-                rows.append(current)
-                current = Row()
-            }
-            current.width = current.indices.isEmpty ? size.width : current.width + spacing + size.width
-            current.height = max(current.height, size.height)
-            current.indices.append(index)
-        }
-        if !current.indices.isEmpty {
-            rows.append(current)
-        }
-        return rows
     }
 }

@@ -5120,23 +5120,20 @@
 /* Title of the Manage Storage screen, which shows how much space the app uses on the device, and of the row in Storage & Data Use settings that opens it. */
 "manage_storage_title" = "Manage Storage";
 
-/* Label next to the total space the app uses on the device, at the top of the Manage Storage screen. */
-"manage_storage_total" = "Total";
+/* Follows the total space the app uses, shown in a large font at the top of the Manage Storage screen, e.g. '169 MB used'. */
+"manage_storage_used" = "used";
 
-/* Footer under the storage bar on the Manage Storage screen. '%1$@' is the free space left on the device, e.g. '12 GB'. '%2$@' is the device model name, e.g. 'iPhone' or 'iPad'. */
-"manage_storage_available" = "%1$@ available on this %2$@";
+/* Label under the space the app's caches take up, in the summary at the top of the Manage Storage screen. Shown in capitals. */
+"manage_storage_clearable" = "Can be cleared";
 
-/* Section header on the Manage Storage screen for the caches the user can clear (streaming cache, artwork, show notes). */
-"manage_storage_caches" = "Caches";
+/* Label under the free space left on the device, in the summary at the top of the Manage Storage screen. Shown in capitals. */
+"manage_storage_available_space" = "Available";
 
-/* Footer under the caches section on the Manage Storage screen. */
-"manage_storage_caches_footer" = "Caches download again when they’re needed. The streaming cache includes unfinished downloads and keeps the episode that’s playing.";
+/* Label under the number of downloaded episodes when it's 1, in the summary at the top of the Manage Storage screen. Shown in capitals. */
+"manage_storage_downloads_count_singular" = "Download";
 
-/* Section header on the Manage Storage screen for the app's own data (the library database and everything else). */
-"manage_storage_app_data" = "App Data";
-
-/* Footer under the app data section on the Manage Storage screen. 'Library' and 'Other' are the names of the rows above it. */
-"manage_storage_app_data_footer" = "Library holds your podcasts, episodes, playlists and history. Other includes settings, logs and system data.";
+/* Label under the number of downloaded episodes when it isn't 1, in the summary at the top of the Manage Storage screen. Shown in capitals. */
+"manage_storage_downloads_count_plural" = "Downloads";
 
 /* Name of the storage category for downloaded podcast episodes on the Manage Storage screen. */
 "manage_storage_downloads" = "Downloaded Episodes";
@@ -5147,17 +5144,47 @@
 /* Name of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
 "manage_storage_artwork" = "Artwork";
 
-/* Name of the storage category for cached show notes, transcripts and chapters on the Manage Storage screen. */
-"manage_storage_cached_content" = "Show Notes & Transcripts";
+/* Manage Storage row for cached show notes, transcripts, chapters and other responses from the internet. */
+"manage_storage_cached_content" = "Show Notes & Web Data";
 
 /* Name of the storage category for the app's database (the user's podcasts, episodes and history) on the Manage Storage screen. */
 "manage_storage_database" = "Library";
 
+/* Manage Storage row for the space the Pocket Casts app itself (its code and resources) takes up. */
+"manage_storage_app" = "App";
+
 /* Name of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
 "manage_storage_other" = "Other";
 
+/* What the 'Downloaded Episodes' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_downloads_subtitle" = "Episodes saved for listening offline";
+
+/* What the 'Files' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_files_subtitle" = "Audio and video files you added";
+
+/* What the 'Streaming Cache' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_streaming_cache_subtitle" = "Streamed episodes and unfinished downloads";
+
+/* What the 'Artwork' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_artwork_subtitle" = "Podcast and episode artwork";
+
+/* What the 'Show Notes & Web Data' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_cached_content_subtitle" = "Transcripts, chapters and other web data";
+
+/* What the 'App' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_app_subtitle" = "Pocket Casts, its widgets and extensions";
+
+/* What the 'Library' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_database_subtitle" = "Podcasts, episodes, playlists and history";
+
+/* What the 'Other' row on the Manage Storage screen holds, shown under its name. */
+"manage_storage_other_subtitle" = "Settings, logs and system data";
+
 /* Title of the confirmation shown before clearing a storage category on the Manage Storage screen. '%1$@' is the category name, e.g. 'Artwork'. */
 "manage_storage_clear_title" = "Clear %1$@?";
+
+/* VoiceOver label of the Clear button next to a storage category on the Manage Storage screen. '%1$@' is the category name, e.g. 'Artwork'. */
+"manage_storage_clear_action" = "Clear %1$@";
 
 /* Message of the confirmation shown before clearing the streaming cache on the Manage Storage screen. */
 "manage_storage_clear_streaming_cache_message" = "Episodes you streamed will stream from the internet again, and unfinished downloads that are no longer in progress start over. The episode that’s playing keeps its copy.";
@@ -5165,8 +5192,8 @@
 /* Message of the confirmation shown before clearing cached artwork on the Manage Storage screen. */
 "manage_storage_clear_artwork_message" = "Artwork downloads again the next time it’s shown.";
 
-/* Message of the confirmation shown before clearing cached show notes and transcripts on the Manage Storage screen. */
-"manage_storage_clear_cached_content_message" = "Show notes, transcripts and chapters download again the next time you open them.";
+/* Message of the confirmation shown before clearing cached show notes, transcripts and other web data on the Manage Storage screen. */
+"manage_storage_clear_cached_content_message" = "Show notes, transcripts, chapters and other web data download again the next time they’re needed.";
 
 /* VoiceOver hint for a storage category that opens a screen to manage it, on the Manage Storage screen. */
 "manage_storage_manage_hint" = "Opens a screen to manage this storage";

@@ -10,6 +10,7 @@ enum StorageCategory: String, CaseIterable, Identifiable {
     case streamingCache
     case artwork
     case cachedContent
+    case app
     case database
     case other
 
@@ -22,20 +23,9 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         case .streamingCache: L10n.manageStorageStreamingCache
         case .artwork: L10n.manageStorageArtwork
         case .cachedContent: L10n.manageStorageCachedContent
+        case .app: L10n.manageStorageApp
         case .database: L10n.manageStorageDatabase
         case .other: L10n.manageStorageOther
-        }
-    }
-
-    var systemImage: String {
-        switch self {
-        case .downloads: "arrow.down.circle.fill"
-        case .files: "folder.fill"
-        case .streamingCache: "waveform"
-        case .artwork: "photo.fill"
-        case .cachedContent: "doc.text.fill"
-        case .database: "cylinder.split.1x2.fill"
-        case .other: "ellipsis"
         }
     }
 
@@ -44,7 +34,7 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         switch self {
         case .downloads, .files: .manage
         case .streamingCache, .artwork, .cachedContent: .clear
-        case .database, .other: .none
+        case .app, .database, .other: .none
         }
     }
 
@@ -56,38 +46,26 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         case none
     }
 
-    /// The form sections that list the categories.
-    enum Group: CaseIterable, Identifiable {
-        case downloads
-        case caches
-        case appData
-
-        var id: Self { self }
-
-        var title: String {
-            switch self {
-            case .downloads: L10n.downloads
-            case .caches: L10n.manageStorageCaches
-            case .appData: L10n.manageStorageAppData
-            }
-        }
-
-        var footer: String? {
-            switch self {
-            case .downloads: nil
-            case .caches: L10n.manageStorageCachesFooter
-            case .appData: L10n.manageStorageAppDataFooter
-            }
-        }
-
-        var categories: [StorageCategory] {
-            switch self {
-            case .downloads: [.downloads, .files]
-            case .caches: [.streamingCache, .artwork, .cachedContent]
-            case .appData: [.database, .other]
-            }
+    /// What the category holds, shown under its name.
+    var subtitle: String {
+        switch self {
+        case .downloads: L10n.manageStorageDownloadsSubtitle
+        case .files: L10n.manageStorageFilesSubtitle
+        case .streamingCache: L10n.manageStorageStreamingCacheSubtitle
+        case .artwork: L10n.manageStorageArtworkSubtitle
+        case .cachedContent: L10n.manageStorageCachedContentSubtitle
+        case .app: L10n.manageStorageAppSubtitle
+        case .database: L10n.manageStorageDatabaseSubtitle
+        case .other: L10n.manageStorageOtherSubtitle
         }
     }
+
+    /// The cards that list the categories, in order.
+    static let groups: [[StorageCategory]] = [
+        [.downloads, .files],
+        [.streamingCache, .artwork, .cachedContent],
+        [.app, .database, .other]
+    ]
 }
 
 /// How much space each part of the app's storage takes up on the device.
@@ -97,6 +75,9 @@ struct StorageUsage: Equatable {
     /// The free space left on the device.
     var availableCapacity: Int64?
 
+    /// The number of downloaded episodes.
+    var downloadedEpisodeCount = 0
+
     var total: Int64 {
         sizes.values.reduce(0, +)
     }
@@ -105,11 +86,11 @@ struct StorageUsage: Equatable {
         sizes[category] ?? 0
     }
 
-    /// The categories that take up space, largest first.
-    var categoriesBySize: [StorageCategory] {
+    /// The space the clearable caches take up.
+    var clearableSize: Int64 {
         StorageCategory.allCases
-            .filter { size(of: $0) > 0 }
-            .sorted { size(of: $0) > size(of: $1) }
+            .filter { $0.action == .clear }
+            .reduce(0) { $0 + size(of: $1) }
     }
 }
 
@@ -129,13 +110,19 @@ extension StorageUsage {
 
         let measured = sizes.values.reduce(0, +)
         sizes[.other] = max(0, appContainersSize() - measured)
+        sizes[.app] = allocatedSize(of: Bundle.main.bundleURL)
 
-        return StorageUsage(sizes: sizes, availableCapacity: FileManager.deviceRemainingFreeSpaceInBytes)
+        return StorageUsage(
+            sizes: sizes,
+            availableCapacity: FileManager.deviceRemainingFreeSpaceInBytes,
+            downloadedEpisodeCount: DataManager.shared.downloadedEpisodeCount()
+        )
     }
 
-    /// The caches of show notes, transcripts, chapters and Discover, which load from the network again when needed.
+    /// The caches of show notes, transcripts, chapters, Discover and other network responses, which load again when needed.
     static func contentCaches() -> [URLCache] {
         [
+            URLCache.shared,
             ShowInfoDataRetriever.makeCache(),
             TranscriptsDataRetriever.makeCache(),
             PodcastIndexChapterDataRetriever.makeCache(),

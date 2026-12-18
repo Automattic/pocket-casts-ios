@@ -18,8 +18,8 @@ struct StorageUsageBar: View {
 
     @State private var segmentFrames: [StorageCategory: CGRect] = [:]
 
-    private static let height: CGFloat = 22
-    private static let separatorWidth: CGFloat = 1.5
+    private static let height: CGFloat = 24
+    private static let separatorWidth: CGFloat = 2
     private static let coordinateSpace = "StorageUsageBar"
 
     var body: some View {
@@ -28,7 +28,7 @@ struct StorageUsageBar: View {
                 ForEach(segments) { segment in
                     Rectangle()
                         .fill(segment.color)
-                        .opacity(highlightedCategory == nil || highlightedCategory == segment.category ? 1 : 0.35)
+                        .opacity(highlightedCategory == nil || highlightedCategory == segment.category ? 1 : 0.3)
                         .frame(width: width(of: segment, in: proxy.size.width))
                         .background {
                             GeometryReader { segmentProxy in
@@ -43,8 +43,8 @@ struct StorageUsageBar: View {
             .frame(width: proxy.size.width, alignment: .leading)
         }
         .frame(height: Self.height)
-        .background(emptyColor)
-        .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .background(segments.isEmpty ? emptyColor : .clear)
+        .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
         .coordinateSpace(name: Self.coordinateSpace)
         .onPreferenceChange(SegmentFramesKey.self) { segmentFrames = $0 }
         .contentShape(Rectangle())
@@ -72,7 +72,7 @@ struct StorageUsageBar: View {
         let total = segments.reduce(0) { $0 + $1.size }
         guard total > 0 else { return 0 }
         let available = totalWidth - Self.separatorWidth * CGFloat(max(0, segments.count - 1))
-        let minimumWidth: CGFloat = 3
+        let minimumWidth: CGFloat = 6
         let flexibleWidth = available - minimumWidth * CGFloat(segments.count)
         guard flexibleWidth > 0 else { return max(0, available / CGFloat(segments.count)) }
         return minimumWidth + flexibleWidth * CGFloat(segment.size) / CGFloat(total)

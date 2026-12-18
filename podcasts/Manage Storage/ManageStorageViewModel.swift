@@ -50,7 +50,7 @@ final class ManageStorageViewModel: ObservableObject {
                     cache.removeAllCachedResponses()
                 }
             }.value
-        case .downloads, .files, .database, .other:
+        case .downloads, .files, .app, .database, .other:
             assertionFailure("\(category) can't be cleared in place")
         }
         FileLog.shared.addMessage("Manage Storage: cleared \(category.rawValue)")
