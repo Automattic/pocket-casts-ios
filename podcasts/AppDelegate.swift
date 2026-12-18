@@ -105,6 +105,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
             logActiveDownloadTasks()
             logStaleDownloads()
+            logEpisodeDuplicatesDryRunIfNeeded()
             postLaunchSetup()
             checkIfRestoreCleanupRequired()
 

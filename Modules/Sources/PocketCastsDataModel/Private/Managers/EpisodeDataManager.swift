@@ -425,9 +425,13 @@ class EpisodeDataManager {
 
     func save(episode: Episode, dbQueue: GRDBQueue) {
         do {
-            try dbQueue.dbPool.write { db in
-                try insertOrSave(episode, in: db)
+            let isDetectingDuplicates = FeatureFlag.episodeDuplicatesDryRun.enabled
+            let duplicates = try dbQueue.dbPool.write { db in
+                var duplicates = DuplicateSaves(isEnabled: isDetectingDuplicates)
+                try insertOrSave(episode, duplicates: &duplicates, in: db)
+                return duplicates
             }
+            duplicates.post()
         } catch {
             FileLog.shared.addMessage("EpisodeDataManager.save Episode error: \(error)")
         }
@@ -435,11 +439,15 @@ class EpisodeDataManager {
 
     func bulkSave(episodes: [Episode], dbQueue: GRDBQueue) {
         do {
-            try dbQueue.dbPool.write { db in
+            let isDetectingDuplicates = FeatureFlag.episodeDuplicatesDryRun.enabled
+            let duplicates = try dbQueue.dbPool.write { db in
+                var duplicates = DuplicateSaves(isEnabled: isDetectingDuplicates)
                 for episode in episodes {
-                    try insertOrSave(episode, in: db)
+                    try insertOrSave(episode, duplicates: &duplicates, in: db)
                 }
+                return duplicates
             }
+            duplicates.post()
         } catch {
             FileLog.shared.addMessage("EpisodeDataManager.bulkSave error: \(error)")
         }
@@ -468,12 +476,72 @@ class EpisodeDataManager {
         }
     }
 
-    private func insertOrSave(_ episode: Episode, in db: Database) throws {
+    private func insertOrSave(_ episode: Episode, duplicates: inout DuplicateSaves, in db: Database) throws {
         if episode.id == 0 {
+            if duplicates.isEnabled,
+               let storedIsPlaceholder = try Bool.fetchOne(db.cachedStatement(sql: "SELECT wasDeleted FROM \(DataManager.episodeTableName) WHERE uuid = ? LIMIT 1"), arguments: [episode.uuid]) {
+                duplicates.add(placeholder: storedIsPlaceholder)
+            }
             episode.id = try newEpisodeId(in: db)
             try episode.insert(db)
         } else {
             try episode.save(db)
+        }
+    }
+
+    /// Finds the episode uuids saved more than once, without changing anything.
+    func scanForDuplicateEpisodes(dbQueue: GRDBQueue) -> DuplicateEpisodesScan? {
+        let interacted = """
+            keepEpisode = 1 OR archived = 1 OR episodeStatus = \(DownloadStatus.downloaded.rawValue) \
+            OR playingStatus IN (\(PlayingStatus.inProgress.rawValue), \(PlayingStatus.completed.rawValue)) \
+            OR playedUpTo > 0 OR lastPlaybackInteractionDate IS NOT NULL
+            """
+        do {
+            return try dbQueue.dbPool.read { db in
+                let scanStart = Date()
+                let counts = try Row.fetchOne(db, sql: """
+                    WITH duplicated AS (
+                        SELECT uuid FROM \(DataManager.episodeTableName) GROUP BY uuid HAVING COUNT(*) > 1
+                    ),
+                    per_uuid AS (
+                        SELECT COUNT(*) AS row_count,
+                            SUM(podcast_id NOT IN (SELECT id FROM \(DataManager.podcastTableName))) AS orphaned,
+                            SUM(wasDeleted = 1) AS placeholders,
+                            SUM(\(interacted)) AS interacted
+                        FROM \(DataManager.episodeTableName)
+                        WHERE uuid IN (SELECT uuid FROM duplicated)
+                        GROUP BY uuid
+                    )
+                    SELECT COUNT(*) AS episodes,
+                        COALESCE(SUM(row_count), 0) AS row_count,
+                        COALESCE(SUM(orphaned), 0) AS orphaned,
+                        COALESCE(SUM(placeholders), 0) AS placeholders,
+                        COALESCE(SUM(interacted > 1), 0) AS conflicting
+                    FROM per_uuid
+                    """)
+                let episodes = try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM \(DataManager.episodeTableName)") ?? 0
+                let scanDuration = Date().timeIntervalSince(scanStart)
+
+                let sortStart = Date()
+                _ = try Int.fetchOne(db, sql: "SELECT COUNT(DISTINCT uuid) FROM \(DataManager.episodeTableName) NOT INDEXED")
+                let sortDuration = Date().timeIntervalSince(sortStart)
+
+                let duplicatedEpisodes: Int = counts?["episodes"] ?? 0
+                let rows: Int = counts?["row_count"] ?? 0
+                return DuplicateEpisodesScan(
+                    episodes: episodes,
+                    duplicatedEpisodes: duplicatedEpisodes,
+                    duplicateRows: rows - duplicatedEpisodes,
+                    orphanedRows: counts?["orphaned"] ?? 0,
+                    placeholderRows: counts?["placeholders"] ?? 0,
+                    conflictingEpisodes: counts?["conflicting"] ?? 0,
+                    scanDuration: scanDuration,
+                    sortDuration: sortDuration
+                )
+            }
+        } catch {
+            FileLog.shared.addMessage("EpisodeDataManager.scanForDuplicateEpisodes error: \(error)")
+            return nil
         }
     }
 
@@ -1188,5 +1256,23 @@ extension EpisodeDataManager {
                 FileLog.shared.addMessage("EpisodeDataManager.reconcileOrphanedEpisode error: \(error)")
             }
         }
+    }
+}
+
+private struct DuplicateSaves {
+    let isEnabled: Bool
+    private var episodes = 0
+    private var placeholders = 0
+
+    mutating func add(placeholder: Bool) {
+        episodes += 1
+        placeholders += placeholder ? 1 : 0
+    }
+
+    func post() {
+        guard episodes > 0 else { return }
+        FileLog.shared.addMessage("EpisodeDataManager: saved \(episodes) episodes a second time (\(placeholders) over placeholders)")
+        let saves = DuplicateEpisodeSaves(episodes: episodes, placeholders: placeholders)
+        NotificationCenter.default.post(name: .duplicateEpisodeSavesDetected, object: saves)
     }
 }

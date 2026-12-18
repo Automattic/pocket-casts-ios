@@ -285,6 +285,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Start a new fingerprint reference request instead of reusing one that was cancelled
     case fingerprintReferenceCancellationFix
 
+    /// Report, without changing anything, the episodes saved more than once: one scan per install, and each save that adds a second row for an episode
+    case episodeDuplicatesDryRun
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -482,6 +485,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .efficientUpNextSaves:
             true
         case .fingerprintReferenceCancellationFix:
+            true
+        case .episodeDuplicatesDryRun:
             true
         }
     }

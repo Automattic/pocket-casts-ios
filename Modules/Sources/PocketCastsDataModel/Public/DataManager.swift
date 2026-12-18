@@ -592,6 +592,11 @@ public class DataManager {
         episodeManager.bulkSave(episodes: episodes, dbQueue: dbQueue)
     }
 
+    /// Finds the episode uuids saved more than once, without changing anything. Reads the whole episode table, so call it off the main thread.
+    public func scanForDuplicateEpisodes() -> DuplicateEpisodesScan? {
+        episodeManager.scanForDuplicateEpisodes(dbQueue: dbQueue)
+    }
+
     public func insertMissing(episodes: [Episode]) {
         episodeManager.insertMissing(episodes: episodes, dbQueue: dbQueue)
     }
