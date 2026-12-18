@@ -71,8 +71,6 @@ class BookmarkListViewModel: SearchableListViewModel<Bookmark>, MultiSelectable 
             return
         }
 
-        guard FeatureFlag.smartBookmarks.enabled else { return }
-
         router?.bookmarkDetails(item, source: analyticsSource)
     }
 
@@ -208,7 +206,7 @@ extension BookmarkListViewModel {
         Analytics.track(.bookmarksEmptyGoToHeadphoneSettings, source: analyticsSource)
 
         router?.dismissBookmarksList()
-        NavigationManager.shared.navigateTo(NavigationManager.settingsHeadphoneKey)
+        NavigationManager.shared.navigateTo(.settingsHeadphone)
     }
 }
 

@@ -35,16 +35,18 @@ class EpisodeListTableViewCell: UITableViewCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        observeEpisodeChanges()
-        playButton.isPlaying = false
-        observePlayStateChanges()
+        MainActor.assumeIsolated {
+            observeEpisodeChanges()
+            playButton.isPlaying = false
+            observePlayStateChanges()
 
-        Theme.shared.$activeTheme
-            .receive(on: RunLoop.main)
-            .sink(receiveValue: { [unowned self] _ in
-                self.updateTheme()
-            })
-            .store(in: &cancellables)
+            Theme.shared.$activeTheme
+                .receive(on: RunLoop.main)
+                .sink(receiveValue: { [unowned self] _ in
+                    self.updateTheme()
+                })
+                .store(in: &cancellables)
+        }
     }
 
     override func prepareForReuse() {

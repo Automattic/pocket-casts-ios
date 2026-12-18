@@ -3,12 +3,11 @@ import PocketCastsDataModel
 import PocketCastsUtils
 import UIKit
 
-class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, INUIAddVoiceShortcutViewControllerDelegate, INUIEditVoiceShortcutViewControllerDelegate {
+class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, @MainActor INUIAddVoiceShortcutViewControllerDelegate, @MainActor INUIEditVoiceShortcutViewControllerDelegate {
     @IBOutlet var tableView: ThemeableTable!
     @IBOutlet var errorView: UIStackView!
 
     var playlist: EpisodeFilter!
-    weak var delegate: SiriSettingsViewController?
 
     let enabledCellId = "siriEnabledCellId"
     let suggestedCellId = "siriSuggestedCellId"

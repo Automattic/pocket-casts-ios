@@ -135,6 +135,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         setupSignOutListener()
 
+        BookmarkEnrichmentObserver.shared.start()
+
         if FeatureFlag.earlyReloadSubscriptionStatus.enabled,
            SyncManager.isUserLoggedIn(),
            appInstallState == .updated {
@@ -249,16 +251,11 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
             guard let episode = DataManager.shared.findEpisode(uuid: episodeUuid) else {
                 // for some reason we can't find this episode, so open the podcast instead
                 FileLog.shared.addMessage("Unable to find episode with uuid \(episodeUuid), opening podcast `\(podcast.title ?? "")` instead")
-                NavigationManager.shared.navigateTo(NavigationManager.podcastPageKey, data: [NavigationManager.podcastKey: podcast])
+                NavigationManager.shared.navigateTo(.podcastPage(.podcast(podcast)))
 
                 return
             }
-            var data: [String: Any] = [NavigationManager.episodeUuidKey: episode.uuid]
-            if let timestamp {
-                data[NavigationManager.episodeTimestamp] = timestamp
-            }
-
-            NavigationManager.shared.navigateTo(NavigationManager.episodePageKey, data: data as NSDictionary)
+            NavigationManager.shared.navigateTo(.episodePage(uuid: episode.uuid, timestamp: timestamp))
         }
     }
 

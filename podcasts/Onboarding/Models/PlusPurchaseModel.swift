@@ -3,15 +3,14 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
-class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
+@MainActor
+class PlusPurchaseModel: PlusPricingInfoModel, @MainActor OnboardingModel {
     weak var parentController: UIViewController? = nil
 
     // Keep track of our internal state, and pass this to our view
     @Published var state: PurchaseState = .ready
 
     private var purchasedProduct: IAPProductID?
-
-    var plan: Plan = .plus
 
     var customTitle: String?
 
@@ -36,10 +35,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         }
     }
 
-    func reset() {
-        state = .ready
-    }
-
     // MARK: - Triggers the purchase process
     func purchase(product: IAPProductID) {
         guard purchaseHandler.canMakePurchases else {
@@ -58,7 +53,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         state = .purchasing
     }
 
-    @MainActor
     func showPurchaseDisabledAlert(product: IAPProductID) {
         guard let presentingViewController = parentController ?? SceneHelper.rootViewController() else {
             return
@@ -122,14 +116,13 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         case ready
         case purchasing
         case deferred
-        case successful
         case cancelled
         case failed
     }
 }
 
 private extension PlusPurchaseModel {
-    private func addPaymentObservers() {
+    nonisolated private func addPaymentObservers() {
         let notificationCenter = NotificationCenter.default
         let notifications = [
             ServerNotifications.iapPurchaseCompleted,

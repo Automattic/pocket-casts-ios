@@ -20,7 +20,7 @@ final class EpisodeColumnConsistencyTests: DataManagerTestCase {
         )
         XCTAssertEqual(
             tableColumns.subtracting(encodedColumns),
-            ["metadata", "showNotes", "wasDeletedModified"],
+            ["showNotes", "wasDeletedModified"],
             "Table columns that saving an Episode doesn't write"
         )
     }

@@ -4,6 +4,7 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
+@MainActor
 class UpgradeAccountViewModel: PlusPurchaseModel {
 
     enum PresentationStyle {
@@ -311,7 +312,7 @@ private extension PlusUpgradeViewSource {
         }
     }
 
-    @ViewBuilder
+    @MainActor @ViewBuilder
     var customAnimation: some View {
         switch self {
             case .deselectChapters, .deselectChapterWhatsNew:

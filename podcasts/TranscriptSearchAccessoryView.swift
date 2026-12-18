@@ -1,6 +1,7 @@
 import UIKit
 import PocketCastsUtils
 
+@MainActor
 protocol TranscriptSearchAccessoryViewDelegate: AnyObject {
     // When "Search" is tapped on the keyboard
     func searchButtonTapped()

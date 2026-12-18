@@ -27,6 +27,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
         }
     }
     private var podcasts = [DiscoverPodcast]()
+    private var podcastCollection: PodcastCollection?
     private var datetime: String? // Used to track the generation of recommendations
     private weak var delegate: DiscoverDelegate?
 
@@ -80,10 +81,17 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
         return max(baseHeight, metric.scaledValue(for: baseHeight))
     }
 
+    /// Tighter top padding when this list is shown on a selected-category page (directly
+    /// under the category pills), so the title doesn't sit far below the pills (PCIOS-193).
+    /// The larger xib default is kept for large lists elsewhere in the Discover feed.
+    private static let categoryPageTitleTopPadding: CGFloat = 20
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
 
-        if let padding {
+        if category != nil {
+            titleTopConstraint.constant = Self.categoryPageTitleTopPadding
+        } else if let padding {
             titleTopConstraint.constant = padding / 2
         }
 
@@ -187,6 +195,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
 
     func populateFrom(item: DiscoverItem, region: String?, category: DiscoverCategory?) {
         podcasts = []
+        podcastCollection = nil
         collectionView.reloadData()
 
         guard let source = item.source else { return }
@@ -217,6 +226,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
                 strongSelf.datetime = podcastCollection?.datetime
 
                 DispatchQueue.main.async {
+                    strongSelf.podcastCollection = podcastCollection
                     strongSelf.relatedPodcastID = podcastCollection?.featureImage
                     strongSelf.podcastHeaderView?.bottomText = podcastCollection?.title
                     strongSelf.divider.isHidden = false
@@ -256,7 +266,7 @@ class LargeListSummaryViewController: DiscoverPeekViewController, DiscoverSummar
     @IBAction func showAllTapped(_ sender: Any) {
         guard let delegate, let item else { return }
 
-        delegate.showExpanded(item: item, podcasts: podcasts, podcastCollection: nil, datetime: datetime)
+        delegate.showExpanded(item: item, podcasts: podcasts, podcastCollection: podcastCollection, datetime: datetime)
     }
 
     // MARK: - Page Changed

@@ -3,7 +3,7 @@ import PocketCastsDataModel
 import EndOfYear
 import UIKit
 
-extension DiscoverCollectionViewController: DiscoverDelegate {
+extension DiscoverCollectionViewController: @MainActor DiscoverDelegate {
     func navigateTo(category: String) {
         if isViewLoaded {
             NotificationCenter.default.post(name: Constants.Notifications.discoverNavigateToCategory, object: category)
@@ -76,12 +76,6 @@ extension DiscoverCollectionViewController: DiscoverDelegate {
         show(podcastInfo: podcastInfo, placeholderImage: placeholderImage, isFeatured: isFeatured, listUuid: listUuid)
     }
 
-    func show(podcast: Podcast) {
-        let podcastController = PodcastViewController(podcast: podcast)
-        podcastController.screenSource = .discover
-        navigationController?.pushViewController(podcastController, animated: true)
-    }
-
     func showItemWith(identifier: String) {
         guard let items = discoverLayout?.layout,
               let item = items.first(where: { $0.id == identifier || $0.uuid == identifier})
@@ -127,7 +121,15 @@ extension DiscoverCollectionViewController: DiscoverDelegate {
         } else { // item == expandedStylw == "plain_list" || item.expandedStyle == "ranked_list"
             let source = replaceRegionCode(string: item.source ?? "")
             let listView = PodcastHeaderListViewController(podcasts: podcasts, source: source, isAuthenticated: item.isAuthenticated)
-            listView.title = replaceRegionName(string: item.title?.localized ?? "")
+            var title = replaceRegionName(string: item.title?.localized ?? "")
+            if item.cellType() == .largeListWithPodcast, let podcastTitle = podcastCollection?.title {
+                if #available(iOS 26.0, *) {
+                    listView.navigationItem.subtitle = podcastTitle
+                } else {
+                    title += " \(podcastTitle)"
+                }
+            }
+            listView.title = title
             listView.showFeaturedCell = item.expandedStyle == "ranked_list"
             listView.showRankingNumber = item.expandedStyle == "ranked_list"
             listView.registerDiscoverDelegate(self)

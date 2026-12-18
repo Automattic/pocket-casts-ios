@@ -5,6 +5,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import Combine
 
+@MainActor
 class FoldersCoordinator: NSObject {
 
     enum UpsellFlow {
@@ -88,7 +89,7 @@ class FoldersCoordinator: NSObject {
             guard let self else { return }
             if let folderUuid, let folder = dataManager.findFolder(uuid: folderUuid) {
                 vc?.dismiss(animated: true, completion: { [weak self] in
-                    self?.navigationManager.navigateTo(NavigationManager.folderPageKey, data: [NavigationManager.folderKey: folder])
+                    self?.navigationManager.navigateTo(.folderPage(folder))
                 })
             } else {
                 vc?.dismiss(animated: true, completion: nil)
@@ -120,7 +121,7 @@ class FoldersCoordinator: NSObject {
                     return
                 }
                 vc.dismiss(animated: true, completion: { [weak self] in
-                    self?.navigationManager.navigateTo(NavigationManager.folderPageKey, data: [NavigationManager.folderKey: folder])
+                    self?.navigationManager.navigateTo(.folderPage(folder))
                 })
             }
         }

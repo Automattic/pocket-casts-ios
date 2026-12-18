@@ -23,19 +23,21 @@ class UnplayedBadge: UIView {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        clipsToBounds = true
-        layer.cornerRadius = bounds.height / 2
+        MainActor.assumeIsolated {
+            clipsToBounds = true
+            layer.cornerRadius = bounds.height / 2
 
-        unplayedLabel = UILabel(frame: bounds)
-        addSubview(unplayedLabel)
-        unplayedLabel.anchorToAllSidesOf(view: self, padding: 4)
-        unplayedLabel.font = UIFont.font(ofSize: 13, scalingWith: .footnote)
-        unplayedLabel.adjustsFontForContentSizeCategory = true
-        unplayedLabel.adjustsFontSizeToFitWidth = true
-        unplayedLabel.minimumScaleFactor = 0.7
-        unplayedLabel.textAlignment = .center
+            unplayedLabel = UILabel(frame: bounds)
+            addSubview(unplayedLabel)
+            unplayedLabel.anchorToAllSidesOf(view: self, padding: 4)
+            unplayedLabel.font = UIFont.font(ofSize: 13, scalingWith: .footnote)
+            unplayedLabel.adjustsFontForContentSizeCategory = true
+            unplayedLabel.adjustsFontSizeToFitWidth = true
+            unplayedLabel.minimumScaleFactor = 0.7
+            unplayedLabel.textAlignment = .center
 
-        updateColors()
+            updateColors()
+        }
     }
 
     override func layoutSubviews() {

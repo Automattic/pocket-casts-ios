@@ -1,7 +1,7 @@
 import UIKit
 import PocketCastsDataModel
 
-class TranscriptShelfButton: UIButton, CheckTranscriptAvailability {
+class TranscriptShelfButton: UIButton, @MainActor CheckTranscriptAvailability {
     var hasGeneratedTranscripts: Bool = false
     var isTranscriptEnabled: Bool {
         didSet {

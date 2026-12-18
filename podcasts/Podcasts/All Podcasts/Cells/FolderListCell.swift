@@ -30,11 +30,13 @@ class FolderListCell: ThemeableCollectionCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        isAccessibilityElement = true
-        updateSize()
+        MainActor.assumeIsolated {
+            isAccessibilityElement = true
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: FolderListCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: FolderListCell, _) in
+                view.updateSize()
+            }
         }
     }
 

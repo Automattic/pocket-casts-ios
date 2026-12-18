@@ -34,7 +34,7 @@ final class DownloadManagerRetryTests: DBTestCase {
         XCTAssertEqual(task.taskDescription, mockEpisode.uuid, "Task description should be clean (just episode UUID)")
 
         // Check the new tracking system
-        if let attempt = downloadManager.getDownloadAttempt(for: task.taskIdentifier) {
+        if let attempt = downloadManager.getDownloadAttempt(for: task) {
             XCTAssertTrue(attempt.hasRetriedWithoutUserAgent, "Should indicate retry without User-Agent in tracking system")
             XCTAssertEqual(attempt.episodeUuid, mockEpisode.uuid, "Should track correct episode UUID")
         } else {
@@ -76,7 +76,7 @@ final class DownloadManagerRetryTests: DBTestCase {
         let task = try XCTUnwrap(tasks.first)
 
         // Check the new tracking system for retry state
-        if let attempt = downloadManager.getDownloadAttempt(for: task.taskIdentifier) {
+        if let attempt = downloadManager.getDownloadAttempt(for: task) {
             XCTAssertTrue(attempt.hasRetriedWithoutUserAgent, "Should indicate retry without User-Agent in tracking system")
         } else {
             XCTFail("Should have download attempt tracking data")
@@ -97,11 +97,43 @@ final class DownloadManagerRetryTests: DBTestCase {
         let task = try XCTUnwrap(tasks.first)
 
         // Check the new tracking system for non-retry state
-        if let attempt = downloadManager.getDownloadAttempt(for: task.taskIdentifier) {
+        if let attempt = downloadManager.getDownloadAttempt(for: task) {
             XCTAssertFalse(attempt.hasRetriedWithoutUserAgent, "Should not indicate retry for normal download in tracking system")
         } else {
             XCTFail("Should have download attempt tracking data")
         }
+    }
+
+    func testTransferToBackgroundKeepsTheRetryRecord() async throws {
+        let downloadManager = CompletionObservingDownloadManager(dataManager: dataManager)
+        let episodeUuid: String = episode.uuid
+        let url = try XCTUnwrap(URL(string: "https://example.com/episode.mp3"))
+        let foregroundTask = downloadManager.cellularForegroundSession.downloadTask(with: url)
+        foregroundTask.taskDescription = episodeUuid
+        downloadManager.recordDownloadAttempt(episodeUuid: episodeUuid, originalUrl: url, hasRetriedWithoutUserAgent: true, for: foregroundTask)
+        foregroundTask.resume()
+
+        let foregroundTaskCompleted = expectation(description: "Foreground task completed")
+        downloadManager.onTaskCompleted = { task in
+            if task === foregroundTask {
+                foregroundTaskCompleted.fulfill()
+            }
+        }
+        let backgroundTaskRecorded = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            downloadManager.downloadAttempts(forEpisodeUuid: episodeUuid).contains { $0.task !== foregroundTask }
+        }, object: nil)
+
+        downloadManager.transferForegroundDownloadsToBackground()
+        await fulfillment(of: [foregroundTaskCompleted, backgroundTaskRecorded], timeout: 10)
+
+        let attempts = downloadManager.downloadAttempts(forEpisodeUuid: episodeUuid)
+        XCTAssertEqual(attempts.count, 1)
+        let backgroundTask = try XCTUnwrap(attempts.first?.task)
+        XCTAssertFalse(backgroundTask === foregroundTask)
+        XCTAssertEqual(backgroundTask.taskDescription, episodeUuid)
+        XCTAssertEqual(attempts.first?.hasRetriedWithoutUserAgent, true, "The background task must keep the record that the download already retried without a User-Agent")
+
+        backgroundTask.cancel()
     }
 
     private func cleanupDownloadManager() {
@@ -121,14 +153,18 @@ final class DownloadManagerRetryTests: DBTestCase {
     }
 }
 
+private final class CompletionObservingDownloadManager: DownloadManager {
+    var onTaskCompleted: ((URLSessionTask) -> Void)?
+
+    override func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        super.urlSession(session, task: task, didCompleteWithError: error)
+        onTaskCompleted?(task)
+    }
+}
+
 // MARK: - Extensions to expose private methods for testing
 
 extension DownloadManager {
-    func shouldRetryWithoutUserAgent(task: URLSessionDownloadTask) -> Bool {
-        guard let attempt = downloadAttempts[task.taskIdentifier] else { return false }
-        return !attempt.hasRetriedWithoutUserAgent
-    }
-
     func retryDownloadWithoutUserAgent(episode: BaseEpisode) async {
         guard let downloadUrl = episode.downloadUrl else {
             return
@@ -138,43 +174,39 @@ extension DownloadManager {
         await performDownload(episode: episode, url: downloadUrl, previousDownloadFailed: true, fireNotification: true, autoDownloadStatus: autoDownloadStatus, retryWithoutUserAgent: true)
     }
 
-    func episode(for task: URLSessionDownloadTask, forceReload: Bool) -> BaseEpisode? {
-        guard let taskDescription = task.taskDescription else { return nil }
-
-        if !forceReload {
-            if let episode = downloadingEpisodesCache[taskDescription] {
-                return episode
-            }
-        }
-
-        let episode = dataManager.findBaseEpisode(downloadTaskId: taskDescription)
-        if let episode {
-            downloadingEpisodesCache[taskDescription] = episode
-        }
-
-        return episode
+    // Test helper to access download attempts tracking
+    func getDownloadAttempt(for task: URLSessionTask) -> (episodeUuid: String, originalUrl: URL, hasRetriedWithoutUserAgent: Bool)? {
+        guard let attempt = tracking.withLock({ $0.downloadAttempts[task] }) else { return nil }
+        return (attempt.episodeUuid, attempt.originalUrl, attempt.hasRetriedWithoutUserAgent)
     }
 
-    // Test helper to access download attempts tracking
-    func getDownloadAttempt(for taskIdentifier: Int) -> (episodeUuid: String, originalUrl: URL, hasRetriedWithoutUserAgent: Bool)? {
-        guard let attempt = downloadAttempts[taskIdentifier] else { return nil }
-        return (attempt.episodeUuid, attempt.originalUrl, attempt.hasRetriedWithoutUserAgent)
+    func recordDownloadAttempt(episodeUuid: String, originalUrl: URL, hasRetriedWithoutUserAgent: Bool, for task: URLSessionTask) {
+        let attempt = DownloadAttempt(episodeUuid: episodeUuid, originalUrl: originalUrl, hasRetriedWithoutUserAgent: hasRetriedWithoutUserAgent)
+        tracking.withLock { $0.downloadAttempts[task] = attempt }
+    }
+
+    func downloadAttempts(forEpisodeUuid episodeUuid: String) -> [(task: URLSessionTask, hasRetriedWithoutUserAgent: Bool)] {
+        tracking.withLock { state in
+            state.downloadAttempts
+                .filter { $0.value.episodeUuid == episodeUuid }
+                .map { (task: $0.key, hasRetriedWithoutUserAgent: $0.value.hasRetriedWithoutUserAgent) }
+        }
     }
 
     // Test cleanup methods
     func cancelAllTasks() async {
         let tasks = await allTasks()
         for task in tasks {
-            downloadAttempts.removeValue(forKey: task.taskIdentifier)
+            tracking.withLock { $0.downloadAttempts[task] = nil }
             task.cancel()
         }
     }
 
     func clearDownloadAttempts() {
-        downloadAttempts.removeAll()
+        tracking.withLock { $0.downloadAttempts.removeAll() }
     }
 
     func clearEpisodeCache() {
-        downloadingEpisodesCache.removeAll()
+        tracking.withLock { $0.downloadingEpisodesCache.removeAll() }
     }
 }

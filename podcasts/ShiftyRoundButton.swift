@@ -75,7 +75,9 @@ class ShiftyRoundButton: UIView {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        setup()
+        MainActor.assumeIsolated {
+            setup()
+        }
     }
 
     override func layoutSubviews() {

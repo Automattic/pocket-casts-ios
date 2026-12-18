@@ -42,15 +42,17 @@ class PodcastFilterSelectionCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastFilterSelectionCell, _) in
-            view.updateSize()
-        }
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastFilterSelectionCell, _) in
+                view.updateSize()
+            }
 
-        let tickImage = UIImage(named: "tick")
-        tickImageView.image = tickImage
-        tickImageView.tintColor = ThemeColor.primaryInteractive02()
-        style = .primaryUi01
-        updateSize()
+            let tickImage = UIImage(named: "tick")
+            tickImageView.image = tickImage
+            tickImageView.tintColor = ThemeColor.primaryInteractive02()
+            style = .primaryUi01
+            updateSize()
+        }
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {

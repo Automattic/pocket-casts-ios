@@ -1,6 +1,7 @@
 import SafariServices
 import UIKit
 
+@MainActor
 protocol WhatsNewLinkDelegate: AnyObject {
     func closeWhatsNew()
 }
@@ -31,12 +32,13 @@ class WhatsNewLinkButton: ThemeableRoundedButton {
     @objc private func openLink() {
         guard let url else { return }
 
-        NavigationManager.shared.navigateTo(NavigationManager.openUrlInSafariVCKey, data: [NavigationManager.safariVCUrlKey: url.absoluteString])
+        NavigationManager.shared.navigateTo(.openUrlInSafariVC(urlString: url.absoluteString))
     }
 
     @objc private func navigateTo() {
         guard let navigationKey else { return }
         delegate?.closeWhatsNew()
-        NavigationManager.shared.navigateTo(navigationKey, data: nil)
+        guard let place = NavigationManager.Place(name: navigationKey) else { return }
+        NavigationManager.shared.navigateTo(place)
     }
 }

@@ -261,7 +261,7 @@ struct PodcastHeaderView: View {
     }
 
     private var podcastDescription: some View {
-        PodcastHeaderDescriptionView(htmlDescription: viewModel.htmlDescription, delegate: viewModel) { newHeight in
+        PodcastHeaderDescriptionView(htmlDescription: viewModel.htmlDescription, linkColor: viewModel.podcast.iconTintColor(for: theme.activeTheme), delegate: viewModel) { newHeight in
             DispatchQueue.main.async {
                 contentHeight = newHeight
             }
