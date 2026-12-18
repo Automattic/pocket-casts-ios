@@ -2,6 +2,7 @@ import UIKit
 
 /// The events reported by `EpisodeListSearchController`. Every method is optional, so a header
 /// without an action or an overflow button doesn't have to implement them.
+@MainActor
 protocol EpisodeListSearchControllerDelegate: AnyObject {
     /// Reports the search term once it stops changing for `searchDebounce`
     func episodeListSearchController(_ controller: EpisodeListSearchController, didChangeSearchTerm searchTerm: String)

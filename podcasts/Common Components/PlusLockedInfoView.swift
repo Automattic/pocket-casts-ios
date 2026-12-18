@@ -1,5 +1,6 @@
 import UIKit
 
+@MainActor
 protocol PlusLockedInfoDelegate: AnyObject {
     func closeInfoTapped()
     var displayingViewController: UIViewController { get }
