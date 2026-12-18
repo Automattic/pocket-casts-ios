@@ -90,7 +90,7 @@ enum SharingModal {
         let optionPicker: OptionsPicker
         if usePlayerStyle {
             let colors = OptionsPickerRootController.Colors(title: UIColor.white.withAlphaComponent(0.5), background: PlayerColorHelper.playerBackgroundColor01())
-            optionPicker = OptionsPicker(title: L10n.share.uppercased(), themeOverride: .dark, colors: colors)
+            optionPicker = OptionsPicker.forPlayer(title: L10n.share.uppercased(), colors: colors)
         } else {
             optionPicker = OptionsPicker(title: L10n.share.uppercased(), themeOverride: themeOverride)
         }

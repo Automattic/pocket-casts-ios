@@ -7,11 +7,24 @@ class OptionsPicker {
     private var optionsController: OptionsPickerRootController?
 
     private var noActionCallback: (() -> Void)?
+    private var isAlwaysDark = false
 
     init(title: String? = nil, description: String? = nil, themeOverride: Theme.ThemeType? = nil, iconTintStyle: ThemeStyle = .primaryIcon01, colors: OptionsPickerRootController.Colors? = nil) {
         self.title = title
         self.description = description
         setup(themeOverride: themeOverride, iconTintStyle: iconTintStyle, colors: colors)
+    }
+
+    /// A picker presented over the player. On iOS 26+ it is dark on every app theme.
+    static func forPlayer(title: String? = nil, themeOverride: Theme.ThemeType? = .dark, colors: OptionsPickerRootController.Colors? = nil) -> OptionsPicker {
+        guard LiquidGlass.isEnabled else {
+            return OptionsPicker(title: title, themeOverride: themeOverride, colors: colors)
+        }
+        let colors = OptionsPickerRootController.Colors(title: UIColor.white.withAlphaComponent(0.5), background: AppTheme.optionPickerBackgroundColor(for: .dark))
+        let picker = OptionsPicker(title: title, themeOverride: .dark, colors: colors)
+        picker.isAlwaysDark = true
+        picker.optionsController?.materialTint = PlayerColorHelper.sheetBackgroundColor
+        return picker
     }
 
     private func setup(themeOverride: Theme.ThemeType?, iconTintStyle: ThemeStyle = .primaryIcon01, colors: OptionsPickerRootController.Colors? = nil) {
@@ -52,9 +65,12 @@ class OptionsPicker {
     /// - Parameter popoverAnchor: When set, the options are shown in a popover pointing at this view instead.
     func present(from presentingViewController: UIViewController, popoverAnchor: UIView? = nil) {
         guard let optionsController else { return }
+        if isAlwaysDark {
+            optionsController.overrideUserInterfaceStyle = .dark
+        }
         if let popoverAnchor {
             optionsController.configureForPopoverPresentation()
-            let backgroundColor = optionsController.view.backgroundColor
+            let backgroundColor = isAlwaysDark ? nil : optionsController.view.backgroundColor
             presentingViewController.presentAsPopover(optionsController, from: popoverAnchor, backgroundColor: backgroundColor, onDismiss: { [weak self] in
                 self?.controllerDidAnimateOut(optionChosen: false)
             })
@@ -62,6 +78,9 @@ class OptionsPicker {
         }
         optionsController.modalPresentationStyle = .formSheet
         if let sheet = optionsController.sheetPresentationController {
+            if isAlwaysDark {
+                sheet.traitOverrides.userInterfaceStyle = .dark
+            }
             optionsController.configureForSheetPresentation()
             sheet.delegate = optionsController
             sheet.detents = [.custom { [weak optionsController] context in

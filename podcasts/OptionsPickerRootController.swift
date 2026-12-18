@@ -26,6 +26,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
 
     private var themeOverride: Theme.ThemeType?
     private var iconTintStyle: ThemeStyle = .primaryIcon01
+    var materialTint: UIColor?
     // this is not a weak var on purpose, nothing retains an OptionsPicker so we will until it dismisses
     var delegate: OptionsPicker?
 
@@ -93,7 +94,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
     }
 
     func addAction(action: OptionAction) {
-        if actionsAdded > 0 { addDivider() }
+        let divider = actionsAdded > 0 ? addDivider() : nil
 
         let actionView = SimpleActionView(frame: .zero, action: action, delegate: self, themeOverride: themeOverride, iconTintStyle: iconTintStyle)
         NSLayoutConstraint.activate([
@@ -105,6 +106,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
             actionView.trailingAnchor.constraint(equalTo: stackView.trailingAnchor)
         ])
         actionView.actionWasAdded()
+        divider?.leadingAnchor.constraint(equalTo: actionView.textLeadingAnchor).isActive = true
 
         actionsAdded += 1
     }
@@ -158,7 +160,7 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
     /// shown in a natively-presented sheet.
     func configureForSheetPresentation() {
         if LiquidGlass.isEnabled {
-            view.backgroundColor = scrollView.backgroundColor?.withAlphaComponent(0.85)
+            view.backgroundColor = materialTint ?? scrollView.backgroundColor?.withAlphaComponent(0.85)
             scrollView.backgroundColor = .clear
         } else {
             view.backgroundColor = scrollView.backgroundColor
@@ -273,26 +275,37 @@ class OptionsPickerRootController: UIViewController, UISheetPresentationControll
         label.setContentCompressionResistancePriority(.required, for: .vertical)
     }
 
-    private func addDivider() {
+    @discardableResult
+    private func addDivider() -> UIView {
         let containerView = UIView()
         containerView.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
-            containerView.heightAnchor.constraint(equalToConstant: 1)
+            containerView.heightAnchor.constraint(equalToConstant: LiquidGlass.isEnabled ? 1 / max(traitCollection.displayScale, 2) : 1)
         ])
         stackView.addArrangedSubview(containerView)
 
         let dividerView = UIView()
-        dividerView.backgroundColor = AppTheme.tableDividerColor(for: themeOverride)
+        if LiquidGlass.isEnabled {
+            dividerView.backgroundColor = .separator
+            if let themeOverride {
+                dividerView.overrideUserInterfaceStyle = themeOverride.isDark ? .dark : .light
+            }
+        } else {
+            dividerView.backgroundColor = AppTheme.tableDividerColor(for: themeOverride)
+        }
         dividerView.translatesAutoresizingMaskIntoConstraints = false
 
         containerView.addSubview(dividerView)
+        let leading = dividerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: layoutHorizontalMargin)
+        leading.priority = .defaultHigh
         NSLayoutConstraint.activate([
             containerView.leadingAnchor.constraint(equalTo: stackView.leadingAnchor),
             containerView.trailingAnchor.constraint(equalTo: stackView.trailingAnchor),
-            dividerView.leadingAnchor.constraint(equalTo: containerView.leadingAnchor, constant: layoutHorizontalMargin),
-            containerView.trailingAnchor.constraint(equalTo: dividerView.trailingAnchor, constant: -layoutHorizontalMargin),
+            leading,
+            containerView.trailingAnchor.constraint(equalTo: dividerView.trailingAnchor, constant: layoutHorizontalMargin),
             dividerView.bottomAnchor.constraint(equalTo: containerView.bottomAnchor),
             dividerView.topAnchor.constraint(equalTo: containerView.topAnchor)
         ])
+        return dividerView
     }
 }
