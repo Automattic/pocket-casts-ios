@@ -28,6 +28,8 @@ class PlaylistPreviewViewController: PCViewController {
             saveButton.addTarget(self, action: #selector(saveTapped), for: .touchUpInside)
         }
     }
+    private var listAboveFooterConstraint: NSLayoutConstraint?
+    private var listToBottomConstraint: NSLayoutConstraint?
     private lazy var smallTitleLabel: UILabel = {
         let l = UILabel()
         l.font = .preferredFont(forTextStyle: .headline)
@@ -134,9 +136,13 @@ class PlaylistPreviewViewController: PCViewController {
         isModalInPresentation = true
 
         view.backgroundColor = AppTheme.viewBackgroundColor
+        navigationController?.view.maximumContentSizeCategory = .accessibilityMedium
 
         let list = SmartPlaylistRulesView(
-            viewModel: viewModel
+            viewModel: viewModel,
+            onCreate: { [weak self] in
+                self?.saveTapped()
+            }
         ).insertThemedUIView(in: self)
         list.translatesAutoresizingMaskIntoConstraints = false
 
@@ -156,6 +162,8 @@ class PlaylistPreviewViewController: PCViewController {
             let saveButtonBottomConstraint = saveButton.bottomAnchor.constraint(equalTo: view.bottomAnchor)
             saveButtonBottomConstraint.priority = .defaultLow
             list.setContentHuggingPriority(.defaultLow - 1, for: .vertical)
+            listAboveFooterConstraint = list.bottomAnchor.constraint(equalTo: footerView.topAnchor)
+            listToBottomConstraint = list.bottomAnchor.constraint(equalTo: view.bottomAnchor)
             NSLayoutConstraint.activate([
                 footerView.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 0),
                 footerView.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: 0),
@@ -171,10 +179,21 @@ class PlaylistPreviewViewController: PCViewController {
 
                 list.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 list.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-                list.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-                list.bottomAnchor.constraint(equalTo: footerView.topAnchor)
+                list.trailingAnchor.constraint(equalTo: view.trailingAnchor)
             ])
+            updateFooterVisibility()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (controller: PlaylistPreviewViewController, _) in
+                controller.updateFooterVisibility()
+            }
         }
+    }
+
+    private func updateFooterVisibility() {
+        let isButtonInList = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        footerView.isHidden = isButtonInList
+        listAboveFooterConstraint?.isActive = false
+        listToBottomConstraint?.isActive = false
+        (isButtonInList ? listToBottomConstraint : listAboveFooterConstraint)?.isActive = true
     }
 
     private func setupSaveButtonTitle() {
