@@ -5117,6 +5117,75 @@
 /* Button title for manage downloads file space usage banner and modal. */
 "manage_downloads_action" = "Manage downloads";
 
+/* Title of the Manage Storage screen, which shows how much space the app uses on the device, and of the row in Storage & Data Use settings that opens it. */
+"manage_storage_title" = "Manage Storage";
+
+/* Label next to the total space the app uses on the device, at the top of the Manage Storage screen. */
+"manage_storage_total" = "Total";
+
+/* Footer under the storage bar on the Manage Storage screen. '%1$@' is the free space left on the device, e.g. '12 GB'. '%2$@' is the device model name, e.g. 'iPhone' or 'iPad'. */
+"manage_storage_available" = "%1$@ available on this %2$@";
+
+/* Footer under the list of storage categories on the Manage Storage screen. */
+"manage_storage_footer" = "Cleared caches download again when they’re needed.";
+
+/* Name of the storage category for downloaded podcast episodes on the Manage Storage screen. */
+"manage_storage_downloads" = "Downloaded Episodes";
+
+/* Description of the storage category for downloaded podcast episodes on the Manage Storage screen. */
+"manage_storage_downloads_description" = "Episodes saved for offline listening";
+
+/* Description of the storage category for the user's own uploaded or imported audio files on the Manage Storage screen. */
+"manage_storage_files_description" = "Your own audio and video files";
+
+/* Name of the storage category for the copies of episodes the app keeps while streaming them, on the Manage Storage screen. */
+"manage_storage_streaming_cache" = "Streaming Cache";
+
+/* Description of the storage category for the copies of episodes the app keeps while streaming them, on the Manage Storage screen. */
+"manage_storage_streaming_cache_description" = "Episodes kept while you stream them, and unfinished downloads";
+
+/* Name of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
+"manage_storage_artwork" = "Artwork";
+
+/* Description of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
+"manage_storage_artwork_description" = "Podcast and episode artwork";
+
+/* Name of the storage category for cached show notes, transcripts and chapters on the Manage Storage screen. */
+"manage_storage_cached_content" = "Show Notes & Transcripts";
+
+/* Description of the storage category for cached show notes, transcripts and chapters on the Manage Storage screen. */
+"manage_storage_cached_content_description" = "Show notes, transcripts, chapters and Discover";
+
+/* Name of the storage category for the app's database (the user's podcasts, episodes and history) on the Manage Storage screen. */
+"manage_storage_database" = "Library";
+
+/* Description of the storage category for the app's database on the Manage Storage screen. */
+"manage_storage_database_description" = "Your podcasts, episodes, playlists and history";
+
+/* Name of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
+"manage_storage_other" = "Other";
+
+/* Description of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
+"manage_storage_other_description" = "Settings, logs and system data";
+
+/* Title of the confirmation shown before clearing a storage category on the Manage Storage screen. '%1$@' is the category name, e.g. 'Artwork'. */
+"manage_storage_clear_title" = "Clear %1$@?";
+
+/* Message of the confirmation shown before clearing the streaming cache on the Manage Storage screen. */
+"manage_storage_clear_streaming_cache_message" = "Episodes you streamed will stream from the internet again, and unfinished downloads that are no longer in progress start over. The episode that’s playing keeps its copy.";
+
+/* Message of the confirmation shown before clearing cached artwork on the Manage Storage screen. */
+"manage_storage_clear_artwork_message" = "Artwork downloads again the next time it’s shown.";
+
+/* Message of the confirmation shown before clearing cached show notes and transcripts on the Manage Storage screen. */
+"manage_storage_clear_cached_content_message" = "Show notes, transcripts and chapters download again the next time you open them.";
+
+/* VoiceOver hint for a storage category that opens a screen to manage it, on the Manage Storage screen. */
+"manage_storage_manage_hint" = "Opens a screen to manage this storage";
+
+/* VoiceOver hint for a storage category that can be cleared, on the Manage Storage screen. */
+"manage_storage_clear_hint" = "Asks to clear this storage";
+
 /* Title of the cancel subscription view, '\n' is a line break format to allow a clean wrapping of text */
 "cancel_subscription_title" = "Thinking of leaving?\nLet us help first";
 
