@@ -285,6 +285,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Start a new fingerprint reference request instead of reusing one that was cancelled
     case fingerprintReferenceCancellationFix
 
+    /// Activate and deactivate the audio session on one serial queue, off the main thread
+    case audioSessionQueue
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -482,6 +485,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .efficientUpNextSaves:
             true
         case .fingerprintReferenceCancellationFix:
+            true
+        case .audioSessionQueue:
             true
         }
     }

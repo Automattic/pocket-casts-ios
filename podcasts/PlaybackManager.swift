@@ -45,6 +45,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     private let aboutToPlay = Mutex(false)
 
     private let shouldDeactivateSession = Mutex(false)
+    private let audioSessionController = AudioSessionController()
     private var haveCalledPlayerLoad = false
 
     /// Tracks whether `playback_source_resolved` has been reported for the current player, so it's
@@ -988,6 +989,11 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     private var deactivateTimedActionHelper = TimedActionHelper()
     private func deactivateAudioSession(waitBeforeDeactivating: Bool = true) {
+        if FeatureFlag.audioSessionQueue.enabled {
+            audioSessionController.deactivate(after: waitBeforeDeactivating ? 3.seconds : 0)
+            return
+        }
+
         if !waitBeforeDeactivating {
             performDeactivate(audioSession: AVAudioSession.sharedInstance())
             return
@@ -1608,6 +1614,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         // DefaultPlayer and EffectsPlayer both have issues if you discard them immediately after stopping them. DefaultPlayer will crash while trying to render more audio and EffectsPlayer has internal issues as well.
         // This fix isn't ideal, but removing it before fixing these two issues will cause more crashing
         if let player = player as? AnyHashable {
+            let usesAudioSessionQueue = FeatureFlag.audioSessionQueue.enabled
             playerCleanupQueue.sync {
                 playersToCleanUp.append(player)
             }
@@ -1618,9 +1625,12 @@ class PlaybackManager: ServerPlaybackDelegate {
                     self.playersToCleanUp.remove(at: index)
                 }
 
-                if !self.isPlaying {
+                if !usesAudioSessionQueue, !self.isPlaying {
                     self.deactivateAudioSession(waitBeforeDeactivating: false)
                 }
+            }
+            if usesAudioSessionQueue {
+                audioSessionController.deactivate(after: 5.seconds)
             }
         }
 
@@ -1639,6 +1649,11 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return
             }
         #endif
+
+        if FeatureFlag.audioSessionQueue.enabled {
+            audioSessionController.activate(completion: completeOnMain)
+            return
+        }
 
         shouldDeactivateSession.value = false
 
