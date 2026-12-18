@@ -175,7 +175,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
     private func setupTopFade() {
         view.layer.mask = topFadeMask
         contentOffsetObservation = showNotesScrollView.observe(\.contentOffset) { [weak self] _, _ in
-            MainActor.assumeIsolated {
+            MainActor.runOrDispatch { [weak self] in
                 self?.updateTopFade()
             }
         }

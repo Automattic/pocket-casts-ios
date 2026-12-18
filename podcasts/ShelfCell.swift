@@ -63,5 +63,9 @@ class ShelfCell: UITableViewCell {
         actionIcon.updateSizeConstraints(to: iconSize)
 
         customViewContainer.updateSizeConstraints(to: iconSize)
+
+        if LiquidGlass.isEnabled {
+            separatorInset = UIEdgeInsets(top: 0, left: iconSize + 40, bottom: 0, right: 20)
+        }
     }
 }
