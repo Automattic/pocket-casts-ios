@@ -5142,7 +5142,7 @@
 "manage_storage_streaming_cache" = "Streaming Cache";
 
 /* Description of the storage category for the copies of episodes the app keeps while streaming them, on the Manage Storage screen. */
-"manage_storage_streaming_cache_description" = "Episodes kept while you stream them, and unfinished downloads";
+"manage_storage_streaming_cache_description" = "Streamed episodes and unfinished downloads";
 
 /* Name of the storage category for cached podcast and episode artwork on the Manage Storage screen. */
 "manage_storage_artwork" = "Artwork";

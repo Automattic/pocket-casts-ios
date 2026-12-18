@@ -159,14 +159,15 @@ struct ManageStorageView: View {
                     .font(.footnote)
                     .foregroundStyle(theme.primaryText02)
             }
-
-            Spacer(minLength: 8)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             Text(format(size))
                 .monospacedDigit()
                 .foregroundStyle(theme.primaryText02)
+                .fixedSize()
 
             accessory(for: category)
+                .fixedSize()
         }
         .contentShape(Rectangle())
     }
