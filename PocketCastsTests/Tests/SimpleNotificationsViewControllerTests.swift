@@ -1,5 +1,4 @@
 @testable import podcasts
-import PocketCastsServer
 import XCTest
 
 @MainActor
@@ -35,33 +34,50 @@ final class SimpleNotificationsViewControllerTests: XCTestCase {
         XCTAssertTrue(controller.received.isEmpty)
     }
 
-    func testOffMainServerNotificationIsDeliveredOnThePostingThread() {
+    func testOffMainNotificationIsDeliveredOnMain() async {
         let controller = ObservingViewController()
-        controller.addCustomObserver(ServerNotifications.syncCompleted, selector: #selector(ObservingViewController.handleOffMain))
+        controller.addCustomObserver(notificationName, selector: #selector(ObservingViewController.handle(_:)))
         let delivered = expectation(description: "delivered")
-        controller.onOffMainDelivery = { isMainThread in
-            XCTAssertFalse(isMainThread)
-            delivered.fulfill()
-        }
+        controller.onReceive = { delivered.fulfill() }
 
+        let name = notificationName
         DispatchQueue.global().async {
-            NotificationCenter.default.post(name: ServerNotifications.syncCompleted, object: nil)
+            NotificationCenter.default.post(name: name, object: nil)
         }
 
-        wait(for: [delivered], timeout: 5)
+        await fulfillment(of: [delivered], timeout: 5)
+        XCTAssertEqual(controller.receivedOnMainThread, [true])
+    }
+
+    func testRemovingObserversDropsAQueuedOffMainNotification() {
+        let controller = ObservingViewController()
+        controller.addCustomObserver(notificationName, selector: #selector(ObservingViewController.handle(_:)))
+
+        let name = notificationName
+        let posted = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            NotificationCenter.default.post(name: name, object: nil)
+            posted.signal()
+        }
+        XCTAssertEqual(posted.wait(timeout: .now() + 5), .success)
         controller.removeAllCustomObservers()
+
+        let drained = expectation(description: "main queue drained")
+        DispatchQueue.main.async { drained.fulfill() }
+        wait(for: [drained], timeout: 5)
+
+        XCTAssertTrue(controller.received.isEmpty)
     }
 }
 
 private final class ObservingViewController: SimpleNotificationsViewController {
     var received: [Notification] = []
-    nonisolated(unsafe) var onOffMainDelivery: ((Bool) -> Void)?
+    var receivedOnMainThread: [Bool] = []
+    var onReceive: (() -> Void)?
 
     @objc func handle(_ notification: Notification) {
         received.append(notification)
-    }
-
-    @objc nonisolated func handleOffMain() {
-        onOffMainDelivery?(Thread.isMainThread)
+        receivedOnMainThread.append(Thread.isMainThread)
+        onReceive?()
     }
 }

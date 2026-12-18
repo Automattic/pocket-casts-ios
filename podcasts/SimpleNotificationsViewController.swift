@@ -1,29 +1,10 @@
 import Combine
-import PocketCastsServer
+import PocketCastsUtils
 import UIKit
 
-/// Selectors run on the posting thread. That must be the main thread, except for `offMainNotifications`,
-/// whose selectors hop to main themselves. Debug builds assert it.
+/// Selectors always run on the main thread. A notification posted off the main thread reaches them asynchronously,
+/// unless the observer is removed first.
 class SimpleNotificationsViewController: UIViewController {
-    nonisolated private static let offMainNotifications: Set<Notification.Name> = [
-        ServerNotifications.episodeTypeOrLengthChanged,
-        ServerNotifications.podcastRefreshFailed,
-        ServerNotifications.podcastRefreshThrottled,
-        ServerNotifications.podcastsRefreshed,
-        ServerNotifications.subscriptionStatusChanged,
-        ServerNotifications.syncCompleted,
-        ServerNotifications.syncFailed,
-        ServerNotifications.syncProgressImportedPodcasts,
-        ServerNotifications.syncProgressPodcastCount,
-        ServerNotifications.syncProgressPodcastUpto,
-        ServerNotifications.syncStarted,
-        ServerNotifications.userEpisodeUploadProgress,
-        ServerNotifications.userEpisodeUploadStatusChanged,
-        ServerNotifications.userEpisodesRefreshFailed,
-        ServerNotifications.userEpisodesRefreshed,
-        .userLoginDidChange
-    ]
-
     private var customObservers = [Notification.Name: AnyCancellable]()
 
     func addCustomObserver(_ name: Notification.Name, selector: Selector) {
@@ -31,8 +12,11 @@ class SimpleNotificationsViewController: UIViewController {
 
         let center = NotificationCenter.default
         let observer = center.addObserver(forName: name, object: nil, queue: nil) { [weak self] notification in
-            assert(Thread.isMainThread || Self.offMainNotifications.contains(name), "\(name.rawValue) was posted off the main thread")
-            _ = self?.perform(selector, with: notification)
+            nonisolated(unsafe) let notification = notification
+            MainActor.runOrDispatch { [weak self] in
+                guard let self, self.customObservers[name] != nil else { return }
+                _ = self.perform(selector, with: notification)
+            }
         }
         customObservers[name] = AnyCancellable { center.removeObserver(observer) }
     }
