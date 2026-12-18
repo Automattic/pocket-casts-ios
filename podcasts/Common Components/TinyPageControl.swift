@@ -1,5 +1,6 @@
 import UIKit
 
+@MainActor
 protocol TinyPageControlDelegate: AnyObject {
     func pageDidChange(_ newPage: Int)
 }

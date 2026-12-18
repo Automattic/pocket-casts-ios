@@ -1,6 +1,6 @@
 import UIKit
 
-class ShelfActionsViewController: UIViewController, CheckTranscriptAvailability {
+class ShelfActionsViewController: UIViewController, @MainActor CheckTranscriptAvailability {
     @IBOutlet var actionsTable: UITableView! {
         didSet {
             registerCells()

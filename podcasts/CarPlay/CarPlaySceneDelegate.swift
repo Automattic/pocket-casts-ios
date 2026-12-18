@@ -5,7 +5,7 @@ import PocketCastsServer
 import UIKit
 import PocketCastsUtils
 
-class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, CPNowPlayingTemplateObserver {
+class CarPlaySceneDelegate: CustomObserver, CPTemplateApplicationSceneDelegate, @MainActor CPNowPlayingTemplateObserver {
     var interfaceController: CPInterfaceController?
 
     // Reloading
