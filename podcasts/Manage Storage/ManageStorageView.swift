@@ -168,7 +168,7 @@ struct ManageStorageView: View {
                 .buttonStyle(StorageRowButtonStyle(highlight: theme.primaryUi02Active))
                 .accessibilityHint(L10n.manageStorageManageHint)
             case .clear:
-                rowContent(for: category) {
+                rowContent(for: category, stacksAccessory: true) {
                     clearButton(for: category)
                 }
             case .none:
@@ -180,14 +180,20 @@ struct ManageStorageView: View {
         .opacity(highlightedCategory == nil || highlightedCategory == category ? 1 : 0.35)
     }
 
-    private func rowContent<Accessory: View>(for category: StorageCategory, @ViewBuilder accessory: () -> Accessory) -> some View {
+    /// A row with the category's icon, name, description and size. A stacked accessory goes under the size, leaving the
+    /// name and description room to breathe.
+    private func rowContent<Accessory: View>(
+        for category: StorageCategory,
+        stacksAccessory: Bool = false,
+        @ViewBuilder accessory: () -> Accessory
+    ) -> some View {
         HStack(spacing: 16) {
             icon(for: category)
                 .renderingMode(.template)
                 .resizable()
                 .scaledToFit()
                 .frame(width: 24, height: 24)
-                .foregroundStyle(theme.primaryIcon01)
+                .foregroundStyle(category.action == .none ? theme.primaryIcon02 : theme.primaryIcon01)
                 .accessibilityHidden(true)
 
             HStack(spacing: 12) {
@@ -202,25 +208,35 @@ struct ManageStorageView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .combine)
 
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(color(for: category))
-                        .frame(width: 8, height: 8)
-                        .accessibilityHidden(true)
-                    Text(format(size(of: category)))
-                        .font(size: 15, style: .subheadline)
-                        .monospacedDigit()
-                        .foregroundStyle(theme.primaryText02)
+                if stacksAccessory {
+                    VStack(alignment: .trailing, spacing: 8) {
+                        sizeLabel(for: category)
+                        accessory()
+                    }
+                } else {
+                    sizeLabel(for: category)
+                    accessory()
                 }
-                .fixedSize()
-
-                accessory()
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
         .frame(minHeight: 60)
         .contentShape(Rectangle())
+    }
+
+    private func sizeLabel(for category: StorageCategory) -> some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(color(for: category))
+                .frame(width: 8, height: 8)
+                .accessibilityHidden(true)
+            Text(format(size(of: category)))
+                .font(size: 15, style: .subheadline)
+                .monospacedDigit()
+                .foregroundStyle(theme.primaryText02)
+        }
+        .fixedSize()
     }
 
     private func clearButton(for category: StorageCategory) -> some View {

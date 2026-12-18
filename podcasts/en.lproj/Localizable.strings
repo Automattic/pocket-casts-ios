@@ -5169,7 +5169,7 @@
 "manage_storage_artwork_subtitle" = "Podcast and episode artwork";
 
 /* What the 'Show Notes & Web Data' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_cached_content_subtitle" = "Transcripts, chapters and other web data";
+"manage_storage_cached_content_subtitle" = "Transcripts, chapters and more";
 
 /* What the 'App' row on the Manage Storage screen holds, shown under its name. */
 "manage_storage_app_subtitle" = "Pocket Casts, its widgets and extensions";
