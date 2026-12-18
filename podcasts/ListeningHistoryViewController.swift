@@ -5,7 +5,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
-class ListeningHistoryViewController: PCViewController {
+class ListeningHistoryViewController: PCViewController, MultiSelectGestureTracking {
     var episodes = [ArraySection<String, ListEpisode>]()
 
     /// The term the list is filtered by, `nil` when not searching. Loads that happen while a search
@@ -48,6 +48,7 @@ class ListeningHistoryViewController: PCViewController {
             listeningHistoryTable.rowHeight = UITableView.automaticDimension
             listeningHistoryTable.allowsMultipleSelection = true
             listeningHistoryTable.allowsMultipleSelectionDuringEditing = true
+            listeningHistoryTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerLongPress()
         }
     }

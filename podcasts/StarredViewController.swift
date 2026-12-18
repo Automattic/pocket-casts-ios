@@ -4,7 +4,7 @@ import PocketCastsDataModel
 import PocketCastsServer
 import UIKit
 
-class StarredViewController: PCViewController {
+class StarredViewController: PCViewController, MultiSelectGestureTracking {
     private let episodesDataManager = EpisodesDataManager()
 
     @IBOutlet var starredTable: UITableView! {
@@ -13,6 +13,7 @@ class StarredViewController: PCViewController {
             starredTable.estimatedRowHeight = 80
             starredTable.rowHeight = UITableView.automaticDimension
             starredTable.allowsMultipleSelectionDuringEditing = true
+            starredTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerLongPress()
         }
     }

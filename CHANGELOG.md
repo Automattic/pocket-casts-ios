@@ -1,5 +1,6 @@
 8.28
 -----
+- Select or deselect several episodes at once in multi-select by dragging one finger down the selection circles, with the list scrolling when you reach the top or bottom [#PR](https://github.com/Automattic/pocket-casts-ios/pull/PR)
 - Fix the smart playlist rules at the largest text sizes: text stops growing at a size that suits a form, values are no longer cut off, and the Create smart playlist button scrolls with the rules so more of them fit on screen [#5814](https://github.com/Automattic/pocket-casts-ios/pull/5814)
 - Fix a crash that could happen when an episode's chapters finished loading while the Lock Screen info was updating [#5973](https://github.com/Automattic/pocket-casts-ios/pull/5973)
 - Use the system dark sheet appearance for the player’s More Actions, Sleep Timer and Playback Effects menus on iOS 26 and later [#5869](https://github.com/Automattic/pocket-casts-ios/pull/5869)
