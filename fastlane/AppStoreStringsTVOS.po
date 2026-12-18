@@ -71,11 +71,6 @@ msgid ""
 "r,twit"
 msgstr ""
 
-#. translators: Subtitle to be displayed below the application name in the Apple App Store. Limit to 30 characters including spaces and commas! A translation over that length is dropped, and the locale then ships the English subtitle instead.
-msgctxt "app_store_subtitle"
-msgid "Podcasts App: Listen Anywhere"
-msgstr ""
-
 msgctxt "v8.26-whats-new"
 msgid ""
 "Your podcasts now refresh when you come back to the app after a minute or more"
