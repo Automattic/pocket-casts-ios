@@ -3,7 +3,7 @@ import PocketCastsUtils
 import PocketCastsServer
 import UIKit
 
-class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
+class UpNextViewController: UIViewController, UIGestureRecognizerDelegate, MultiSelectGestureTracking {
     static let playerCell = "PlayerCell"
     static let nowPlayingCell = "UpNextNowPlayingCell"
     static let emptyStateCell = "EmptyStateCell"
@@ -136,6 +136,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             upNextList.allowsMultipleSelection = true
             upNextList.allowsSelectionDuringEditing = true
             upNextList.allowsMultipleSelectionDuringEditing = true
+            upNextList.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
         }
     }
 

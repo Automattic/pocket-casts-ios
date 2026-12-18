@@ -64,7 +64,7 @@ protocol PodcastActionsDelegate: AnyObject {
     func open(url: URL)
 }
 
-class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate {
+class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate, MultiSelectGestureTracking {
     var podcast: Podcast?
     var episodeInfo = [ArraySection<String, ListItem>]()
     var uuidsThatMatchSearch = [String]()
@@ -125,6 +125,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
             episodesTable.rowHeight = UITableView.automaticDimension
             episodesTable.estimatedRowHeight = 80.0
             episodesTable.allowsMultipleSelectionDuringEditing = true
+            episodesTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             episodesTable.sectionHeaderTopPadding = 0
             episodesTable.separatorStyle = .none
         }

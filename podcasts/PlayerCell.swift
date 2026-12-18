@@ -253,7 +253,10 @@ class PlayerCell: ThemeableListCell {
         showTick = false
     }
 
+    private var isShowingSelect = false
+
     func shouldShowSelect(show: Bool, animate: Bool) {
+        isShowingSelect = show
         if animate {
             if show {
                 selectView.layer.borderWidth = 2
@@ -305,5 +308,15 @@ class PlayerCell: ThemeableListCell {
         episodeTitle.numberOfLines = isAccessibilitySize ? 3 : 2
         dayName.numberOfLines = isAccessibilitySize ? 2 : 1
         invalidateIntrinsicContentSize()
+    }
+}
+
+extension PlayerCell: MultiSelectCheckmarkCell {
+    var multiSelectCheckmark: UIView? {
+        isShowingSelect ? selectView : nil
+    }
+
+    var isMultiSelectChecked: Bool {
+        showTick
     }
 }

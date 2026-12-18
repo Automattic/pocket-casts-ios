@@ -730,3 +730,13 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         informationLabel.updateNumberOfLines(regular: 1, accessibility: 3)
     }
 }
+
+extension EpisodeCell: MultiSelectCheckmarkCell {
+    var multiSelectCheckmark: UIView? {
+        selectView.isHidden ? nil : selectView
+    }
+
+    var isMultiSelectChecked: Bool {
+        showTick
+    }
+}
