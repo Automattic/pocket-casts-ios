@@ -38,6 +38,7 @@ public class PlaylistQueryBuilder {
         limit: Int = 0,
         shouldShowArchived: Bool = false,
         sortType: PlaylistSort? = nil,
+        episodeUuidsAreUnique: Bool = false,
         dataManager: DataManager = .shared
     ) -> String {
 
@@ -249,7 +250,8 @@ public class PlaylistQueryBuilder {
                 return smartPlaylistEpisodesCount(
                     shouldShowArchived: shouldShowArchived,
                     allEpisodesCount: clause == .allEpisodeCount,
-                    values: stringifiedValues
+                    values: stringifiedValues,
+                    episodeUuidsAreUnique: episodeUuidsAreUnique
                 )
             }
 
@@ -378,7 +380,8 @@ public class PlaylistQueryBuilder {
     private static func smartPlaylistEpisodesCount(
         shouldShowArchived: Bool,
         allEpisodesCount: Bool,
-        values: String
+        values: String,
+        episodeUuidsAreUnique: Bool
     ) -> String {
         let archivedEquality = "AND episode.archived = \(shouldShowArchived ? 1 : 0)"
         let archivedOptional = shouldShowArchived ? "" : "AND episode.archived = 0"
@@ -415,7 +418,7 @@ public class PlaylistQueryBuilder {
         if FeatureFlag.efficientPlaylistQueries.enabled {
             return """
             \(filtered)
-            SELECT COUNT(DISTINCT +uuid) FROM filtered
+            SELECT \(episodeUuidsAreUnique ? "COUNT(*)" : "COUNT(DISTINCT +uuid)") FROM filtered
             """
         }
 

@@ -32,6 +32,15 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
     }
 
+    func testCountsMatchWithAndWithoutTheFlagWhenNoEpisodeIsSavedTwice() throws {
+        try removeEpisodeCopies()
+        for (name, playlist) in smartPlaylists() {
+            let before = try counts(for: playlist, flag: false)
+            let after = try counts(for: playlist, flag: true)
+            XCTAssertEqual(before, after, name)
+        }
+    }
+
     func testFirstDistinctEpisodesMatchWithAndWithoutTheFlag() throws {
         for (name, playlist) in smartPlaylists() {
             let before = try firstDistinctEpisodes(for: playlist, flag: false)
@@ -85,6 +94,16 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         )
     }
 
+    func testCountsAnEpisodeSavedTwiceOnceWhenTheCopyIsSavedAfterACount() throws {
+        try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
+        try removeEpisodeCopies()
+        let count = dataManager.allPlaylistEpisodeCount(for: inProgress(), episodeUuidToAdd: nil)
+
+        saveCopy(of: episodes[3])
+
+        XCTAssertEqual(dataManager.allPlaylistEpisodeCount(for: inProgress(), episodeUuidToAdd: nil), count)
+    }
+
     func testCountsOfPlaylistsMatchingNoDuplicatedCopyKeepEveryRow() throws {
         try FeatureFlagOverrideStore().override(FeatureFlag.efficientPlaylistQueries, withValue: true)
         let downloaded = EpisodeFilter.makeDefault()
@@ -112,6 +131,10 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
                 XCTAssertFalse(plan.contains("episode_uuid"), plan)
                 XCTAssertFalse(plan.contains("SCAN SJEpisode"), plan)
                 XCTAssertFalse(plan.contains("ORDER BY"), plan)
+
+                let uniquePlan = try self.plan(PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidsAreUnique: true, dataManager: dataManager))
+                XCTAssertFalse(uniquePlan.contains("episode_uuid"), uniquePlan)
+                XCTAssertFalse(uniquePlan.contains("B-TREE"), uniquePlan)
             }
         }
     }
@@ -275,20 +298,31 @@ final class SmartPlaylistQueryPlanTests: DataManagerTestCase {
         }
 
         for original in [episodes[3], episodes[6], episodes[11]] {
-            let duplicate = Episode()
-            duplicate.uuid = original.uuid
-            duplicate.podcastUuid = original.podcastUuid
-            duplicate.podcast_id = original.podcast_id
-            duplicate.title = original.title
-            duplicate.publishedDate = original.publishedDate
-            duplicate.addedDate = original.addedDate.map { $0.addingTimeInterval(1) }
-            duplicate.playingStatus = original.playingStatus
-            duplicate.episodeStatus = DownloadStatus.notDownloaded.rawValue
-            duplicate.keepEpisode = original.keepEpisode
-            duplicate.archived = original.archived
-            duplicate.fileType = original.fileType
-            duplicate.duration = original.duration
-            dataManager.save(episode: duplicate)
+            saveCopy(of: original)
+        }
+    }
+
+    private func saveCopy(of original: Episode) {
+        let duplicate = Episode()
+        duplicate.uuid = original.uuid
+        duplicate.podcastUuid = original.podcastUuid
+        duplicate.podcast_id = original.podcast_id
+        duplicate.title = original.title
+        duplicate.publishedDate = original.publishedDate
+        duplicate.addedDate = original.addedDate.map { $0.addingTimeInterval(1) }
+        duplicate.playingStatus = original.playingStatus
+        duplicate.episodeStatus = DownloadStatus.notDownloaded.rawValue
+        duplicate.keepEpisode = original.keepEpisode
+        duplicate.archived = original.archived
+        duplicate.fileType = original.fileType
+        duplicate.duration = original.duration
+        dataManager.save(episode: duplicate)
+    }
+
+    private func removeEpisodeCopies() throws {
+        let originalIds = episodes.map { String($0.id) }.joined(separator: ",")
+        try dataManager.dbQueue.dbPool.write { db in
+            try db.execute(sql: "DELETE FROM SJEpisode WHERE id NOT IN (\(originalIds))")
         }
     }
 }

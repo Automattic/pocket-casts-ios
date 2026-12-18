@@ -3,6 +3,17 @@ import Foundation
 import GRDB
 
 class PlaylistDataManager {
+    private let episodeInserts = EpisodeInsertObserver()
+    private let episodeUuidsCheck = EpisodeUuidsCheck()
+
+    func setup(dbQueue: GRDBQueue) {
+        dbQueue.dbPool.writeWithoutTransaction { db in
+            db.remove(transactionObserver: episodeInserts)
+            db.add(transactionObserver: episodeInserts)
+        }
+        episodeUuidsCheck.reset()
+    }
+
     func count(includeDeleted: Bool, dbQueue: GRDBQueue) -> Int {
         var count = 0
         dbQueue.read { db in
@@ -21,10 +32,34 @@ class PlaylistDataManager {
     }
 
     func playlistEpisodeCount(clause: PlaylistQueryBuilder.SelectClause, playlist: EpisodeFilter, episodeUuidToAdd: String?, shouldShowArchived: Bool, dataManager: DataManager, dbQueue: GRDBQueue) -> Int {
+        let query = { (episodeUuidsAreUnique: Bool) in
+            PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, episodeUuidsAreUnique: episodeUuidsAreUnique, dataManager: dataManager)
+        }
+        guard !playlist.manual, FeatureFlag.efficientPlaylistQueries.enabled else {
+            return count(query: query(false), dbQueue: dbQueue)
+        }
+
+        let insertions = episodeInserts.insertions.value
+        if let unique = episodeUuidsCheck.result(insertions: insertions) {
+            return count(query: query(unique), dbQueue: dbQueue)
+        }
+
+        var rows = 0
+        var unique = false
+        DispatchQueue.concurrentPerform(iterations: 2) { index in
+            if index == 0 {
+                rows = count(query: query(true), dbQueue: dbQueue)
+            } else {
+                unique = episodeUuidsCheck.run(insertions: insertions, dbQueue: dbQueue)
+            }
+        }
+        return unique ? rows : count(query: query(false), dbQueue: dbQueue)
+    }
+
+    private func count(query: String, dbQueue: GRDBQueue) -> Int {
         var count = 0
         dbQueue.read { db in
             do {
-                let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
                 let resultSet = try db.executeQuery(query, values: nil)
 
                 if resultSet.next() {
@@ -473,5 +508,80 @@ class PlaylistDataManager {
         playlist.playlistUpdateDate = DBUtils.convertDate(value: rs.double(forColumn: "playlistUpdateDate"))
 
         return playlist
+    }
+}
+
+/// Counts the committed transactions that insert episodes.
+private final class EpisodeInsertObserver: TransactionObserver {
+    let insertions = Mutex(0)
+    private var insertedEpisodes = false
+
+    func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
+        guard case .insert(let tableName) = eventKind else { return false }
+        return tableName.caseInsensitiveCompare(DataManager.episodeTableName) == .orderedSame
+    }
+
+    func databaseDidChange(with event: DatabaseEvent) {
+        insertedEpisodes = true
+        stopObservingDatabaseChangesUntilNextTransaction()
+    }
+
+    func databaseDidCommit(_ db: Database) {
+        guard insertedEpisodes else { return }
+        insertedEpisodes = false
+        insertions.withLock { $0 += 1 }
+    }
+
+    func databaseDidRollback(_ db: Database) {
+        insertedEpisodes = false
+    }
+}
+
+/// Checks that no episode UUID is saved twice, once for each number of committed transactions that inserted episodes.
+private final class EpisodeUuidsCheck {
+    private let lock = NSLock()
+    private var checked: (insertions: Int, unique: Bool)?
+    private var running: (insertions: Int, done: DispatchGroup)?
+
+    func reset() {
+        lock.withLock { checked = nil }
+    }
+
+    func result(insertions: Int) -> Bool? {
+        lock.withLock { checked?.insertions == insertions ? checked?.unique : nil }
+    }
+
+    /// Runs the check, or waits for the one another count is running, and returns its result.
+    func run(insertions: Int, dbQueue: GRDBQueue) -> Bool {
+        let (done, isRunning): (DispatchGroup, Bool) = lock.withLock {
+            if let running, running.insertions == insertions {
+                return (running.done, true)
+            }
+            let done = DispatchGroup()
+            done.enter()
+            running = (insertions, done)
+            return (done, false)
+        }
+        if isRunning {
+            done.wait()
+            return result(insertions: insertions) ?? false
+        }
+
+        var unique = false
+        dbQueue.read { db in
+            if let duplicates = try? db.executeQuery("SELECT 1 FROM \(DataManager.episodeTableName) GROUP BY uuid HAVING COUNT(*) > 1 LIMIT 1", values: nil) {
+                unique = !duplicates.next()
+            }
+        }
+        lock.withLock {
+            if (checked?.insertions ?? .min) <= insertions {
+                checked = (insertions, unique)
+            }
+            if running?.done === done {
+                running = nil
+            }
+        }
+        done.leave()
+        return unique
     }
 }

@@ -91,6 +91,7 @@ public class DataManager {
         folderManager.setup(dbQueue: dbQueue)
         upNextManager.setup(dbQueue: dbQueue)
         episodeManager.setup(dbQueue: dbQueue)
+        playlistManager.setup(dbQueue: dbQueue)
     }
 
     convenience init(endOfYearManager: EndOfYearDataManager) {
