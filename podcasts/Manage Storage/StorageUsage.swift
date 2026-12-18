@@ -46,26 +46,31 @@ enum StorageCategory: String, CaseIterable, Identifiable {
         case none
     }
 
-    /// What the category holds, shown under its name.
-    var subtitle: String {
-        switch self {
-        case .downloads: L10n.manageStorageDownloadsSubtitle
-        case .files: L10n.manageStorageFilesSubtitle
-        case .streamingCache: L10n.manageStorageStreamingCacheSubtitle
-        case .artwork: L10n.manageStorageArtworkSubtitle
-        case .cachedContent: L10n.manageStorageCachedContentSubtitle
-        case .app: L10n.manageStorageAppSubtitle
-        case .database: L10n.manageStorageDatabaseSubtitle
-        case .other: L10n.manageStorageOtherSubtitle
+    /// The cards that list the categories.
+    enum Group: CaseIterable, Identifiable {
+        case downloads
+        case caches
+        case appData
+
+        var id: Self { self }
+
+        var categories: [StorageCategory] {
+            switch self {
+            case .downloads: [.downloads, .files]
+            case .caches: [.streamingCache, .artwork, .cachedContent]
+            case .appData: [.app, .database, .other]
+            }
+        }
+
+        /// Explains the categories, under the card.
+        var footer: String? {
+            switch self {
+            case .downloads: nil
+            case .caches: L10n.manageStorageCachesFooter
+            case .appData: L10n.manageStorageAppDataFooter
+            }
         }
     }
-
-    /// The cards that list the categories, in order.
-    static let groups: [[StorageCategory]] = [
-        [.downloads, .files],
-        [.streamingCache, .artwork, .cachedContent],
-        [.app, .database, .other]
-    ]
 }
 
 /// How much space each part of the app's storage takes up on the device.

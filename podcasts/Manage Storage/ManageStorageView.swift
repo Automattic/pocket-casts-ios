@@ -13,8 +13,17 @@ struct ManageStorageView: View {
         ScrollView {
             VStack(spacing: 32) {
                 summaryCard
-                ForEach(StorageCategory.groups, id: \.self) { categories in
-                    card(for: categories)
+                ForEach(StorageCategory.Group.allCases) { group in
+                    VStack(alignment: .leading, spacing: 8) {
+                        card(for: group.categories)
+                        if let footer = group.footer {
+                            Text(footer)
+                                .font(size: 13, style: .footnote)
+                                .foregroundStyle(theme.primaryText02)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 16)
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 20)
@@ -58,7 +67,7 @@ struct ManageStorageView: View {
             }
             .padding(.vertical, 16)
         }
-        .background(theme.primaryUi02, in: cardShape)
+        .background(theme.primaryUi01, in: cardShape)
         .animation(.snappy(duration: 0.2), value: highlightedCategory)
     }
 
@@ -116,8 +125,8 @@ struct ManageStorageView: View {
     /// The bar's segments, in the same order as the rows below it.
     private var segments: [StorageUsageBar.Segment] {
         guard let usage = model.usage else { return [] }
-        return StorageCategory.groups
-            .flatMap { $0 }
+        return StorageCategory.Group.allCases
+            .flatMap(\.categories)
             .filter { usage.size(of: $0) > 0 }
             .map { StorageUsageBar.Segment(category: $0, size: usage.size(of: $0), color: color(for: $0)) }
     }
@@ -144,7 +153,7 @@ struct ManageStorageView: View {
                 row(for: category)
             }
         }
-        .background(theme.primaryUi02)
+        .background(theme.primaryUi01)
         .clipShape(cardShape)
     }
 
@@ -165,10 +174,10 @@ struct ManageStorageView: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(StorageRowButtonStyle(highlight: theme.primaryUi02Active))
+                .buttonStyle(StorageRowButtonStyle(highlight: theme.primaryUi01Active))
                 .accessibilityHint(L10n.manageStorageManageHint)
             case .clear:
-                rowContent(for: category, stacksAccessory: true) {
+                rowContent(for: category) {
                     clearButton(for: category)
                 }
             case .none:
@@ -180,13 +189,8 @@ struct ManageStorageView: View {
         .opacity(highlightedCategory == nil || highlightedCategory == category ? 1 : 0.35)
     }
 
-    /// A row with the category's icon, name, description and size. A stacked accessory goes under the size, leaving the
-    /// name and description room to breathe.
-    private func rowContent<Accessory: View>(
-        for category: StorageCategory,
-        stacksAccessory: Bool = false,
-        @ViewBuilder accessory: () -> Accessory
-    ) -> some View {
+    /// A row with the category's icon, and its name over its size.
+    private func rowContent<Accessory: View>(for category: StorageCategory, @ViewBuilder accessory: () -> Accessory) -> some View {
         HStack(spacing: 16) {
             icon(for: category)
                 .renderingMode(.template)
@@ -196,28 +200,16 @@ struct ManageStorageView: View {
                 .foregroundStyle(category.action == .none ? theme.primaryIcon02 : theme.primaryIcon01)
                 .accessibilityHidden(true)
 
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(category.title)
-                        .font(size: 15, style: .subheadline)
-                        .foregroundStyle(theme.primaryText01)
-                    Text(category.subtitle)
-                        .font(size: 13, style: .footnote)
-                        .foregroundStyle(theme.primaryText02)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-
-                if stacksAccessory {
-                    VStack(alignment: .trailing, spacing: 8) {
-                        sizeLabel(for: category)
-                        accessory()
-                    }
-                } else {
-                    sizeLabel(for: category)
-                    accessory()
-                }
+            VStack(alignment: .leading, spacing: 2) {
+                Text(category.title)
+                    .font(size: 15, style: .subheadline)
+                    .foregroundStyle(theme.primaryText01)
+                sizeLabel(for: category)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+
+            accessory()
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
@@ -229,14 +221,13 @@ struct ManageStorageView: View {
         HStack(spacing: 6) {
             Circle()
                 .fill(color(for: category))
-                .frame(width: 8, height: 8)
+                .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
             Text(format(size(of: category)))
-                .font(size: 15, style: .subheadline)
+                .font(size: 13, style: .footnote)
                 .monospacedDigit()
                 .foregroundStyle(theme.primaryText02)
         }
-        .fixedSize()
     }
 
     private func clearButton(for category: StorageCategory) -> some View {

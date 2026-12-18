@@ -4864,7 +4864,6 @@
 /* A title shown for a share option which creates an audio clip of an episode */
 "create_audio_clip_title" = "Create audio file";
 
-
 /* A description shown for a share option which creates an audio clip of an episode. This produces a ".m4a" file which is like an mp3 */
 "create_audio_clip_description" = "Create a .m4a audio file";
 
@@ -5156,29 +5155,11 @@
 /* Name of the storage category for everything else the app keeps on the device, on the Manage Storage screen. */
 "manage_storage_other" = "Other";
 
-/* What the 'Downloaded Episodes' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_downloads_subtitle" = "Episodes saved for listening offline";
+/* Footer under the caches on the Manage Storage screen (Streaming Cache, Artwork, Show Notes & Web Data). */
+"manage_storage_caches_footer" = "Caches download again when they’re needed. The streaming cache includes unfinished downloads and keeps the episode that’s playing.";
 
-/* What the 'Files' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_files_subtitle" = "Audio and video files you added";
-
-/* What the 'Streaming Cache' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_streaming_cache_subtitle" = "Streamed episodes and unfinished downloads";
-
-/* What the 'Artwork' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_artwork_subtitle" = "Podcast and episode artwork";
-
-/* What the 'Show Notes & Web Data' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_cached_content_subtitle" = "Transcripts, chapters and more";
-
-/* What the 'App' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_app_subtitle" = "Pocket Casts, its widgets and extensions";
-
-/* What the 'Library' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_database_subtitle" = "Podcasts, episodes, playlists and history";
-
-/* What the 'Other' row on the Manage Storage screen holds, shown under its name. */
-"manage_storage_other_subtitle" = "Settings, logs and system data";
+/* Footer under the App, Library and Other rows on the Manage Storage screen. 'App', 'Library' and 'Other' are the names of those rows. */
+"manage_storage_app_data_footer" = "App is Pocket Casts itself, with its widgets and extensions. Library holds your podcasts, episodes, playlists and history. Other includes settings, logs and system data.";
 
 /* Title of the confirmation shown before clearing a storage category on the Manage Storage screen. '%1$@' is the category name, e.g. 'Artwork'. */
 "manage_storage_clear_title" = "Clear %1$@?";
@@ -5479,7 +5460,6 @@
 
 /* Subtitle for Notifications opt-in option in the Notifications screen during onboarding */
 "notifications_onboarding_notifications_subtitle" = "Receive news, podcast suggestions and more";
-
 
 /* Notification permission banner title*/
 "notitifications_permission_banner_title" = "Allow Push Notifications";
@@ -6665,7 +6645,6 @@
 
 /* tv settings - message shown when the subscription was purchased on a different platform and must be managed there */
 "tv_settings_subscription_other_platform" = "This subscription was made on another platform. Please use that platform to manage the subscription.";
-
 
 /* tv create account step - scan the QR code */
 "tv_create_account_step_scan" = "Scan the QR code or go to %1$@";
