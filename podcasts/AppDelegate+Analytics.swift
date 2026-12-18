@@ -75,7 +75,7 @@ extension AppDelegate {
         }
 
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 30) {
-            guard let scan = DataManager.shared.scanForDuplicateEpisodes() else {
+            guard let scan = DataManager.shared.scanForDuplicateEpisodes(), scan.episodes > 0 else {
                 return
             }
 
