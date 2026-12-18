@@ -2106,10 +2106,11 @@ class PlaybackManager: ServerPlaybackDelegate {
 
             FileLog.shared.addMessage("Remote control: previousTrackCommand")
 
+            let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
             return strongSelf.performAfterResponding {
                 // you can ask Siri to say 'rewind 2 minutes' and it will set the skip interval to a custom number, here we honour that number
-                if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
-                    strongSelf.skipBack(amount: skipEvent.interval)
+                if interval > 0 {
+                    strongSelf.skipBack(amount: interval)
                 } else {
                     strongSelf.handleRemoteAction(Settings.headphonesPreviousAction)
                 }
@@ -2121,10 +2122,11 @@ class PlaybackManager: ServerPlaybackDelegate {
 
             FileLog.shared.addMessage("Remote control: nextTrackCommand")
 
+            let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
             return strongSelf.performAfterResponding {
                 // you can ask Siri to say 'skip forward 2 minutes' and it will set the skip interval to a custom number, here we honour that number
-                if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
-                    strongSelf.skipForward(amount: skipEvent.interval)
+                if interval > 0 {
+                    strongSelf.skipForward(amount: interval)
                 } else {
                     strongSelf.handleRemoteAction(Settings.headphonesNextAction)
                 }
@@ -2138,9 +2140,10 @@ class PlaybackManager: ServerPlaybackDelegate {
             if let rateEvent = event as? MPChangePlaybackRateCommandEvent {
                 FileLog.shared.addMessage("Remote control: changePlaybackRateCommand")
 
+                let playbackSpeed = Double(rateEvent.playbackRate)
                 return strongSelf.performAfterResponding {
                     let currentEffects = strongSelf.effects
-                    currentEffects.playbackSpeed = Double(rateEvent.playbackRate)
+                    currentEffects.playbackSpeed = playbackSpeed
                     strongSelf.changeEffects(currentEffects)
                 }
             }
@@ -2180,9 +2183,10 @@ class PlaybackManager: ServerPlaybackDelegate {
                             }
                         }
 
+                        let positionTime = seekEvent.positionTime
                         return performAfterResponding {
                             self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
-                            self.seekTo(time: seekEvent.positionTime)
+                            self.seekTo(time: positionTime)
                         }
                     }
 
@@ -2256,11 +2260,12 @@ class PlaybackManager: ServerPlaybackDelegate {
             // setting is applied in the next/previousTrackCommand handlers instead, which is where
             // hardware next/previous buttons actually arrive.
             setInterval(commandCenter.skipBackwardCommand, interval: skipBackAmount) { event -> MPRemoteCommandHandlerStatus in
+                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
                 return self.performAfterResponding {
                     self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
 
-                    if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
-                        self.skipBack(amount: skipEvent.interval)
+                    if interval > 0 {
+                        self.skipBack(amount: interval)
                     } else {
                         self.skipBack()
                     }
@@ -2275,11 +2280,12 @@ class PlaybackManager: ServerPlaybackDelegate {
             // See the note on skipBackwardCommand above: the Headphone Controls setting is applied
             // in the next/previousTrackCommand handlers, not here.
             setInterval(commandCenter.skipForwardCommand, interval: skipFwdAmount) { event -> MPRemoteCommandHandlerStatus in
+                let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? 0
                 return self.performAfterResponding {
                     self.analyticsPlaybackHelper.currentSource = self.commandCenterSource
 
-                    if let skipEvent = event as? MPSkipIntervalCommandEvent, skipEvent.interval > 0 {
-                        self.skipForward(amount: skipEvent.interval)
+                    if interval > 0 {
+                        self.skipForward(amount: interval)
                     } else {
                         self.skipForward()
                     }
