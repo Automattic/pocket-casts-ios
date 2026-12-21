@@ -334,7 +334,7 @@ public enum FeatureFlag: String, CaseIterable {
         case .syncedTranscripts:
             true
         case .transcriptWordHighlight:
-            false
+            true
         case .libroFm:
             false
         case .encourageAccountCreation:
