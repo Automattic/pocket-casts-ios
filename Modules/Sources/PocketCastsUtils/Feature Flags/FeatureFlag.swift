@@ -47,6 +47,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Enable synced transcripts with playback timing
     case syncedTranscripts
 
+    /// Highlight the word being spoken inside the synced transcript's current cue,
+    /// using word timings interpolated from the cue's start and end
+    case transcriptWordHighlight
+
     /// Encourage Account Creation
     case encourageAccountCreation
 
@@ -328,6 +332,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .generatedTranscripts:
             true
         case .syncedTranscripts:
+            true
+        case .transcriptWordHighlight:
             true
         case .libroFm:
             false
