@@ -21,6 +21,18 @@ protocol MultiSelectCheckmarkCell: UIView {
     var multiSelectCheckmark: UIView? { get }
 }
 
+extension MultiSelectCheckmarkCell {
+    /// Crossfades `checkmark` to the state `changes` apply, and pops it in when it becomes checked.
+    func animateCheckmark(_ checkmark: UIView, isChecked: Bool, changes: @escaping () -> Void) {
+        UIView.transition(with: checkmark, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction], animations: changes)
+        guard isChecked, !UIAccessibility.isReduceMotionEnabled else { return }
+        checkmark.transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
+        UIView.animate(springDuration: 0.35, bounce: 0.45, initialSpringVelocity: 0, delay: 0, options: .allowUserInteraction) {
+            checkmark.transform = .identity
+        }
+    }
+}
+
 /// Selects or deselects every row a single finger passes over when the drag starts
 /// on a checkmark, like dragging down the checkmarks of a native list in edit mode.
 final class MultiSelectSwipeGestureRecognizer<Owner: MultiSelectGestureTracking>: UIPanGestureRecognizer, UIGestureRecognizerDelegate {

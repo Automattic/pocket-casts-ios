@@ -675,6 +675,16 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         }
     }
 
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick, isSelectableForMultiSelect else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, isChecked: showTick) {
+            self.showTick = showTick
+        }
+    }
+
     private func updateMultiSelectAppearance() {
         let isSelectable = isSelectableForMultiSelect
         selectView.isHidden = !shouldShowSelect || !isSelectable

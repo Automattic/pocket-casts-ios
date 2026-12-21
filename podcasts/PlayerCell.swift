@@ -89,6 +89,16 @@ class PlayerCell: ThemeableListCell {
         }
     }
 
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, isChecked: showTick) {
+            self.showTick = showTick
+        }
+    }
+
     private var episode: BaseEpisode?
 
     private var isBeingReordered = false {
