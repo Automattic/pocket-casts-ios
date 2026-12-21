@@ -660,6 +660,9 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     var showTick = false {
         didSet {
+            selectTickImageView.layer.removeAllAnimations()
+            selectTickImageView.transform = .identity
+
             guard isSelectableForMultiSelect else {
                 selectTickImageView.isHidden = true
                 selectCircleView.layer.borderWidth = 2
@@ -680,7 +683,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
             self.showTick = showTick
             return
         }
-        animateCheckmark(selectView, isChecked: showTick) {
+        animateCheckmark(selectView, ring: selectCircleView, fill: selectTickImageView, isChecked: showTick) {
             self.showTick = showTick
         }
     }

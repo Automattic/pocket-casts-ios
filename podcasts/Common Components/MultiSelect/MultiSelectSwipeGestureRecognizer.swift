@@ -22,13 +22,38 @@ protocol MultiSelectCheckmarkCell: UIView {
 }
 
 extension MultiSelectCheckmarkCell {
-    /// Crossfades `checkmark` to the state `changes` apply, and pops it in when it becomes checked.
-    func animateCheckmark(_ checkmark: UIView, isChecked: Bool, changes: @escaping () -> Void) {
-        UIView.transition(with: checkmark, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction], animations: changes)
-        guard isChecked, !UIAccessibility.isReduceMotionEnabled else { return }
-        checkmark.transform = CGAffineTransform(scaleX: 0.8, y: 0.8)
-        UIView.animate(springDuration: 0.35, bounce: 0.45, initialSpringVelocity: 0, delay: 0, options: .allowUserInteraction) {
-            checkmark.transform = .identity
+    /// Applies `changes`, growing `fill` out of the empty `ring` when the checkmark becomes checked
+    /// and shrinking it back into the ring when it becomes unchecked. With Reduce Motion, crossfades `checkmark`.
+    ///
+    /// Setting the cell's checked state must stop `fill`'s animations and reset its transform.
+    func animateCheckmark(_ checkmark: UIView, ring: UIView, fill: UIView, isChecked: Bool, changes: @escaping () -> Void) {
+        guard !UIAccessibility.isReduceMotionEnabled else {
+            UIView.transition(with: checkmark, duration: 0.2, options: [.transitionCrossDissolve, .allowUserInteraction], animations: changes)
+            return
+        }
+        let collapsed = CGAffineTransform(scaleX: 0.01, y: 0.01)
+        if isChecked {
+            let uncheckedRing = (ring.backgroundColor, ring.layer.borderWidth)
+            changes()
+            let checkedRing = (ring.backgroundColor, ring.layer.borderWidth)
+            (ring.backgroundColor, ring.layer.borderWidth) = uncheckedRing
+            fill.transform = collapsed
+            UIView.animate(springDuration: 0.4, bounce: 0.3, initialSpringVelocity: 0, delay: 0, options: .allowUserInteraction) {
+                fill.transform = .identity
+            } completion: { finished in
+                guard finished else { return }
+                (ring.backgroundColor, ring.layer.borderWidth) = checkedRing
+            }
+        } else {
+            changes()
+            fill.isHidden = false
+            UIView.animate(withDuration: 0.2, delay: 0, options: [.curveEaseIn, .allowUserInteraction]) {
+                fill.transform = collapsed
+            } completion: { finished in
+                guard finished else { return }
+                fill.isHidden = true
+                fill.transform = .identity
+            }
         }
     }
 }
