@@ -2315,6 +2315,7 @@
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
+		0C6A1E2B2FFE000100A1B2C3 /* Manage Storage */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = "Manage Storage"; sourceTree = "<group>"; };
 		371E0318452B7C751D0C5611 /* Fingerprint */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = Fingerprint; sourceTree = "<group>"; };
 		3F26BB7B2F4FC23E0007119B /* PocketCastsTests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3F26BBBE2F4FC23E0007119B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = PocketCastsTests; sourceTree = "<group>"; };
 		3F26BBE52F4FC3090007119B /* WidgetExtension */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3F26BC052F4FC3090007119B /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = WidgetExtension; sourceTree = "<group>"; };
@@ -3206,6 +3207,7 @@
 				3F584FEF2F5685CE005A3593 /* Episode Cells */,
 				3F584E7B2F5683A8005A3593 /* Sharing */,
 				3F584E952F5683B2005A3593 /* Up Next History */,
+				0C6A1E2B2FFE000100A1B2C3 /* Manage Storage */,
 				3F584EC02F5683D9005A3593 /* Common SwiftUI */,
 				3F584F202F56842C005A3593 /* Bookmarks */,
 				3F584F3E2F568437005A3593 /* Ratings */,
@@ -4649,6 +4651,7 @@
 				9AB645122D51368300A842C8 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
+				0C6A1E2B2FFE000100A1B2C3 /* Manage Storage */,
 				371E0318452B7C751D0C5611 /* Fingerprint */,
 				3F584D1D2F567E4A005A3593 /* Episode Info Coordinator */,
 				3F584D242F567E73005A3593 /* InAppPurchases */,

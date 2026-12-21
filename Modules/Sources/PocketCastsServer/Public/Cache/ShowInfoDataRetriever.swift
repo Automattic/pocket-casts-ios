@@ -8,7 +8,11 @@ public actor ShowInfoDataRetriever {
     private let cache: URLCache
 
     public init() {
-        cache = URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "show_notes")
+        cache = Self.makeCache()
+    }
+
+    public static func makeCache() -> URLCache {
+        URLCache(memoryCapacity: 1.megabytes, diskCapacity: 100.megabytes, diskPath: "show_notes")
     }
 
     /// Try to load episode data from the network

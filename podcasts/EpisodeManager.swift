@@ -374,6 +374,29 @@ class EpisodeManager: NSObject {
         }
     }
 
+    /// Deletes every file cached while streaming, and the unfinished downloads that are no longer in progress,
+    /// except for the episode that's playing.
+    class func deleteAllEpisodeBuffers() {
+        for episode in allBufferedEpisodes() where !PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid) {
+            deleteDownloadedFiles(episode: episode)
+        }
+
+        let folderPath = DownloadManager.shared.tempDownloadFolder
+        var unusedFiles: [String] = []
+        enumerateTmpFolder(folderPath: folderPath) { tmpFile, _ in
+            let uuid = (tmpFile as NSString).deletingPathExtension
+            guard !PlaybackManager.shared.isCurrentEpisode(uuid: uuid) else { return }
+            if let episode = DataManager.shared.findBaseEpisode(uuid: uuid),
+               episode.downloading() || episode.queued() || DownloadManager.shared.isEpisodeDownloading(episode) {
+                return
+            }
+            unusedFiles.append(tmpFile)
+        }
+        for tmpFile in unusedFiles {
+            StorageManager.removeItem(at: URL(fileURLWithPath: (folderPath as NSString).appendingPathComponent(tmpFile)))
+        }
+    }
+
     private class func enumerateTmpFolder(folderPath: String, _ body: (String, [FileAttributeKey: Any]) -> Void) {
         let fileManager = FileManager.default
         guard let folderEnum = fileManager.enumerator(atPath: folderPath) else { return }
