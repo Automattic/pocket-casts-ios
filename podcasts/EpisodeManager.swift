@@ -568,8 +568,9 @@ class EpisodeManager: NSObject {
     }
 
     class func removeDownload(for episodes: [BaseEpisode]) {
-        // Episodes stay in Up Next and stream from now on. The playing episode keeps its file, so playback isn't interrupted.
-        let episodesToDelete = episodes.filter { !PlaybackManager.shared.isCurrentEpisode(uuid: $0.uuid) }
+        // Skip the playing episode so playback isn't interrupted
+        let currentEpisodeUuid = PlaybackManager.shared.currentEpisode?.uuid
+        let episodesToDelete = episodes.filter { $0.uuid != currentEpisodeUuid }
         var userEpisodeUuidsToDelete = [String]()
         var episodesToMarkAsNotDownloaded = [BaseEpisode]()
         for episode in episodesToDelete {
@@ -581,7 +582,8 @@ class EpisodeManager: NSObject {
             }
         }
 
-        // If user episodes are only downloaded on this device delete them, which also takes them out of Up Next
+        // If user episodes are only downloaded on this device delete them, which also takes them out of Up Next.
+        // Checked first because removing from the queue saves and notifies Up Next even when there's nothing to remove.
         if !userEpisodeUuidsToDelete.isEmpty {
             PlaybackManager.shared.bulkRemoveQueued(uuids: userEpisodeUuidsToDelete)
         }
