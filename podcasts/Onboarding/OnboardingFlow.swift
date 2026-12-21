@@ -78,6 +78,7 @@ struct OnboardingFlow {
         return flowController
     }
 
+    @MainActor
     private func upgradeController(in controller: UINavigationController?, viewSource: PlusUpgradeViewSource, context: Context?, customTitle: String? = nil) -> UIViewController {
         let product = context?["product"] as? ProductInfo
         return UpgradeAccountViewModel.make(in: controller,

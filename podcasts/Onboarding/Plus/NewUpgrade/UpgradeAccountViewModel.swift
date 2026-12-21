@@ -4,6 +4,7 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
+@MainActor
 class UpgradeAccountViewModel: PlusPurchaseModel {
 
     enum PresentationStyle {
@@ -159,7 +160,6 @@ class UpgradeAccountViewModel: PlusPurchaseModel {
         return customTitle ?? (isDiscountOfferAvailable ? L10n.discountOfferUpgradeTitle(discountPercent, upgradeTier.tier.displayNameShort, discountDuration) : upgradeTier.header)
     }
 
-    @MainActor
     func purchaseTapped() {
         track(.plusPromotionUpgradeButtonTapped, properties: ["frequency": selectedProduct.frequency.rawValue])
 
@@ -170,7 +170,6 @@ class UpgradeAccountViewModel: PlusPurchaseModel {
         purchase(product: selectedProduct)
     }
 
-    @MainActor
     func presentLogin(with product: ProductInfo? = nil) {
         guard let navigationController else { return }
         let controller = LoginCoordinator.make(in: navigationController, continuePurchasing: product, traitCollection: navigationController.traitCollection)
@@ -313,7 +312,7 @@ private extension PlusUpgradeViewSource {
         }
     }
 
-    @ViewBuilder
+    @MainActor @ViewBuilder
     var customAnimation: some View {
         switch self {
             case .deselectChapters, .deselectChapterWhatsNew:

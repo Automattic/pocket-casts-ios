@@ -4,6 +4,7 @@ import PocketCastsUtils
 
 struct SmartPlaylistRulesSectionView: View {
     @EnvironmentObject var theme: Theme
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     let rules: [SmartPlaylistRuleInfo]
     let viewModel: PlaylistPreviewViewModel
@@ -15,14 +16,22 @@ struct SmartPlaylistRulesSectionView: View {
         ForEach(Array(rules.enumerated()), id: \.element.id) { index, rule in
             makeRow(for: rule)
                 .padding(.horizontal, 32)
+                .padding(.vertical, dynamicTypeSize.isAccessibilitySize ? 8 : 0)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(
                     backgroundSlice(at: index)
+                        .overlay(alignment: .bottom) {
+                            if dynamicTypeSize.isAccessibilitySize, index < rules.count - 1 {
+                                theme.primaryUi05
+                                    .frame(height: 1)
+                                    .padding(.horizontal, 16)
+                            }
+                        }
                         .padding(.horizontal, 16)
                 )
                 .listRowSeparatorTint(theme.primaryUi05)
-                .listRowSeparator(index == 0 ? .hidden : .visible, edges: .top)
-                .listRowSeparator(index == rules.count - 1 ? .hidden : .visible, edges: .bottom)
+                .listRowSeparator(index == 0 || dynamicTypeSize.isAccessibilitySize ? .hidden : .visible, edges: .top)
+                .listRowSeparator(index == rules.count - 1 || dynamicTypeSize.isAccessibilitySize ? .hidden : .visible, edges: .bottom)
         }
     }
 
@@ -44,28 +53,26 @@ struct SmartPlaylistRulesSectionView: View {
 
     private func makeRowLabel(for rule: SmartPlaylistRuleInfo) -> some View {
         HStack(alignment: .center) {
-            Image(rule.type.iconName)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(theme.primaryIcon03)
-                .frame(width: iconSize, height: iconSize)
-                .padding(.trailing, 8.0)
-
-            Text(rule.type.title)
-                .foregroundStyle(theme.primaryText01)
-                .font(size: 17, style: .body)
-                .fixedSize(horizontal: false, vertical: true)
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .center) {
+                        ruleIcon(for: rule.type)
+                        buttonRowTitle(for: rule.type)
+                    }
+                    if let description = rule.description {
+                        ruleDescription(description)
+                    }
+                }
+            } else {
+                ruleIcon(for: rule.type)
+                buttonRowTitle(for: rule.type)
+            }
 
             Spacer()
 
             HStack(spacing: 0) {
-                if let description = rule.description {
-                    Text(description)
-                        .foregroundStyle(theme.primaryText02)
-                        .font(size: 17, style: .body)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
+                if !dynamicTypeSize.isAccessibilitySize, let description = rule.description {
+                    ruleDescription(description)
                 }
                 Image("cs-chevron")
                     .renderingMode(.template)
@@ -78,31 +85,85 @@ struct SmartPlaylistRulesSectionView: View {
         .contentShape(Rectangle())
     }
 
+    private func buttonRowTitle(for rule: SmartPlaylistRule) -> some View {
+        Text(rule.title)
+            .foregroundStyle(theme.primaryText01)
+            .font(size: 17, style: .body)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func ruleDescription(_ description: String) -> some View {
+        Text(description)
+            .foregroundStyle(theme.primaryText02)
+            .font(size: 17, style: .body)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(0.8)
+    }
+
     // MARK: - Picker Row
 
+    @ViewBuilder
     private func pickerRow(for rule: SmartPlaylistRule) -> some View {
-        HStack(alignment: .center) {
-            Image(rule.iconName)
-                .renderingMode(.template)
-                .resizable()
-                .scaledToFit()
-                .foregroundStyle(theme.primaryIcon03)
-                .frame(width: iconSize, height: iconSize)
-                .padding(.trailing, 8.0)
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .center) {
+                    ruleIcon(for: rule)
+                    pickerRowTitle(for: rule)
+                }
+                wrappingPicker(for: rule)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            HStack(alignment: .center) {
+                ruleIcon(for: rule)
+                pickerRowTitle(for: rule)
 
-            Text(rule.title)
-                .foregroundStyle(theme.primaryText01)
-                .font(size: 17, style: .body)
-                .lineLimit(2)
-                .minimumScaleFactor(0.8)
-                .fixedSize(horizontal: false, vertical: true)
+                Spacer()
 
-            Spacer()
-
-            inlinePicker(for: rule)
-                .labelsHidden()
-                .layoutPriority(1)
+                inlinePicker(for: rule)
+                    .labelsHidden()
+                    .layoutPriority(1)
+            }
         }
+    }
+
+    private func wrappingPicker(for rule: SmartPlaylistRule) -> some View {
+        let value = viewModel.ruleText(for: rule) ?? ""
+        return Menu {
+            inlinePicker(for: rule)
+        } label: {
+            HStack(spacing: 8) {
+                Text(value)
+                    .font(size: 17, style: .body)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(size: 14, style: .body, weight: .semibold)
+            }
+            .foregroundStyle(theme.primaryText02)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(rule.title)
+        .accessibilityValue(value)
+    }
+
+    private func pickerRowTitle(for rule: SmartPlaylistRule) -> some View {
+        Text(rule.title)
+            .foregroundStyle(theme.primaryText01)
+            .font(size: 17, style: .body)
+            .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 2)
+            .minimumScaleFactor(0.8)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func ruleIcon(for rule: SmartPlaylistRule) -> some View {
+        Image(rule.iconName)
+            .renderingMode(.template)
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(theme.primaryIcon03)
+            .frame(width: iconSize, height: iconSize)
+            .padding(.trailing, 8.0)
     }
 
     // MARK: - Background Slices
