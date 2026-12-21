@@ -311,15 +311,8 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         AnalyticsEpisodeHelper.shared.currentSource = analyticsSource
 
         if episode.downloaded(pathFinder: DownloadManager.shared) {
-            let confirmation = OptionsPicker(title: L10n.podcastDetailsRemoveDownload)
-            let yesAction = OptionAction(label: L10n.remove, icon: nil) {
-                self.deleteDownloadedFile()
-                Toast.show(L10n.playerEpisodeWasRemoved)
-            }
-            yesAction.destructive = true
-            confirmation.addAction(action: yesAction)
-
-            confirmation.present(from: self, popoverAnchor: popoverAnchor(for: .download))
+            // The playing episode keeps its file so playback isn't interrupted
+            SJUIUtils.showAlert(title: L10n.playerEpisodeRemoveDownloadPlayingTitle, message: L10n.playerEpisodeRemoveDownloadPlayingMessage, from: self)
         } else if episode.isInDownloadProcess {
             PlaybackActionHelper.stopDownload(episodeUuid: episode.uuid)
             Toast.show(L10n.playerEpisodeDownloadCancelled)
@@ -328,18 +321,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             Toast.show(L10n.playerEpisodeQueuedForDownload)
         }
         #endif
-    }
-
-    private func deleteDownloadedFile() {
-        guard let episode = PlaybackManager.shared.currentEpisode as? Episode,
-              // Keep the file of the playing episode so playback isn't interrupted
-              !PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid) else { return }
-
-        EpisodeManager.analyticsHelper.currentSource = analyticsSource
-
-        EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
-
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
     }
 
     // MARK: - Player Actions
