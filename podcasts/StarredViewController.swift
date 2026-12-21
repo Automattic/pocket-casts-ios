@@ -4,7 +4,7 @@ import PocketCastsDataModel
 import PocketCastsServer
 import UIKit
 
-class StarredViewController: PCViewController, MultiSelectGestureTracking {
+class StarredViewController: PCViewController {
     private let episodesDataManager = EpisodesDataManager()
 
     @IBOutlet var starredTable: UITableView! {

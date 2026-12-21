@@ -5,7 +5,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
-class DownloadsViewController: PCViewController, MultiSelectGestureTracking {
+class DownloadsViewController: PCViewController {
     var episodes = [ArraySection<String, ListEpisode>]() {
         didSet {
             refreshContentUnavailable()

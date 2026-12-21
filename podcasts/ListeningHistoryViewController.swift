@@ -5,7 +5,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
-class ListeningHistoryViewController: PCViewController, MultiSelectGestureTracking {
+class ListeningHistoryViewController: PCViewController {
     var episodes = [ArraySection<String, ListEpisode>]()
 
     /// The term the list is filtered by, `nil` when not searching. Loads that happen while a search

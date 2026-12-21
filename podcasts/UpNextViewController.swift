@@ -3,7 +3,7 @@ import PocketCastsUtils
 import PocketCastsServer
 import UIKit
 
-class UpNextViewController: UIViewController, UIGestureRecognizerDelegate, MultiSelectGestureTracking {
+class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     static let playerCell = "PlayerCell"
     static let nowPlayingCell = "UpNextNowPlayingCell"
     static let emptyStateCell = "EmptyStateCell"

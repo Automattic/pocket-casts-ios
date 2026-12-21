@@ -64,7 +64,7 @@ protocol PodcastActionsDelegate: AnyObject {
     func open(url: URL)
 }
 
-class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate, MultiSelectGestureTracking {
+class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate {
     var podcast: Podcast?
     var episodeInfo = [ArraySection<String, ListItem>]()
     var uuidsThatMatchSearch = [String]()

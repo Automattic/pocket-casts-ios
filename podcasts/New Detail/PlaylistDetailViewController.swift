@@ -6,7 +6,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import SJUtils
 
-class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate, MultiSelectGestureTracking {
+class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
     private(set) var viewModel: PlaylistDetailViewModel!
 
     private(set) var searchController: PCSearchBarController! {

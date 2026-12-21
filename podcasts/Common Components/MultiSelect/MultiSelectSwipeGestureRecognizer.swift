@@ -4,7 +4,14 @@ import UIKit
 /// two-finger multiple selection interaction while `multiSelectGestureInProgress` is `true`.
 @MainActor
 protocol MultiSelectGestureTracking: AnyObject {
+    /// Identifies an item the way the screen's selection does, whatever row it is in.
+    associatedtype MultiSelectItemID: Hashable
+
     var multiSelectGestureInProgress: Bool { get set }
+
+    /// The item in the row, or `nil` if the row has no item that can be selected.
+    func multiSelectItemID(at indexPath: IndexPath) -> MultiSelectItemID?
+    func isMultiSelectItemSelected(_ id: MultiSelectItemID) -> Bool
 }
 
 /// A cell that shows a selection checkmark while its list is in multi-select mode.
@@ -12,24 +19,25 @@ protocol MultiSelectGestureTracking: AnyObject {
 protocol MultiSelectCheckmarkCell: UIView {
     /// The checkmark, or `nil` while it isn't shown.
     var multiSelectCheckmark: UIView? { get }
-    var isMultiSelectChecked: Bool { get }
 }
 
 /// Selects or deselects every row a single finger passes over when the drag starts
 /// on a checkmark, like dragging down the checkmarks of a native list in edit mode.
-final class MultiSelectSwipeGestureRecognizer: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
-    private weak var owner: MultiSelectGestureTracking?
+final class MultiSelectSwipeGestureRecognizer<Owner: MultiSelectGestureTracking>: UIPanGestureRecognizer, UIGestureRecognizerDelegate {
+    private typealias ItemID = Owner.MultiSelectItemID
 
-    private var anchor: IndexPath?
+    private weak var owner: Owner?
+
+    private var anchor: (indexPath: IndexPath, id: ItemID)?
     private var target: IndexPath?
     private var isSelecting = true
-    /// The state each row in the current range had before the drag reached it.
-    private var originalStates: [IndexPath: Bool] = [:]
+    /// The item in each row of the current range, and whether it was selected before the drag reached it.
+    private var originalStates: [IndexPath: (id: ItemID, wasSelected: Bool)] = [:]
 
     private var displayLink: CADisplayLink?
     private var lastAutoscrollTimestamp: CFTimeInterval?
 
-    init(owner: MultiSelectGestureTracking) {
+    init(owner: Owner) {
         self.owner = owner
         super.init(target: nil, action: nil)
         addTarget(self, action: #selector(handlePan))
@@ -68,14 +76,17 @@ final class MultiSelectSwipeGestureRecognizer: UIPanGestureRecognizer, UIGesture
     }
 
     private func begin() {
-        guard let scrollView else { return }
+        guard let scrollView, let owner else { return }
         let location = location(in: scrollView)
         let translation = translation(in: scrollView)
         let startLocation = CGPoint(x: location.x - translation.x, y: location.y - translation.y)
-        guard let indexPath = checkmarkIndexPath(at: startLocation) else { return }
-        owner?.multiSelectGestureInProgress = true
-        anchor = indexPath
-        isSelecting = !isSelected(indexPath)
+        guard let indexPath = checkmarkIndexPath(at: startLocation),
+              let id = owner.multiSelectItemID(at: indexPath) else {
+            return
+        }
+        owner.multiSelectGestureInProgress = true
+        anchor = (indexPath, id)
+        isSelecting = !owner.isMultiSelectItemSelected(id)
         updateSelection()
         startAutoscroll()
     }
@@ -90,23 +101,37 @@ final class MultiSelectSwipeGestureRecognizer: UIPanGestureRecognizer, UIGesture
         owner?.multiSelectGestureInProgress = false
     }
 
+    /// Ends the drag and keeps the selection it made so far.
+    private func cancel() {
+        end()
+        isEnabled = false
+        isEnabled = true
+    }
+
     private func updateSelection() {
-        guard let scrollView, let anchor else { return }
+        guard let scrollView, let owner, let anchor else { return }
+        let rowsShowSameItems = owner.multiSelectItemID(at: anchor.indexPath) == anchor.id
+            && originalStates.allSatisfy { owner.multiSelectItemID(at: $0.key) == $0.value.id }
+        guard rowsShowSameItems else {
+            cancel()
+            return
+        }
         let location = location(in: scrollView)
         if let indexPath = indexPath(at: CGPoint(x: scrollView.bounds.midX, y: location.y)) {
             target = indexPath
         }
         guard let target else { return }
 
-        let range = indexPaths(from: anchor, to: target)
+        let range = indexPaths(from: anchor.indexPath, to: target)
         let rangeSet = Set(range)
-        for (indexPath, wasSelected) in originalStates where !rangeSet.contains(indexPath) {
-            setSelected(wasSelected, at: indexPath)
+        for (indexPath, state) in originalStates where !rangeSet.contains(indexPath) {
+            setSelected(state.wasSelected, id: state.id, at: indexPath)
             originalStates[indexPath] = nil
         }
-        for indexPath in range where originalStates[indexPath] == nil && canSelect(indexPath) {
-            originalStates[indexPath] = isSelected(indexPath)
-            setSelected(isSelecting, at: indexPath)
+        for indexPath in range where originalStates[indexPath] == nil {
+            guard let id = owner.multiSelectItemID(at: indexPath), canSelect(indexPath) else { continue }
+            originalStates[indexPath] = (id, owner.isMultiSelectItemSelected(id))
+            setSelected(isSelecting, id: id, at: indexPath)
         }
     }
 
@@ -198,15 +223,8 @@ final class MultiSelectSwipeGestureRecognizer: UIPanGestureRecognizer, UIGesture
         }
     }
 
-    private func isSelected(_ indexPath: IndexPath) -> Bool {
-        if let cell = cell(at: indexPath) as? MultiSelectCheckmarkCell {
-            return cell.isMultiSelectChecked
-        }
-        return (view as? MultiSelectList)?.indexPathsForSelectedRows?.contains(indexPath) == true
-    }
-
-    private func setSelected(_ isSelected: Bool, at indexPath: IndexPath) {
-        guard isSelected != self.isSelected(indexPath), let list = view as? MultiSelectList else { return }
+    private func setSelected(_ isSelected: Bool, id: ItemID, at indexPath: IndexPath) {
+        guard let owner, isSelected != owner.isMultiSelectItemSelected(id), let list = view as? MultiSelectList else { return }
         if isSelected {
             list.selectIndexPath(indexPath)
         } else {
@@ -219,9 +237,10 @@ final class MultiSelectSwipeGestureRecognizer: UIPanGestureRecognizer, UIGesture
         guard let list = view as? MultiSelectList else { return [] }
         let (first, last) = start <= end ? (start, end) : (end, start)
         var indexPaths: [IndexPath] = []
-        for section in first.section...last.section {
+        for section in stride(from: first.section, through: min(last.section, list.numberOfSections - 1), by: 1) {
+            let rowCount = list.numberOfRows(inSection: section)
             let firstRow = section == first.section ? first.item : 0
-            let lastRow = section == last.section ? last.item : list.numberOfRows(inSection: section) - 1
+            let lastRow = section == last.section ? min(last.item, rowCount - 1) : rowCount - 1
             guard firstRow <= lastRow else { continue }
             for row in firstRow...lastRow {
                 indexPaths.append(IndexPath(item: row, section: section))

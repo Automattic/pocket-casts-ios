@@ -315,8 +315,4 @@ extension PlayerCell: MultiSelectCheckmarkCell {
     var multiSelectCheckmark: UIView? {
         isShowingSelect ? selectView : nil
     }
-
-    var isMultiSelectChecked: Bool {
-        showTick
-    }
 }

@@ -735,8 +735,4 @@ extension EpisodeCell: MultiSelectCheckmarkCell {
     var multiSelectCheckmark: UIView? {
         selectView.isHidden ? nil : selectView
     }
-
-    var isMultiSelectChecked: Bool {
-        showTick
-    }
 }
