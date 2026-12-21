@@ -353,6 +353,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
             // The Shelf Actions VC implements its own grabber UI.
             sheetController.prefersGrabberVisible = false
+
+            if LiquidGlass.isEnabled {
+                sheetController.traitOverrides.userInterfaceStyle = .dark
+            }
         }
 
         present(viewController, animated: true, completion: nil)
@@ -373,7 +377,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     private func presentFromShelf(_ viewController: UIViewController, action: PlayerAction?) {
         if let anchor = popoverAnchor(for: action) {
-            presentAsPopover(viewController, from: anchor, backgroundColor: PlayerColorHelper.playerBackgroundColor01())
+            presentAsPopover(viewController, from: anchor, backgroundColor: LiquidGlass.isEnabled ? nil : PlayerColorHelper.playerBackgroundColor01())
         } else {
             presentUsingSheet(viewController)
         }

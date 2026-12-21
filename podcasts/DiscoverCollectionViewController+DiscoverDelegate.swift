@@ -3,7 +3,7 @@ import PocketCastsDataModel
 import EndOfYear
 import UIKit
 
-extension DiscoverCollectionViewController: DiscoverDelegate {
+extension DiscoverCollectionViewController: @MainActor DiscoverDelegate {
     func navigateTo(category: String) {
         if isViewLoaded {
             NotificationCenter.default.post(name: Constants.Notifications.discoverNavigateToCategory, object: category)

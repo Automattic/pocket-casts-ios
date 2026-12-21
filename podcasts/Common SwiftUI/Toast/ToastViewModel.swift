@@ -16,7 +16,7 @@ class ToastViewModel: ObservableObject {
     weak var coordinator: ToastDelegate?
 
     private var frame: CGRect? = nil
-    private var autoDismissTimer: Timer? = nil
+    private var autoDismissTask: Task<Void, Never>?
 
     let title: String
     let actions: [Toast.Action]
@@ -26,8 +26,7 @@ class ToastViewModel: ObservableObject {
     let bottomInset: CGFloat
 
     deinit {
-        autoDismissTimer?.invalidate()
-        autoDismissTimer = nil
+        autoDismissTask?.cancel()
     }
 
     /// When this is true the view should animate out and call `didDismiss`
@@ -62,18 +61,18 @@ class ToastViewModel: ObservableObject {
         case .never:
             return
         case .interval(let dismissTime):
-            autoDismissTimer = Timer.scheduledTimer(withTimeInterval: dismissTime, repeats: false, block: { [weak self] _ in
-                MainActor.assumeIsolated {
-                    self?.handleAutoDismiss()
-                }
-            })
+            autoDismissTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(dismissTime))
+                guard !Task.isCancelled else { return }
+                self?.handleAutoDismiss()
+            }
         }
     }
 
     // If the toast is already being dismiss, then cancel the timer
     func willDismiss() {
-        autoDismissTimer?.invalidate()
-        autoDismissTimer = nil
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
 
         // Reset the frame to prevent the hit testing from triggering on an invisible view
         frame = nil

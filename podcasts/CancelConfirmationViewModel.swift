@@ -30,6 +30,7 @@ class CancelConfirmationViewModel: OnboardingModel {
         navigationController.dismiss(animated: true)
     }
 
+    @MainActor
     func cancelTapped() {
         if FeatureFlag.winback.enabled, SubscriptionHelper.subscriptionPlatform() == .iOS {
             Analytics.track(.winbackCancelConfirmationCancelButtonTapped)

@@ -618,7 +618,7 @@ class TranscriptViewController: PlayerItemViewController, AnalyticsSourceProvide
 #if DEBUG
         if FeatureFlag.transcriptDebugOverlay.enabled {
             let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
-                MainActor.assumeIsolated {
+                MainActor.runOrDispatch { [weak self] in
                     self?.debugOverlay?.update()
                 }
             }

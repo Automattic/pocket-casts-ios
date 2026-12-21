@@ -3,7 +3,8 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
-class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
+@MainActor
+class PlusPurchaseModel: PlusPricingInfoModel, @MainActor OnboardingModel {
     weak var parentController: UIViewController? = nil
 
     // Keep track of our internal state, and pass this to our view
@@ -52,7 +53,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         state = .purchasing
     }
 
-    @MainActor
     func showPurchaseDisabledAlert(product: IAPProductID) {
         guard let presentingViewController = parentController ?? SceneHelper.rootViewController() else {
             return
@@ -122,7 +122,7 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
 }
 
 private extension PlusPurchaseModel {
-    private func addPaymentObservers() {
+    nonisolated private func addPaymentObservers() {
         let notificationCenter = NotificationCenter.default
         let notifications = [
             ServerNotifications.iapPurchaseCompleted,

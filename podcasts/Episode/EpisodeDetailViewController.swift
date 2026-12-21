@@ -7,7 +7,7 @@ import SafariServices
 import UIKit
 import WebKit
 
-class EpisodeDetailViewController: FakeNavViewController, UIDocumentInteractionControllerDelegate {
+class EpisodeDetailViewController: FakeNavViewController, @MainActor UIDocumentInteractionControllerDelegate {
     @IBOutlet var containerScrollView: PagedUIScrollView!
 
     private var cancellables = Set<AnyCancellable>()
