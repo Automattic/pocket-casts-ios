@@ -13,8 +13,7 @@ case "$job" in
   *) echo "Unknown job type: $job" >&2; exit 15 ;;
 esac
 # Preserve the existing PR-only Fastlane check.
-if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false &&
-      ${CI_FULL_BUILD:-} != 1 && ${POCKET_CASTS_CI_FULL_BUILD:-} != 1 ]]; then
+if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false && ${CI_FULL_BUILD:-} != 1 ]]; then
   echo 'Fastlane helper tests only run on pull requests'
   exit 0
 fi
