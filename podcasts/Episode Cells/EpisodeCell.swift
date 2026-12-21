@@ -196,9 +196,19 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         super.setEditing(false, animated: animated)
         isMultiSelectEnabled = isMultiSelecting
 
-        shouldShowSelect = isMultiSelecting
-        if !isMultiSelecting {
-            showTick = false
+        let updateSelect = {
+            self.shouldShowSelect = isMultiSelecting
+            if !isMultiSelecting {
+                self.showTick = false
+            }
+        }
+        if animated, shouldShowSelect != isMultiSelecting, UIView.inheritedAnimationDuration == 0, window != nil {
+            UIView.animate(withDuration: 0.3) {
+                updateSelect()
+                self.layoutIfNeeded()
+            }
+        } else {
+            updateSelect()
         }
         accessibilityLabel = labelForAccessibility(episode: episode)
     }
