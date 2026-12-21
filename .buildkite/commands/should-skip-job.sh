@@ -3,7 +3,7 @@
 # Usage: should-skip-job.sh <job> [diff-base]
 # Prints the reason to skip the job, or `false` to run it. Exits 0 either way, and 15 for invalid arguments.
 # `shared-pipeline-vars` exports the result as SKIP_<JOB TYPE>, used as the step's `skip:` (`false` runs the step).
-# Webhook PRs and verified trunk pushes filter changed files. POCKET_CASTS_CI_FULL_BUILD=1 forces a full run.
+# Webhook PRs and verified trunk pushes filter changed files. CI_FULL_BUILD=1 forces a full run.
 
 run_job() { echo false; exit 0; }
 
@@ -13,7 +13,7 @@ case "$job" in
   *) echo "Unknown job type: $job" >&2; exit 15 ;;
 esac
 # Preserve the existing PR-only Fastlane check.
-if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false && ${POCKET_CASTS_CI_FULL_BUILD:-} != 1 ]]; then
+if [[ "$job" == fastlane-tests && ${BUILDKITE_PULL_REQUEST:-} == false && ${CI_FULL_BUILD:-} != 1 ]]; then
   echo 'Fastlane helper tests only run on pull requests'
   exit 0
 fi
