@@ -1,6 +1,8 @@
+import AVFoundation
 import XCTest
 @testable import podcasts
 import PocketCastsDataModel
+@testable import PocketCastsUtils
 
 final class DownloadManagerTests: DBTestCase {
     func testStuckSingleDownload() async throws {
@@ -119,6 +121,42 @@ final class DownloadManagerTests: DBTestCase {
         XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
     }
 
+    func testStreamKeepsReportingProgressAfterTheDownloadItTookOverIsCancelled() throws {
+        let featureFlagMock = FeatureFlagMock()
+        featureFlagMock.set(.streamAndCachePlayingEpisode, value: true)
+        defer { featureFlagMock.reset() }
+
+        episode.downloadTaskId = episode.uuid
+        episode.episodeStatus = DownloadStatus.downloading.rawValue
+        dataManager.save(episode: episode)
+
+        // Given: a queued download that has started reporting progress
+        let url = try XCTUnwrap(URL(string: "https://example.com/episode.mp3"))
+        let task = URLSession.shared.downloadTask(with: url)
+        task.taskDescription = episode.uuid
+        downloadManager.urlSession(.shared, downloadTask: task, didWriteData: 10, totalBytesWritten: 10, totalBytesExpectedToWrite: 100)
+
+        // When: stream-and-cache takes the episode over, as `downloadParallelToStream` does, and the download's cancellation lands
+        let streamDelegate = StubResourceLoaderDelegate()
+        downloadManager.tracking.withLock {
+            $0.downloadAndStreamEpisodes[episode.uuid] = streamDelegate
+            $0.downloadingEpisodesCache[episode.uuid] = episode
+        }
+        task.cancel()
+        downloadManager.urlSession(.shared, task: task, didCompleteWithError: NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+        downloadManager.reportProgress(episodeUUID: episode.uuid, totalBytesWritten: 50, totalBytesExpectedToWrite: 100)
+
+        // Then: the stream's entry is still there, so its progress comes through
+        XCTAssertTrue(downloadManager.isEpisodeDownloading(episode))
+        XCTAssertEqual(downloadManager.progressManager.progress(forEpisodeUuid: episode.uuid)?.downloadedSoFar, 50)
+        XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
+
+        downloadManager.tracking.withLock {
+            $0.downloadAndStreamEpisodes[episode.uuid] = nil
+            $0.downloadingEpisodesCache[episode.uuid] = nil
+        }
+    }
+
     func testProcessEpisodeRejectsWebPage() throws {
         let tempURL = URL(fileURLWithPath: downloadManager.tempPath(for: episode))
         let page = "<html><body>" + String(repeating: "Sign in to continue. ", count: 1000) + "</body></html>"
@@ -149,3 +187,5 @@ final class DownloadManagerTests: DBTestCase {
         try? FileManager.default.removeItem(atPath: destinationPath)
     }
 }
+
+private final class StubResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate {}

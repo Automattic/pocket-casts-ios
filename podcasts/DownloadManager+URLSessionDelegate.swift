@@ -92,6 +92,14 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             return
         }
 
+        // Stream-and-cache cancels a queued download when it takes the episode over to play it, and keeps its own
+        // entry under the same key: leave it and the progress alone, or the stream's progress stops showing.
+        if isStreamingAndCaching(episodeUuid: episode.uuid) {
+            tracking.withLock { $0.downloadAttempts[downloadTask] = nil }
+            FileLog.shared.addMessage("DownloadManager: Ignoring the end of a download stream-and-cache took over for episode \(episode.displayableTitle()), error code: \(error.code)")
+            return
+        }
+
         removeEpisodeFromCache(episode)
         tracking.withLock {
             $0.downloadAttempts[downloadTask] = nil
@@ -256,8 +264,12 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             }
         }
 
+        let streamTookOver = isStreamingAndCaching(episodeUuid: episode.uuid)
         let taskFailure = tracking.withLock {
-            $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            // The entry belongs to stream-and-cache if it took the episode over from this task
+            if !streamTookOver {
+                $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            }
             return $0.taskFailure.removeValue(forKey: episode.uuid)
         }
         if let failure = taskFailure ?? failureReason(for: task.error) {

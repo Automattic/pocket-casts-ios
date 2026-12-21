@@ -623,6 +623,11 @@ class DownloadManager: NSObject, FilePathProtocol {
         return (episode.downloadTaskId == nil)
     }
 
+    /// Whether stream-and-cache is downloading the episode while it plays.
+    func isStreamingAndCaching(episodeUuid: String) -> Bool {
+        FeatureFlag.streamAndCachePlayingEpisode.enabled && tracking.withLock { $0.downloadAndStreamEpisodes[episodeUuid] != nil }
+    }
+
     func isEpisodeDownloading(_ episode: BaseEpisode) -> Bool {
         tracking.withLock {
             $0.downloadingEpisodesCache.values.contains { $0.uuid == episode.uuid }
