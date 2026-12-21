@@ -30,6 +30,27 @@ final class DownloadManagerTests: DBTestCase {
         XCTAssertEqual(error?.code, NSURLErrorCancelled, "Task should be cancelled")
     }
 
+    func testDownloadLeavesStreamAndCacheFileUntouched() async throws {
+        // Given: stream-and-cache is writing the playing episode to its temp path
+        let tempPath = downloadManager.tempPath(for: episode)
+        let streamedData = Data(repeating: 7, count: 10 * 1024)
+        FileManager.default.createFile(atPath: tempPath, contents: streamedData)
+        defer { try? FileManager.default.removeItem(atPath: tempPath) }
+
+        // When: a regular download starts and is then cancelled
+        let (_, task) = try await setUpQueuedDownload()
+        let cancelled = XCTKVOExpectation(
+            keyPath: #keyPath(URLSessionTask.state),
+            object: task,
+            expectedValue: URLSessionTask.State.completed.rawValue
+        )
+        downloadManager.removeFromQueue(episodeUuid: episode.uuid, fireNotification: false, userInitiated: false)
+        await fulfillment(of: [cancelled])
+
+        // Then: the streamed file was neither deleted nor replaced with resume data
+        XCTAssertEqual(FileManager.default.contents(atPath: tempPath), streamedData)
+    }
+
     func testProcessEpisodeRemovesTempFileWhenMoveSucceeds() {
         // Given: A successfully downloaded episode
         let testEpisode = Episode()
