@@ -78,10 +78,34 @@ final class PlaybackQueueTests: XCTestCase {
         return playlistEpisode
     }
 
-    private func episode(_ uuid: String) -> Episode {
+    private func episode(_ uuid: String, autoDownloadStatus: AutoDownloadStatus = .notSpecified) -> Episode {
         let episode = Episode()
         episode.uuid = uuid
+        episode.autoDownloadStatus = autoDownloadStatus.rawValue
         return episode
+    }
+
+    func testAddingAnEpisodeToUpNextMakesItEligibleForAutoDownloadAgain() {
+        let mockDataManager = MockDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
+        let cancelledDownload = episode("b", autoDownloadStatus: .userCancelledDownload)
+
+        playbackQueue.bulkAdd([removedDownload, cancelledDownload])
+
+        XCTAssertFalse(removedDownload.exemptFromAutoDownload())
+        XCTAssertFalse(cancelledDownload.exemptFromAutoDownload())
+    }
+
+    func testMovingAnEpisodeAlreadyInUpNextKeepsItExemptFromAutoDownload() {
+        let mockDataManager = MockDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        mockDataManager.upNextEpisodes = [playlistEpisode(uuid: "a", position: 1)]
+        let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
+
+        playbackQueue.bulkAdd([removedDownload], toTop: true)
+
+        XCTAssertTrue(removedDownload.exemptFromAutoDownload())
     }
 
     func testRecentUserInteractionReturnsFalseWhenNoPreviousInteraction() {
@@ -128,6 +152,14 @@ fileprivate class MockDataManager: DataManager {
 
     override func allUpNextPlaylistEpisodes() -> [PlaylistEpisode] {
         return upNextEpisodes
+    }
+
+    override func findPlaylistEpisode(uuid: String) -> PlaylistEpisode? {
+        upNextEpisodes.first { $0.episodeUuid == uuid }
+    }
+
+    override func saveEpisode(autoDownloadStatus: AutoDownloadStatus, episode: BaseEpisode) {
+        (episode as? Episode)?.autoDownloadStatus = autoDownloadStatus.rawValue
     }
 
     override func save(playlistEpisodes: [PlaylistEpisode]) {

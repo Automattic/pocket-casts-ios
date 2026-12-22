@@ -280,8 +280,11 @@ enum MultiSelectHelper {
         actionDelegate.multiSelectActionBegan(status: status)
 
         Task.detached {
-            EpisodeManager.removeDownload(for: selectedEpisodes)
+            let removedAll = EpisodeManager.removeDownload(for: selectedEpisodes)
             await actionDelegate.multiSelectActionCompleted()
+            if !removedAll {
+                await MainActor.run { Toast.show(L10n.playerEpisodeDownloadKept) }
+            }
         }
     }
 

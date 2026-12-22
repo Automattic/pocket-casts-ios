@@ -567,17 +567,15 @@ class EpisodeManager: NSObject {
         #endif
     }
 
-    class func removeDownload(for episodes: [BaseEpisode]) {
-        var episodesToRemoveFromQueue = episodes
-        if let currentEpisode = PlaybackManager.shared.currentEpisode, let index = episodes.firstIndex(where: { $0.uuid == currentEpisode.uuid }) {
-            PlaybackManager.shared.removeIfPlayingOrQueued(episode: currentEpisode, fireNotification: true, saveCurrentEpisode: true)
-            episodesToRemoveFromQueue.remove(at: index)
-        }
-        let uuids = episodesToRemoveFromQueue.map(\.uuid)
-        PlaybackManager.shared.bulkRemoveQueued(uuids: uuids)
+    /// Returns `false` when the episode in the player was left out, since it keeps its download.
+    @discardableResult
+    class func removeDownload(for episodes: [BaseEpisode]) -> Bool {
+        // Skip the playing episode so playback isn't interrupted
+        let currentEpisodeUuid = PlaybackManager.shared.currentEpisode?.uuid
+        let episodesToDelete = episodes.filter { $0.uuid != currentEpisodeUuid }
         var userEpisodeUuidsToDelete = [String]()
         var episodesToMarkAsNotDownloaded = [BaseEpisode]()
-        for episode in episodes {
+        for episode in episodesToDelete {
             deleteFiles(for: episode)
             if let userEpisode = episode as? UserEpisode, !userEpisode.uploaded() {
                 userEpisodeUuidsToDelete.append(userEpisode.uuid)
@@ -586,11 +584,19 @@ class EpisodeManager: NSObject {
             }
         }
 
-        // If user episodes are only downloaded on this device delete them
-        DataManager.shared.deleteUserEpisodes(userEpisodeUuids: userEpisodeUuidsToDelete)
+        // Done before the queue changes, so Up Next auto download already sees these as removed by the user
         DataManager.shared.bulkUserFileDelete(baseEpisodes: episodesToMarkAsNotDownloaded)
+
+        // If user episodes are only downloaded on this device delete them, which also takes them out of Up Next.
+        // Checked first because removing from the queue saves and notifies Up Next even when there's nothing to remove.
+        if !userEpisodeUuidsToDelete.isEmpty {
+            PlaybackManager.shared.bulkRemoveQueued(uuids: userEpisodeUuidsToDelete)
+        }
+        DataManager.shared.deleteUserEpisodes(userEpisodeUuids: userEpisodeUuidsToDelete)
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.manyEpisodesChanged)
 
-        analyticsHelper.bulkDeleteDownloadedEpisodes(count: episodesToRemoveFromQueue.count)
+        analyticsHelper.bulkDeleteDownloadedEpisodes(count: episodesToDelete.count)
+
+        return episodesToDelete.count == episodes.count
     }
 }
