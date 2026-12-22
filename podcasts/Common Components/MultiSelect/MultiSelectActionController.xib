@@ -13,11 +13,15 @@
             <connections>
                 <outlet property="actionsTable" destination="AQE-HZ-cRg" id="uBg-wz-Jwq"/>
                 <outlet property="doneButton" destination="0yR-Cs-bLb" id="tFI-u9-Bbd"/>
+                <outlet property="downloadProgressView" destination="Pv4-Yd-c1S" id="Ot1-Pv-q2A"/>
+                <outlet property="downloadStatusLabel" destination="Lr8-Gc-q4T" id="Ot2-Lr-r3B"/>
+                <outlet property="downloadStatusView" destination="Ws6-Hn-e2D" id="Ot3-Ws-s4C"/>
                 <outlet property="dragHandle" destination="nXY-CB-ywr" id="Pm5-vQ-EYP"/>
                 <outlet property="editButton" destination="MYe-Oq-X4a" id="KQg-p0-GCL"/>
                 <outlet property="headerView" destination="mXO-da-lme" id="AlQ-dz-egO"/>
                 <outlet property="rearrangeLabel" destination="MpN-e9-ihY" id="gA4-60-aB3"/>
                 <outlet property="selectedCountLabel" destination="APE-a7-aCx" id="0o1-Pt-Sll"/>
+                <outlet property="stopDownloadsButton" destination="Bk5-Zp-m7W" id="Ot4-Bk-t5D"/>
                 <outlet property="view" destination="i5M-Pr-FkT" id="sfx-zR-JGt"/>
             </connections>
         </placeholder>
@@ -29,12 +33,42 @@
                 <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="mXO-da-lme" customClass="ThemeableView" customModule="podcasts" customModuleProvider="target">
                     <rect key="frame" x="0.0" y="0.0" width="414" height="72"/>
                     <subviews>
-                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="3 SELECTED EPISODES" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="APE-a7-aCx" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                        <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" alignment="leading" spacing="2" translatesAutoresizingMaskIntoConstraints="NO" id="Tq3-Ks-v8N">
                             <rect key="frame" x="16" y="34" width="150" height="16"/>
-                            <fontDescription key="fontDescription" type="boldSystem" pointSize="13"/>
-                            <nil key="textColor"/>
-                            <nil key="highlightedColor"/>
-                        </label>
+                            <subviews>
+                                <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="3 SELECTED EPISODES" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="APE-a7-aCx" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                                    <rect key="frame" x="0.0" y="0.0" width="150" height="16"/>
+                                    <fontDescription key="fontDescription" type="boldSystem" pointSize="13"/>
+                                    <nil key="textColor"/>
+                                    <nil key="highlightedColor"/>
+                                </label>
+                                <stackView hidden="YES" opaque="NO" contentMode="scaleToFill" alignment="firstBaseline" spacing="8" translatesAutoresizingMaskIntoConstraints="NO" id="Ws6-Hn-e2D">
+                                    <rect key="frame" x="0.0" y="18" width="150" height="16"/>
+                                    <subviews>
+                                        <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Downloading" lineBreakMode="tailTruncation" numberOfLines="0" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="Lr8-Gc-q4T" customClass="ThemeableLabel" customModule="podcasts" customModuleProvider="target">
+                                            <rect key="frame" x="0.0" y="0.0" width="100" height="16"/>
+                                            <fontDescription key="fontDescription" type="system" pointSize="13"/>
+                                            <nil key="textColor"/>
+                                            <nil key="highlightedColor"/>
+                                        </label>
+                                        <button opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="252" horizontalCompressionResistancePriority="1000" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Bk5-Zp-m7W">
+                                            <rect key="frame" x="108" y="0.0" width="42" height="16"/>
+                                            <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="13"/>
+                                            <state key="normal" title="Stop"/>
+                                            <connections>
+                                                <action selector="stopDownloadsTapped:" destination="-1" eventType="touchUpInside" id="Ah2-Rv-x5J"/>
+                                            </connections>
+                                        </button>
+                                    </subviews>
+                                </stackView>
+                            </subviews>
+                        </stackView>
+                        <progressView hidden="YES" opaque="NO" contentMode="scaleToFill" verticalHuggingPriority="750" progressViewStyle="bar" translatesAutoresizingMaskIntoConstraints="NO" id="Pv4-Yd-c1S">
+                            <rect key="frame" x="0.0" y="70" width="414" height="2"/>
+                            <constraints>
+                                <constraint firstAttribute="height" constant="2" id="Pq9-Hk-w2E"/>
+                            </constraints>
+                        </progressView>
                         <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="MYe-Oq-X4a">
                             <rect key="frame" x="368" y="27" width="30" height="30"/>
                             <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="15"/>
@@ -73,9 +107,15 @@
                         <constraint firstAttribute="height" relation="greaterThanOrEqual" constant="68" id="CWK-zE-FlD"/>
                         <constraint firstItem="MpN-e9-ihY" firstAttribute="centerX" secondItem="mXO-da-lme" secondAttribute="centerX" id="DHf-C5-7Kc"/>
                         <constraint firstItem="Hq4-sA-7Lm" firstAttribute="trailing" secondItem="0yR-Cs-bLb" secondAttribute="trailing" constant="16" id="Fns-B9-PXH"/>
-                        <constraint firstAttribute="bottom" secondItem="MpN-e9-ihY" secondAttribute="bottom" id="JlB-7d-pAP"/>
-                        <constraint firstItem="APE-a7-aCx" firstAttribute="leading" secondItem="Hq4-sA-7Lm" secondAttribute="leading" constant="16" id="QAb-BQ-IE8"/>
-                        <constraint firstItem="APE-a7-aCx" firstAttribute="top" secondItem="mXO-da-lme" secondAttribute="top" constant="34" id="RGu-3i-2t3"/>
+                        <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="MpN-e9-ihY" secondAttribute="bottom" id="JlB-7d-pAP"/>
+                        <constraint firstAttribute="bottom" relation="greaterThanOrEqual" secondItem="Tq3-Ks-v8N" secondAttribute="bottom" constant="16" id="Hb7-Rq-k3D"/>
+                        <constraint firstAttribute="bottom" secondItem="Tq3-Ks-v8N" secondAttribute="bottom" priority="250" constant="16" id="Vy2-Ld-p6M"/>
+                        <constraint firstItem="Pv4-Yd-c1S" firstAttribute="leading" secondItem="mXO-da-lme" secondAttribute="leading" id="Ps1-Lm-a8C"/>
+                        <constraint firstAttribute="trailing" secondItem="Pv4-Yd-c1S" secondAttribute="trailing" id="Ps2-Tn-b9D"/>
+                        <constraint firstAttribute="bottom" secondItem="Pv4-Yd-c1S" secondAttribute="bottom" id="Ps3-Bm-c0E"/>
+                        <constraint firstItem="MYe-Oq-X4a" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="Tq3-Ks-v8N" secondAttribute="trailing" constant="8" id="Ed4-Gp-d1F"/>
+                        <constraint firstItem="Tq3-Ks-v8N" firstAttribute="leading" secondItem="Hq4-sA-7Lm" secondAttribute="leading" constant="16" id="QAb-BQ-IE8"/>
+                        <constraint firstItem="Tq3-Ks-v8N" firstAttribute="top" secondItem="mXO-da-lme" secondAttribute="top" constant="34" id="RGu-3i-2t3"/>
                         <constraint firstItem="APE-a7-aCx" firstAttribute="centerY" secondItem="MYe-Oq-X4a" secondAttribute="centerY" id="dwt-Su-SAT"/>
                         <constraint firstItem="MpN-e9-ihY" firstAttribute="centerY" secondItem="0yR-Cs-bLb" secondAttribute="centerY" id="fBS-K4-XzB"/>
                         <constraint firstItem="0yR-Cs-bLb" firstAttribute="leading" relation="greaterThanOrEqual" secondItem="MpN-e9-ihY" secondAttribute="trailing" constant="4" id="gDf-TS-qW4"/>
