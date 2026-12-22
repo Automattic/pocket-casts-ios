@@ -375,12 +375,10 @@ class DownloadManager: NSObject, FilePathProtocol {
             FileLog.shared.addMessage("DownloadManager stream and download: episode uuid is empty")
             return playbackItem
         }
-        tracking.withLock { $0.downloadingEpisodesCache[downloadTaskUUID] = episode }
         episode.downloadTaskId = downloadTaskUUID
         episode.lastDownloadAttemptDate = Date.now
         DataManager.shared.save(episode: episode)
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
-
         let outputURL = URL(fileURLWithPath: tempPath(for: episode), isDirectory: false)
         FileLog.shared.addMessage("DownloadManager stream and download: start downloading \(episode.uuid)")
         let exportPath = outputURL.pathComponents.joined(separator: "/")
@@ -405,7 +403,10 @@ class DownloadManager: NSObject, FilePathProtocol {
         guard let customURL = MediaExporterResourceLoaderDelegate.makeCustomURL(urlAsset.url) else {
             return newItem
         }
-        tracking.withLock { $0.downloadAndStreamEpisodes[downloadTaskUUID] = customLoaderDelegate }
+        tracking.withLock {
+            $0.downloadingEpisodesCache[downloadTaskUUID] = episode
+            $0.downloadAndStreamEpisodes[downloadTaskUUID] = customLoaderDelegate
+        }
         let newAsset = AVURLAsset(url: customURL)
         newAsset.resourceLoader.setDelegate(customLoaderDelegate, queue: .global(qos: .default))
         newItem = AVPlayerItem(asset: newAsset, automaticallyLoadedAssetKeys: [.tracks])
