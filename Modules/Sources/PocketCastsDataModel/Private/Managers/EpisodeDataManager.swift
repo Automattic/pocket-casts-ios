@@ -846,6 +846,10 @@ class EpisodeDataManager {
         save(fieldName: "starredModified", value: starredModified, episodeUuid: episodeUuid, dbQueue: dbQueue)
     }
 
+    func saveEpisode(wasDeleted: Bool, episodeUuid: String, dbQueue: GRDBQueue) {
+        save(fieldName: "wasDeleted", value: wasDeleted, episodeUuid: episodeUuid, dbQueue: dbQueue)
+    }
+
     func clearKeepEpisodeModified(episode: Episode, dbQueue: GRDBQueue) {
         let fields = ["keepEpisodeModified"]
         var values = [episode.keepEpisodeModified] as [Any]
