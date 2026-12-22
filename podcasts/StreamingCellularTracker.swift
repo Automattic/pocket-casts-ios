@@ -14,97 +14,129 @@ import PocketCastsUtils
 /// DB writes happen only on connection type changes and when tracking stops (not during streaming).
 /// An access log observer keeps an in-memory byte count up to date so that flushes are accurate.
 #if !os(watchOS)
-class StreamingCellularTracker {
-    private var monitor: NWPathMonitor?
-    private let monitorQueue = DispatchQueue(label: "com.pocketcasts.StreamingCellularTracker")
+final class StreamingCellularTracker: Sendable {
+    typealias BytesProvider = @Sendable (AVPlayerItem) -> Int64?
+    typealias ReportHandler = @Sendable (_ usage: StreamingUsage.Report, _ episodeUuid: String?, _ podcastUuid: String?) -> Void
 
-    private weak var playerItem: AVPlayerItem?
-    private var episodeUuid: String?
-    private var podcastUuid: String?
+    private let bytesProvider: BytesProvider
+    private let reportHandler: ReportHandler
+    private let currentSession = Mutex<Session?>(nil)
 
-    private var currentConnectionType: NetworkDataUsageManager.ConnectionType = .unknown
-    private var bytesWhenConnectionStarted: Int64 = 0
-    private var lastReportedBytes: Int64 = 0
-    private var latestBytesTransferred: Int64 = 0
-
-    private var accessLogObserver: NSObjectProtocol?
-
-    init() {}
+    init(
+        bytesProvider: @escaping BytesProvider = StreamingCellularTracker.accessLogBytes,
+        reportHandler: @escaping ReportHandler = StreamingCellularTracker.saveReport
+    ) {
+        self.bytesProvider = bytesProvider
+        self.reportHandler = reportHandler
+    }
 
     deinit {
-        flushUsage()
-        stopObserving()
+        stopTracking()
     }
 
     /// Start tracking network usage for a player item
     func startTracking(playerItem: AVPlayerItem, episodeUuid: String?, podcastUuid: String?) {
-        stopTracking()
-
-        self.playerItem = playerItem
-        self.episodeUuid = episodeUuid
-        self.podcastUuid = podcastUuid
-        self.lastReportedBytes = 0
-        self.bytesWhenConnectionStarted = 0
-        self.currentConnectionType = .unknown
-        self.latestBytesTransferred = 0
-
-        let newMonitor = NWPathMonitor()
-        newMonitor.pathUpdateHandler = { [weak self] path in
-            self?.handlePathUpdate(path)
-        }
-        newMonitor.start(queue: monitorQueue)
-        monitor = newMonitor
-
-        // Observe access log changes to keep our in-memory byte count current.
-        // No DB writes happen here — we only flush on connection change or stop.
-        accessLogObserver = NotificationCenter.default.addObserver(
-            forName: .AVPlayerItemNewAccessLogEntry,
-            object: playerItem,
-            queue: nil
-        ) { [weak self] _ in
-            guard let self else { return }
-            self.monitorQueue.async {
-                self.updateBytesTransferred()
-            }
-        }
+        let session = Session(
+            playerItem: playerItem,
+            bytesProvider: bytesProvider,
+            reportHandler: { [reportHandler] in reportHandler($0, episodeUuid, podcastUuid) }
+        )
+        session.start()
+        replaceSession(with: session)
     }
 
     /// Stop tracking and report final network usage
     func stopTracking() {
-        monitorQueue.sync {
-            flushUsage()
-        }
-
-        stopObserving()
-
-        playerItem = nil
-        episodeUuid = nil
-        podcastUuid = nil
-        currentConnectionType = .unknown
-        bytesWhenConnectionStarted = 0
-        lastReportedBytes = 0
-        latestBytesTransferred = 0
+        replaceSession(with: nil)
     }
 
     // MARK: - Private
 
-    private func flushUsage() {
-        updateBytesTransferred()
-        reportCurrentConnectionUsageIfNeeded()
+    private func replaceSession(with newSession: Session?) {
+        let previousSession = currentSession.withLock { session in
+            defer { session = newSession }
+            return session
+        }
+        previousSession?.stop()
     }
 
-    private func stopObserving() {
-        monitor?.cancel()
-        monitor = nil
+    @Sendable
+    private static func accessLogBytes(for playerItem: AVPlayerItem) -> Int64? {
+        playerItem.accessLog()?.events.reduce(0) { $0 + $1.numberOfBytesTransferred }
+    }
 
-        if let observer = accessLogObserver {
-            NotificationCenter.default.removeObserver(observer)
-            accessLogObserver = nil
+    @Sendable
+    private static func saveReport(_ usage: StreamingUsage.Report, episodeUuid: String?, podcastUuid: String?) {
+        guard FeatureFlag.trackNetworkDataUsage.enabled else { return }
+
+        FileLog.shared.addMessage("StreamingCellularTracker: Reporting \(usage.bytes) bytes of \(usage.connectionType.displayName) streaming for episode: \(episodeUuid ?? "unknown")")
+
+        DataManager.shared.networkDataUsageManager.add(
+            episodeUuid: episodeUuid,
+            podcastUuid: podcastUuid,
+            bytesStreamed: usage.bytes,
+            operationType: .stream,
+            connectionType: usage.connectionType,
+            sessionType: .foreground
+        )
+    }
+}
+
+/// Tracks a single player item, from `startTracking` until it's stopped or replaced.
+private final class Session: Sendable {
+    private let monitor = NWPathMonitor()
+    private let monitorQueue = DispatchQueue(label: "com.pocketcasts.StreamingCellularTracker")
+
+    private weak let playerItem: AVPlayerItem?
+    private let bytesProvider: StreamingCellularTracker.BytesProvider
+    private let reportHandler: @Sendable (StreamingUsage.Report) -> Void
+    private let usage = Mutex(StreamingUsage())
+
+    init(
+        playerItem: AVPlayerItem,
+        bytesProvider: @escaping StreamingCellularTracker.BytesProvider,
+        reportHandler: @escaping @Sendable (StreamingUsage.Report) -> Void
+    ) {
+        self.playerItem = playerItem
+        self.bytesProvider = bytesProvider
+        self.reportHandler = reportHandler
+    }
+
+    func start() {
+        monitor.pathUpdateHandler = { [weak self] path in
+            self?.handlePathUpdate(path)
+        }
+        monitor.start(queue: monitorQueue)
+
+        // Observe access log changes to keep our in-memory byte count current.
+        // No DB writes happen here — we only flush on connection change or stop.
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleNewAccessLogEntry),
+            name: .AVPlayerItemNewAccessLogEntry,
+            object: playerItem
+        )
+    }
+
+    func stop() {
+        monitor.cancel()
+        NotificationCenter.default.removeObserver(self)
+
+        let bytes = readBytesTransferred()
+        if let report = usage.withLock({ $0.finish(bytesTransferred: bytes) }) {
+            reportHandler(report)
+        }
+    }
+
+    @objc private func handleNewAccessLogEntry() {
+        monitorQueue.async { [weak self] in
+            guard let self else { return }
+            let bytes = readBytesTransferred()
+            usage.withLock { $0.update(bytesTransferred: bytes) }
         }
     }
 
     private func handlePathUpdate(_ path: NWPath) {
-        let previousConnectionType = currentConnectionType
         let nextConnectionType: NetworkDataUsageManager.ConnectionType = {
             if path.usesInterfaceType(.cellular) {
                 return .cellular
@@ -117,54 +149,67 @@ class StreamingCellularTracker {
             return .unknown
         }()
 
-        guard previousConnectionType != nextConnectionType else {
-            return
+        let bytes = readBytesTransferred()
+        let change = usage.withLock { $0.switchConnection(to: nextConnectionType, bytesTransferred: bytes) }
+
+        guard let change else { return }
+
+        if let report = change.report {
+            reportHandler(report)
         }
-
-        updateBytesTransferred()
-        reportCurrentConnectionUsageIfNeeded()
-
-        currentConnectionType = nextConnectionType
-        bytesWhenConnectionStarted = latestBytesTransferred
-        lastReportedBytes = 0
-
-        let connectionLabel = nextConnectionType.displayName
-        FileLog.shared.addMessage("StreamingCellularTracker: Switched connection type to \(connectionLabel), starting bytes: \(bytesWhenConnectionStarted)")
+        FileLog.shared.addMessage("StreamingCellularTracker: Switched connection type to \(nextConnectionType.displayName), starting bytes: \(change.startingBytes)")
     }
 
-    /// Updates the cached byte count from the access log (no DB write).
-    private func updateBytesTransferred() {
-        guard let accessLog = playerItem?.accessLog() else {
-            return
-        }
-        latestBytesTransferred = accessLog.events.reduce(0) { $0 + $1.numberOfBytesTransferred }
+    private func readBytesTransferred() -> Int64? {
+        playerItem.flatMap(bytesProvider)
+    }
+}
+
+/// Splits a player item's running total of transferred bytes into reports, one per connection used.
+struct StreamingUsage {
+    struct Report: Equatable {
+        let bytes: Int64
+        let connectionType: NetworkDataUsageManager.ConnectionType
     }
 
-    private func reportCurrentConnectionUsageIfNeeded() {
-        let bytesOnConnection = latestBytesTransferred - bytesWhenConnectionStarted
-        let unreportedBytes = bytesOnConnection - lastReportedBytes
-
-        if unreportedBytes > 0 {
-            reportConnectionBytes(unreportedBytes)
-            lastReportedBytes = bytesOnConnection
-        }
+    struct ConnectionChange: Equatable {
+        let report: Report?
+        let startingBytes: Int64
     }
 
-    private func reportConnectionBytes(_ bytes: Int64) {
-        guard FeatureFlag.trackNetworkDataUsage.enabled else { return }
-        guard bytes > 0 else { return }
-        let connectionType = currentConnectionType
+    private var connectionType: NetworkDataUsageManager.ConnectionType = .unknown
+    private var latestBytes: Int64 = 0
+    private var reportedBytes: Int64 = 0
+    private var isFinished = false
 
-        FileLog.shared.addMessage("StreamingCellularTracker: Reporting \(bytes) bytes of \(connectionType.displayName) streaming for episode: \(episodeUuid ?? "unknown")")
+    /// Updates the total, which only grows: a `nil` or lower value, such as one read before a
+    /// concurrent update, is ignored.
+    mutating func update(bytesTransferred: Int64?) {
+        guard !isFinished, let bytesTransferred else { return }
+        latestBytes = max(latestBytes, bytesTransferred)
+    }
 
-        DataManager.shared.networkDataUsageManager.add(
-            episodeUuid: episodeUuid,
-            podcastUuid: podcastUuid,
-            bytesStreamed: bytes,
-            operationType: .stream,
-            connectionType: connectionType,
-            sessionType: .foreground
-        )
+    /// Returns `nil` if the connection type is the same or the usage is already finished.
+    mutating func switchConnection(to nextConnectionType: NetworkDataUsageManager.ConnectionType, bytesTransferred: Int64?) -> ConnectionChange? {
+        guard !isFinished, connectionType != nextConnectionType else { return nil }
+        update(bytesTransferred: bytesTransferred)
+        let report = takeReport()
+        connectionType = nextConnectionType
+        return ConnectionChange(report: report, startingBytes: latestBytes)
+    }
+
+    /// Returns the last report. Any later call has no effect.
+    mutating func finish(bytesTransferred: Int64?) -> Report? {
+        guard !isFinished else { return nil }
+        update(bytesTransferred: bytesTransferred)
+        isFinished = true
+        return takeReport()
+    }
+
+    private mutating func takeReport() -> Report? {
+        guard latestBytes > reportedBytes else { return nil }
+        defer { reportedBytes = latestBytes }
+        return Report(bytes: latestBytes - reportedBytes, connectionType: connectionType)
     }
 }
 
