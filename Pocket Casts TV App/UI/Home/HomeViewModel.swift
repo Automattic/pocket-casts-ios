@@ -3,7 +3,7 @@ import Combine
 import PocketCastsDataModel
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class HomeViewModel {
 
     private var cancellables: Set<AnyCancellable> = []
@@ -31,27 +31,16 @@ class HomeViewModel {
     var playbackNotYetStarted = true
 
     func load() {
-        Task {
-            let upNextEpisodes = dataManager.allUpNextEpisodes()
-            let newEpisodes = dataManager.findNewReleaseEpisodes(limit: 12).map { episode in
-                makeRowViewModel(for: episode)
+        Task { [dataManager] in
+            let rows = await Self.loadRows(using: dataManager)
+            upNext = rows.upNext
+            if let currentPlaying = rows.currentPlaying {
+                self.currentPlaying = currentPlaying
             }
-            let newVideoReleases = dataManager.findNewVideoReleaseEpisodes(limit: 12).map { episode in
-                makeRowViewModel(for: episode)
-            }
-            await MainActor.run { [weak self, newEpisodes] in
-                guard let self else { return }
-                upNext = Array(upNextEpisodes.dropFirst().prefix(12)).map { episode in
-                    self.makeRowViewModel(for: episode)
-                }
-                if let currentlyPlaying = upNextEpisodes.first {
-                    currentPlaying = makeRowViewModel(for: currentlyPlaying)
-                }
-                newReleases = newEpisodes
-                self.newVideoReleases = newVideoReleases
+            newReleases = rows.newReleases
+            newVideoReleases = rows.newVideoReleases
 
-                state = .ready
-            }
+            state = .ready
         }
     }
 
@@ -59,7 +48,25 @@ class HomeViewModel {
         RefreshManager.shared.refreshPodcasts()
     }
 
-    private func makeRowViewModel(for episode: BaseEpisode) -> EpisodeRowViewModel {
+    private struct Rows {
+        let currentPlaying: EpisodeRowViewModel?
+        let upNext: [EpisodeRowViewModel]
+        let newReleases: [EpisodeRowViewModel]
+        let newVideoReleases: [EpisodeRowViewModel]
+    }
+
+    @concurrent private static func loadRows(using dataManager: DataManager) async -> Rows {
+        let upNextEpisodes = dataManager.allUpNextEpisodes()
+        let makeRow: (BaseEpisode) -> EpisodeRowViewModel = { makeRowViewModel(for: $0, dataManager: dataManager) }
+        return Rows(
+            currentPlaying: upNextEpisodes.first.map(makeRow),
+            upNext: upNextEpisodes.dropFirst().prefix(12).map(makeRow),
+            newReleases: dataManager.findNewReleaseEpisodes(limit: 12).map(makeRow),
+            newVideoReleases: dataManager.findNewVideoReleaseEpisodes(limit: 12).map(makeRow)
+        )
+    }
+
+    nonisolated private static func makeRowViewModel(for episode: BaseEpisode, dataManager: DataManager) -> EpisodeRowViewModel {
         let podcast = (episode as? Episode).flatMap { $0.parentPodcast(dataManager: dataManager) }
         return EpisodeRowViewModel(episode: episode, podcast: podcast, source: .home)
     }

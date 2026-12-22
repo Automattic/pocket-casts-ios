@@ -1,7 +1,7 @@
 import Foundation
 import PocketCastsDataModel
 
-@Observable
+@MainActor @Observable
 class FolderCardViewModel {
 
     var folder: Folder
@@ -15,12 +15,13 @@ class FolderCardViewModel {
     }
 
     func load() {
-        Task { [weak self] in
-            guard let self else { return }
-            let podcastUuids = dataManager.topPodcastsUuidInFolder(folder: folder)
-            await MainActor.run {
-                self.topPodcastsUuids = podcastUuids
-            }
+        Task { [weak self, dataManager, folder] in
+            let podcastUuids = await Self.loadTopPodcastsUuids(in: folder, using: dataManager)
+            self?.topPodcastsUuids = podcastUuids
         }
+    }
+
+    @concurrent private static func loadTopPodcastsUuids(in folder: Folder, using dataManager: DataManager) async -> [String] {
+        dataManager.topPodcastsUuidInFolder(folder: folder)
     }
 }
