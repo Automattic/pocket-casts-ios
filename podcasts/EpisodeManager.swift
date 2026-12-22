@@ -582,13 +582,15 @@ class EpisodeManager: NSObject {
             }
         }
 
+        // Done before the queue changes, so Up Next auto download already sees these as removed by the user
+        DataManager.shared.bulkUserFileDelete(baseEpisodes: episodesToMarkAsNotDownloaded)
+
         // If user episodes are only downloaded on this device delete them, which also takes them out of Up Next.
         // Checked first because removing from the queue saves and notifies Up Next even when there's nothing to remove.
         if !userEpisodeUuidsToDelete.isEmpty {
             PlaybackManager.shared.bulkRemoveQueued(uuids: userEpisodeUuidsToDelete)
         }
         DataManager.shared.deleteUserEpisodes(userEpisodeUuids: userEpisodeUuidsToDelete)
-        DataManager.shared.bulkUserFileDelete(baseEpisodes: episodesToMarkAsNotDownloaded)
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.manyEpisodesChanged)
 
         analyticsHelper.bulkDeleteDownloadedEpisodes(count: episodesToDelete.count)
