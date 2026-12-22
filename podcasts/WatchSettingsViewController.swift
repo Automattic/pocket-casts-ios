@@ -196,7 +196,7 @@ class WatchSettingsViewController: PCViewController, UITableViewDelegate, UITabl
                 let action = OptionAction(label: L10n.settingsWatchEpisodeNumberOptionFormat(numEpisodes.localized()), selected: numEpisodes == Settings.watchAutoDownloadUpNextCount, action: {
                     Settings.watchAutoDownloadUpNextCount = numEpisodes
                     self.settingsTable.reloadData()
-                    NotificationCenter.postOnMainThread(notification: Constants.Notifications.watchAutoDownloadSettingsChanged)
+                    NotificationCenter.default.post(name: Constants.Notifications.watchAutoDownloadSettingsChanged, object: nil)
                 })
 
                 upNextPicker.addAction(action: action)
@@ -224,13 +224,13 @@ class WatchSettingsViewController: PCViewController, UITableViewDelegate, UITabl
     @objc private func upNextToggled(_ sender: UISwitch) {
         Settings.watchAutoDownloadUpNextEnabled = sender.isOn
         settingsTable.reloadData()
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.watchAutoDownloadSettingsChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.watchAutoDownloadSettingsChanged, object: nil)
     }
 
     @objc private func upNextAutoDeleteToggled(_ sender: UISwitch) {
         Settings.watchAutoDeleteUpNext = sender.isOn
         settingsTable.reloadData()
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.watchAutoDownloadSettingsChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.watchAutoDownloadSettingsChanged, object: nil)
     }
 }
 

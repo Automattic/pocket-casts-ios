@@ -143,7 +143,7 @@ class AutoAddToUpNextViewController: PCViewController, UITableViewDelegate, UITa
         let action = OptionAction(label: label, selected: podcast.autoAddToUpNextSetting() == setting) { [weak self] in
             podcast.setAutoAddToUpNext(setting: setting)
             DataManager.shared.save(podcast: podcast)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+            NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
             self?.mainTable.reloadData()
             Settings.trackValueChanged(.settingsAutoAddUpNextPodcastPositionOptionChanged, value: setting)
         }

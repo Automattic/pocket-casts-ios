@@ -157,7 +157,7 @@ extension PodcastViewController {
         podcast.episodeSortOrder = setting.old.rawValue
         DataManager.shared.save(podcast: podcast)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
     }
 
     private func setGroupingSetting(_ setting: PodcastGrouping) {
@@ -166,6 +166,6 @@ extension PodcastViewController {
         podcast.episodeGrouping = setting.rawValue
         DataManager.shared.save(podcast: podcast)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
     }
 }
