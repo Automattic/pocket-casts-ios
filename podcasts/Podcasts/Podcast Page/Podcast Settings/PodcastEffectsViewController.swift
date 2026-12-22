@@ -41,8 +41,8 @@ class PodcastEffectsViewController: PCViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
-        notificationObservers.observe(Constants.Notifications.podcastColorsDownloaded) { [weak self] in self?.podcastUpdated($0) }
-        notificationObservers.observe(Constants.Notifications.podcastUpdated) { [weak self] in self?.podcastUpdated($0) }
+        notificationObservers.observe(Constants.Notifications.podcastColorsDownloaded, on: self) { $0.podcastUpdated($1) }
+        notificationObservers.observe(Constants.Notifications.podcastUpdated, on: self) { $0.podcastUpdated($1) }
     }
 
     override func viewDidDisappear(_ animated: Bool) {

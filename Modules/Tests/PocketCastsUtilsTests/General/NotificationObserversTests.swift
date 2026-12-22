@@ -50,6 +50,30 @@ final class NotificationObserversTests: XCTestCase {
         XCTAssertEqual(count, 0)
     }
 
+    func testObservingOnATargetPassesTheTargetToTheHandler() {
+        let observers = NotificationObservers(center: center)
+        let target = Target()
+        observers.observe(notificationName, on: target) { $0.received.append($1.object as? String) }
+
+        center.post(name: notificationName, object: "payload")
+
+        XCTAssertEqual(target.received, ["payload"])
+    }
+
+    func testObservingOnATargetDoesNotRetainIt() {
+        let observers = NotificationObservers(center: center)
+        var target: Target? = Target()
+        weak var weakTarget = target
+        var count = 0
+        observers.observe(notificationName, on: target!) { _, _ in count += 1 }
+        target = nil
+
+        center.post(name: notificationName, object: nil)
+
+        XCTAssertNil(weakTarget)
+        XCTAssertEqual(count, 0)
+    }
+
     func testOffMainNotificationIsDeliveredOnMain() async {
         let observers = NotificationObservers(center: center)
         let delivered = expectation(description: "delivered")
@@ -106,5 +130,9 @@ final class NotificationObserversTests: XCTestCase {
         let drained = expectation(description: "main queue drained")
         DispatchQueue.main.async { drained.fulfill() }
         wait(for: [drained], timeout: 5)
+    }
+
+    private final class Target {
+        var received: [String?] = []
     }
 }
