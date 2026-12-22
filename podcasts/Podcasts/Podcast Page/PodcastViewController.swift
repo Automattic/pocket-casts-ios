@@ -125,6 +125,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
             episodesTable.rowHeight = UITableView.automaticDimension
             episodesTable.estimatedRowHeight = 80.0
             episodesTable.allowsMultipleSelectionDuringEditing = true
+            episodesTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             episodesTable.sectionHeaderTopPadding = 0
             episodesTable.separatorStyle = .none
         }
