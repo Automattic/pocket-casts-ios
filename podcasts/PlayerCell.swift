@@ -107,6 +107,7 @@ class PlayerCell: ThemeableListCell {
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadProgressChange), name: Constants.Notifications.downloadProgress, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadStatusChange(_:)), name: Constants.Notifications.episodeDownloaded, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadStatusChange(_:)), name: Constants.Notifications.episodeDownloadStatusChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(updateCellForBulkEpisodeChange), name: Constants.Notifications.manyEpisodesChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForStarredChange(_:)), name: Constants.Notifications.episodeStarredChanged, object: nil)
 
         accessories = [.reorder(displayed: .always)]
@@ -194,6 +195,15 @@ class PlayerCell: ThemeableListCell {
 
         // if it is, reload our episode so we get the latest status for it
         episode = DataManager.shared.findBaseEpisode(uuid: ourEpisode.uuid)
+
+        updateDownloadStatus()
+    }
+
+    /// Bulk changes, like removing the downloads of several episodes, don't say which episodes changed
+    @objc private func updateCellForBulkEpisodeChange() {
+        guard let ourEpisode = episode, let updatedEpisode = DataManager.shared.findBaseEpisode(uuid: ourEpisode.uuid) else { return }
+
+        episode = updatedEpisode
 
         updateDownloadStatus()
     }
