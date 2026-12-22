@@ -377,8 +377,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         }
         episode.downloadTaskId = downloadTaskUUID
         episode.lastDownloadAttemptDate = Date.now
-        DataManager.shared.save(episode: episode)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+
         let outputURL = URL(fileURLWithPath: tempPath(for: episode), isDirectory: false)
         FileLog.shared.addMessage("DownloadManager stream and download: start downloading \(episode.uuid)")
         let exportPath = outputURL.pathComponents.joined(separator: "/")
@@ -407,6 +406,10 @@ class DownloadManager: NSObject, FilePathProtocol {
             $0.downloadingEpisodesCache[downloadTaskUUID] = episode
             $0.downloadAndStreamEpisodes[downloadTaskUUID] = customLoaderDelegate
         }
+        // Save only once the stream is tracked, so nothing sees the episode as downloading without a download behind it
+        DataManager.shared.save(episode: episode)
+        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+
         let newAsset = AVURLAsset(url: customURL)
         newAsset.resourceLoader.setDelegate(customLoaderDelegate, queue: .global(qos: .default))
         newItem = AVPlayerItem(asset: newAsset, automaticallyLoadedAssetKeys: [.tracks])
@@ -622,11 +625,6 @@ class DownloadManager: NSObject, FilePathProtocol {
         }
 
         return (episode.downloadTaskId == nil)
-    }
-
-    /// Whether stream-and-cache is downloading the episode while it plays.
-    func isStreamingAndCaching(episodeUuid: String) -> Bool {
-        FeatureFlag.streamAndCachePlayingEpisode.enabled && tracking.withLock { $0.downloadAndStreamEpisodes[episodeUuid] != nil }
     }
 
     func isEpisodeDownloading(_ episode: BaseEpisode) -> Bool {

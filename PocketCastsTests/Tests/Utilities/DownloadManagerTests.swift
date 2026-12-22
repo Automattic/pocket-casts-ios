@@ -2,7 +2,6 @@ import AVFoundation
 import XCTest
 @testable import podcasts
 import PocketCastsDataModel
-@testable import PocketCastsUtils
 
 final class DownloadManagerTests: DBTestCase {
     func testStuckSingleDownload() async throws {
@@ -122,10 +121,6 @@ final class DownloadManagerTests: DBTestCase {
     }
 
     func testStreamKeepsReportingProgressAfterTheDownloadItTookOverIsCancelled() throws {
-        let featureFlagMock = FeatureFlagMock()
-        featureFlagMock.set(.streamAndCachePlayingEpisode, value: true)
-        defer { featureFlagMock.reset() }
-
         episode.downloadTaskId = episode.uuid
         episode.episodeStatus = DownloadStatus.downloading.rawValue
         dataManager.save(episode: episode)
