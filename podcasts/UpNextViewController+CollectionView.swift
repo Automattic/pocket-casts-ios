@@ -160,7 +160,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
                 if !multiSelectGestureInProgress || multiSelectGestureInProgress, !selectedEpisodesContains(uuid: episode.episodeUuid) {
                     selectedPlayListEpisodes.append(episode)
                     // cellForItem only returns a cell if it's visible, and we don't need to tick cells that don't exist
-                    (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.showTick = true
+                    (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(true, animated: true)
                 }
             }
         } else {
@@ -197,7 +197,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
         if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1), let index = selectedPlayListEpisodes.firstIndex(of: episode) {
             selectedPlayListEpisodes.remove(at: index)
-            (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.showTick = false
+            (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(false, animated: true)
         }
     }
 

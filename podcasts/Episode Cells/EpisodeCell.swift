@@ -660,6 +660,9 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     var showTick = false {
         didSet {
+            selectTickImageView.layer.removeAllAnimations()
+            selectTickImageView.transform = .identity
+
             guard isSelectableForMultiSelect else {
                 selectTickImageView.isHidden = true
                 selectCircleView.layer.borderWidth = 2
@@ -672,6 +675,16 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
             accessibilityLabel = labelForAccessibility(episode: episode)
             style = showTick ? .primaryUi02Selected : .primaryUi02
             updateColor()
+        }
+    }
+
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick, isSelectableForMultiSelect else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, ring: selectCircleView, fill: selectTickImageView, isChecked: showTick) {
+            self.showTick = showTick
         }
     }
 
