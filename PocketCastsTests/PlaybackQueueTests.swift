@@ -138,6 +138,18 @@ final class PlaybackQueueTests: XCTestCase {
         XCTAssertFalse(playbackQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(11)))
     }
 
+    func testChangingTheQueueDoesNotWaitForTheMainThread() {
+        let playbackQueue = PlaybackQueue(dataManager: MockDataManager())
+        let finished = DispatchSemaphore(value: 0)
+
+        DispatchQueue.global().async {
+            playbackQueue.persistLocalCopyAsReplace()
+            finished.signal()
+        }
+
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+    }
+
     override func tearDown() {
         featureFlagMock.reset()
     }

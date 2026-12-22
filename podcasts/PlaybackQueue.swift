@@ -12,10 +12,7 @@ class PlaybackQueue: NSObject {
 
     private let cachedTopEpisode = Mutex<BaseEpisode?>(nil)
 
-    private let syncTimerDelay: TimeInterval = 5
-    private let interactionGracePeriod: TimeInterval = 10
-    private var syncTimer: Timer?
-    private var lastUserInteractionTime: Date?
+    private let syncTimer = UpNextSyncTimer { RefreshManager.shared.syncUpNext() }
 
     private let dataManager: DataManager
 
@@ -27,20 +24,11 @@ class PlaybackQueue: NSObject {
     // MARK: - User Interaction Tracking
 
     func recordUpNextUserInteraction(at date: Date = Date()) {
-        lastUserInteractionTime = date
+        syncTimer.recordUserInteraction(at: date)
     }
 
     func recentUserInteraction(now: Date = Date()) -> Bool {
-        remainingInteractionDelay(now: now) != nil
-    }
-
-    private func remainingInteractionDelay(now: Date = Date()) -> TimeInterval? {
-        guard let lastUserInteractionTime else { return nil }
-
-        let elapsed = now.timeIntervalSince(lastUserInteractionTime)
-        let remaining = interactionGracePeriod - elapsed
-
-        return remaining > 0 ? remaining : nil
+        syncTimer.remainingInteractionDelay(now: now) != nil
     }
 
     // MARK: - Editing
@@ -480,40 +468,60 @@ class PlaybackQueue: NSObject {
 
     // MARK: - Sync Timer
 
-    private func cancelSyncTimer() {
-        syncTimer?.invalidate()
-        syncTimer = nil
+    private func startSyncTimer() {
+        syncTimer.start()
+    }
+}
+
+/// Runs an Up Next sync once the changes to the queue settle. Safe to use from any thread.
+final class UpNextSyncTimer: Sendable {
+    private let delay: TimeInterval
+    private let interactionGracePeriod: TimeInterval
+    private let sync: @MainActor @Sendable () -> Void
+
+    private let task = Mutex<Task<Void, Never>?>(nil)
+    private let lastUserInteractionTime = Mutex<Date?>(nil)
+
+    init(delay: TimeInterval = 5, interactionGracePeriod: TimeInterval = 10, sync: @escaping @MainActor @Sendable () -> Void) {
+        self.delay = delay
+        self.interactionGracePeriod = interactionGracePeriod
+        self.sync = sync
     }
 
-    private func startSyncTimer(after delay: TimeInterval? = nil) {
-        cancelSyncTimer()
-        scheduleSyncTimer(after: delay ?? syncTimerDelay)
+    /// Schedules a sync, replacing the one that's already waiting.
+    func start() {
+        let newTask = Task { @MainActor in
+            do {
+                try await wait(for: delay)
+                while let remainingDelay = remainingInteractionDelay() {
+                    FileLog.shared.addMessage("PlaybackQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
+                    try await wait(for: remainingDelay)
+                }
+                sync()
+            } catch {}
+        }
+
+        let previousTask = task.withLock { task in
+            defer { task = newTask }
+            return task
+        }
+        previousTask?.cancel()
     }
 
-    private func scheduleSyncTimer(after delay: TimeInterval) {
-        let scheduleTimer: () -> Void = { [weak self] in
-            guard let self else { return }
-
-            self.syncTimer = Timer.scheduledTimer(timeInterval: delay, target: self, selector: #selector(self.syncTimerFired), userInfo: nil, repeats: false)
-        }
-
-        // schedule the timer on a thread that has a run loop, the main thread being a good option
-        if Thread.isMainThread {
-            scheduleTimer()
-        } else {
-            DispatchQueue.main.sync {
-                scheduleTimer()
-            }
-        }
+    func recordUserInteraction(at date: Date) {
+        lastUserInteractionTime.value = date
     }
 
-    @objc private func syncTimerFired() {
-        if let remainingDelay = remainingInteractionDelay() {
-            FileLog.shared.addMessage("PlaybackQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
-            startSyncTimer(after: remainingDelay)
-            return
-        }
+    func remainingInteractionDelay(now: Date = Date()) -> TimeInterval? {
+        guard let lastUserInteractionTime = lastUserInteractionTime.value else { return nil }
 
-        RefreshManager.shared.syncUpNext()
+        let remaining = interactionGracePeriod - now.timeIntervalSince(lastUserInteractionTime)
+        return remaining > 0 ? remaining : nil
+    }
+
+    @MainActor
+    private func wait(for delay: TimeInterval) async throws {
+        try await Task.sleep(for: .seconds(delay), clock: .suspending)
+        try Task.checkCancellation()
     }
 }
