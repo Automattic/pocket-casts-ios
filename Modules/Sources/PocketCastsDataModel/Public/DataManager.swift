@@ -652,6 +652,10 @@ public class DataManager {
         episodeManager.saveEpisode(archived: archived, episode: episode, updateSyncFlag: updateSyncFlag, dbQueue: dbQueue)
     }
 
+    public func saveEpisode(wasDeleted: Bool, episodeUuid: String) {
+        episodeManager.saveEpisode(wasDeleted: wasDeleted, episodeUuid: episodeUuid, dbQueue: dbQueue)
+    }
+
     public func saveEpisode(excludeFromEpisodeLimit: Bool, episode: Episode) {
         episodeManager.saveEpisode(excludeFromEpisodeLimit: excludeFromEpisodeLimit, episode: episode, dbQueue: dbQueue)
     }

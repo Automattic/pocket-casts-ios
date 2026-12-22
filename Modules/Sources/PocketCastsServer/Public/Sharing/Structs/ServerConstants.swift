@@ -147,6 +147,7 @@ public enum ServerConstants {
         static let lastRefreshStartTime = "LastRefreshStartTime"
         static let lastRefreshEndTime = "SJLastRefreshDate"
         static let lastSyncTime = "SJLastSyncDate"
+        static let recheckedUnavailableEpisodes = "SJRecheckedUnavailableEpisodes"
         static let syncingEmailLegacy = "SJSyncingEmail"
         static let historyServerLastModified = "SJHistoryServerLastModified"
         static let upNextServerLastModified = "SJUpNextServerLastModified"

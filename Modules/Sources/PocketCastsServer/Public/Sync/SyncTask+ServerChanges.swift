@@ -357,11 +357,9 @@ extension SyncTask {
             return episode ?? Episode(playlistEpisode)
         }
 
-        addedEpisodes.forEach { episode in
-            if dataManager.findEpisode(uuid: episode.uuid) == nil {
-                episode.wasDeleted = true
-            }
+        let newEpisodeUuids = Set(addedEpisodes.map(\.uuid).filter { dataManager.findEpisode(uuid: $0) == nil })
 
+        addedEpisodes.forEach { episode in
             if episode.addedDate == nil {
                 episode.addedDate = Date()
             }
@@ -392,7 +390,37 @@ extension SyncTask {
 
         // Blocks the sync queue: each call performs synchronous networking.
         addedEpisodes.forEach { addedEpisode in
-            serverPodcastManager.addMissingPodcastAndEpisode(episodeUuid: addedEpisode.uuid, podcastUuid: addedEpisode.podcastUuid, shouldUpdateEpisode: true)
+            let isAvailable = serverPodcastManager.updateEpisodeAndAvailability(episodeUuid: addedEpisode.uuid, podcastUuid: addedEpisode.podcastUuid)
+            if isAvailable == false, newEpisodeUuids.contains(addedEpisode.uuid) {
+                dataManager.saveEpisode(wasDeleted: true, episodeUuid: addedEpisode.uuid)
+            }
+        }
+    }
+
+    /// Earlier versions marked episodes as deleted without asking the server. Runs until the server has answered for each of them.
+    func recheckUnavailableEpisodesIfNeeded(defaults: UserDefaults = .standard) {
+        let key = ServerConstants.UserDefaults.recheckedUnavailableEpisodes
+        guard !defaults.bool(forKey: key) else { return }
+
+        let episodes = dataManager.findEpisodesWhere(customWhere: "wasDeleted = 1", arguments: nil)
+        let hasFailures = Mutex(false)
+
+        // One operation per podcast, so that two operations never add the same podcast
+        for (podcastUuid, podcastEpisodes) in Dictionary(grouping: episodes, by: \.podcastUuid) {
+            let episodeUuids = Set(podcastEpisodes.map(\.uuid))
+            importQueue.addOperation { [serverPodcastManager] in
+                for episodeUuid in episodeUuids where serverPodcastManager.updateEpisodeAndAvailability(episodeUuid: episodeUuid, podcastUuid: podcastUuid) == nil {
+                    hasFailures.value = true
+                }
+            }
+        }
+        importQueue.waitUntilAllOperationsAreFinished()
+
+        if !episodes.isEmpty {
+            FileLog.shared.addMessage("SyncTask: Rechecked \(episodes.count) unavailable episodes")
+        }
+        if !hasFailures.value {
+            defaults.set(true, forKey: key)
         }
     }
 
