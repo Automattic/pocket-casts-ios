@@ -567,7 +567,9 @@ class EpisodeManager: NSObject {
         #endif
     }
 
-    class func removeDownload(for episodes: [BaseEpisode]) {
+    /// Returns `false` when the episode in the player was left out, since it keeps its download.
+    @discardableResult
+    class func removeDownload(for episodes: [BaseEpisode]) -> Bool {
         // Skip the playing episode so playback isn't interrupted
         let currentEpisodeUuid = PlaybackManager.shared.currentEpisode?.uuid
         let episodesToDelete = episodes.filter { $0.uuid != currentEpisodeUuid }
@@ -594,5 +596,7 @@ class EpisodeManager: NSObject {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.manyEpisodesChanged)
 
         analyticsHelper.bulkDeleteDownloadedEpisodes(count: episodesToDelete.count)
+
+        return episodesToDelete.count == episodes.count
     }
 }

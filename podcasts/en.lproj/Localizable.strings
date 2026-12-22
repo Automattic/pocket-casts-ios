@@ -5066,6 +5066,9 @@
 /* Toast message when episode download is cancelled*/
 "player_episode_download_cancelled" = "Episode download cancelled";
 
+/* Toast message when the downloads of several episodes are removed, except for the episode loaded in the player, which keeps its download */
+"player_episode_download_kept" = "The episode in the player kept its download";
+
 /* Title of an alert shown when the user tries to remove the download of the episode that is currently playing */
 "player_episode_remove_download_playing_title" = "Can't Remove Download";
 
