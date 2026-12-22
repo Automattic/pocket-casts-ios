@@ -186,13 +186,105 @@ final class SyncTaskManualPlaylistTests: XCTestCase {
         XCTAssertEqual(added?.title, "Missing from DB")
         XCTAssertEqual(added?.downloadUrl, "http://example.com/missing.mp3")
         XCTAssertEqual(added?.addedDate?.timeIntervalSince1970, 456_000)
-        XCTAssertTrue(added?.wasDeleted ?? false)
+        XCTAssertFalse(added?.wasDeleted ?? true)
 
         let persistedExisting = dataManager.findEpisode(uuid: existing.uuid)
         XCTAssertNotNil(persistedExisting)
         XCTAssertFalse(persistedExisting?.wasDeleted ?? true)
 
         XCTAssertGreaterThanOrEqual(FailingURLProtocol.requestCount, 1)
+    }
+
+    func testMissingPlaylistEpisodeIsAvailableWhenServerHasIt() throws {
+        let syncTask = makeSyncTask { _ in (200, #"{"podcast":{"uuid":"p2","title":"Podcast","episodes":[{"uuid":"miss-2","title":"Real title","published":"2026-08-25T01:00:00Z","duration":4227}]}}"#) }
+
+        syncTask.processServerData(response: makeResponse(episodeUuid: "miss-2", podcastUuid: "p2"))
+
+        let episode = try XCTUnwrap(dataManager.findEpisode(uuid: "miss-2"))
+        XCTAssertEqual(episode.title, "Real title")
+        XCTAssertFalse(episode.wasDeleted)
+    }
+
+    func testMissingPlaylistEpisodeIsDeletedOnlyWhenServerConfirmsIt() throws {
+        let cases: [(uuid: String, statusCode: Int, body: String, wasDeleted: Bool)] = [
+            ("no-episode", 200, #"{"episode_count":0,"podcast":{"uuid":"p2","title":"Podcast"}}"#, true),
+            ("no-podcast", 404, "", true),
+            ("server-error", 500, #"{"podcast":{"uuid":"p2"}}"#, false),
+            ("not-json", 200, "<html></html>", false)
+        ]
+
+        for testCase in cases {
+            let syncTask = makeSyncTask { _ in (testCase.statusCode, testCase.body) }
+
+            syncTask.processServerData(response: makeResponse(episodeUuid: testCase.uuid, podcastUuid: "p2"))
+
+            let episode = try XCTUnwrap(dataManager.findEpisode(uuid: testCase.uuid))
+            XCTAssertEqual(episode.wasDeleted, testCase.wasDeleted, testCase.uuid)
+        }
+    }
+
+    func testRecheckRestoresEpisodesTheServerHas() throws {
+        let suiteName = "SyncTaskManualPlaylistTests-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+
+        for uuid in ["available", "gone"] {
+            let episode = Episode()
+            episode.uuid = uuid
+            episode.podcastUuid = "p1"
+            episode.addedDate = Date()
+            episode.wasDeleted = true
+            dataManager.save(episode: episode)
+        }
+
+        makeSyncTask { _ in (500, "") }.recheckUnavailableEpisodesIfNeeded(defaults: defaults)
+        XCTAssertEqual(dataManager.findEpisode(uuid: "available")?.wasDeleted, true)
+
+        let syncTask = makeSyncTask { request in
+            let episodes = request.url?.lastPathComponent == "available" ? #"[{"uuid":"available","title":"Title","published":"2026-08-25T01:00:00Z"}]"# : "[]"
+            return (200, #"{"podcast":{"uuid":"p1","title":"Podcast","episodes":\#(episodes)}}"#)
+        }
+        syncTask.recheckUnavailableEpisodesIfNeeded(defaults: defaults)
+        XCTAssertEqual(dataManager.findEpisode(uuid: "available")?.wasDeleted, false)
+        XCTAssertEqual(dataManager.findEpisode(uuid: "gone")?.wasDeleted, true)
+
+        let requestCount = StubURLProtocol.requestCount
+        syncTask.recheckUnavailableEpisodesIfNeeded(defaults: defaults)
+        XCTAssertEqual(StubURLProtocol.requestCount, requestCount)
+    }
+
+    private func makeSyncTask(answer: @escaping (URLRequest) -> (statusCode: Int, body: String)) -> SyncTask {
+        StubURLProtocol.reset()
+        StubURLProtocol.requestHandler = { request in
+            let (statusCode, body) = answer(request)
+            let response = try XCTUnwrap(HTTPURLResponse(url: XCTUnwrap(request.url), statusCode: statusCode, httpVersion: nil, headerFields: nil))
+            return (response, Data(body.utf8))
+        }
+        addTeardownBlock { StubURLProtocol.reset() }
+
+        let serverPodcastManager = ServerPodcastManager(dataManager: dataManager, urlConnection: URLConnection(handler: StubURLProtocol.session()))
+        return SyncTask(dataManager: dataManager, serverPodcastManager: serverPodcastManager)
+    }
+
+    private func makeResponse(episodeUuid: String, podcastUuid: String) -> Api_SyncUpdateResponse {
+        var episode = Api_SyncPlaylistEpisode()
+        episode.episode = episodeUuid
+        episode.podcast = podcastUuid
+        episode.title.value = "Playlist title"
+
+        var playlist = Api_SyncUserPlaylist()
+        playlist.originalUuid = "playlist"
+        playlist.uuid = "playlist"
+        playlist.manual.value = true
+        playlist.episodes = [episode]
+        playlist.episodeOrder = [episodeUuid]
+
+        var record = Api_Record()
+        record.playlist = playlist
+
+        var response = Api_SyncUpdateResponse()
+        response.records = [record]
+        return response
     }
 }
 

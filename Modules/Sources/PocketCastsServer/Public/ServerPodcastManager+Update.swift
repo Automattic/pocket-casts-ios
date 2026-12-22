@@ -105,6 +105,10 @@ extension ServerPodcastManager {
             let newEpisode = newEpisodes[uuid]
             if let existingEpisode = newEpisode ?? dataManager.findEpisode(uuid: uuid) {
                 var episodeChanged = false
+                if existingEpisode.wasDeleted {
+                    existingEpisode.wasDeleted = false
+                    episodeChanged = true
+                }
                 if let title = episodeJson["title"] as? String, existingEpisode.title != title {
                     existingEpisode.title = title
                     episodeChanged = true

@@ -8,8 +8,9 @@ public class ServerPodcastManager: NSObject {
     let dataManager: DataManager
     let metadataUpdater: MetadataUpdater
 
-    init(dataManager: DataManager = .shared, metadataUpdater: MetadataUpdater = .shared) {
+    init(dataManager: DataManager = .shared, metadataUpdater: MetadataUpdater = .shared, urlConnection: URLConnection = URLConnection(handler: URLSession.shared)) {
         self.dataManager = dataManager
+        self.urlConnection = urlConnection
         self.metadataUpdater = metadataUpdater
         super.init()
     }
@@ -21,7 +22,7 @@ public class ServerPodcastManager: NSObject {
         return queue
     }()
 
-    private let urlConnection = URLConnection(handler: URLSession.shared)
+    private let urlConnection: URLConnection
 
     // MARK: - Podcast add functions
 
@@ -156,6 +157,28 @@ public class ServerPodcastManager: NSObject {
             let episode = addEpisode(podcastInfo: info, shouldUpdate: shouldUpdateEpisode)
             completion?(episode)
         }
+    }
+
+    /// Adds or updates the episode and clears its deleted mark if the server has it.
+    /// - Returns: whether the server has the episode, or nil if it didn't give an answer.
+    /// - warning: Performs synchronous networking and blocks the calling thread until the request finishes.
+    func updateEpisodeAndAvailability(episodeUuid: String, podcastUuid: String) -> Bool? {
+        let url = ServerConstants.Urls.cache() + "mobile/podcast/findbyepisode/\(podcastUuid)/\(episodeUuid)"
+        let (info, statusCode) = loadWithStatusCode(url: url)
+
+        if statusCode == ServerConstants.HttpConstants.notFound { return false }
+
+        guard statusCode == ServerConstants.HttpConstants.ok, let info, let podcastJson = info["podcast"] as? [String: Any] else { return nil }
+
+        let episodesJson = podcastJson["episodes"] as? [[String: Any]] ?? []
+        guard episodesJson.contains(where: { $0["uuid"] as? String == episodeUuid }) else { return false }
+
+        if !PodcastExistsHelper.shared.exists(uuid: podcastUuid) {
+            _ = addPodcast(podcastInfo: info, subscribe: false, lastModified: nil)
+        }
+        _ = addEpisode(podcastInfo: info, shouldUpdate: true)
+        dataManager.saveEpisode(wasDeleted: false, episodeUuid: episodeUuid)
+        return true
     }
 
     @discardableResult
@@ -369,6 +392,10 @@ public class ServerPodcastManager: NSObject {
     }
 
     private func loadFrom(url: String) -> [String: Any]? {
+        loadWithStatusCode(url: url).json
+    }
+
+    private func loadWithStatusCode(url: String) -> (json: [String: Any]?, statusCode: Int?) {
         let url = ServerHelper.asUrl(url)
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 10)
         request.httpMethod = "GET"
@@ -377,20 +404,16 @@ public class ServerPodcastManager: NSObject {
         request.addLocalizationHeaders()
         request.addUserAgent()
         do {
-            let (responseData, response) = try urlConnection.sendSynchronousRequest(with: request)
-            guard let data = responseData else { return nil }
+            let (data, response) = try urlConnection.sendSynchronousRequest(with: request)
+            let statusCode = (response as? HTTPURLResponse)?.statusCode
+            guard let data, statusCode != ServerConstants.HttpConstants.notModified else { return (nil, statusCode) }
 
-            if let response = response as? HTTPURLResponse, response.statusCode == ServerConstants.HttpConstants.notModified {
-                return nil
-            }
-            if let jsonResponse = try JSONSerialization.jsonObject(with: data, options: []) as? [String: Any] {
-                return jsonResponse
-            }
+            return (try? JSONSerialization.jsonObject(with: data) as? [String: Any], statusCode)
         } catch {
             print("Failed to get from server \(error.localizedDescription)")
         }
 
-        return nil
+        return (nil, nil)
     }
 
     public func highestSortOrderForHomeGrid() -> Int32 {

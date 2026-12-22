@@ -204,6 +204,8 @@ class SyncTask: ApiBaseTask, @unchecked Sendable {
             return
         }
 
+        recheckUnavailableEpisodesIfNeeded()
+
         status = .success
     }
 
