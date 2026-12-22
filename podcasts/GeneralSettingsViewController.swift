@@ -111,7 +111,7 @@ class GeneralSettingsViewController: PCViewController, UITableViewDelegate, UITa
                 cell?.cellSecondaryLabel.text = L10n.timeShorthand(newValue)
                 cell?.configureAccessibilityLabel(text: cellLabelText, time: newValue)
 
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.skipTimesChanged)
+                NotificationCenter.default.post(name: Constants.Notifications.skipTimesChanged, object: nil)
 
                 self?.debounce.call {
                     Settings.trackValueChanged(.settingsGeneralSkipForwardChanged, value: value)
@@ -139,7 +139,7 @@ class GeneralSettingsViewController: PCViewController, UITableViewDelegate, UITa
                 cell?.cellSecondaryLabel.text = L10n.timeShorthand(newValue)
                 cell?.configureAccessibilityLabel(text: cellLabelText, time: newValue)
 
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.skipTimesChanged)
+                NotificationCenter.default.post(name: Constants.Notifications.skipTimesChanged, object: nil)
 
                 self?.debounce.call {
                     Settings.trackValueChanged(.settingsGeneralSkipBackChanged, value: value)

@@ -188,7 +188,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
 
         filterToEdit.syncStatus = SyncStatus.notSynced.rawValue
         DataManager.shared.save(playlist: filterToEdit)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: filterToEdit)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: filterToEdit)
         navigationController?.popViewController(animated: true)
 
         if !filterToEdit.isNew {

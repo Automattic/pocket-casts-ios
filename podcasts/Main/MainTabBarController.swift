@@ -284,7 +284,7 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
         let tabIndex = item.tag
         if tabIndex == selectedIndex, let navController = selectedViewController as? UINavigationController, navController.visibleViewController == navController.viewControllers.first {
             // the user has tapped on a tab they are already at the root of, so trigger an action so we can handle this
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
+            NotificationCenter.default.post(name: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
         }
 
         if tabIndex != selectedIndex {
@@ -870,7 +870,7 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
         let isDark = Theme.systemIsDark
         if lastNotifiedAboutDark == nil || isDark != lastNotifiedAboutDark {
             lastNotifiedAboutDark = isDark
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.systemThemeMayHaveChanged, object: isDark)
+            NotificationCenter.default.post(name: Constants.Notifications.systemThemeMayHaveChanged, object: isDark)
         }
     }
 

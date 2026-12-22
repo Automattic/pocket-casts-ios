@@ -160,7 +160,7 @@ class FoldersCoordinator: NSObject {
             let folder = makeFolder(from: suggestedFolder)
             dataManager.bulkSetFolderUuid(folderUuid: folder.uuid, podcastUuids: suggestedFolder.podcastUuids)
         }
-        NotificationCenter.postOnMainThread(notification: ServerNotifications.podcastsRefreshed, object: nil)
+        NotificationCenter.default.post(name: ServerNotifications.podcastsRefreshed, object: nil)
     }
 
     private var currentPodcastsHash: String {

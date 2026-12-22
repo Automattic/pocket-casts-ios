@@ -265,6 +265,6 @@ extension EpisodeDetailViewController {
 
         EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
     }
 }

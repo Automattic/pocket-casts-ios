@@ -103,7 +103,7 @@ extension PlaylistDetailViewController {
         playlist.syncStatus = SyncStatus.notSynced.rawValue
         viewModel.update(playlist: playlist)
         DataManager.shared.save(playlist: viewModel.playlist)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: viewModel.playlist)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: viewModel.playlist)
     }
 
     // MARK: - Edit Episodes order

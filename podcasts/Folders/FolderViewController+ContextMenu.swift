@@ -85,7 +85,7 @@ extension FolderViewController {
 
         DataManager.shared.updateFolderSyncModified(folderUuid: folder.uuid, syncModified: TimeFormatter.currentUTCTimeInMillis())
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
 
         Analytics.track(.folderPodcastModalOptionTapped, properties: ["option": "remove"])
     }
