@@ -30,6 +30,7 @@
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
 - Fail the download instead of saving a web page as the episode when a podcast host returns a sign-in or error page in place of the audio [#5927](https://github.com/Automattic/pocket-casts-ios/pull/5927)
 - Fix a large empty gap under the category filter on the Discover screen [#4862](https://github.com/Automattic/pocket-casts-ios/pull/4862)
+- Show all toasts above the tab bar and mini player instead of over them [#6002](https://github.com/Automattic/pocket-casts-ios/pull/6002)
 - Use US spelling ("Customize") in the Headphone Controls settings footer [#5963](https://github.com/Automattic/pocket-casts-ios/pull/5963)
 - Read the episode title for the artwork on each bookmark row in VoiceOver [#5964](https://github.com/Automattic/pocket-casts-ios/pull/5964)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
