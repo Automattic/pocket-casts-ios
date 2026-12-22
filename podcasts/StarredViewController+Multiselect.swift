@@ -77,3 +77,13 @@ extension StarredViewController: MultiSelectActionDelegate {
         }
     }
 }
+
+extension StarredViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        episodes[safe: indexPath.row]?.episode.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
+}

@@ -136,6 +136,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             upNextList.allowsMultipleSelection = true
             upNextList.allowsSelectionDuringEditing = true
             upNextList.allowsMultipleSelectionDuringEditing = true
+            upNextList.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
         }
     }
 

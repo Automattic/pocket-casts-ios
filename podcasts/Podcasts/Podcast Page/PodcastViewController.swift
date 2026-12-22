@@ -125,6 +125,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
             episodesTable.rowHeight = UITableView.automaticDimension
             episodesTable.estimatedRowHeight = 80.0
             episodesTable.allowsMultipleSelectionDuringEditing = true
+            episodesTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             episodesTable.sectionHeaderTopPadding = 0
             episodesTable.separatorStyle = .none
         }
@@ -1083,7 +1084,9 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
         }
         if allDownloaded {
             return .init(label: L10n.removeAll, icon: "episode-remove-download") {
-                EpisodeManager.removeDownload(for: episodes)
+                if !EpisodeManager.removeDownload(for: episodes) {
+                    Toast.show(L10n.playerEpisodeDownloadKept)
+                }
                 Analytics.track(.podcastScreenSeasonOptionsRemoveAllTapped, properties: ["season": season])
             }
         } else {

@@ -119,6 +119,12 @@ extension EpisodeDetailViewController {
 
     @IBAction func downloadTapped(_ sender: UIButton) {
         if episode.downloaded(pathFinder: DownloadManager.shared) {
+            // The playing episode keeps its file so playback isn't interrupted
+            guard !PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid) else {
+                SJUIUtils.showAlert(title: L10n.playerEpisodeRemoveDownloadPlayingTitle, message: L10n.playerEpisodeRemoveDownloadPlayingMessage, from: self)
+                return
+            }
+
             let confirmation = OptionsPicker(title: L10n.podcastDetailsRemoveDownload)
             let yesAction = OptionAction(label: L10n.remove, icon: nil) {
                 self.deleteDownloadedFile()
@@ -252,9 +258,11 @@ extension EpisodeDetailViewController {
     }
 
     private func deleteDownloadedFile() {
+        // Keep the file of the playing episode so playback isn't interrupted
+        guard !PlaybackManager.shared.isCurrentEpisode(uuid: episode.uuid) else { return }
+
         EpisodeManager.analyticsHelper.currentSource = analyticsSource
 
-        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: false)
         EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)

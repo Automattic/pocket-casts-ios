@@ -73,3 +73,13 @@ extension UploadedViewController: MultiSelectActionDelegate {
         }
     }
 }
+
+extension UploadedViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        uploadedEpisodes[safe: indexPath.row]?.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
+}

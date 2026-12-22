@@ -196,9 +196,19 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         super.setEditing(false, animated: animated)
         isMultiSelectEnabled = isMultiSelecting
 
-        shouldShowSelect = isMultiSelecting
-        if !isMultiSelecting {
-            showTick = false
+        let updateSelect = {
+            self.shouldShowSelect = isMultiSelecting
+            if !isMultiSelecting {
+                self.showTick = false
+            }
+        }
+        if animated, shouldShowSelect != isMultiSelecting, UIView.inheritedAnimationDuration == 0, window != nil {
+            UIView.animate(withDuration: 0.3) {
+                updateSelect()
+                self.layoutIfNeeded()
+            }
+        } else {
+            updateSelect()
         }
         accessibilityLabel = labelForAccessibility(episode: episode)
     }
@@ -660,6 +670,9 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     var showTick = false {
         didSet {
+            selectTickImageView.layer.removeAllAnimations()
+            selectTickImageView.transform = .identity
+
             guard isSelectableForMultiSelect else {
                 selectTickImageView.isHidden = true
                 selectCircleView.layer.borderWidth = 2
@@ -672,6 +685,16 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
             accessibilityLabel = labelForAccessibility(episode: episode)
             style = showTick ? .primaryUi02Selected : .primaryUi02
             updateColor()
+        }
+    }
+
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick, isSelectableForMultiSelect else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, ring: selectCircleView, fill: selectTickImageView, isChecked: showTick) {
+            self.showTick = showTick
         }
     }
 
@@ -728,5 +751,11 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         episodeTitle.updateNumberOfLines(regular: 2, accessibility: 3)
         dayName.updateNumberOfLines(regular: 1, accessibility: 3)
         informationLabel.updateNumberOfLines(regular: 1, accessibility: 3)
+    }
+}
+
+extension EpisodeCell: MultiSelectCheckmarkCell {
+    var multiSelectCheckmark: UIView? {
+        selectView.isHidden ? nil : selectView
     }
 }

@@ -91,3 +91,14 @@ extension PodcastViewController {
         }
     }
 }
+
+extension PodcastViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        guard currentViewMode == .episodes, indexPath.section == PodcastViewController.allEpisodesSection else { return nil }
+        return episodeAtIndexPath(indexPath)?.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
+}
