@@ -1345,6 +1345,15 @@
 /* Multi-select status message informing the user that downloads have begun. '%1$@' is a placeholder for the count of the selected items being downloaded. */
 "multi_select_downloading_episodes_format" = "Downloading %1$@";
 
+/* Status shown in the header of the multi-select actions menu while several of the selected episodes are downloading. '%1$@' is a placeholder for the number of episodes. '%2$@' is a placeholder for their combined download progress as a percentage, for example 42%. */
+"multi_select_downloading_status_plural_format" = "Downloading %1$@ episodes · %2$@";
+
+/* Short button title next to the download status in the header of the multi-select actions menu. Tapping it stops downloading the selected episodes. */
+"multi_select_stop" = "Stop";
+
+/* Accessibility label for the button in the multi-select actions menu that stops downloading several of the selected episodes. */
+"multi_select_stop_downloads" = "Stop Downloads";
+
 /* Multi-select status message for marking multiple episodes as played. '%1$@' is a placeholder for the count of episodes to be marked played (the number will be more than one). */
 "multi_select_mark_episodes_played_plural_format" = "Marking %1$@ episodes as played.";
 
