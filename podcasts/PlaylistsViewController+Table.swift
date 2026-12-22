@@ -113,7 +113,7 @@ extension PlaylistsViewController: UITableViewDelegate, UITableViewDataSource {
             DataManager.shared.updatePosition(playlist: filter.playlist, newPosition: Int32(index))
         }
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: nil)
 
         Analytics.track(.filterListReordered)
     }
@@ -313,7 +313,7 @@ extension PlaylistsViewController: UITableViewDragDelegate, UITableViewDropDeleg
             DataManager.shared.updatePosition(playlist: playlist.playlist, newPosition: Int32(index))
         }
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: nil)
 
         Analytics.track(.filterListReordered)
     }

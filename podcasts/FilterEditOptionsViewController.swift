@@ -63,7 +63,7 @@ class FilterEditOptionsViewController: PCViewController, UITableViewDelegate, UI
 
         filterToEdit.syncStatus = SyncStatus.notSynced.rawValue
         DataManager.shared.save(playlist: filterToEdit)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: filterToEdit)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: filterToEdit)
         PlaylistManager.checkForAutoDownloads(in: filterToEdit)
 
         if isViewingShortcuts == false {
