@@ -28,6 +28,7 @@
 - Fix the badge on the #1 podcast in Discover's Show All lists reading "Anfang" (beginning) in German instead of meaning top-ranked [#5961](https://github.com/Automattic/pocket-casts-ios/pull/5961)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 - Fix the Not on Wi-Fi prompt sometimes appearing when streaming on Wi-Fi [#5889](https://github.com/Automattic/pocket-casts-ios/pull/5889)
+- Show all toasts above the tab bar and mini player instead of over them [#6002](https://github.com/Automattic/pocket-casts-ios/pull/6002)
 
 8.27
 -----
