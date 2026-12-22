@@ -40,7 +40,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
         NSLayoutConstraint.activate([
             searchController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             searchController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            searchController.view.heightAnchor.constraint(equalToConstant: PCSearchBarController.defaultHeight),
+            searchController.view.heightAnchor.constraint(equalToConstant: PCSearchBarController.height(compatibleWith: traitCollection)),
             searchController.view.topAnchor.constraint(equalTo: view.topAnchor)
         ])
 
@@ -375,7 +375,7 @@ extension PodcastFilterOverlayController: PCSearchBarDelegate {
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         if section == 1 {
-            return PCSearchBarController.defaultHeight
+            return PCSearchBarController.height(compatibleWith: traitCollection)
         }
         return .leastNormalMagnitude
     }

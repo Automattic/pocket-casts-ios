@@ -47,6 +47,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Enable synced transcripts with playback timing
     case syncedTranscripts
 
+    /// Highlight the word being spoken inside the synced transcript's current cue,
+    /// using word timings interpolated from the cue's start and end
+    case transcriptWordHighlight
+
     /// Encourage Account Creation
     case encourageAccountCreation
 
@@ -285,6 +289,10 @@ public enum FeatureFlag: String, CaseIterable {
     /// Start a new fingerprint reference request instead of reusing one that was cancelled
     case fingerprintReferenceCancellationFix
 
+    /// Treat the device as on Wi-Fi when the network can be reached without cellular, instead of when the current
+    /// network path can't use cellular, and observe network paths on a background queue instead of the main queue
+    case nonCellularWifiCheck
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -328,6 +336,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .generatedTranscripts:
             true
         case .syncedTranscripts:
+            true
+        case .transcriptWordHighlight:
             true
         case .libroFm:
             false
@@ -482,6 +492,8 @@ public enum FeatureFlag: String, CaseIterable {
         case .efficientUpNextSaves:
             true
         case .fingerprintReferenceCancellationFix:
+            true
+        case .nonCellularWifiCheck:
             true
         }
     }

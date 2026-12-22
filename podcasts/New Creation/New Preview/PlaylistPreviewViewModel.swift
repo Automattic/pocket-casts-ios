@@ -113,7 +113,7 @@ class PlaylistPreviewViewModel: ObservableObject {
                 return L10n.filterValueAll
             }
         case .releaseDate:
-            return ReleaseDateFilterOption(rawValue: newPlaylist.filterHours)?.description
+            return (ReleaseDateFilterOption(rawValue: newPlaylist.filterHours) ?? .anytime).description
         case .starred:
             return newPlaylist.filterStarred ? L10n.on : L10n.off
         case .duration:
