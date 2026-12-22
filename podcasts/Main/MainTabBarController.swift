@@ -1130,7 +1130,7 @@ extension MainTabBarController {
                 self?.openErrorHelp(url)
             }]
         }
-        Toast.show(error.shortUserMessage, actions: actions, dismissAfter: .interval(seconds), bottomInset: toastBottomInset)
+        Toast.show(error.shortUserMessage, actions: actions, dismissAfter: .interval(seconds))
 
         isShowingErrorToast = true
         dismissErrorWorkItem?.cancel()
@@ -1140,11 +1140,12 @@ extension MainTabBarController {
     }
 
     /// The distance from the bottom of the window to the top of the tab bar or the mini player, whichever is higher.
-    private var toastBottomInset: CGFloat {
+    /// Zero when a presented screen, such as the full screen player, covers them.
+    var toastBottomInset: CGFloat {
         guard let window = view.window else { return 0 }
         var top = window.bounds.height - window.safeAreaInsets.bottom
         let tabBarTop = tabBar.convert(tabBar.bounds, to: nil).minY
-        if tabBarTop > window.bounds.midY {
+        if !tabBar.isHidden, tabBarTop > window.bounds.midY {
             top = min(top, tabBarTop)
         }
         if let miniPlayerView = NavigationManager.shared.miniPlayer?.view, miniPlayerView.window != nil, !miniPlayerView.isHidden {
@@ -1152,6 +1153,10 @@ extension MainTabBarController {
             if frame.height > 0 {
                 top = min(top, frame.minY)
             }
+        }
+        if let presentedViewController, !presentedViewController.isBeingDismissed, let presentedView = presentedViewController.viewIfLoaded,
+           presentedView.convert(presentedView.bounds, to: nil).maxY > top {
+            return 0
         }
         return max(0, window.bounds.height - top)
     }
