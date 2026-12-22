@@ -260,6 +260,6 @@ class ChapterManager {
 
         updateCurrentChapter(time: PlaybackManager.shared.currentTime)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastChaptersDidUpdate)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastChaptersDidUpdate, object: nil)
     }
 }

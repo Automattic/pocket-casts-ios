@@ -334,7 +334,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             self.updateCommandCenterSkipTimes(addTarget: false)
             self.updateExtraActions()
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackStarted)
+            NotificationCenter.default.post(name: Constants.Notifications.playbackStarted, object: nil)
 
             // Report the source the player resolved now that playback has actually started, once per
             // player (resumes/seeks reuse the same player and don't re-report). Only report if the
