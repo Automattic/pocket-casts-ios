@@ -1,5 +1,6 @@
 8.28
 -----
+- Show the download status of the selected episodes in the multi-select actions menu, with a Stop button to cancel their downloads [#5994](https://github.com/Automattic/pocket-casts-ios/pull/5994)
 - Highlight generated transcripts word by word as the episode plays [#5888](https://github.com/Automattic/pocket-casts-ios/pull/5888)
 - Hide the navigation bar on Discover when you scroll down, and show it again when you scroll up [#5969](https://github.com/Automattic/pocket-casts-ios/pull/5969)
 - Fix the smart playlist rules at the largest text sizes: text stops growing at a size that suits a form, values are no longer cut off, and the Create smart playlist button scrolls with the rules so more of them fit on screen [#5814](https://github.com/Automattic/pocket-casts-ios/pull/5814)
