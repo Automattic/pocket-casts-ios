@@ -526,8 +526,8 @@ extension PodcastViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) {
-        isMultiSelectEnabled = true
         multiSelectGestureInProgress = true
+        isMultiSelectEnabled = true
     }
 
     func tableViewDidEndMultipleSelectionInteraction(_ tableView: UITableView) {

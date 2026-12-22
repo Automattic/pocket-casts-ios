@@ -273,8 +273,8 @@ extension PlaylistDetailViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) {
         if sectionModel(at: indexPath.section) != .episodes { return }
-        isMultiSelectEnabled = true
         multiSelectGestureInProgress = true
+        isMultiSelectEnabled = true
     }
 
     func tableViewDidEndMultipleSelectionInteraction(_ tableView: UITableView) {
