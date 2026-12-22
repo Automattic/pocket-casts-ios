@@ -104,6 +104,19 @@ class PlayerCell: ThemeableListCell {
 
     private var episode: BaseEpisode?
 
+    /// Added to the actions the list provides, such as the swipe actions.
+    var playNowAccessibilityAction: UIAccessibilityCustomAction?
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get {
+            guard let playNowAccessibilityAction else { return super.accessibilityCustomActions }
+            return [playNowAccessibilityAction] + (super.accessibilityCustomActions ?? [])
+        }
+        set {
+            super.accessibilityCustomActions = newValue
+        }
+    }
+
     private var isBeingReordered = false {
         didSet {
             guard oldValue != isBeingReordered else { return }
@@ -140,6 +153,39 @@ class PlayerCell: ThemeableListCell {
             dividerView.bottomAnchor.constraint(equalTo: bottomAnchor),
             heightConstraint
         ])
+    }
+
+    /// Fades the whole cell, including its shadow. This uses a mask because the list controls the cell's alpha while it's being dragged.
+    func setFadedOut(_ isFadedOut: Bool, animated: Bool = true) {
+        if !isFadedOut, !animated {
+            layer.mask = nil
+            return
+        }
+        guard isFadedOut || layer.mask != nil else { return }
+
+        let mask = layer.mask ?? {
+            let mask = CALayer()
+            mask.backgroundColor = UIColor.black.cgColor
+            mask.frame = bounds.insetBy(dx: -20, dy: -20)
+            layer.mask = mask
+            return mask
+        }()
+
+        let fade = CABasicAnimation(keyPath: #keyPath(CALayer.opacity))
+        fade.fromValue = mask.presentation()?.opacity ?? mask.opacity
+        fade.toValue = isFadedOut ? 0 : 1
+        fade.duration = 0.15
+
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        CATransaction.setCompletionBlock { [weak self, weak mask] in
+            // Unless it was faded out again in the meantime.
+            guard let self, let mask, layer.mask === mask, mask.opacity == 1 else { return }
+            layer.mask = nil
+        }
+        mask.opacity = isFadedOut ? 0 : 1
+        mask.add(fade, forKey: "fade")
+        CATransaction.commit()
     }
 
     override func updateConfiguration(using state: UICellConfigurationState) {
@@ -272,6 +318,7 @@ class PlayerCell: ThemeableListCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        layer.mask = nil
 
         showTick = false
     }

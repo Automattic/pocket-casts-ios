@@ -5093,6 +5093,12 @@
 /* Accessibility label for the Up Next Shuffle button, which plays the queued episodes in random order */
 "up_next_shuffle_button" = "Shuffle";
 
+/* Shown over the now playing row in Up Next while the user holds a dragged episode on top of it. Letting go starts playing the dragged episode. */
+"up_next_drag_to_play_release" = "Release to play";
+
+/* VoiceOver action on an episode in Up Next that starts playing it right away */
+"up_next_play_now_action" = "Play now";
+
 /* Title shown at the top of the Up Next sort options picker */
 "up_next_sort_title" = "Sort Up Next";
 

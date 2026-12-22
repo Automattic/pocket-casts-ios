@@ -122,6 +122,15 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     var isApplyingReorder = false
     var isDiscardingReorder = false
 
+    var dragToPlay: DragToPlay?
+    var dragToPlayOverlay: UpNextDragToPlayOverlayView?
+    lazy var dragTouchTracker: PassiveTouchTracker = {
+        let tracker = PassiveTouchTracker()
+        tracker.onMove = { [weak self] in self?.updateDragToPlayTarget() }
+        tracker.onEnd = { [weak self] cancelled in self?.dragToPlayTouchEnded(cancelled: cancelled) }
+        return tracker
+    }()
+
     @IBOutlet var upNextList: ThemeableCollectionView! {
         didSet {
             upNextList.themeOverride = themeOverride
@@ -133,6 +142,9 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             upNextList.register(UpNextSectionHeaderView.self, forSupplementaryViewOfKind: UICollectionView.elementKindSectionHeader, withReuseIdentifier: UpNextViewController.sectionHeader)
             upNextList.backgroundView = nil
             upNextList.addGestureRecognizer(customLongPressGesture)
+            if FeatureFlag.upNextDragToPlay.enabled {
+                upNextList.addGestureRecognizer(dragTouchTracker)
+            }
             upNextList.allowsMultipleSelection = true
             upNextList.allowsSelectionDuringEditing = true
             upNextList.allowsMultipleSelectionDuringEditing = true
@@ -534,6 +546,9 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
 
         for case let cell as PlayerCell in upNextList.visibleCells {
             cell.shouldShowSelect(show: isMultiSelectEnabled, animate: true)
+            if let indexPath = upNextList.indexPath(for: cell) {
+                updatePlayNowAccessibilityAction(of: cell, at: indexPath)
+            }
         }
     }
 
@@ -550,6 +565,7 @@ extension UpNextViewController {
     @objc func reorderingDidBegin() {
         isReorderInProgress = true
         PlaybackManager.shared.recordUpNextUserInteraction()
+        beginDragToPlay()
     }
 
     @objc func reorderingDidEnd() {
