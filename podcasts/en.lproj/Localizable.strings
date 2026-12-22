@@ -5069,11 +5069,11 @@
 /* Toast message when the downloads of several episodes are removed, except for the episode loaded in the player, which keeps its download */
 "player_episode_download_kept" = "The episode in the player kept its download";
 
-/* Title of an alert shown when the user tries to remove the download of the episode that is currently playing */
+/* Title of an alert shown when the user tries to remove the download of the episode loaded in the player, whether it is playing or paused */
 "player_episode_remove_download_playing_title" = "Can't Remove Download";
 
-/* Message of an alert shown when the user tries to remove the download of the episode that is currently playing */
-"player_episode_remove_download_playing_message" = "This episode's download can't be removed while it's playing.";
+/* Message of an alert shown when the user tries to remove the download of the episode loaded in the player, whether it is playing or paused */
+"player_episode_remove_download_playing_message" = "This episode's download can't be removed while it's in the player.";
 
 /* A title shown on a button to open information about the Podcast Ratings feature */
 "learn_about_ratings" = "Learn about ratings";
