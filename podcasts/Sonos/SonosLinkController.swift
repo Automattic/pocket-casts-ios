@@ -31,7 +31,7 @@ class SonosLinkController: PCViewController {
         title = L10n.sonosConnectPrompt
         navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
 
-        titleLabel.text = "Pocket Casts ❤️ \(callback.appName)"
+        titleLabel.text = "Pocket Casts <-> \(callback.appName)"
         titleLabel.style = .primaryText01
         titleLabel.font = .systemFont(ofSize: 22, weight: .semibold)
 
