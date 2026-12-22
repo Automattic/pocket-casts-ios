@@ -14,6 +14,8 @@ class PodcastEffectsViewController: PCViewController {
 
     var podcast: Podcast
 
+    private let notificationObservers = NotificationObservers()
+
     init(podcast: Podcast) {
         self.podcast = podcast
         super.init(nibName: "PodcastEffectsViewController", bundle: nil)
@@ -39,21 +41,21 @@ class PodcastEffectsViewController: PCViewController {
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
 
-        addCustomObserver(Constants.Notifications.podcastColorsDownloaded, selector: #selector(podcastUpdated(_:)))
-        addCustomObserver(Constants.Notifications.podcastUpdated, selector: #selector(podcastUpdated(_:)))
+        notificationObservers.observe(Constants.Notifications.podcastColorsDownloaded) { [weak self] in self?.podcastUpdated($0) }
+        notificationObservers.observe(Constants.Notifications.podcastUpdated) { [weak self] in self?.podcastUpdated($0) }
     }
 
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
 
-        removeAllCustomObservers()
+        notificationObservers.removeAll()
     }
 
     override func handleThemeChanged() {
         updateColors()
     }
 
-    @objc private func podcastUpdated(_ notification: Notification) {
+    private func podcastUpdated(_ notification: Notification) {
         guard let uuidLoaded = notification.object as? String else { return }
 
         if podcast.uuid == uuidLoaded {
