@@ -3,6 +3,7 @@ import Foundation
 import PocketCastsUtils
 import WatchKit
 
+@MainActor
 class EffectsViewModel: ObservableObject {
     private var playSource = PlaySourceHelper.playSourceViewModel
 

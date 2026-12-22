@@ -1,7 +1,7 @@
 import Foundation
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class DiscoverSectionModel {
     private let discoverManager: DiscoverManager
 
@@ -49,7 +49,6 @@ class DiscoverSectionModel {
         case failed
     }
 
-    @MainActor
     func load() async {
         let section: DiscoverSection
         do {
@@ -58,7 +57,7 @@ class DiscoverSectionModel {
             } else if let item {
                 section = try await discoverManager.loadDiscoverSection(sourceItem: item)
             } else {
-                await MainActor.run { state = .empty }
+                state = .empty
                 return
             }
         } catch {
@@ -87,7 +86,6 @@ class DiscoverSectionModel {
         dateTime = section.dateTime
     }
 
-    @MainActor
     func retry() async {
         state = .loading
         await load()

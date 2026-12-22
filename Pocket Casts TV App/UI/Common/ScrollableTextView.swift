@@ -43,6 +43,7 @@ struct ScrollableTextView: View {
 }
 
 /// Drives the inner `UITextView`'s scroll offset in response to remote move-commands.
+@MainActor
 final class ScrollableTextCoordinator {
     weak var textView: UITextView?
 
