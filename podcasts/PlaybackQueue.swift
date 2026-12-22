@@ -85,6 +85,8 @@ class PlaybackQueue: NSObject {
             existingEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
             dataManager.save(playlistEpisode: existingEpisode)
         } else {
+            resetAutoDownloadExemption(for: episode)
+
             let newEpisode = PlaylistEpisode()
             newEpisode.episodeUuid = episode.uuid
             newEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
@@ -136,6 +138,8 @@ class PlaybackQueue: NSObject {
                 existingEpisode.episodePosition = topPosition + Int32(index)
                 playlistEpisodes.append(existingEpisode)
             } else {
+                resetAutoDownloadExemption(for: episode)
+
                 let newEpisode = PlaylistEpisode()
                 newEpisode.episodeUuid = episode.uuid
                 newEpisode.episodePosition = topPosition + Int32(index)
@@ -169,6 +173,8 @@ class PlaybackQueue: NSObject {
         if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
             dataManager.movePlaylistEpisode(from: Int(existingEpisode.episodePosition), to: 0)
         } else {
+            resetAutoDownloadExemption(for: episode)
+
             let newEpisode = PlaylistEpisode()
             newEpisode.episodeUuid = episode.uuid
             newEpisode.episodePosition = -1
@@ -229,6 +235,8 @@ class PlaybackQueue: NSObject {
             move(episode: episode, to: position)
             return
         }
+
+        resetAutoDownloadExemption(for: episode)
 
         let newEpisode = PlaylistEpisode()
         newEpisode.episodeUuid = episode.uuid
@@ -397,6 +405,13 @@ class PlaybackQueue: NSObject {
         #endif
     }
 
+    /// An episode that joins Up Next can be auto downloaded again, even if the user removed its download before
+    private func resetAutoDownloadExemption(for episode: BaseEpisode) {
+        guard episode.exemptFromAutoDownload() else { return }
+
+        dataManager.saveEpisode(autoDownloadStatus: .notSpecified, episode: episode)
+    }
+
     #if !APPCLIP
     private func checkAllForAutoDownload() {
         if !Settings.downloadUpNextEpisodes { return }
@@ -411,6 +426,9 @@ class PlaybackQueue: NSObject {
     }
 
     private func autoDownloadIfRequired(episode: BaseEpisode) {
+        // Don't bring back a download the user removed or cancelled while the episode was in Up Next
+        if episode.exemptFromAutoDownload() { return }
+
         // HLS is streamed directly and never cached, so downloading it in parallel would just
         // interrupt the stream once the download completes. Skip it. See DownloadManager.downloadParallelToStream.
         if EpisodeManager.hasHLSStream(episode) { return }

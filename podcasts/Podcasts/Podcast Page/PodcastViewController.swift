@@ -1084,7 +1084,9 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
         }
         if allDownloaded {
             return .init(label: L10n.removeAll, icon: "episode-remove-download") {
-                EpisodeManager.removeDownload(for: episodes)
+                if !EpisodeManager.removeDownload(for: episodes) {
+                    Toast.show(L10n.playerEpisodeDownloadKept)
+                }
                 Analytics.track(.podcastScreenSeasonOptionsRemoveAllTapped, properties: ["season": season])
             }
         } else {
