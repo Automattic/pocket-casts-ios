@@ -235,7 +235,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
         // Set before posting so the state WatchManager sends on login change tells the watch to fetch the new login details
         Settings.setLoginDetailsUpdated()
         NotificationCenter.default.post(name: .userLoginDidChange, object: nil)
-        NotificationCenter.postOnMainThread(notification: .userSignedIn)
+        NotificationCenter.default.post(name: .userSignedIn, object: nil)
     }
 
     // MARK: - UITextField Methods

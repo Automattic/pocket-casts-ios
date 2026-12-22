@@ -299,7 +299,7 @@ class SyncSigninViewController: PCViewController, UITextFieldDelegate {
                     RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
                     Settings.promotionFinishedAcknowledged = true
 
-                    NotificationCenter.postOnMainThread(notification: .userSignedIn)
+                    NotificationCenter.default.post(name: .userSignedIn, object: nil)
                 })
             }
         }
