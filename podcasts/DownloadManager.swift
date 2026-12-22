@@ -375,11 +375,8 @@ class DownloadManager: NSObject, FilePathProtocol {
             FileLog.shared.addMessage("DownloadManager stream and download: episode uuid is empty")
             return playbackItem
         }
-        tracking.withLock { $0.downloadingEpisodesCache[downloadTaskUUID] = episode }
         episode.downloadTaskId = downloadTaskUUID
         episode.lastDownloadAttemptDate = Date.now
-        DataManager.shared.save(episode: episode)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
 
         let outputURL = URL(fileURLWithPath: tempPath(for: episode), isDirectory: false)
         FileLog.shared.addMessage("DownloadManager stream and download: start downloading \(episode.uuid)")
@@ -405,7 +402,14 @@ class DownloadManager: NSObject, FilePathProtocol {
         guard let customURL = MediaExporterResourceLoaderDelegate.makeCustomURL(urlAsset.url) else {
             return newItem
         }
-        tracking.withLock { $0.downloadAndStreamEpisodes[downloadTaskUUID] = customLoaderDelegate }
+        tracking.withLock {
+            $0.downloadingEpisodesCache[downloadTaskUUID] = episode
+            $0.downloadAndStreamEpisodes[downloadTaskUUID] = customLoaderDelegate
+        }
+        // Save only once the stream is tracked, so nothing sees the episode as downloading without a download behind it
+        DataManager.shared.save(episode: episode)
+        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+
         let newAsset = AVURLAsset(url: customURL)
         newAsset.resourceLoader.setDelegate(customLoaderDelegate, queue: .global(qos: .default))
         newItem = AVPlayerItem(asset: newAsset, automaticallyLoadedAssetKeys: [.tracks])
@@ -512,7 +516,6 @@ class DownloadManager: NSObject, FilePathProtocol {
         }
         request.timeoutInterval = 30.seconds
 
-        let tempFilePath = tempPath(for: episode)
         let mobileDataAllowed = autoDownloadStatus == .autoDownloaded ? Settings.autoDownloadMobileDataAllowed() : Settings.mobileDataAllowed()
         let useCellularSession = (mobileDataAllowed || (!NetworkUtils.shared.isConnectedToUnexpensiveConnection() && autoDownloadStatus != .autoDownloaded)) // allow cellular downloads if not on WiFi and not auto downloaded, because it means the user said yes to a confirmation prompt
 
@@ -536,7 +539,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         let isOnUnexpensiveConnection = NetworkUtils.shared.isConnectedToUnexpensiveConnection()
         let networkDescription = isOnUnexpensiveConnection ? "unexpensive connection" : "expensive connection"
         FileLog.shared.addMessage("DownloadManager: Downloading episode \(episode.displayableTitle()), autoDownloadStatus: \(autoDownloadStatus), previousDownloadFailed: \(previousDownloadFailed), \(userAgentDescription), session: \(sessionDescription), network: \(networkDescription)")
-        resumeDownload(tempFilePath: tempFilePath, session: sessionToUse, request: request, previousDownloadFailed: previousDownloadFailed, taskId: episode.uuid, estimatedBytes: episode.sizeInBytes, retryWithoutUserAgent: retryWithoutUserAgent)
+        startDownload(session: sessionToUse, request: request, taskId: episode.uuid, estimatedBytes: episode.sizeInBytes, retryWithoutUserAgent: retryWithoutUserAgent)
 
         if fireNotification { NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid) }
     }
@@ -676,65 +679,40 @@ class DownloadManager: NSObject, FilePathProtocol {
     }
 
     private func cancelTask(_ task: URLSessionDownloadTask, for episode: BaseEpisode) {
-        task.cancel { [weak self] data in
-            if let data, !data.isEmpty, let tempFilePath = self?.tempPath(for: episode) {
-                do {
-                    try data.write(to: URL(fileURLWithPath: tempFilePath), options: .atomic)
-                } catch {
-                    FileLog.shared.addMessage("Failed to save resume data \(error.localizedDescription)")
-                }
-            }
-        }
+        // Resume data is not kept: `tempPath(for:)` is where stream-and-cache writes the episode it plays,
+        // and cancelling a download is how `downloadParallelToStream` takes it over, so saving resume data
+        // there would overwrite the file being streamed into.
+        task.cancel()
     }
 
     func removeEpisodeFromCache(_ episode: BaseEpisode) {
         progressManager.removeProgress(forEpisodeUuid: episode.uuid)
     }
 
-    private func resumeDownload(tempFilePath: String, session: URLSession, request: URLRequest, previousDownloadFailed: Bool, taskId: String, estimatedBytes: Int64, retryWithoutUserAgent: Bool = false) {
-        let fileManager = FileManager.default
-        var downloadTask: URLSessionDownloadTask?
-        do {
-            if fileManager.fileExists(atPath: tempFilePath) {
-                if previousDownloadFailed {
-                    try fileManager.removeItem(atPath: tempFilePath)
-                } else {
-                    let resumeData = try Data(contentsOf: URL(fileURLWithPath: tempFilePath))
-                    downloadTask = session.downloadTask(withResumeData: resumeData)
-                }
-            }
-        } catch {
-            // something went wrong, just start a new download
-            downloadTask = nil
+    private func startDownload(session: URLSession, request: URLRequest, taskId: String, estimatedBytes: Int64, retryWithoutUserAgent: Bool = false) {
+        let downloadTask = session.downloadTask(with: request)
+        if estimatedBytes > 0 {
+            downloadTask.countOfBytesClientExpectsToReceive = estimatedBytes
+        } else {
+            // if there's no known size for this file, and we're on watchOS, specify 20MB's so the scheduler knows it's going to be a decent size download
+            #if os(watchOS)
+                downloadTask.countOfBytesClientExpectsToReceive = Int64(20.megabytes)
+            #endif
         }
 
-        // either there is no resume data, or we got an exception trying to restore the resume data, or somehow the task has no request
-        if downloadTask?.currentRequest == nil {
-            do { try fileManager.removeItem(atPath: tempFilePath) } catch {}
-            downloadTask = session.downloadTask(with: request)
-            if estimatedBytes > 0 {
-                downloadTask?.countOfBytesClientExpectsToReceive = estimatedBytes
-            } else {
-                // if there's no known size for this file, and we're on watchOS, specify 20MB's so the scheduler knows it's going to be a decent size download
-                #if os(watchOS)
-                    downloadTask?.countOfBytesClientExpectsToReceive = Int64(20.megabytes)
-                #endif
-            }
-        }
-
-        downloadTask?.taskDescription = taskId
+        downloadTask.taskDescription = taskId
 
         // Store retry information in tracking dictionary
-        if let task = downloadTask, let url = request.url {
+        if let url = request.url {
             let attempt = DownloadAttempt(
                 episodeUuid: taskId,
                 originalUrl: url,
                 hasRetriedWithoutUserAgent: retryWithoutUserAgent
             )
-            tracking.withLock { $0.downloadAttempts[task] = attempt }
+            tracking.withLock { $0.downloadAttempts[downloadTask] = attempt }
         }
 
-        downloadTask?.resume()
+        downloadTask.resume()
     }
 
     func startAllQueued() {

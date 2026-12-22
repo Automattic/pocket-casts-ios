@@ -92,11 +92,21 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             return
         }
 
-        removeEpisodeFromCache(episode)
-        tracking.withLock {
-            $0.downloadAttempts[downloadTask] = nil
-            $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+        // Stream-and-cache cancels a queued download when it takes the episode over to play it, and keeps its own
+        // entry under the same key: leave it and the progress alone, or the stream's progress stops showing.
+        // Check and clear under one lock, so the stream can't register in between and lose its entry.
+        let streamTookOver = tracking.withLock { state in
+            state.downloadAttempts[downloadTask] = nil
+            guard state.downloadAndStreamEpisodes[episode.uuid] == nil else { return true }
+            state.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            return false
         }
+        if streamTookOver {
+            FileLog.shared.addMessage("DownloadManager: Ignoring the end of a download stream-and-cache took over for episode \(episode.displayableTitle()), error code: \(error.code)")
+            return
+        }
+
+        removeEpisodeFromCache(episode)
 
         let sessionType = session === wifiOnlyBackgroundSession ? "wifi-only" : (session === cellularBackgroundSession ? "cellular" : "foreground")
         let isOnUnexpensiveConnection = NetworkUtils.shared.isConnectedToUnexpensiveConnection()
@@ -257,7 +267,10 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         }
 
         let taskFailure = tracking.withLock {
-            $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            // The entry belongs to stream-and-cache if it took the episode over from this task
+            if $0.downloadAndStreamEpisodes[episode.uuid] == nil {
+                $0.downloadingEpisodesCache[episode.downloadTaskId ?? episode.uuid] = nil
+            }
             return $0.taskFailure.removeValue(forKey: episode.uuid)
         }
         if let failure = taskFailure ?? failureReason(for: task.error) {
