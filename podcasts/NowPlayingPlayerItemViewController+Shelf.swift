@@ -311,7 +311,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         AnalyticsEpisodeHelper.shared.currentSource = analyticsSource
 
         if episode.downloaded(pathFinder: DownloadManager.shared) {
-            // The playing episode keeps its file so playback isn't interrupted
+            // The action is hidden once the episode is downloaded, but the download can finish while the menu is open
             SJUIUtils.showAlert(title: L10n.playerEpisodeRemoveDownloadPlayingTitle, message: L10n.playerEpisodeRemoveDownloadPlayingMessage, from: self)
         } else if episode.isInDownloadProcess {
             PlaybackActionHelper.stopDownload(episodeUuid: episode.uuid)
