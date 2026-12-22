@@ -226,7 +226,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, didChangeStatusBarFrame oldStatusBarFrame: CGRect) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.statusBarHeightChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.statusBarHeightChanged, object: nil)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

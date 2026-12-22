@@ -111,7 +111,7 @@ class ShelfActionsViewController: UIViewController, @MainActor CheckTranscriptAv
     @IBAction func doneTapped(_ sender: UIButton) {
         if actionsTable.isEditing {
             Analytics.track(.playerShelfOverflowMenuRearrangeFinished)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playerActionsUpdated)
+            NotificationCenter.default.post(name: Constants.Notifications.playerActionsUpdated, object: nil)
             dismiss(animated: true, completion: nil)
             return
         }

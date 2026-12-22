@@ -46,7 +46,7 @@ extension MainTabBarController {
     }
 
     @objc func handleSearch() {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.searchRequested, object: nil)
+        NotificationCenter.default.post(name: Constants.Notifications.searchRequested, object: nil)
     }
 
     @objc func handlePlayPauseKey() {
