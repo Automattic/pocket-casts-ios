@@ -1007,11 +1007,13 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     private func performDeactivate(audioSession: AVAudioSession) {
-        do {
-            try audioSession.setActive(false)
-            FileLog.shared.addMessage("deactivateAudioSession succeeded")
-        } catch {
-            FileLog.shared.addMessage("deactivateAudioSession failed")
+        DispatchQueue.global(qos: .userInitiated).async {
+            do {
+                try audioSession.setActive(false)
+                FileLog.shared.addMessage("deactivateAudioSession succeeded")
+            } catch {
+                FileLog.shared.addMessage("deactivateAudioSession failed")
+            }
         }
     }
 
