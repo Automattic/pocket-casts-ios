@@ -2,6 +2,7 @@ import Foundation
 import PocketCastsDataModel
 import PocketCastsServer
 
+@MainActor
 class FolderHistoryModel: ObservableObject {
     @Published var historyEntries: [FolderHistoryManager.PodcastFoldersHistoryEntry] = []
     @Published var podcastsAndFolders: [(Podcast, Folder)] = []
@@ -12,28 +13,18 @@ class FolderHistoryModel: ObservableObject {
         self.dataManager = dataManager
     }
 
-    @MainActor
     func loadEntries() {
         Task {
-            historyEntries = dataManager.foldersHistoryEntries()
+            historyEntries = await Self.entries(dataManager: dataManager)
         }
     }
 
-    @MainActor
     func loadFoldersHistory(for entry: Date) {
         Task {
-            podcastsAndFolders = dataManager.folderHistory(entry: entry).compactMap {
-                if let podcast = dataManager.findPodcast(uuid: $0.key),
-                   let folder = dataManager.findFolder(uuid: $0.value) {
-                    return (podcast, folder)
-                }
-
-                return nil
-            }
+            podcastsAndFolders = await Self.podcastsAndFolders(for: entry, dataManager: dataManager)
         }
     }
 
-    @MainActor
     func restore() {
         podcastsAndFolders.forEach { podcast, folder in
             podcast.folderUuid = folder.uuid
@@ -43,5 +34,22 @@ class FolderHistoryModel: ObservableObject {
         }
         RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
         Toast.show(L10n.restoreFoldersSuccess)
+    }
+
+    @concurrent
+    nonisolated private static func entries(dataManager: DataManager) async -> [FolderHistoryManager.PodcastFoldersHistoryEntry] {
+        dataManager.foldersHistoryEntries()
+    }
+
+    @concurrent
+    nonisolated private static func podcastsAndFolders(for entry: Date, dataManager: DataManager) async -> [(Podcast, Folder)] {
+        dataManager.folderHistory(entry: entry).compactMap {
+            if let podcast = dataManager.findPodcast(uuid: $0.key),
+               let folder = dataManager.findFolder(uuid: $0.value) {
+                return (podcast, folder)
+            }
+
+            return nil
+        }
     }
 }
