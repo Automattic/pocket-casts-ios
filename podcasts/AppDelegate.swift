@@ -130,6 +130,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         shortcutManager.listenForShortcutChanges()
 
         setupBackgroundRefresh()
+        DatabaseMaintenanceTask.shared.register()
 
         IAPHelper.shared.setup(hasSubscription: SubscriptionHelper.hasActiveSubscription())
 
@@ -153,6 +154,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     func handleEnterBackground() {
         scheduleNextBackgroundRefresh()
+        DatabaseMaintenanceTask.shared.scheduleIfNeeded()
         FileLog.shared.forceFlush()
 
         UserDefaults.standard.set(Date(), forKey: Constants.UserDefaults.lastAppCloseDate)

@@ -26,6 +26,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// Run a vacuum process on the database in order to optimize data fetch
     case runVacuumOnVersionUpdate
 
+    /// Rebuild the database with `VACUUM` in a background processing task while the device charges
+    case backgroundDatabaseVacuum
+
     /// Enable the End of Year 2024 recap
     case endOfYear2024
 
@@ -323,6 +326,8 @@ public enum FeatureFlag: String, CaseIterable {
             false
         case .runVacuumOnVersionUpdate:
             false
+        case .backgroundDatabaseVacuum:
+            true
         case .endOfYear2024:
             false
         case .autoDownloadOnSubscribe:

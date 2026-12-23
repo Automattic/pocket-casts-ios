@@ -36,9 +36,15 @@ public final class GRDBQueue {
         }
     }
 
-    /// Runs `VACUUM`, which SQLite rejects inside a transaction, so it can't go through `write`.
+    /// Runs `VACUUM`, which SQLite rejects inside a transaction, so it can't go through `write`,
+    /// then truncates the WAL, which `VACUUM` grows to the size of the rebuilt database.
     func vacuum() throws {
-        try dbPool.vacuum()
+        try dbPool.writeWithoutTransaction { try $0.vacuumAndTruncateWAL() }
+    }
+
+    /// Cancelling the calling task interrupts `VACUUM`, which rolls back and leaves the database as it was.
+    func vacuum() async throws {
+        try await dbPool.writeWithoutTransaction { try $0.vacuumAndTruncateWAL() }
     }
 
     /// The fraction of the database file taken up by free pages that `VACUUM` would reclaim.
@@ -48,5 +54,12 @@ public final class GRDBQueue {
             let freelistCount = try Int.fetchOne(db, sql: "PRAGMA freelist_count") ?? 0
             return pageCount > 0 ? Double(freelistCount) / Double(pageCount) : 0
         }
+    }
+}
+
+private extension Database {
+    func vacuumAndTruncateWAL() throws {
+        try execute(sql: "VACUUM")
+        try checkpoint(.truncate)
     }
 }
