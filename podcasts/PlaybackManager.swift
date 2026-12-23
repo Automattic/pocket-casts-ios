@@ -44,7 +44,8 @@ class PlaybackManager: ServerPlaybackDelegate {
     private var wasPlayingBeforeInterruption = false
     private let aboutToPlay = Mutex(false)
 
-    private let shouldDeactivateSession = Mutex(false)
+    private let audioSessionManager = AudioSessionManager()
+
     private var haveCalledPlayerLoad = false
 
     /// Tracks whether `playback_source_resolved` has been reported for the current player, so it's
@@ -284,7 +285,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             self.updateCommandCenterSkipTimes(addTarget: false)
             self.updateExtraActions()
             if currEpisode.videoPodcast() {
-                self.setAudioSessionVideoProperties()
+                self.audioSessionManager.setVideoMode()
             }
         })
     }
@@ -345,7 +346,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             }
 
             if currEpisode.videoPodcast() {
-                self.setAudioSessionVideoProperties()
+                self.audioSessionManager.setVideoMode()
             }
 
             self.updateIdleTimer()
@@ -377,7 +378,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPaused)
         cancelUpdateTimer()
         syncSleepTimerLiveActivity(isPaused: true)
-        deactivateAudioSession()
+        audioSessionManager.deactivateAfterDelay()
 
         updateIdleTimer()
     }
@@ -948,7 +949,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     func handleVideoTracksDetected(forEpisode episodeUuid: String) {
         guard currentEpisode?.uuid == episodeUuid, !currentStreamContainsVideo.value else { return }
         currentStreamContainsVideo.value = true
-        setAudioSessionVideoProperties()
+        audioSessionManager.setVideoMode()
         // Force a full now playing rebuild so the lock screen / Control Center switch to the video media type
         refreshNowPlayingInfo(forceFullRebuild: true)
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.videoPlaybackEngineSwitched)
@@ -966,7 +967,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             activateAudioSession(completion: nil)
             return player.internalPlayerForVideoPlayback
         }
-        setAudioSessionVideoProperties()
+        audioSessionManager.setVideoMode()
 
         return nil
     }
@@ -985,34 +986,6 @@ class PlaybackManager: ServerPlaybackDelegate {
         clearNowPlayingInfo()
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackEnded)
-    }
-
-    private var deactivateTimedActionHelper = TimedActionHelper()
-    private func deactivateAudioSession(waitBeforeDeactivating: Bool = true) {
-        if !waitBeforeDeactivating {
-            performDeactivate(audioSession: AVAudioSession.sharedInstance())
-            return
-        }
-
-        shouldDeactivateSession.value = true
-        // iOS gets cranky if you try to de-activate a session that's playing audio, and calling pause doesn't immediately cause audio to stop playing, so as a workaround wait a bit then do it
-        deactivateTimedActionHelper.startTimer(for: 3.seconds) { [weak self] in
-            guard let self else { return }
-
-            let audioSession = AVAudioSession.sharedInstance()
-            if !self.shouldDeactivateSession.value { return }
-            self.shouldDeactivateSession.value = false
-            self.performDeactivate(audioSession: audioSession)
-        }
-    }
-
-    private func performDeactivate(audioSession: AVAudioSession) {
-        do {
-            try audioSession.setActive(false)
-            FileLog.shared.addMessage("deactivateAudioSession succeeded")
-        } catch {
-            FileLog.shared.addMessage("deactivateAudioSession failed")
-        }
     }
 
     func playingEpisodeChangedExternally() {
@@ -1630,9 +1603,7 @@ class PlaybackManager: ServerPlaybackDelegate {
                     self.playersToCleanUp.remove(at: index)
                 }
 
-                if !self.isPlaying {
-                    self.deactivateAudioSession(waitBeforeDeactivating: false)
-                }
+                self.audioSessionManager.deactivate(unless: { self.isPlaying })
             }
         }
 
@@ -1641,59 +1612,14 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     /// Activates the audio session, calling `completion` on the main queue once it has.
     func activateAudioSession(completion: (@MainActor (Bool) -> Void)?) {
-        let completeOnMain: (Bool) -> Void = { activated in
-            DispatchQueue.main.async { completion?(activated) }
-        }
-
         #if !os(watchOS) && !APPCLIP && !os(tvOS)
             if GoogleCastManager.shared.connectedOrConnectingToDevice() {
-                completeOnMain(true)
+                DispatchQueue.main.async { completion?(true) }
                 return
             }
         #endif
 
-        shouldDeactivateSession.value = false
-
-        #if os(watchOS)
-            do {
-                try setAudioSessionProperties()
-                AVAudioSession.sharedInstance().activate(options: []) { activated, _ in
-                    completeOnMain(activated)
-                }
-            } catch {
-                FileLog.shared.addMessage("activating audio session failed \(error.localizedDescription)")
-                completeOnMain(false)
-            }
-        #else
-            // Perform audio session activation on a background queue to avoid blocking the main thread
-            DispatchQueue.global(qos: .userInitiated).async {
-                self.activateSession(completion: completeOnMain)
-            }
-        #endif
-    }
-
-    private func activateSession(completion: ((Bool) -> Void)?) {
-        do {
-            try self.setAudioSessionProperties()
-            try AVAudioSession.sharedInstance().setActive(true)
-            FileLog.shared.addMessage("activating audio session succeeded")
-            completion?(true)
-        } catch {
-            FileLog.shared.addMessage("activating audio session failed \(error.localizedDescription)")
-            completion?(false)
-        }
-    }
-
-    private func setAudioSessionProperties() throws {
-        let audioSession = AVAudioSession.sharedInstance()
-        try audioSession.setCategory(.playback, mode: .spokenAudio, policy: .longFormAudio)
-    }
-
-    private func setAudioSessionVideoProperties() {
-        do {
-            let audioSession = AVAudioSession.sharedInstance()
-            try audioSession.setMode(AVAudioSession.Mode.moviePlayback)
-        } catch {}
+        audioSessionManager.activate(completion: completion)
     }
 
     private func loadEffects() -> PlaybackEffects {
