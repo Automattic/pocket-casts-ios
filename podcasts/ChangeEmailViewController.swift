@@ -257,6 +257,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
         mainButton.isEnabled = validFields()
         statusImage.isHidden = !validFields()
         mainButton.buttonStyle = mainButton.isEnabled ? .primaryInteractive01 : .primaryInteractive01Disabled
+        isModalInPresentation = emailField.hasText || passwordField.hasText
     }
 
     private func updateShowPasswordButton() {
