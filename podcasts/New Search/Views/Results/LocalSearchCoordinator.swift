@@ -32,12 +32,13 @@ final class LocalSearchCoordinator {
     }
 
     func refreshPlaylistEpisodes() async {
-        let uuids = await Task.detached { [dataManager, playlist] in
-            let playlistEpisodes = dataManager.playlistEpisodes(for: playlist)
-            return Set(playlistEpisodes.map { $0.uuid })
-        }.value
+        playlistEpisodeUUIDs = await Self.loadPlaylistEpisodeUUIDs(for: playlist, dataManager: dataManager)
+    }
 
-        playlistEpisodeUUIDs = uuids
+    @concurrent
+    nonisolated private static func loadPlaylistEpisodeUUIDs(for playlist: EpisodeFilter, dataManager: DataManager) async -> Set<String> {
+        let playlistEpisodes = dataManager.playlistEpisodes(for: playlist)
+        return Set(playlistEpisodes.map { $0.uuid })
     }
 
     func scheduleSearch(for trimmedTerm: String, podcastUuid: String?) {
@@ -108,22 +109,21 @@ final class LocalSearchCoordinator {
         preloadTask = Task { [weak self] in
             guard let self else { return }
 
-            let playlistUUIDs = playlistEpisodeUUIDs
-
-            let episodeResults = await Task.detached { [dataManager] in
-                let podcastEpisodes = dataManager.allEpisodes(forPodcastId: podcast.id)
-                let sortedEpisodes = podcastEpisodes.sorted { lhs, rhs in
-                    let lhsDate = lhs.publishedDate ?? lhs.addedDate ?? .distantPast
-                    let rhsDate = rhs.publishedDate ?? rhs.addedDate ?? .distantPast
-                    return lhsDate > rhsDate
-                }
-                let availableEpisodes = sortedEpisodes.filter { !playlistUUIDs.contains($0.uuid) }
-                return availableEpisodes.map { EpisodeSearchResult(episode: $0) }
-            }.value
-
-            episodes = episodeResults
+            episodes = await Self.loadAvailableEpisodes(for: podcast, excluding: playlistEpisodeUUIDs, dataManager: dataManager)
             isSearchInFlight = false
         }
+    }
+
+    @concurrent
+    nonisolated private static func loadAvailableEpisodes(for podcast: Podcast, excluding playlistUUIDs: Set<String>, dataManager: DataManager) async -> [EpisodeSearchResult] {
+        let podcastEpisodes = dataManager.allEpisodes(forPodcastId: podcast.id)
+        let sortedEpisodes = podcastEpisodes.sorted { lhs, rhs in
+            let lhsDate = lhs.publishedDate ?? lhs.addedDate ?? .distantPast
+            let rhsDate = rhs.publishedDate ?? rhs.addedDate ?? .distantPast
+            return lhsDate > rhsDate
+        }
+        let availableEpisodes = sortedEpisodes.filter { !playlistUUIDs.contains($0.uuid) }
+        return availableEpisodes.map { EpisodeSearchResult(episode: $0) }
     }
 
     private func cancelPreloadTask() {
@@ -133,18 +133,7 @@ final class LocalSearchCoordinator {
 
     func handleAddEpisode(_ searchResult: EpisodeSearchResult) {
         Task {
-            let result = await Task.detached { [dataManager, playlist] in
-                guard let episode = dataManager.findEpisode(uuid: searchResult.uuid) else {
-                    return (didAdd: false, episode: nil as Episode?, isFull: false)
-                }
-
-                let didAdd = dataManager.add(episodes: [episode], to: playlist)
-                playlist.syncStatus = SyncStatus.notSynced.rawValue
-                dataManager.save(playlist: playlist)
-
-                let isFull = !didAdd
-                return (didAdd: didAdd, episode: episode, isFull: isFull)
-            }.value
+            let result = await Self.addEpisode(uuid: searchResult.uuid, to: playlist, dataManager: dataManager)
 
             guard let episode = result.episode else {
                 assertionFailure("Episode should exist")
@@ -180,15 +169,26 @@ final class LocalSearchCoordinator {
         }
     }
 
+    @concurrent
+    nonisolated private static func addEpisode(uuid: String, to playlist: EpisodeFilter, dataManager: DataManager) async -> (didAdd: Bool, episode: Episode?, isFull: Bool) {
+        guard let episode = dataManager.findEpisode(uuid: uuid) else {
+            return (didAdd: false, episode: nil, isFull: false)
+        }
+
+        let didAdd = dataManager.add(episodes: [episode], to: playlist)
+        playlist.syncStatus = SyncStatus.notSynced.rawValue
+        dataManager.save(playlist: playlist)
+
+        let isFull = !didAdd
+        return (didAdd: didAdd, episode: episode, isFull: isFull)
+    }
+
     private func performSearch(term: String, podcastUuid: String) async {
         currentEpisodeSearchTerm = term
         currentSearchPodcastUUID = podcastUuid
         episodes = []
 
-        let episodeResults = await Task.detached {
-            let matchedEpisodes = DataManager.shared.findEpisodes(with: term, podcastUUID: podcastUuid)
-            return matchedEpisodes.map { EpisodeSearchResult(episode: $0) }
-        }.value
+        let episodeResults = await Self.findEpisodes(with: term, podcastUuid: podcastUuid)
 
         guard !Task.isCancelled else {
             if currentEpisodeSearchTerm == term, currentSearchPodcastUUID == podcastUuid {
@@ -204,5 +204,11 @@ final class LocalSearchCoordinator {
 
         episodes = episodeResults
         isSearchInFlight = false
+    }
+
+    @concurrent
+    nonisolated private static func findEpisodes(with term: String, podcastUuid: String) async -> [EpisodeSearchResult] {
+        let matchedEpisodes = DataManager.shared.findEpisodes(with: term, podcastUUID: podcastUuid)
+        return matchedEpisodes.map { EpisodeSearchResult(episode: $0) }
     }
 }
