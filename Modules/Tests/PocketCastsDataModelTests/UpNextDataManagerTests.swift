@@ -282,4 +282,82 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             XCTAssertFalse(dataManager.upNextPlayListContains(episodeUuid: episode.uuid), "Should not contain episode after removal")
         }
     }
+
+    // MARK: - add, move and reorder Tests
+
+    func testEditsKeepTheExpectedOrder() throws {
+        try runWithDataManager { dataManager in
+            func items(_ uuids: [String]) -> [PlaylistEpisode] {
+                uuids.map {
+                    let item = PlaylistEpisode()
+                    item.episodeUuid = $0
+                    return item
+                }
+            }
+            func assertQueue(_ uuids: [String], line: UInt = #line) {
+                let queue = dataManager.allUpNextPlaylistEpisodes()
+                XCTAssertEqual(queue.map(\.episodeUuid), uuids, line: line)
+                XCTAssertEqual(queue.map { Int($0.episodePosition) }, Array(uuids.indices), line: line)
+            }
+
+            dataManager.add(playlistEpisodes: items(["now", "a", "b"]), toTop: false)
+            assertQueue(["now", "a", "b"])
+            dataManager.add(playlistEpisodes: items(["c", "b"]), toTop: true)
+            assertQueue(["now", "c", "b", "a"])
+            dataManager.add(playlistEpisodes: items(["c", "d"]), toTop: false)
+            assertQueue(["now", "b", "a", "c", "d"])
+            dataManager.movePlaylistEpisodes(uuids: ["a", "d", "unknown"], toTop: true)
+            assertQueue(["now", "a", "d", "b", "c"])
+            dataManager.movePlaylistEpisodes(uuids: ["a", "b"], toTop: false)
+            assertQueue(["now", "d", "c", "a", "b"])
+            dataManager.movePlaylistEpisode(uuid: "b", to: 1)
+            assertQueue(["now", "b", "d", "c", "a"])
+            dataManager.movePlaylistEpisode(uuid: "b", to: 10)
+            assertQueue(["now", "d", "c", "a", "b"])
+            dataManager.reorderPlaylistEpisodes(uuids: ["a", "now", "b", "c"])
+            assertQueue(["now", "a", "b", "c", "d"])
+
+            dataManager.add(playlistEpisodes: [], toTop: true)
+            dataManager.movePlaylistEpisodes(uuids: [], toTop: true)
+            dataManager.movePlaylistEpisode(uuid: "unknown", to: 1)
+            assertQueue(["now", "a", "b", "c", "d"])
+        }
+    }
+
+    // MARK: - Transactions
+
+    func testEveryCommitLeavesTheQueueInOrder() throws {
+        try runWithDataManager { dataManager in
+            for uuid in ["a", "b", "c"] {
+                self.addToUpNextBottom(episodeUuid: uuid, dataManager: dataManager)
+            }
+            let observer = PositionsObserver()
+            dataManager.dbQueue.dbPool.add(transactionObserver: observer, extent: .observerLifetime)
+
+            self.addToUpNextTop(episodeUuid: "d", dataManager: dataManager)
+            dataManager.delete(playlistEpisode: try XCTUnwrap(dataManager.findPlaylistEpisode(uuid: "b")))
+            dataManager.movePlaylistEpisode(from: 0, to: 2)
+            dataManager.deleteAllUpNextEpisodesIn(uuids: ["d"])
+
+            XCTAssertEqual(observer.history, [[0, 1, 2, 3], [0, 1, 2], [0, 1, 2], [0, 1]])
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["c", "a"])
+        }
+    }
+}
+
+/// Records the Up Next positions after every committed write.
+private final class PositionsObserver: TransactionObserver {
+    private(set) var history = [[Int]]()
+
+    func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
+        eventKind.tableName == DataManager.playlistEpisodeTableName
+    }
+
+    func databaseDidChange(with event: DatabaseEvent) {}
+    func databaseDidRollback(_ db: Database) {}
+
+    func databaseDidCommit(_ db: Database) {
+        let positions = try? Int.fetchAll(db, sql: "SELECT episodePosition FROM \(DataManager.playlistEpisodeTableName) ORDER BY episodePosition")
+        history.append(positions ?? [])
+    }
 }
