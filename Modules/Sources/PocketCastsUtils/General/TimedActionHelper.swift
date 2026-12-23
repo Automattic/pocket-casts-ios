@@ -1,58 +1,39 @@
 import Foundation
 
-public class TimedActionHelper {
-    private var timer: Timer?
-
-    private var action: (() -> Void)?
+/// Runs an action on the main thread after a delay. Safe to use from any thread.
+public final class TimedActionHelper: Sendable {
+    private let pendingTimerID = Mutex<UUID?>(nil)
 
     public init() {}
 
-    public func startTimer(for time: TimeInterval, action: @escaping () -> Void) {
-        self.action = action
-        performStartTimer(for: time)
+    /// Schedules `action`, replacing the one that's already waiting.
+    public func startTimer(for time: TimeInterval, action: @escaping @MainActor @Sendable () -> Void) {
+        let id = UUID()
+        pendingTimerID.value = id
+
+        MainActor.runOrDispatch {
+            Timer.scheduledTimer(withTimeInterval: time, repeats: false) { _ in
+                MainActor.assumeIsolated {
+                    guard self.finishTimer(id) else { return }
+                    action()
+                }
+            }
+        }
     }
 
     public func cancelTimer() {
-        performCancelTimer()
+        pendingTimerID.value = nil
     }
 
     public func isTimerValid() -> Bool {
-        guard let timer else {
-            return false
-        }
-        return timer.isValid
+        pendingTimerID.value != nil
     }
 
-    private func performStartTimer(for time: TimeInterval) {
-        performCancelTimer()
-
-        // Timers need to run on a thread that has a runloop, the easiest one being the main thread so we use that here
-        if Thread.isMainThread {
-            timer = Timer.scheduledTimer(timeInterval: time, target: self, selector: #selector(timerFired), userInfo: nil, repeats: false)
-        } else {
-            DispatchQueue.main.sync { [weak self] in
-                guard let self else { return }
-
-                self.timer = Timer.scheduledTimer(timeInterval: time, target: self, selector: #selector(self.timerFired), userInfo: nil, repeats: false)
-            }
+    private func finishTimer(_ id: UUID) -> Bool {
+        pendingTimerID.withLock { pendingID in
+            guard pendingID == id else { return false }
+            pendingID = nil
+            return true
         }
-    }
-
-    private func performCancelTimer() {
-        // a Timer must always be invalidated from the thread it was created on, in our case being the main thread
-        if Thread.isMainThread {
-            timer?.invalidate()
-        } else {
-            DispatchQueue.main.sync { [weak self] in
-                self?.timer?.invalidate()
-            }
-        }
-
-        timer = nil
-    }
-
-    @objc private func timerFired() {
-        action?()
-        timer = nil
     }
 }
