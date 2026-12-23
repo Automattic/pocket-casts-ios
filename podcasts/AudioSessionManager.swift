@@ -59,7 +59,9 @@ final class AudioSessionManager {
     }
 
     func setVideoMode() {
-        try? AVAudioSession.sharedInstance().setMode(.moviePlayback)
+        queue.async {
+            try? AVAudioSession.sharedInstance().setMode(.moviePlayback)
+        }
     }
 
     // MARK: - Private
