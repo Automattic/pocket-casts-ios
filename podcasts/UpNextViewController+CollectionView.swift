@@ -68,9 +68,9 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
 
         updateTimeRemainingLabel()
 
-        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         if FeatureFlag.upNextSort.enabled {
-            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         }
         return view
     }
@@ -146,7 +146,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .nowPlayingSection || PlaybackManager.shared.queue.upNextCount() > 0
+        tableData[indexPath.section] == .nowPlayingSection || PlaybackManager.shared.queue.upNextCount > 0
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
@@ -204,7 +204,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     // MARK: - Rearrange
 
     func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount() > 0
+        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount > 0
     }
 
     func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
@@ -235,7 +235,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     // MARK: - Multiselect
 
     func collectionView(_ collectionView: UICollectionView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount() > 0 && Settings.multiSelectGestureEnabled()
+        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount > 0 && Settings.multiSelectGestureEnabled()
     }
 
     func collectionView(_ collectionView: UICollectionView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) {
@@ -258,7 +258,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
             sections.insert(.nowPlayingSection, at: 0)
         }
         tableData = sections
-        displayedUpNextCount = PlaybackManager.shared.queue.upNextCount()
+        displayedUpNextCount = PlaybackManager.shared.queue.upNextCount
     }
 
     @objc func reloadList() {
@@ -297,7 +297,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     private var isListInSyncWithQueue: Bool {
-        let queueCount = PlaybackManager.shared.queue.upNextCount()
+        let queueCount = PlaybackManager.shared.queue.upNextCount
         return queueCount > 0 && displayedUpNextCount == queueCount
     }
 

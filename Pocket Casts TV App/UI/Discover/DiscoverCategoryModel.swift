@@ -1,7 +1,7 @@
 import Foundation
 import PocketCastsServer
 
-@Observable
+@MainActor @Observable
 class DiscoverCategoryModel {
     private let discoverManager: DiscoverManager
 
@@ -42,28 +42,25 @@ class DiscoverCategoryModel {
         do {
             categorySection = try await discoverManager.loadDiscoverCategoryDetails(for: category)
         } catch {
-            await MainActor.run { state = .failed }
+            state = .failed
             return
         }
 
-        await MainActor.run {
-            state = categorySection != nil ? .ready : .empty
-            self.categorySection = categorySection
-            self.podcasts = categorySection?.categoryDetails.podcasts ?? []
-            self.sponsoredPodcastsUuids = categorySection?.sponsoredPodcastsIDs ?? []
-            let indices = self.podcasts.indices(where: { podcast in
-                self.sponsoredPodcastsUuids.contains(podcast.uuid ?? "")
-            })
-            let position = podcasts.count > sponsoredPosition ? sponsoredPosition : 0
-            self.podcasts.moveSubranges(indices, to: position)
-            if let podcasts = categorySection?.categoryDetails.podcasts {
-                self.coverPodcastsUuids = podcasts.compactMap { $0.uuid }
-            }
-            self.listId = categorySection?.listId
+        state = categorySection != nil ? .ready : .empty
+        self.categorySection = categorySection
+        self.podcasts = categorySection?.categoryDetails.podcasts ?? []
+        self.sponsoredPodcastsUuids = categorySection?.sponsoredPodcastsIDs ?? []
+        let indices = self.podcasts.indices(where: { podcast in
+            self.sponsoredPodcastsUuids.contains(podcast.uuid ?? "")
+        })
+        let position = podcasts.count > sponsoredPosition ? sponsoredPosition : 0
+        self.podcasts.moveSubranges(indices, to: position)
+        if let podcasts = categorySection?.categoryDetails.podcasts {
+            self.coverPodcastsUuids = podcasts.compactMap { $0.uuid }
         }
+        self.listId = categorySection?.listId
     }
 
-    @MainActor
     func retry() async {
         state = .loading
         await load()

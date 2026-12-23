@@ -1,6 +1,7 @@
 import Combine
 import Foundation
 
+@MainActor
 class PlaylistsListViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var playlists: [PlaylistRepresentable] = []

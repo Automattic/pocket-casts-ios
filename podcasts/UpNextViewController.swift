@@ -109,9 +109,9 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             shuffleButton.heightAnchor.constraint(equalToConstant: 24)
         ])
 
-        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         if FeatureFlag.upNextSort.enabled {
-            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         }
         updateSize()
         return headerView
@@ -263,7 +263,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     }
 
     @objc func clearQueueTapped() {
-        let alert = Self.clearQueueAlert(queueCount: PlaybackManager.shared.queue.upNextCount()) { [weak self] in
+        let alert = Self.clearQueueAlert(queueCount: PlaybackManager.shared.queue.upNextCount) { [weak self] in
             self?.performClearAll()
         }
         present(alert, animated: true)
@@ -432,7 +432,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             totalDuration += episode.duration.seconds - currentTime - PlaybackManager.shared.deselectedChapterDuration(after: currentTime)
         }
         let time = TimeFormatter.shared.multipleUnitFormattedShortTime(time: totalDuration)
-        let count = PlaybackManager.shared.queue.upNextCount()
+        let count = PlaybackManager.shared.queue.upNextCount
         if count == 0 {
             remainingLabel.text = L10n.queueUpNextHeaderTimeLeft(time)
         } else if count == 1 {
@@ -495,14 +495,14 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         let rightButtons: [UIBarButtonItem]
 
         if isMultiSelectEnabled {
-            if MultiSelectHelper.shouldSelectAll(onCount: selectedPlayListEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount()) {
+            if MultiSelectHelper.shouldSelectAll(onCount: selectedPlayListEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount) {
                 rightButtons = [UIBarButtonItem(title: L10n.selectAll, style: .plain, target: self, action: #selector(selectAllTapped))]
             } else {
                 rightButtons = [UIBarButtonItem(title: L10n.deselectAll, style: .plain, target: self, action: #selector(deselectAllTapped))]
             }
             leftButton = UIBarButtonItem(title: L10n.cancel, style: .plain, target: self, action: #selector(cancelTapped))
         } else {
-            let hasEpisodes = PlaybackManager.shared.queue.upNextCount() > 0
+            let hasEpisodes = PlaybackManager.shared.queue.upNextCount > 0
 
             if hasEpisodes {
                 let selectButton = UIBarButtonItem(image: UIImage(named: "option-multiselect"), style: .plain, target: self, action: #selector(selectTapped))
@@ -698,7 +698,7 @@ extension UpNextViewController {
             upNextSortDurationTip == nil,
             // Only when the sort button is actually on screen (it's hidden while the queue is empty).
             !sortButton.isHidden,
-            PlaybackManager.shared.queue.upNextCount() > 0
+            PlaybackManager.shared.queue.upNextCount > 0
         else {
             return
         }

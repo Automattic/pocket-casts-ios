@@ -155,7 +155,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     var currentEpisode: BaseEpisode? {
-        queue.currentEpisode()
+        queue.currentEpisode
     }
 
     var currentPodcast: Podcast? {
@@ -184,7 +184,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         FileLog.shared.addMessage("Loading \(episode.displayableTitle()) with UUID \(episode.uuid) autoPlay \(autoPlay) overrideUpNext: \(overrideUpNext)")
 
         // if the user has built an Up Next list, preserve that but make this the currently playing episode
-        if !overrideUpNext, queue.upNextCount() > 0, let currEpisode = currentEpisode, currEpisode.uuid != episode.uuid {
+        if !overrideUpNext, queue.upNextCount > 0, let currEpisode = currentEpisode, currEpisode.uuid != episode.uuid {
             switchTo(episodeToPlay: episode, autoPlay: autoPlay, completion: completion)
 
             return
@@ -220,7 +220,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
         // pressing play/pause when using the Effects Player will cause the code to go through here again, but we only need to mess with the Up Next if we're not playing the same episode anymore
         if episodeIsChanging {
-            if overrideUpNext || queue.upNextCount() == 0 {
+            if overrideUpNext || queue.upNextCount == 0 {
                 queue.overrideAllEpisodesWith(episode: episode)
             } else {
                 queue.pushNewCurrentlyPlaying(episode: episode)
@@ -701,7 +701,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
 
         // check the queue isn't already full
-        if !ignoringQueueLimit, queue.upNextCount() >= ServerSettings.autoAddToUpNextLimit() {
+        if !ignoringQueueLimit, queue.upNextCount >= ServerSettings.autoAddToUpNextLimit() {
             return
         }
 
@@ -723,7 +723,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
         if let episode, isCurrentEpisode(uuid: episode.uuid) {
             autoplayIfNeeded()
-            if queue.upNextCount() > 0 {
+            if queue.upNextCount > 0 {
                 playNextEpisode(autoPlay: isPlaying)
             } else {
                 endPlayback(saveCurrentEpisode: saveCurrentEpisode)
@@ -742,7 +742,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     private func playNextEpisode(autoPlay: Bool) {
-        let queueCount = queue.upNextCount()
+        let queueCount = queue.upNextCount
         if queueCount == 0 { return }
 
         var index = 0
@@ -820,7 +820,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             resumeIfPaused()
             return true
         }
-        guard queue.upNextCount() == 0 else {
+        guard queue.upNextCount == 0 else {
             return false
         }
         play(playlist: playlist, episodes: episodes)
@@ -1435,7 +1435,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
 
         // check to see if there's another episode we should be moving onto
-        if queue.upNextCount() == 0 {
+        if queue.upNextCount == 0 {
             if let episode = currentEpisode {
                 queue.remove(episode: episode, fireNotification: false)
             }
@@ -1611,7 +1611,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     private func loadEffects() -> PlaybackEffects {
-        guard let episode = queue.currentEpisode() as? Episode, let podcast = episode.parentPodcast() else {
+        guard let episode = queue.currentEpisode as? Episode, let podcast = episode.parentPodcast() else {
             return PlaybackEffects.globalEffects()
         }
 
@@ -1631,7 +1631,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     var allEpisodeUuidsInQueue: [BaseEpisode] {
-        queue.allEpisodeUuids()
+        queue.allEpisodeUuids
     }
 
     func upNextQueueChanged() {
@@ -1639,7 +1639,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     var upNextQueueCount: Int {
-        queue.upNextCount()
+        queue.upNextCount
     }
 
     func removeLastEpisodeFromUpNext() {
@@ -2502,7 +2502,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         #if !os(watchOS) && !APPCLIP
         // If Autoplay is enabled we check if there's another episode to play
         if Settings.autoplay,
-           queue.upNextCount() == 0,
+           queue.upNextCount == 0,
            let episode = currentEpisode {
 
             if let nextEpisode = AutoplayHelper.shared.nextEpisode(currentEpisodeUuid: episode.uuid) {
