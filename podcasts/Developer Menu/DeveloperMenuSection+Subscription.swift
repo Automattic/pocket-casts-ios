@@ -62,6 +62,7 @@ private struct SubscriptionPreset {
     var type: SubscriptionType = .plus
     let tier: SubscriptionTier
 
+    @MainActor
     func apply() {
         SubscriptionHelper.setSubscriptionPaid(isPaid ? 1 : 0)
         SubscriptionHelper.setSubscriptionPlatform(platform.rawValue)
@@ -72,7 +73,7 @@ private struct SubscriptionPreset {
         SubscriptionHelper.setSubscriptionType(type.rawValue)
         SubscriptionHelper.subscriptionTier = tier
 
-        NotificationCenter.postOnMainThread(notification: ServerNotifications.subscriptionStatusChanged)
+        NotificationCenter.default.post(name: ServerNotifications.subscriptionStatusChanged, object: nil)
         HapticsHelper.triggerSubscribedHaptic()
     }
 }

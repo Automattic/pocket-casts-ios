@@ -261,7 +261,7 @@ class PlaylistPreviewViewController: PCViewController {
         DataManager.shared.save(playlist: viewModel.newPlaylist)
         UserDefaults.standard.set(viewModel.newPlaylist.uuid, forKey: Constants.UserDefaults.lastFilterShown)
         delegate?.filterCreated(newFilter: viewModel.newPlaylist)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: viewModel.newPlaylist)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: viewModel.newPlaylist)
 
         if Settings.firstTimePlaylistCreated {
             Settings.shouldShowDragAndDropTip = true

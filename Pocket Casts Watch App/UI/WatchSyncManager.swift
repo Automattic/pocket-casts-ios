@@ -357,7 +357,7 @@ class WatchSyncManager {
             phoneEpisodes: WatchDataManager.upNextEpisodes(),
             phoneUpNextCount: WatchDataManager.upNextCount(),
             watchEpisodes: PlaybackManager.shared.allEpisodesInQueue(includeNowPlaying: false),
-            watchEpisodeCount: PlaybackManager.shared.queue.upNextCount(),
+            watchEpisodeCount: PlaybackManager.shared.queue.upNextCount,
             lastServerRefresh: ServerSettings.lastRefreshStartTime(),
             lastWatchDataTime: WatchDataManager.lastDataTime(),
             useConservativeComparison: FeatureFlag.watchUpNextSyncFix.enabled

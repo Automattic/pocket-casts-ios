@@ -44,7 +44,7 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
 
                         SJUIUtils.showAlert(title: L10n.opmlImportFailedTitle, message: L10n.opmlImportFailedMessage, from: controller)
                     } else {
-                        NotificationCenter.postOnMainThread(notification: Constants.Notifications.opmlImportFailed)
+                        NotificationCenter.default.post(name: Constants.Notifications.opmlImportFailed, object: nil)
                     }
 
                     Analytics.track(.opmlImportFailed)
@@ -73,7 +73,7 @@ class OpmlImporter: Operation, XMLParserDelegate, @unchecked Sendable {
                     progressWindow.hideAlert(true)
                 }
 
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.opmlImportCompleted)
+                NotificationCenter.default.post(name: Constants.Notifications.opmlImportCompleted, object: nil)
 
                 Analytics.track(.opmlImportFinished, properties: ["count": self.initialPodcastCount, "number_parsed": self.initialPodcastCount])
             }

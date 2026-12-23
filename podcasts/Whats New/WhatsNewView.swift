@@ -63,7 +63,7 @@ struct WhatsNewView: View {
     private func dismiss(completion: (() -> Void)? = nil) {
         NavigationManager.shared.dismissPresentedViewController {
             completion?()
-            NotificationCenter.postOnMainThread(notification: .whatsNewDismissed)
+            NotificationCenter.default.post(name: .whatsNewDismissed, object: nil)
         }
     }
 

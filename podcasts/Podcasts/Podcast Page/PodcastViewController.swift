@@ -1247,7 +1247,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
 
             DataManager.shared.updateFolderSyncModified(folderUuid: currentFolderUuid, syncModified: TimeFormatter.currentUTCTimeInMillis())
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: currentFolderUuid)
+            NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: currentFolderUuid)
 
             Analytics.track(.folderPodcastModalOptionTapped, properties: ["option": "remove"])
         }

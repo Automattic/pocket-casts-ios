@@ -294,7 +294,7 @@ final class SyncSigninViewModel: ObservableObject {
                 RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
                 Settings.promotionFinishedAcknowledged = true
 
-                NotificationCenter.postOnMainThread(notification: .userSignedIn)
+                NotificationCenter.default.post(name: .userSignedIn, object: nil)
                 self.isSigningIn = false
             }
         }

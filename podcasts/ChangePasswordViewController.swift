@@ -239,7 +239,7 @@ class ChangePasswordViewController: PCViewController, UITextFieldDelegate {
     // MARK: - UITextField Methods
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
         if textField == currentField {
             currentBorderView.isSelected = true
             newBorderView.isSelected = false
@@ -265,7 +265,7 @@ class ChangePasswordViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {

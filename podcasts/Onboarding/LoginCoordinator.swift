@@ -162,7 +162,7 @@ extension LoginCoordinator {
                 }
 
                 if FeatureFlag.endOfYear2024.enabled || FeatureFlag.endOfYear2025.enabled {
-                    NotificationCenter.postOnMainThread(notification: .userSignedIn)
+                    NotificationCenter.default.post(name: .userSignedIn, object: nil)
                 }
 
                 listenToSync()

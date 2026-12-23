@@ -19,7 +19,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
             DataManager.shared.saveAutoAddToUpNextForAllPodcasts(autoAddToUpNext: setting)
         }
 
-        allPodcasts.forEach { NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: $0.uuid) }
+        allPodcasts.forEach { NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: $0.uuid) }
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()
@@ -27,7 +27,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
 
     func podcastSelected(podcast: String) {
         DataManager.shared.saveAutoAddToUpNext(podcastUuid: podcast, autoAddToUpNext: AutoAddToUpNextSetting.addLast.rawValue)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()
@@ -35,7 +35,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
 
     func podcastUnselected(podcast: String) {
         DataManager.shared.saveAutoAddToUpNext(podcastUuid: podcast, autoAddToUpNext: AutoAddToUpNextSetting.off.rawValue)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()

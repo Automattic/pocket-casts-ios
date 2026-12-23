@@ -1,3 +1,4 @@
+import AVFoundation
 import XCTest
 @testable import podcasts
 import PocketCastsDataModel
@@ -28,6 +29,27 @@ final class DownloadManagerTests: DBTestCase {
         let error = task.error as? NSError
         XCTAssertEqual(error?.domain, NSURLErrorDomain, "Task should be cancelled")
         XCTAssertEqual(error?.code, NSURLErrorCancelled, "Task should be cancelled")
+    }
+
+    func testDownloadLeavesStreamAndCacheFileUntouched() async throws {
+        // Given: stream-and-cache is writing the playing episode to its temp path
+        let tempPath = downloadManager.tempPath(for: episode)
+        let streamedData = Data(repeating: 7, count: 10 * 1024)
+        FileManager.default.createFile(atPath: tempPath, contents: streamedData)
+        defer { try? FileManager.default.removeItem(atPath: tempPath) }
+
+        // When: a regular download starts and is then cancelled
+        let (_, task) = try await setUpQueuedDownload()
+        let cancelled = XCTKVOExpectation(
+            keyPath: #keyPath(URLSessionTask.state),
+            object: task,
+            expectedValue: URLSessionTask.State.completed.rawValue
+        )
+        downloadManager.removeFromQueue(episodeUuid: episode.uuid, fireNotification: false, userInitiated: false)
+        await fulfillment(of: [cancelled])
+
+        // Then: the streamed file was neither deleted nor replaced with resume data
+        XCTAssertEqual(FileManager.default.contents(atPath: tempPath), streamedData)
     }
 
     func testProcessEpisodeRemovesTempFileWhenMoveSucceeds() {
@@ -98,6 +120,38 @@ final class DownloadManagerTests: DBTestCase {
         XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
     }
 
+    func testStreamKeepsReportingProgressAfterTheDownloadItTookOverIsCancelled() throws {
+        episode.downloadTaskId = episode.uuid
+        episode.episodeStatus = DownloadStatus.downloading.rawValue
+        dataManager.save(episode: episode)
+
+        // Given: a queued download that has started reporting progress
+        let url = try XCTUnwrap(URL(string: "https://example.com/episode.mp3"))
+        let task = URLSession.shared.downloadTask(with: url)
+        task.taskDescription = episode.uuid
+        downloadManager.urlSession(.shared, downloadTask: task, didWriteData: 10, totalBytesWritten: 10, totalBytesExpectedToWrite: 100)
+
+        // When: stream-and-cache takes the episode over, as `downloadParallelToStream` does, and the download's cancellation lands
+        let streamDelegate = StubResourceLoaderDelegate()
+        downloadManager.tracking.withLock {
+            $0.downloadAndStreamEpisodes[episode.uuid] = streamDelegate
+            $0.downloadingEpisodesCache[episode.uuid] = episode
+        }
+        task.cancel()
+        downloadManager.urlSession(.shared, task: task, didCompleteWithError: NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled))
+        downloadManager.reportProgress(episodeUUID: episode.uuid, totalBytesWritten: 50, totalBytesExpectedToWrite: 100)
+
+        // Then: the stream's entry is still there, so its progress comes through
+        XCTAssertTrue(downloadManager.isEpisodeDownloading(episode))
+        XCTAssertEqual(downloadManager.progressManager.progress(forEpisodeUuid: episode.uuid)?.downloadedSoFar, 50)
+        XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
+
+        downloadManager.tracking.withLock {
+            $0.downloadAndStreamEpisodes[episode.uuid] = nil
+            $0.downloadingEpisodesCache[episode.uuid] = nil
+        }
+    }
+
     func testProcessEpisodeRejectsWebPage() throws {
         let tempURL = URL(fileURLWithPath: downloadManager.tempPath(for: episode))
         let page = "<html><body>" + String(repeating: "Sign in to continue. ", count: 1000) + "</body></html>"
@@ -128,3 +182,5 @@ final class DownloadManagerTests: DBTestCase {
         try? FileManager.default.removeItem(atPath: destinationPath)
     }
 }
+
+private final class StubResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelegate {}

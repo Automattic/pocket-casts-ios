@@ -37,7 +37,7 @@ class FilterSettingsOverlayController: LargeNavBarViewController, AnalyticsSourc
     func saveFilter() {
         filterToEdit.syncStatus = SyncStatus.notSynced.rawValue
         DataManager.shared.save(playlist: filterToEdit)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: filterToEdit)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: filterToEdit)
 
         if !filterToEdit.isNew {
             Analytics.track(.filterUpdated, properties: ["group": analyticsSource, "source": "filters"])

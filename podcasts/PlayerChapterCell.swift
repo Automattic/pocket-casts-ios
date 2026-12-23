@@ -187,7 +187,7 @@ class PlayerChapterCell: UITableViewCell {
         }
 
         // Time left skips deselected chapters, so views showing it need to refresh even while paused.
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.chapterSelectionChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.chapterSelectionChanged, object: nil)
     }
 
     @objc func progressUpdated(animated: Bool = true) {

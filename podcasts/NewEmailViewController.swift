@@ -235,7 +235,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
         // Set before posting so the state WatchManager sends on login change tells the watch to fetch the new login details
         Settings.setLoginDetailsUpdated()
         NotificationCenter.default.post(name: .userLoginDidChange, object: nil)
-        NotificationCenter.postOnMainThread(notification: .userSignedIn)
+        NotificationCenter.default.post(name: .userSignedIn, object: nil)
     }
 
     // MARK: - UITextField Methods
@@ -253,7 +253,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
         if textField == emailField {
             emailBorderView.selectedStyle =
                 .primaryField03Active
@@ -267,7 +267,7 @@ class NewEmailViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     @objc func emailFieldDidChange() {

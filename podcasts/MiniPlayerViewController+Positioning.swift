@@ -12,7 +12,7 @@ extension MiniPlayerViewController {
             if !isTransient {
                 tabBarController.tabBarMinimizeBehavior = .never
             }
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+            NotificationCenter.default.post(name: Constants.Notifications.miniPlayerDidDisappear, object: nil)
             return
         }
 
@@ -23,12 +23,12 @@ extension MiniPlayerViewController {
             UIView.animate(withDuration: Constants.Animation.defaultAnimationTime, animations: { () in
                 self.moveToHiddenBottomPosition()
             }, completion: { _ in
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+                NotificationCenter.default.post(name: Constants.Notifications.miniPlayerDidDisappear, object: nil)
                 self.view.isHidden = true
             })
         } else {
             moveToHiddenBottomPosition()
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+            NotificationCenter.default.post(name: Constants.Notifications.miniPlayerDidDisappear, object: nil)
             view.isHidden = true
         }
     }
@@ -55,7 +55,7 @@ extension MiniPlayerViewController {
             let accessory = UITabAccessory(contentView: view)
             tabBarController.tabBarMinimizeBehavior = Settings.tabBarMinimizingEnabled ? .onScrollDown : .never
             tabBarController.setBottomAccessory(accessory, animated: true)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidAppear)
+            NotificationCenter.default.post(name: Constants.Notifications.miniPlayerDidAppear, object: nil)
             return
         }
 
@@ -69,7 +69,7 @@ extension MiniPlayerViewController {
             self.moveToShownPosition()
         }, completion: { _ in
             self.moveToShownPosition() // call this again in case the animation block wasn't called. It's ok to call this twice
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidAppear)
+            NotificationCenter.default.post(name: Constants.Notifications.miniPlayerDidAppear, object: nil)
         })
     }
 
