@@ -1,6 +1,6 @@
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 class FocusStore {
     private(set) var focusedID: AnyHashable?
     private var holder: UUID?
