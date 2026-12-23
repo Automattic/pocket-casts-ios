@@ -1215,6 +1215,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         case internetConnection(logMessage: String?)
         case episodeNotAvailable(errorCode: Int, logMessage: String?)
         case fileCorrupted(logMessage: String?)
+        case audioOutputFailed(logMessage: String?)
         case chromecastError(logMessage: String?)
         case notEnoughStorage(logMessage: String?)
         case playbackError(logMessage: String?, isLocalFile: Bool)
@@ -1227,6 +1228,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.downloadErrorContactAuthorVersion2
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
+            case .audioOutputFailed:
+                return L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1244,6 +1247,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.playerErrorEpisodeNotAvailable
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
+            case .audioOutputFailed:
+                return L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1290,6 +1295,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return logMessage
             case .fileCorrupted(let logMessage):
                 return logMessage
+            case .audioOutputFailed(let logMessage):
+                return logMessage
             case .chromecastError(let logMessage):
                 return logMessage
             case .notEnoughStorage(let logMessage):
@@ -1311,6 +1318,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return "episode_not_available"
             case .fileCorrupted:
                 return "file_corrupted"
+            case .audioOutputFailed:
+                return "audio_output_failed"
             case .chromecastError:
                 return "chromecast_error"
             case .notEnoughStorage:
@@ -1325,6 +1334,8 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     func playbackDidFail(error: PlaybackError, fallbackToDefaultPlayer: Bool = false) {
         FileLog.shared.addMessage("[PlaybackManager] Playback did fail with error: \(error.logMessage ?? "No error detail provided")")
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map { "\($0.portName) (\($0.portType.rawValue))" }.joined(separator: ", ")
+        FileLog.shared.addMessage("[PlaybackManager] Audio outputs at failure: [\(outputs)]")
 
         AnalyticsPlaybackHelper.shared.playbackFailed(episode: currentEpisode, error: error.logMessage ?? "Unknown", hlsErrorDetail: error.analyticsDetail, player: player)
 
