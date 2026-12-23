@@ -17,13 +17,14 @@ class ToastViewModel: ObservableObject {
 
     private var frame: CGRect? = nil
     private var autoDismissTask: Task<Void, Never>?
+    private var isVisible = false
+    private var isDismissing = false
 
-    let title: String
-    let actions: [Toast.Action]
-    let dismissPolicy: ToastViewDismissPolicy
-    let aboveMiniPlayer: Bool
+    @Published private(set) var title: String
+    @Published private(set) var actions: [Toast.Action]
+    private(set) var dismissPolicy: ToastViewDismissPolicy
     /// Distance from the bottom of the window that the toast should stay clear of
-    let bottomInset: CGFloat
+    @Published var bottomInset: CGFloat
 
     deinit {
         autoDismissTask?.cancel()
@@ -32,13 +33,26 @@ class ToastViewModel: ObservableObject {
     /// When this is true the view should animate out and call `didDismiss`
     @Published var didAutoDismiss = false
 
-    init(coordinator: ToastDelegate, title: String, actions: [Toast.Action]?, dismissPolicy: ToastViewDismissPolicy, aboveMiniPlayer: Bool = false, bottomInset: CGFloat = 0) {
+    init(coordinator: ToastDelegate, title: String, actions: [Toast.Action]?, dismissPolicy: ToastViewDismissPolicy, bottomInset: CGFloat = 0) {
         self.coordinator = coordinator
         self.title = title
         self.actions = actions ?? []
         self.dismissPolicy = dismissPolicy
-        self.aboveMiniPlayer = aboveMiniPlayer
         self.bottomInset = bottomInset
+    }
+
+    /// Replaces the content of the toast and restarts the auto dismiss timer.
+    /// Returns `false` if the toast is already on its way out and can't be reused.
+    func update(title: String, actions: [Toast.Action]?, dismissPolicy: ToastViewDismissPolicy) -> Bool {
+        guard !isDismissing else { return false }
+
+        self.title = title
+        self.actions = actions ?? []
+        self.dismissPolicy = dismissPolicy
+        if isVisible {
+            startAutoDismissTimer()
+        }
+        return true
     }
 
     // MARK: - Window Methods
@@ -56,7 +70,14 @@ class ToastViewModel: ObservableObject {
     }
 
     func didAppear() {
-        // Start the auto dismiss timer
+        isVisible = true
+        startAutoDismissTimer()
+    }
+
+    private func startAutoDismissTimer() {
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
+
         switch dismissPolicy {
         case .never:
             return
@@ -71,6 +92,7 @@ class ToastViewModel: ObservableObject {
 
     // If the toast is already being dismiss, then cancel the timer
     func willDismiss() {
+        isDismissing = true
         autoDismissTask?.cancel()
         autoDismissTask = nil
 
