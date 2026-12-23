@@ -6,18 +6,13 @@ import PocketCastsUtils
 class AudioUtils {
     private static let bufferByteSize = Float32(MemoryLayout<Float32>.size)
 
-    class func fadeAudio(_ audio: BufferedAudio, fadeOut: Bool, channelCount: UInt32) {
-        let bufferList = UnsafeMutableAudioBufferListPointer(audio.audioBuffer.mutableAudioBufferList)
-        let length = vDSP_Length(bufferList[0].mDataByteSize) / vDSP_Length(bufferByteSize)
-        let data = bufferList[0].mData?.bindMemory(to: Float32.self, capacity: Int(length))
+    class func fadeAudio(_ audio: BufferedAudio, fadeOut: Bool) {
+        // Read the channels from the buffer itself: mono files are converted to stereo before playback
+        for buffer in UnsafeMutableAudioBufferListPointer(audio.audioBuffer.mutableAudioBufferList) {
+            let length = vDSP_Length(buffer.mDataByteSize) / vDSP_Length(bufferByteSize)
+            let data = buffer.mData?.bindMemory(to: Float32.self, capacity: Int(length))
 
-        AudioUtils.performFade(fadeOut, length: length, data: data)
-
-        if channelCount > 1 {
-            let extraChannelLength = vDSP_Length(bufferList[1].mDataByteSize) / vDSP_Length(bufferByteSize)
-            let extraChannelData = bufferList[1].mData?.bindMemory(to: Float32.self, capacity: Int(extraChannelLength))
-
-            AudioUtils.performFade(fadeOut, length: extraChannelLength, data: extraChannelData)
+            AudioUtils.performFade(fadeOut, length: length, data: data)
         }
     }
 
