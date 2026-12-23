@@ -26,7 +26,7 @@ extension EpisodeDetailViewController {
                 guard let self else { return }
                 if PlaybackManager.shared.inUpNext(episode: self.episode) {
                     let queue = PlaybackManager.shared.queue
-                    queue.move(episode: self.episode, to: queue.upNextCount() - 1)
+                    queue.move(episode: self.episode, to: queue.upNextCount - 1)
                     self.confirmUpNextChange(L10n.episodeDetailMovedToBottomOfUpNext)
                 } else {
                     PlaybackManager.shared.addToUpNext(episode: self.episode, ignoringQueueLimit: true, toTop: false, userInitiated: true)
@@ -48,7 +48,7 @@ extension EpisodeDetailViewController {
             let removeFromUpNextAction = OptionAction(label: L10n.removeFromUpNext, icon: "episode-removenext") { [weak self] in
                 guard let self else { return }
                 let episode = self.episode
-                let position = PlaybackManager.shared.queue.allEpisodeUuids().firstIndex { $0.uuid == episode.uuid }
+                let position = PlaybackManager.shared.queue.allEpisodeUuids.firstIndex { $0.uuid == episode.uuid }
                 PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: true)
 
                 let undoAction = position.map { position in

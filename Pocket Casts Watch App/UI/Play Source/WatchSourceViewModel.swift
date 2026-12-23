@@ -241,7 +241,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
     }
 
     var upNextCount: Int {
-        PlaybackManager.shared.queue.upNextCount()
+        PlaybackManager.shared.queue.upNextCount
     }
 
     var playingEpisodeHasChapters: Bool {

@@ -336,7 +336,7 @@ class PlaybackQueue: NSObject {
         return episodes
     }
 
-    func allEpisodeUuids() -> [BaseEpisode] {
+    var allEpisodeUuids: [BaseEpisode] {
         var episodes = dataManager.allUpNextEpisodeUuids()
         if episodes.isEmpty { return episodes }
 
@@ -345,11 +345,11 @@ class PlaybackQueue: NSObject {
         return episodes
     }
 
-    func currentEpisode() -> BaseEpisode? {
+    var currentEpisode: BaseEpisode? {
         topEpisode
     }
 
-    func upNextCount() -> Int {
+    var upNextCount: Int {
         // the data manager counts the current episode, so we remove it here, since we don't expose that info to the rest of the app
         max(0, dataManager.playlistEpisodeCount() - 1)
     }
@@ -457,7 +457,7 @@ class PlaybackQueue: NSObject {
             }
         }
 
-        FileLog.shared.addMessage("PlaybackQueue: Saving replace of \(upNextCount()) with \(episodeUuids.count) episodes")
+        FileLog.shared.addMessage("PlaybackQueue: Saving replace of \(upNextCount) with \(episodeUuids.count) episodes")
 
         dataManager.saveReplace(episodeList: episodeUuids)
 
