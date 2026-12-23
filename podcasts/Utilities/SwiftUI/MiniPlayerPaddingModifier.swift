@@ -23,10 +23,10 @@ public struct MiniPlayerSafeAreaInset: ViewModifier {
                     isMiniPlayerVisible = (PlaybackManager.shared.currentEpisode != nil)
                 }
                 .ignoresSafeArea(.keyboard)
-                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear), perform: { _ in
+                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear.name), perform: { _ in
                     isMiniPlayerVisible = true
                 })
-                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear), perform: { _ in
+                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear.name), perform: { _ in
                     isMiniPlayerVisible = false
                 })
         } else {
