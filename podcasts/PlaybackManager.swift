@@ -986,7 +986,6 @@ class PlaybackManager: ServerPlaybackDelegate {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackEnded)
     }
 
-    private var deactivateTimedActionHelper = TimedActionHelper()
     private func deactivateAudioSession(waitBeforeDeactivating: Bool = true) {
         if !waitBeforeDeactivating {
             performDeactivate(audioSession: AVAudioSession.sharedInstance())
@@ -994,14 +993,16 @@ class PlaybackManager: ServerPlaybackDelegate {
         }
 
         shouldDeactivateSession.value = true
-        // iOS gets cranky if you try to de-activate a session that's playing audio, and calling pause doesn't immediately cause audio to stop playing, so as a workaround wait a bit then do it
-        deactivateTimedActionHelper.startTimer(for: 3.seconds) { [weak self] in
-            guard let self else { return }
 
-            let audioSession = AVAudioSession.sharedInstance()
-            if !self.shouldDeactivateSession.value { return }
-            self.shouldDeactivateSession.value = false
-            self.performDeactivate(audioSession: audioSession)
+        // iOS gets cranky if you try to de-activate a session that's playing audio, and calling pause doesn't immediately cause audio to stop playing, so as a workaround wait a bit then do it
+        DispatchQueue.main.asyncAfter(deadline: .now().advanced(by: .seconds(3))) {
+            [weak self] in
+                guard let self else { return }
+
+                let audioSession = AVAudioSession.sharedInstance()
+                if !self.shouldDeactivateSession.value { return }
+                self.shouldDeactivateSession.value = false
+                self.performDeactivate(audioSession: audioSession)
         }
     }
 
