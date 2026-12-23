@@ -472,12 +472,12 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         guard let newEpisode = DataManager.shared.findBaseEpisode(uuid: episodeUuid) else { return }
 
         if Thread.isMainThread {
-            populateFrom(episode: newEpisode, tintColor: mainTintColor, playlistUuid: playlistUuid, podcastUuid: podcastUuid)
+            populateFrom(episode: newEpisode, tintColor: mainTintColor, playlistUuid: playlistUuid, podcastUuid: podcastUuid, listUuid: listUuid)
         } else {
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
 
-                self.populateFrom(episode: newEpisode, tintColor: self.mainTintColor, playlistUuid: self.playlistUuid, podcastUuid: self.podcastUuid)
+                self.populateFrom(episode: newEpisode, tintColor: self.mainTintColor, playlistUuid: self.playlistUuid, podcastUuid: self.podcastUuid, listUuid: self.listUuid)
             }
         }
     }
@@ -653,6 +653,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         uploadStatusIndicator.isHidden = true
         playlistUuid = nil
         podcastUuid = nil
+        listUuid = nil
+        playlist = nil
         showTick = false
         shouldShowSelect = false
         actionButton.isHidden = false
