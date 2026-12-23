@@ -9,12 +9,12 @@ final class StreamingCellularTrackerTests: XCTestCase {
     func testConnectionChangeAttributesBytesToThePreviousConnection() {
         var usage = StreamingUsage()
 
-        XCTAssertEqual(usage.switchConnection(to: .wifi, bytesTransferred: 10), .init(report: .init(bytes: 10, connectionType: .unknown), startingBytes: 10))
+        XCTAssertEqual(usage.switchConnection(to: .wifi, bytesTransferred: 10), .init(bytes: 10, connectionType: .unknown))
         usage.update(bytesTransferred: 60)
-        XCTAssertEqual(usage.switchConnection(to: .cellular, bytesTransferred: 100), .init(report: .init(bytes: 90, connectionType: .wifi), startingBytes: 100))
+        XCTAssertEqual(usage.switchConnection(to: .cellular, bytesTransferred: 100), .init(bytes: 90, connectionType: .wifi))
         XCTAssertNil(usage.switchConnection(to: .cellular, bytesTransferred: 120))
-        XCTAssertEqual(usage.switchConnection(to: .wifi, bytesTransferred: 150), .init(report: .init(bytes: 50, connectionType: .cellular), startingBytes: 150))
-        XCTAssertEqual(usage.finish(bytesTransferred: 175), .init(bytes: 25, connectionType: .wifi))
+        XCTAssertEqual(usage.switchConnection(to: .wifi, bytesTransferred: 150), .init(bytes: 50, connectionType: .cellular))
+        XCTAssertEqual(usage.takeReport(bytesTransferred: 175), .init(bytes: 25, connectionType: .wifi))
     }
 
     func testMissingAndOutOfOrderReadingsKeepTheTotal() {
@@ -24,95 +24,64 @@ final class StreamingCellularTrackerTests: XCTestCase {
         usage.update(bytesTransferred: 100)
         usage.update(bytesTransferred: 40)
 
-        XCTAssertEqual(usage.switchConnection(to: .cellular, bytesTransferred: 80), .init(report: .init(bytes: 100, connectionType: .wifi), startingBytes: 100))
-        XCTAssertNil(usage.finish(bytesTransferred: nil))
+        XCTAssertEqual(usage.switchConnection(to: .cellular, bytesTransferred: 80), .init(bytes: 100, connectionType: .wifi))
+        XCTAssertNil(usage.takeReport(bytesTransferred: nil))
     }
 
-    func testNothingIsReportedAfterFinishing() {
+    func testBytesAreReportedOnce() {
         var usage = StreamingUsage()
 
-        XCTAssertEqual(usage.finish(bytesTransferred: 100), .init(bytes: 100, connectionType: .unknown))
-
-        usage.update(bytesTransferred: 200)
-        XCTAssertNil(usage.switchConnection(to: .cellular, bytesTransferred: 200))
-        XCTAssertNil(usage.finish(bytesTransferred: 200))
+        XCTAssertEqual(usage.takeReport(bytesTransferred: 100), .init(bytes: 100, connectionType: .unknown))
+        XCTAssertNil(usage.takeReport(bytesTransferred: 100))
+        XCTAssertNil(usage.switchConnection(to: .cellular, bytesTransferred: 100))
     }
 
     // MARK: - StreamingCellularTracker
 
-    func testStopRestartAndDeinitReportEachItemOnce() {
+    func testStopAndDeinitReportEachItemOnce() {
         let recorder = Recorder()
-        let items = makeItems(3)
-        var tracker: StreamingCellularTracker? = recorder.makeTracker()
+        let items = makeItems(2)
 
-        tracker?.startTracking(playerItem: items[0], episodeUuid: "0", podcastUuid: nil)
+        var tracker: StreamingCellularTracker? = recorder.makeTracker(for: items[0], episodeUuid: "0")
         recorder.setBytes(100, for: items[0])
-        tracker?.startTracking(playerItem: items[1], episodeUuid: "1", podcastUuid: nil)
-        recorder.setBytes(150, for: items[0])
+        tracker?.stop()
+        tracker?.stop()
+        tracker = recorder.makeTracker(for: items[1], episodeUuid: "1")
         recorder.setBytes(20, for: items[1])
-        tracker?.stopTracking()
-        tracker?.stopTracking()
-        tracker?.startTracking(playerItem: items[2], episodeUuid: "2", podcastUuid: nil)
-        recorder.setBytes(7, for: items[2])
         tracker = nil
 
-        XCTAssertEqual(recorder.reportedBytes, ["0": 100, "1": 20, "2": 7])
+        XCTAssertEqual(recorder.reportedBytes, ["0": 100, "1": 20])
     }
 
     func testReportHandlerCanStopTracking() {
         let recorder = Recorder()
         let item = makeItems(1)[0]
         let trackerBox = Mutex<StreamingCellularTracker?>(nil)
-        let tracker = recorder.makeTracker { trackerBox.value?.stopTracking() }
+        let tracker = recorder.makeTracker(for: item, episodeUuid: "0") { trackerBox.value?.stop() }
         trackerBox.value = tracker
 
-        tracker.startTracking(playerItem: item, episodeUuid: "0", podcastUuid: nil)
         recorder.setBytes(100, for: item)
-        tracker.stopTracking()
+        tracker.stop()
         trackerBox.value = nil
 
         XCTAssertEqual(recorder.reportedBytes, ["0": 100])
     }
 
-    func testStartingAndStoppingWhileCallbacksArrive() {
-        let tracker = StreamingCellularTracker()
-        let items = makeItems(4)
-        let finished = expectation(description: "Posted all notifications")
-
-        DispatchQueue.global().async {
-            for index in 0..<2_000 {
-                NotificationCenter.default.post(name: .AVPlayerItemNewAccessLogEntry, object: items[index % items.count])
-            }
-            finished.fulfill()
-        }
-        for index in 0..<200 {
-            tracker.startTracking(playerItem: items[index % items.count], episodeUuid: "episode-\(index)", podcastUuid: nil)
-            if index.isMultiple(of: 3) {
-                tracker.stopTracking()
-            }
-        }
-
-        wait(for: [finished], timeout: 30)
-        tracker.stopTracking()
-    }
-
-    func testConcurrentStartsStopsAndCallbacksReportEveryByteOnce() {
+    func testStoppingWhileCallbacksArriveReportsEveryByteOnce() {
         let recorder = Recorder()
         let items = makeItems(200)
-        let tracker = recorder.makeTracker()
 
         DispatchQueue.concurrentPerform(iterations: items.count) { index in
             let item = items[index]
-            recorder.setBytes(Int64(index + 1), for: item)
-            tracker.startTracking(playerItem: item, episodeUuid: "\(index)", podcastUuid: nil)
-            for other in items[max(0, index - 5)...index] {
-                NotificationCenter.default.post(name: .AVPlayerItemNewAccessLogEntry, object: other)
-            }
-            if index.isMultiple(of: 3) {
-                tracker.stopTracking()
+            let tracker = recorder.makeTracker(for: item, episodeUuid: "\(index)")
+            DispatchQueue.concurrentPerform(iterations: 10) { step in
+                recorder.setBytes(Int64(index + 1), for: item)
+                NotificationCenter.default.post(name: .AVPlayerItemNewAccessLogEntry, object: item)
+                if step.isMultiple(of: 3) {
+                    tracker.stop()
+                }
             }
         }
-        tracker.stopTracking()
 
         let expected = Dictionary(uniqueKeysWithValues: items.indices.map { ("\($0)", Int64($0 + 1)) })
         let allReported = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in recorder.reportedBytes == expected }, object: nil)
@@ -138,8 +107,11 @@ private final class Recorder: Sendable {
         bytes.withLock { $0[ObjectIdentifier(item)] = value }
     }
 
-    func makeTracker(onReport: @escaping @Sendable () -> Void = {}) -> StreamingCellularTracker {
+    func makeTracker(for item: AVPlayerItem, episodeUuid: String, onReport: @escaping @Sendable () -> Void = {}) -> StreamingCellularTracker {
         StreamingCellularTracker(
+            playerItem: item,
+            episodeUuid: episodeUuid,
+            podcastUuid: nil,
             bytesProvider: { item in self.bytes.withLock { $0[ObjectIdentifier(item)] } },
             reportHandler: { usage, episodeUuid, _ in
                 self.reports.withLock { $0[episodeUuid ?? "", default: 0] += usage.bytes }
