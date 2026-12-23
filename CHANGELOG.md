@@ -1,6 +1,6 @@
 8.28
 -----
-- Keep podcast artwork a consistent size on the Podcasts tab and in folders on iPad, instead of shrinking it in landscape, and show the list layout in two columns on wide screens [#6023](https://github.com/Automattic/pocket-casts-ios/pull/6023)
+- Keep podcast artwork a consistent size on the Podcasts tab and in folders on iPad, instead of shrinking it in landscape [#6023](https://github.com/Automattic/pocket-casts-ios/pull/6023)
 - Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
 - Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
 - Show long playback errors in the full-screen player on two lines instead of shrinking the text [#6013](https://github.com/Automattic/pocket-casts-ios/pull/6013)

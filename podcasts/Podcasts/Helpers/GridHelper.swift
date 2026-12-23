@@ -3,9 +3,8 @@ import UIKit
 
 @MainActor
 class GridHelper {
-    private static let largeTileWidth: CGFloat = 168
-    private static let smallTileWidth: CGFloat = 124
-    private static let maxListRowWidth: CGFloat = 690
+    private static let largeTileWidth: CGFloat = 140
+    private static let smallTileWidth: CGFloat = 104
 
     private static let moveScale: CGFloat = 1.05
     private static let moveAlpha: CGFloat = 0.8
@@ -55,8 +54,7 @@ class GridHelper {
                 baseSize = 85
             }
             let imageSize = max(baseSize, metric.scaledValue(for: baseSize))
-            let columns = max(1, ceil(viewWidth / GridHelper.maxListRowWidth))
-            return CGSize(width: floor(viewWidth / columns), height: imageSize)
+            return CGSize(width: viewWidth, height: imageSize)
         }
 
         var targetWidth = gridType == .threeByThree ? GridHelper.largeTileWidth : GridHelper.smallTileWidth
