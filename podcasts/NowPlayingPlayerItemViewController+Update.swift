@@ -238,7 +238,7 @@ extension NowPlayingPlayerItemViewController {
 
     func hideError() {
         // Move error out
-        errorBottomSpacing.constant = -48
+        errorBottomSpacing.constant = -64
         playerBottomSpacing.constant = 30
         UIView.animate(withDuration: 0.3,
                        delay: 0,
