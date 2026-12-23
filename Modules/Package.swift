@@ -170,6 +170,10 @@ let package = Package(
     ]
 )
 
+for target in package.targets where target.type != .binary && target.type != .test {
+    target.swiftSettings = (target.swiftSettings ?? []) + [.enableUpcomingFeature("StrictConcurrency=targeted")]
+}
+
 // MARK: - XcodeSupport (Xcode Targets)
 
 // Below are dependencies for the respective Xcode targets.

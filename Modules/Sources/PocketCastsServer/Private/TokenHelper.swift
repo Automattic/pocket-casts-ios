@@ -6,7 +6,7 @@ import UIKit
 import WatchKit
 #endif
 
-class TokenHelper {
+class TokenHelper: @unchecked Sendable {
 
     static let shared = TokenHelper(urlConnection: URLConnection(handler: URLSession.shared))
 
@@ -16,7 +16,7 @@ class TokenHelper {
         self.urlConnection = urlConnection
     }
 
-    func callSecureUrl(request: URLRequest, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
+    func callSecureUrl(request: URLRequest, completion: @escaping @Sendable (HTTPURLResponse?, Data?, Error?) -> Void) {
         DispatchQueue.global().async { [weak self] in
             self?.performCallSecureUrl(request: request, retryOnUnauthorized: true, completion: completion)
         }
@@ -40,7 +40,7 @@ class TokenHelper {
         }
     }
 
-    private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
+    private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping @Sendable (HTTPURLResponse?, Data?, Error?) -> Void) {
         var mutableRequest = request
 
         mutableRequest.addUserAgent()
@@ -73,7 +73,7 @@ class TokenHelper {
                     // token, so it calls `acquireToken()`, which blocks until the token request's own
                     // completion handler has run on that same queue. Retrying here would deadlock the
                     // retry and every other request on the session, so hop off the queue first.
-                    DispatchQueue.global().async {
+                    DispatchQueue.global().async { [weak self] in
                         self?.performCallSecureUrl(request: request, retryOnUnauthorized: false, completion: completion)
                     }
                 } else {
