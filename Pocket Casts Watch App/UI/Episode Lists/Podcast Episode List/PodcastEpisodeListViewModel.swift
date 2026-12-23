@@ -74,6 +74,6 @@ class PodcastEpisodeListViewModel: ObservableObject {
     func didChangeSortOrder(option: PodcastEpisodeSortOrder) {
         podcast.episodeSortOrder = option.old.rawValue
         DataManager.shared.save(podcast: podcast)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
     }
 }
