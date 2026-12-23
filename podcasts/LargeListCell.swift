@@ -61,11 +61,13 @@ class LargeListCell: ThemeableCollectionCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        setupExplicitBadge()
-        updateSize()
+        MainActor.assumeIsolated {
+            setupExplicitBadge()
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: LargeListCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: LargeListCell, _) in
+                view.updateSize()
+            }
         }
     }
 
@@ -123,7 +125,7 @@ class LargeListCell: ThemeableCollectionCell {
         if !subscribeButton.currentlyOn {
             subscribeButton.currentlyOn = true
             onSubscribe?()
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.subscribeRequestedFromCell, object: self)
+            NotificationCenter.default.post(name: Constants.Notifications.subscribeRequestedFromCell, object: self)
         }
     }
 

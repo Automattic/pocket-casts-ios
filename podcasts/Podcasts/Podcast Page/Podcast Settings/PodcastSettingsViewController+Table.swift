@@ -249,7 +249,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
 
                 playlist.addPodcast(podcastUuid: self.podcast.uuid)
                 DataManager.shared.save(playlist: playlist)
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+                NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: nil)
 
                 Analytics.track(.filterUpdated, properties: ["group": "podcasts", "source": "podcast_settings"])
             }
@@ -258,7 +258,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
 
                 playlist.removePodcast(podcastUuid: self.podcast.uuid)
                 DataManager.shared.save(playlist: playlist)
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+                NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: nil)
 
                 Analytics.track(.filterUpdated, properties: ["group": "podcasts", "source": "podcast_settings"])
             }
@@ -353,7 +353,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
             podcast.autoDownloadSetting = AutoDownloadSetting.off.rawValue
         }
         DataManager.shared.save(podcast: podcast)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
 
         Analytics.track(.podcastSettingsAutoDownloadToggled, properties: ["enabled": sender.isOn])
     }
@@ -382,7 +382,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
                 return
             }
             PodcastManager.shared.setNotificationsEnabled(podcast: self.podcast, enabled: sender.isOn)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+            NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
         }
     }
 

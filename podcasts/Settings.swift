@@ -292,11 +292,12 @@ class Settings: NSObject {
     }
 
     static let upNextShuffleKey = "SJUpNextShuffleKey"
+    @MainActor
     class func upNextShuffleToggle() {
         let isOn = upNextShuffleEnabled()
         UserDefaults.standard.set(!isOn, forKey: Settings.upNextShuffleKey)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.upNextShuffleToggle)
+        NotificationCenter.default.post(name: Constants.Notifications.upNextShuffleToggle, object: nil)
     }
 
     class func upNextShuffleEnabled() -> Bool {
@@ -333,10 +334,11 @@ class Settings: NSObject {
         return discoverLayout.defaultRegionCode
     }
 
+    @MainActor
     class func setDiscoverRegion(region: String) {
         UserDefaults.standard.set(region, forKey: chartRegion)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.chartRegionChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.chartRegionChanged, object: nil)
 
         if FeatureFlag.enableLocalizationHeaders.enabled {
             LocalizationHelper.update(userRegion: region)
@@ -440,16 +442,16 @@ class Settings: NSObject {
 
     static let mediaSessionActionsKey = "MediaSessionActions"
     static var extraMediaSessionActionsEnabled: Bool {
-        get {
-            UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
-        }
-        set {
-            UserDefaults.standard.set(newValue, forKey: Settings.mediaSessionActionsKey)
+        UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
+    }
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.extraMediaSessionActionsChanged)
+    @MainActor
+    static func setExtraMediaSessionActionsEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Settings.mediaSessionActionsKey)
 
-            Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: newValue)
-        }
+        NotificationCenter.default.post(name: Constants.Notifications.extraMediaSessionActionsChanged, object: nil)
+
+        Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: enabled)
     }
 
     // MARK: - Legacy Bluetooth Support
@@ -673,11 +675,12 @@ class Settings: NSObject {
         return playerActions + defaultActions.filter { !playerActions.contains($0) }
     }
 
+    @MainActor
     class func updatePlayerActions(_ actions: [PlayerAction]) {
         let actionInts = actions.map(\.intValue)
         UserDefaults.standard.set(actionInts, forKey: Settings.playerActionsKey)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playerActionsUpdated)
+        NotificationCenter.default.post(name: Constants.Notifications.playerActionsUpdated, object: nil)
     }
 
     // MARK: Multi Select Gesture
@@ -1283,17 +1286,6 @@ class Settings: NSObject {
         }
     }
 
-    // MARK: - Smart Bookmarks Promo
-
-    static var shouldShowBookmarksPlayerTip: Bool {
-        get {
-            UserDefaults.standard.value(forKey: Constants.UserDefaults.bookmarks.showPlayerTip) as? Bool ?? true
-        }
-        set {
-            UserDefaults.standard.setValue(newValue, forKey: Constants.UserDefaults.bookmarks.showPlayerTip)
-        }
-    }
-
     // MARK: - Playlists
 
     static var shouldShowNewFilterTip: Bool {
@@ -1477,16 +1469,6 @@ class Settings: NSObject {
 
     // MARK: - Database (internal)
 
-    class var upgradedIndexes: Bool {
-        set {
-            UserDefaults.standard.setValue(newValue, forKey: "upgraded_indexes_v4")
-        }
-
-        get {
-            UserDefaults.standard.bool(forKey: "upgraded_indexes_v4")
-        }
-    }
-
     class var lastAppVersionThatRunVacuum: String? {
         set {
             UserDefaults.standard.setValue(newValue, forKey: "last_app_version_that_run_vacuum")
@@ -1532,10 +1514,6 @@ class Settings: NSObject {
 
         static var patronCloudStorageLimit: Int {
             RemoteConfig.remoteConfig().configValue(forKey: Constants.RemoteParams.patronCloudStorageGB).numberValue.intValue
-        }
-
-        static var errorLogoutHandling: Bool {
-            return RemoteConfig.remoteConfig().configValue(forKey: Constants.RemoteParams.errorLogoutHandling).boolValue
         }
 
     static var slumberPromoCode: String? {

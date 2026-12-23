@@ -45,7 +45,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         // load the first 4 actions into the player, followed by an overflow icon
         playerControlsStackView.removeAllSubviews()
         shelfButtons = [:]
-        smartBookmarksTipAnchor = nil
         for action in actions {
             if !action.canBePerformedOn(episode: playingEpisode) { continue }
 
@@ -62,10 +61,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             overflowButton.imageView?.tintColor = ThemeColor.playerContrast02()
             playerControlsStackView.addArrangedSubview(overflowButton)
             overflowButton.updateSizeConstraints(to: shelfIconSize)
-
-            if smartBookmarksTipAnchor == nil {
-                smartBookmarksTipAnchor = overflowButton
-            }
 
             return false
         }
@@ -161,7 +156,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             button.accessibilityLabel = L10n.addBookmark
 
             addToShelf(on: button)
-            smartBookmarksTipAnchor = button
 
         case .transcript:
             #if !APPCLIP
@@ -317,15 +311,8 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
         AnalyticsEpisodeHelper.shared.currentSource = analyticsSource
 
         if episode.downloaded(pathFinder: DownloadManager.shared) {
-            let confirmation = OptionsPicker(title: L10n.podcastDetailsRemoveDownload)
-            let yesAction = OptionAction(label: L10n.remove, icon: nil) {
-                self.deleteDownloadedFile()
-                Toast.show(L10n.playerEpisodeWasRemoved)
-            }
-            yesAction.destructive = true
-            confirmation.addAction(action: yesAction)
-
-            confirmation.present(from: self, popoverAnchor: popoverAnchor(for: .download))
+            // The action is hidden once the episode is downloaded, but the download can finish while the menu is open
+            SJUIUtils.showAlert(title: L10n.playerEpisodeRemoveDownloadPlayingTitle, message: L10n.playerEpisodeRemoveDownloadPlayingMessage, from: self)
         } else if episode.isInDownloadProcess {
             PlaybackActionHelper.stopDownload(episodeUuid: episode.uuid)
             Toast.show(L10n.playerEpisodeDownloadCancelled)
@@ -334,17 +321,6 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
             Toast.show(L10n.playerEpisodeQueuedForDownload)
         }
         #endif
-    }
-
-    private func deleteDownloadedFile() {
-        guard let episode = PlaybackManager.shared.currentEpisode as? Episode else { return }
-
-        EpisodeManager.analyticsHelper.currentSource = analyticsSource
-
-        PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: false)
-        EpisodeManager.deleteDownloadedFiles(episode: episode, userInitated: true)
-
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
     }
 
     // MARK: - Player Actions
@@ -359,6 +335,10 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
             // The Shelf Actions VC implements its own grabber UI.
             sheetController.prefersGrabberVisible = false
+
+            if LiquidGlass.isEnabled {
+                sheetController.traitOverrides.userInterfaceStyle = .dark
+            }
         }
 
         present(viewController, animated: true, completion: nil)
@@ -379,7 +359,7 @@ extension NowPlayingPlayerItemViewController: NowPlayingActionsDelegate {
 
     private func presentFromShelf(_ viewController: UIViewController, action: PlayerAction?) {
         if let anchor = popoverAnchor(for: action) {
-            presentAsPopover(viewController, from: anchor, backgroundColor: PlayerColorHelper.playerBackgroundColor01())
+            presentAsPopover(viewController, from: anchor, backgroundColor: LiquidGlass.isEnabled ? nil : PlayerColorHelper.playerBackgroundColor01())
         } else {
             presentUsingSheet(viewController)
         }
@@ -609,51 +589,6 @@ extension NowPlayingPlayerItemViewController {
         Analytics.track(.playerShelfActionTapped, properties: ["action": button.analyticsDescription, "from": "shelf"])
     }
 }
-
-// MARK: - Smart Bookmarks tip
-
-#if !APPCLIP
-extension NowPlayingPlayerItemViewController {
-    /// Shows the one-time tip that points at the action used to add a bookmark, for the release that introduces Smart Bookmarks.
-    func showSmartBookmarksTipIfNeeded() {
-        guard
-            SmartBookmarksPromo.shouldShowPlayerTip,
-            smartBookmarksTip == nil,
-            let anchor = smartBookmarksTipAnchor,
-            let episode = PlaybackManager.shared.currentEpisode,
-            PlayerAction.addBookmark.canBePerformedOn(episode: episode)
-        else {
-            return
-        }
-
-        smartBookmarksTip = presentTip(
-            title: L10n.bookmarksPlayerTipTitle,
-            message: L10n.bookmarksPlayerTipMessage,
-            anchor: .item(anchor),
-            arrow: .down,
-            idealSize: CGSize(width: 240, height: 64),
-            onTap: { [weak self] in
-                self?.dismissSmartBookmarksTip()
-            },
-            onDismiss: { [weak self] in
-                self?.dismissSmartBookmarksTip()
-            },
-            onShow: {
-                Settings.shouldShowBookmarksPlayerTip = false
-            }
-        )
-    }
-
-    func dismissSmartBookmarksTip() {
-        guard smartBookmarksTip != nil else { return }
-
-        Settings.shouldShowBookmarksPlayerTip = false
-        smartBookmarksTip?.dismiss(animated: true) { [weak self] in
-            self?.smartBookmarksTip = nil
-        }
-    }
-}
-#endif
 
 extension NowPlayingPlayerItemViewController: @preconcurrency AVRoutePickerViewDelegate {
     func routePickerViewWillBeginPresentingRoutes(_ routePickerView: AVRoutePickerView) {

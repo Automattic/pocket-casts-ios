@@ -87,7 +87,7 @@ extension ListeningHistoryViewController: UITableViewDelegate, UITableViewDataSo
                 selectedEpisodes.append(listEpisode)
                 // the cell below is optional because cellForRow only returns a cell if it's visible, and we don't need to tick cells that don't exist
                 if let cell = listeningHistoryTable.cellForRow(at: indexPath) as? EpisodeCell? {
-                    cell?.showTick = true
+                    cell?.setShowTick(true, animated: true)
                 }
             }
         } else {
@@ -107,7 +107,7 @@ extension ListeningHistoryViewController: UITableViewDelegate, UITableViewDataSo
         if let index = selectedEpisodes.firstIndex(of: listEpisode) {
             selectedEpisodes.remove(at: index)
             if let cell = tableView.cellForRow(at: indexPath) as? EpisodeCell {
-                cell.showTick = false
+                cell.setShowTick(false, animated: true)
             }
         }
     }

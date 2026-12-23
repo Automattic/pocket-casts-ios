@@ -156,10 +156,12 @@ class DiscoverPodcastTableCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: DiscoverPodcastTableCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: DiscoverPodcastTableCell, _) in
+                view.updateSize()
+            }
         }
     }
 

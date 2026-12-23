@@ -2,6 +2,7 @@ import UIKit
 
 /// The events reported by `EpisodeListSearchController`. Every method is optional, so a header
 /// without an action or an overflow button doesn't have to implement them.
+@MainActor
 protocol EpisodeListSearchControllerDelegate: AnyObject {
     /// Reports the search term once it stops changing for `searchDebounce`
     func episodeListSearchController(_ controller: EpisodeListSearchController, didChangeSearchTerm searchTerm: String)
@@ -264,11 +265,11 @@ class EpisodeListSearchController: SimpleNotificationsViewController, UITextFiel
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
         delegate?.episodeListSearchControllerDidBeginEditing(self)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {

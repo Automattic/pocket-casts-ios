@@ -1,6 +1,7 @@
 import PocketCastsServer
 import UIKit
 
+@MainActor
 protocol ChangeEmailDelegate: AnyObject {
     func emailChanged()
 }
@@ -128,6 +129,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
         navigationController?.navigationBar.setValue(true, forKey: "hidesShadow")
 
         updateButtonState()
+        updateShowPasswordButton()
         updateSize()
     }
 
@@ -168,11 +170,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
 
     @IBAction func toggleHidePassword(_ sender: Any) {
         passwordField.isSecureTextEntry.toggle()
-        if passwordField.isSecureTextEntry {
-            showPasswordBtn.setImage(UIImage(named: "eye-crossed"), for: .normal)
-        } else {
-            showPasswordBtn.setImage(UIImage(named: "eye"), for: .normal)
-        }
+        updateShowPasswordButton()
     }
 
     @IBAction func changeTapped(_ sender: Any) {
@@ -230,7 +228,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
         if textField == emailField {
             emailBorderView.isSelected = true
             passwordBorderView.isSelected = false
@@ -241,7 +239,7 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     // MARK: - Private helpers
@@ -259,6 +257,16 @@ class ChangeEmailViewController: PCViewController, UITextFieldDelegate {
         mainButton.isEnabled = validFields()
         statusImage.isHidden = !validFields()
         mainButton.buttonStyle = mainButton.isEnabled ? .primaryInteractive01 : .primaryInteractive01Disabled
+    }
+
+    private func updateShowPasswordButton() {
+        if passwordField.isSecureTextEntry {
+            showPasswordBtn.setImage(UIImage(named: "eye-crossed"), for: .normal)
+            showPasswordBtn.accessibilityLabel = L10n.signInHidePasswordLabel
+        } else {
+            showPasswordBtn.setImage(UIImage(named: "eye"), for: .normal)
+            showPasswordBtn.accessibilityLabel = L10n.signInShowPasswordLabel
+        }
     }
 
     private func validFields() -> Bool {

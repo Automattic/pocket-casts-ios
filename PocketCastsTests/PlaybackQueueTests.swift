@@ -10,9 +10,8 @@ final class PlaybackQueueTests: XCTestCase {
     func testOverrideAllEpisodesWith_shouldNotIncludeStaleEpisodesInReplace() {
         FeatureFlagMock().set(.replaceSpecificEpisode, value: true)
 
-        let playbackQueue = PlaybackQueue()
         let mockDataManager = MockDataManager()
-        DataManager.shared = mockDataManager
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
 
         let staleEpisode = PlaylistEpisode()
         staleEpisode.episodeUuid = "stale-uuid"
@@ -35,9 +34,8 @@ final class PlaybackQueueTests: XCTestCase {
     }
 
     func testReorderUpNextPersistsNewOrderAndKeepsMissingEntriesAtBottom() {
-        let playbackQueue = PlaybackQueue()
         let mockDataManager = MockDataManager()
-        DataManager.shared = mockDataManager
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
 
         // Position 0 is the now playing episode, which stays pinned and isn't reordered.
         mockDataManager.upNextEpisodes = [
@@ -60,9 +58,8 @@ final class PlaybackQueueTests: XCTestCase {
     }
 
     func testReorderUpNextDoesNothingWithFewerThanTwoSortedEpisodes() {
-        let playbackQueue = PlaybackQueue()
         let mockDataManager = MockDataManager()
-        DataManager.shared = mockDataManager
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
 
         mockDataManager.upNextEpisodes = [
             playlistEpisode(uuid: "now-playing", position: 0),
@@ -81,10 +78,34 @@ final class PlaybackQueueTests: XCTestCase {
         return playlistEpisode
     }
 
-    private func episode(_ uuid: String) -> Episode {
+    private func episode(_ uuid: String, autoDownloadStatus: AutoDownloadStatus = .notSpecified) -> Episode {
         let episode = Episode()
         episode.uuid = uuid
+        episode.autoDownloadStatus = autoDownloadStatus.rawValue
         return episode
+    }
+
+    func testAddingAnEpisodeToUpNextMakesItEligibleForAutoDownloadAgain() {
+        let mockDataManager = MockDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
+        let cancelledDownload = episode("b", autoDownloadStatus: .userCancelledDownload)
+
+        playbackQueue.bulkAdd([removedDownload, cancelledDownload])
+
+        XCTAssertFalse(removedDownload.exemptFromAutoDownload())
+        XCTAssertFalse(cancelledDownload.exemptFromAutoDownload())
+    }
+
+    func testMovingAnEpisodeAlreadyInUpNextKeepsItExemptFromAutoDownload() {
+        let mockDataManager = MockDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        mockDataManager.upNextEpisodes = [playlistEpisode(uuid: "a", position: 1)]
+        let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
+
+        playbackQueue.bulkAdd([removedDownload], toTop: true)
+
+        XCTAssertTrue(removedDownload.exemptFromAutoDownload())
     }
 
     func testRecentUserInteractionReturnsFalseWhenNoPreviousInteraction() {
@@ -117,6 +138,18 @@ final class PlaybackQueueTests: XCTestCase {
         XCTAssertFalse(playbackQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(11)))
     }
 
+    func testChangingTheQueueDoesNotWaitForTheMainThread() {
+        let playbackQueue = PlaybackQueue(dataManager: MockDataManager())
+        let finished = DispatchSemaphore(value: 0)
+
+        DispatchQueue.global().async {
+            playbackQueue.persistLocalCopyAsReplace()
+            finished.signal()
+        }
+
+        XCTAssertEqual(finished.wait(timeout: .now() + 5), .success)
+    }
+
     override func tearDown() {
         featureFlagMock.reset()
     }
@@ -131,6 +164,14 @@ fileprivate class MockDataManager: DataManager {
 
     override func allUpNextPlaylistEpisodes() -> [PlaylistEpisode] {
         return upNextEpisodes
+    }
+
+    override func findPlaylistEpisode(uuid: String) -> PlaylistEpisode? {
+        upNextEpisodes.first { $0.episodeUuid == uuid }
+    }
+
+    override func saveEpisode(autoDownloadStatus: AutoDownloadStatus, episode: BaseEpisode) {
+        (episode as? Episode)?.autoDownloadStatus = autoDownloadStatus.rawValue
     }
 
     override func save(playlistEpisodes: [PlaylistEpisode]) {

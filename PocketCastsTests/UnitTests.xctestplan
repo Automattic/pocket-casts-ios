@@ -47,6 +47,13 @@
     {
       "target" : {
         "containerPath" : "container:Modules",
+        "identifier" : "PocketCastsHTMLTests",
+        "name" : "PocketCastsHTMLTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:Modules",
         "identifier" : "PocketCastsServerTests",
         "name" : "PocketCastsServerTests"
       }

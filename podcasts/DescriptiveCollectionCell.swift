@@ -80,7 +80,7 @@ class DescriptiveCollectionCell: ThemeableCollectionCell {
         if !subscribeButton.currentlyOn {
             subscribeButton.currentlyOn = true
             onSubscribe?()
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.subscribeRequestedFromCell, object: self)
+            NotificationCenter.default.post(name: Constants.Notifications.subscribeRequestedFromCell, object: self)
         }
     }
 

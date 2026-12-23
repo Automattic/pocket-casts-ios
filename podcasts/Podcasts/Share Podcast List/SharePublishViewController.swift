@@ -311,11 +311,11 @@ class SharePublishViewController: PCViewController, UICollectionViewDelegate, UI
     }
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     // MARK: - UITextViewDelegate

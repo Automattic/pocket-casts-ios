@@ -20,11 +20,11 @@ class PlaylistDataManager {
         return count
     }
 
-    func playlistEpisodeCount(clause: PlaylistQueryBuilder.SelectClause, playlist: EpisodeFilter, episodeUuidToAdd: String?, shouldShowArchived: Bool, dbQueue: GRDBQueue) -> Int {
+    func playlistEpisodeCount(clause: PlaylistQueryBuilder.SelectClause, playlist: EpisodeFilter, episodeUuidToAdd: String?, shouldShowArchived: Bool, dataManager: DataManager, dbQueue: GRDBQueue) -> Int {
         var count = 0
         dbQueue.read { db in
             do {
-                let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived)
+                let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
                 let resultSet = try db.executeQuery(query, values: nil)
 
                 if resultSet.next() {
@@ -374,7 +374,7 @@ class PlaylistDataManager {
     }
 
     /// Returns a value indicating whether the episodes were added. If `false`, the playlist is full.
-    func add(episodes: [Episode], to playlist: EpisodeFilter, dbQueue: GRDBQueue) -> Bool {
+    func add(episodes: [Episode], to playlist: EpisodeFilter, dataManager: DataManager, dbQueue: GRDBQueue) -> Bool {
         // If the episodes are empty or already larger than our max size, bail
         if episodes.isEmpty || episodes.count > EpisodeDataManager.Constants.Limits.maxPlaylistItems {
             return false
@@ -387,7 +387,7 @@ class PlaylistDataManager {
 
         // Check that the current episode count + new episodes wouldn't overflow, otherwise bail.
         // Callers should generally
-        let playlistCount = playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: nil, shouldShowArchived: true, dbQueue: dbQueue)
+        let playlistCount = playlistEpisodeCount(clause: .allEpisodeCount, playlist: playlist, episodeUuidToAdd: nil, shouldShowArchived: true, dataManager: dataManager, dbQueue: dbQueue)
         let isFull = playlistCount + episodes.count > EpisodeDataManager.Constants.Limits.maxPlaylistItems
 
         if isFull { return false }

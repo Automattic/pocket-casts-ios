@@ -1,6 +1,7 @@
 import SafariServices
 import UIKit
 
+@MainActor
 protocol WhatsNewLinkDelegate: AnyObject {
     func closeWhatsNew()
 }

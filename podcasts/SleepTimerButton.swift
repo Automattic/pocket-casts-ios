@@ -58,7 +58,9 @@ class SleepTimerButton: UIButton {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        setupAnimation()
+        MainActor.assumeIsolated {
+            setupAnimation()
+        }
     }
 
     func setupAnimation() {

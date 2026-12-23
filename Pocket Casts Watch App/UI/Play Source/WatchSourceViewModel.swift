@@ -116,7 +116,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
             UserEpisodeManager.deleteFromDevice(userEpisode: userEpisode)
         } else {
             EpisodeManager.deleteDownloadedFiles(episode: episode)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
+            NotificationCenter.default.post(name: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
         }
     }
 
@@ -213,10 +213,6 @@ class WatchSourceViewModel: PlaySourceViewModel {
 
     // MARK: Up Next
 
-    var episodesInQueue: [BaseEpisode] {
-        PlaybackManager.shared.allEpisodesInQueue(includeNowPlaying: false)
-    }
-
     var episodeUuidsInQueue: [BaseEpisode] {
         PlaybackManager.shared.allEpisodeUuidsInQueue
     }
@@ -245,7 +241,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
     }
 
     var upNextCount: Int {
-        PlaybackManager.shared.queue.upNextCount()
+        PlaybackManager.shared.queue.upNextCount
     }
 
     var playingEpisodeHasChapters: Bool {

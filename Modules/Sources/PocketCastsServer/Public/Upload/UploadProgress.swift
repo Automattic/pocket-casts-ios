@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsDataModel
 import PocketCastsUtils
 
-public struct UploadProgress {
+public struct UploadProgress: Sendable {
     public var uploadedSoFar = 0 as Int64
     public var totalToUpload = 0 as Int64
     public var status = UploadStatus.notUploaded

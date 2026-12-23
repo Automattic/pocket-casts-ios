@@ -5,3 +5,11 @@
 - detector: GoogleGeminiAPIKey
   digest: 801f359e12cc1b1c
   reason: Firebase API key from GoogleService-Info.plist, restricted to the au.com.shiftyjelly.podcasts bundle ID (AINFRA-2724). TruffleHog labels any AIza key as Gemini.
+
+- detector: URLWithCredentials
+  digest: 8e1fccfcba7fde3c
+  reason: Sentry DSN. Its user part is Sentry's public client key, which can only submit events (AINFRA-3586).
+
+- detector: Box
+  digest: a2937c0fc4055b11
+  reason: Not a credential. The first 32 characters of the swift-sodium symbol $s6Sodium9SecretBoxVAA14NonceGeneratorAAMc, cut off where a TruffleHog chunk of the debug dylib's strings ends. It appears only when the symbol lands on a chunk edge, which depends on the build's layout.

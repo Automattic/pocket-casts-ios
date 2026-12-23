@@ -7,7 +7,7 @@ import Kingfisher
 import PocketCastsUtils
 import SwiftUI
 
-class MainTabBarController: UITabBarController, NavigationProtocol {
+class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
 
     enum Tab: Int { case podcasts, filter, discover, profile, upNext }
 
@@ -146,7 +146,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         observersForEndOfYearStats()
         observersForPlayback2026()
         addBookmarkCreatedToastHandler()
-        addBookmarkEnrichmentHandler()
         if FeatureFlag.displayErrorsOnPlayer.enabled {
             setupErrorObservers()
         }
@@ -167,7 +166,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
             selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
-        updateDatabaseIndexes()
         optimizeDatabaseIfNeeded()
 
         let isFirstAppearance = !viewDidAppearBefore
@@ -177,26 +175,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         // presenting or dismissing runs into the transition that is still tearing down.
         DispatchQueue.main.async { [weak self] in
             self?.showLaunchPromptsIfNeeded(isFirstAppearance: isFirstAppearance)
-        }
-    }
-
-    /// Update database indexes and delete unused columns
-    /// This is outside of migrations and done just once
-    /// because for larger databases it's very time consuming
-    private func updateDatabaseIndexes() {
-        guard !Settings.upgradedIndexes else {
-            return
-        }
-
-        DispatchQueue.global(qos: .background).async { [weak self] in
-            guard let self else { return }
-
-            if DataManager.shared.podcastCount() > 100 {
-                self.presentLoader()
-            }
-            DataManager.shared.cleanUp()
-            self.dismissLoader()
-            Settings.upgradedIndexes = true
         }
     }
 
@@ -306,7 +284,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         let tabIndex = item.tag
         if tabIndex == selectedIndex, let navController = selectedViewController as? UINavigationController, navController.visibleViewController == navController.viewControllers.first {
             // the user has tapped on a tab they are already at the root of, so trigger an action so we can handle this
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
+            NotificationCenter.default.post(name: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
         }
 
         if tabIndex != selectedIndex {
@@ -717,29 +695,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         }
     }
 
-    func showSupporterSignIn(podcastInfo: PodcastInfo) {
-        let supporterVC = SupporterGratitudeViewController(podcastInfo: podcastInfo)
-        let controller = view.window?.rootViewController
-        controller?.present(SJUIUtils.popupNavController(for: supporterVC), animated: true, completion: nil)
-    }
-
-    func showSupporterSignIn(bundleUuid: String) {
-        let supporterVC = SupporterGratitudeViewController(bundleUuid: bundleUuid)
-        let controller = view.window?.rootViewController
-        controller?.present(SJUIUtils.popupNavController(for: supporterVC), animated: true, completion: nil)
-    }
-
-    func showSupporterBundleDetails(bundleUuid: String?) {
-        switchToTab(.profile)
-        if let navController = selectedViewController as? UINavigationController {
-            navController.popToRootViewController(animated: false)
-            let supporterVC = SupporterContributionsViewController()
-            supporterVC.bundleUuidToOpen = bundleUuid
-            navController.pushViewController(AccountViewController(), animated: false)
-            navController.pushViewController(supporterVC, animated: true)
-        }
-    }
-
     func showEndOfYearStories() {
         guard let presentedViewController else {
             endOfYear.showStories(in: self, from: .modal)
@@ -915,7 +870,7 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
         let isDark = Theme.systemIsDark
         if lastNotifiedAboutDark == nil || isDark != lastNotifiedAboutDark {
             lastNotifiedAboutDark = isDark
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.systemThemeMayHaveChanged, object: isDark)
+            NotificationCenter.default.post(name: Constants.Notifications.systemThemeMayHaveChanged, object: isDark)
         }
     }
 
@@ -981,35 +936,6 @@ class MainTabBarController: UITabBarController, NavigationProtocol {
 // MARK: - Bookmarks
 
 private extension MainTabBarController {
-    /// The edit sheet, where a bookmark is normally titled, only opens over the full screen player
-    /// with the app in the foreground — see `BookmarksPlayerTabController`. A bookmark made from a
-    /// transcript selection is the exception: the transcript opens the sheet itself, wherever it's
-    /// shown from, so those are filtered out below rather than covered here.
-    static var showsBookmarkEditSheet: Bool {
-        UIApplication.shared.applicationState == .active
-        && !CarPlayHelper.isConnectedToCarPlay
-        && NavigationManager.shared.miniPlayer?.playerOpenState != .closed
-    }
-
-    /// Generates the title and passage for the bookmarks that are never shown the edit sheet:
-    /// the ones made with a headphone button, in CarPlay, or while the app is in the background
-    func addBookmarkEnrichmentHandler() {
-        let bookmarkManager = PlaybackManager.shared.bookmarkManager
-
-        bookmarkManager.onBookmarkCreated
-            .receive(on: RunLoop.main)
-            .filter { !$0.isDuplicate && $0.source != .transcript && !Self.showsBookmarkEditSheet }
-            .compactMap { event in
-                bookmarkManager.bookmark(for: event.uuid).map { ($0, event.source) }
-            }
-            .sink { (bookmark: Bookmark, source: BookmarkAnalyticsSource) in
-                Task {
-                    await bookmarkManager.enrich(bookmark, source: source)
-                }
-            }
-            .store(in: &cancellables)
-    }
-
     // Shows a toast notification when a bookmark is created and we're not in the full screen player
     func addBookmarkCreatedToastHandler() {
         let bookmarkManager = PlaybackManager.shared.bookmarkManager
@@ -1296,7 +1222,7 @@ extension MainTabBarController {
         guard #available(iOS 26.0, *) else { return }
 
         // Clamping lives in `composeUpNextTabImage`; track the true count here.
-        let count = PlaybackManager.shared.queue.upNextCount()
+        let count = PlaybackManager.shared.queue.upNextCount
         let previous = previousUpNextCount
         previousUpNextCount = count
 

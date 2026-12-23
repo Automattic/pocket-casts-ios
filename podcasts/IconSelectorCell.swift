@@ -1,6 +1,7 @@
 import PocketCastsServer
 import UIKit
 
+@MainActor
 protocol IconSelectorCellDelegate: AnyObject {
     func changeIcon(icon: IconType)
     func iconSelectorPresentingVC() -> UIViewController
@@ -226,25 +227,27 @@ class IconSelectorCell: ThemeableCell, UICollectionViewDataSource, UICollectionV
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        addSubview(collectionView)
-        NSLayoutConstraint.activate([
-            collectionView.topAnchor.constraint(equalTo: topAnchor, constant: 20),
-            collectionView.leadingAnchor.constraint(equalTo: leadingAnchor),
-            collectionView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            collectionView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2)
-        ])
+        MainActor.assumeIsolated {
+            addSubview(collectionView)
+            NSLayoutConstraint.activate([
+                collectionView.topAnchor.constraint(equalTo: topAnchor, constant: 20),
+                collectionView.leadingAnchor.constraint(equalTo: leadingAnchor),
+                collectionView.trailingAnchor.constraint(equalTo: trailingAnchor),
+                collectionView.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -2)
+            ])
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: IconSelectorCell, _) in
-            cell.collectionView.collectionViewLayout.invalidateLayout()
-        }
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (cell: IconSelectorCell, _) in
+                cell.collectionView.collectionViewLayout.invalidateLayout()
+            }
 
-        selectedIcon = IconType(iconName: UIApplication.shared.alternateIconName)
+            selectedIcon = IconType(iconName: UIApplication.shared.alternateIconName)
 
-        if let gridLayout = collectionView.collectionViewLayout as? GridLayout {
-            gridLayout.delegate = self
-            gridLayout.numberOfRowsOrColumns = 1
-            gridLayout.scrollDirection = .horizontal
-            gridLayout.itemSpacing = itemSpacing
+            if let gridLayout = collectionView.collectionViewLayout as? GridLayout {
+                gridLayout.delegate = self
+                gridLayout.numberOfRowsOrColumns = 1
+                gridLayout.scrollDirection = .horizontal
+                gridLayout.itemSpacing = itemSpacing
+            }
         }
     }
 

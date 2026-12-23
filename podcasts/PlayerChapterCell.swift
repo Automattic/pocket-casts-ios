@@ -65,10 +65,12 @@ class PlayerChapterCell: UITableViewCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        NotificationCenter.default.addObserver(self, selector: #selector(progressUpdated), name: Constants.Notifications.playbackProgress, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(progressUpdated), name: Constants.Notifications.podcastChaptersDidUpdate, object: nil)
-        contentView.backgroundColor = UIColor.clear
-        backgroundColor = UIColor.clear
+        MainActor.assumeIsolated {
+            NotificationCenter.default.addObserver(self, selector: #selector(progressUpdated), name: Constants.Notifications.playbackProgress, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(progressUpdated), name: Constants.Notifications.podcastChaptersDidUpdate, object: nil)
+            contentView.backgroundColor = UIColor.clear
+            backgroundColor = UIColor.clear
+        }
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
@@ -185,7 +187,7 @@ class PlayerChapterCell: UITableViewCell {
         }
 
         // Time left skips deselected chapters, so views showing it need to refresh even while paused.
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.chapterSelectionChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.chapterSelectionChanged, object: nil)
     }
 
     @objc func progressUpdated(animated: Bool = true) {

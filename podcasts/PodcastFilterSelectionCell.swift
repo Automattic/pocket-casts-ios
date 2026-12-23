@@ -42,15 +42,17 @@ class PodcastFilterSelectionCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastFilterSelectionCell, _) in
-            view.updateSize()
-        }
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastFilterSelectionCell, _) in
+                view.updateSize()
+            }
 
-        let tickImage = UIImage(named: "tick")
-        tickImageView.image = tickImage
-        tickImageView.tintColor = ThemeColor.primaryInteractive02()
-        style = .primaryUi01
-        updateSize()
+            let tickImage = UIImage(named: "tick")
+            tickImageView.image = tickImage
+            tickImageView.tintColor = ThemeColor.primaryInteractive02()
+            style = .primaryUi01
+            updateSize()
+        }
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {
@@ -90,11 +92,11 @@ class PodcastFilterSelectionCell: ThemeableCell {
     private func updateSize() {
         let metric = UIFontMetrics(forTextStyle: .largeTitle)
 
-        let iconSize = max(24, metric.scaledValue(for: 24))
+        let iconSize = max(24, metric.scaledValue(for: 24, compatibleWith: traitCollection))
 
         selectedImageView.updateSizeConstraints(to: iconSize)
 
-        let imageSize = max(52, metric.scaledValue(for: 52))
+        let imageSize = max(52, metric.scaledValue(for: 52, compatibleWith: traitCollection))
         podcastImage?.updateSizeConstraints(to: imageSize)
 
         podcastTitle.updateNumberOfLines(regular: 1, accessibility: 3)

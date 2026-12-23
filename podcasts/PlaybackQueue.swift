@@ -1,64 +1,48 @@
+import Foundation
 import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
-import UIKit
 
-class PlaybackQueue: NSObject {
+final class PlaybackQueue {
     // we get asked for this a lot, so might as well cache it
-    private var topEpisode: BaseEpisode? {
-        get { cachedTopEpisode.withLock { $0 } }
-        set { cachedTopEpisode.withLock { $0 = newValue } }
+    private(set) var currentEpisode: BaseEpisode? {
+        get { cachedCurrentEpisode.withLock { $0 } }
+        set { cachedCurrentEpisode.withLock { $0 = newValue } }
     }
 
-    private let cachedTopEpisode = Mutex<BaseEpisode?>(nil)
+    private let cachedCurrentEpisode = Mutex<BaseEpisode?>(nil)
 
-    private let syncTimerDelay: TimeInterval = 5
-    private let interactionGracePeriod: TimeInterval = 10
-    private var syncTimer: Timer?
-    private var lastUserInteractionTime: Date?
+    private let syncTimer = UpNextSyncTimer { RefreshManager.shared.syncUpNext() }
+
+    private let dataManager: DataManager
+
+    init(dataManager: DataManager = .shared) {
+        self.dataManager = dataManager
+    }
 
     // MARK: - User Interaction Tracking
 
     func recordUpNextUserInteraction(at date: Date = Date()) {
-        lastUserInteractionTime = date
+        syncTimer.recordUserInteraction(at: date)
     }
 
     func recentUserInteraction(now: Date = Date()) -> Bool {
-        remainingInteractionDelay(now: now) != nil
-    }
-
-    private func remainingInteractionDelay(now: Date = Date()) -> TimeInterval? {
-        guard let lastUserInteractionTime else { return nil }
-
-        let elapsed = now.timeIntervalSince(lastUserInteractionTime)
-        let remaining = interactionGracePeriod - elapsed
-
-        return remaining > 0 ? remaining : nil
+        syncTimer.remainingInteractionDelay(now: now) != nil
     }
 
     // MARK: - Editing
 
     func remove(episode: BaseEpisode, fireNotification: Bool) {
-        guard let episodeToRemove = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) else { return }
-
-        FileLog.shared.addMessage("PlaybackQueue: removing \(episode.title ?? "Untitled") episode")
-        DataManager.shared.delete(playlistEpisode: episodeToRemove)
-        if SyncManager.isUserLoggedIn() {
-            DataManager.shared.saveUpNextRemove(episodeUuid: episode.uuid)
-            SyncManager.syncReason = .remove
-            startSyncTimer()
-        }
-
-        refreshAppFiring(notificationName: fireNotification ? Constants.Notifications.upNextEpisodeRemoved : nil, notificationObject: episode.uuid)
+        remove(uuid: episode.uuid, fireNotification: fireNotification)
     }
 
     func remove(uuid: String, fireNotification: Bool) {
-        guard let episodeToRemove = DataManager.shared.findPlaylistEpisode(uuid: uuid) else { return }
+        guard let episodeToRemove = dataManager.findPlaylistEpisode(uuid: uuid) else { return }
 
         FileLog.shared.addMessage("PlaybackQueue: removing \(episodeToRemove.title) episode")
-        DataManager.shared.delete(playlistEpisode: episodeToRemove)
+        dataManager.delete(playlistEpisode: episodeToRemove)
         if SyncManager.isUserLoggedIn() {
-            DataManager.shared.saveUpNextRemove(episodeUuid: uuid)
+            dataManager.saveUpNextRemove(episodeUuid: uuid)
             SyncManager.syncReason = .remove
             startSyncTimer()
         }
@@ -67,31 +51,28 @@ class PlaybackQueue: NSObject {
     }
 
     func removeTopEpisode(fireNotification: Bool) {
-        guard let topEpisode else { return }
+        guard let currentEpisode else { return }
 
-        FileLog.shared.addMessage("Remove Top Episode \(topEpisode.title ?? "Untitled")")
-        remove(episode: topEpisode, fireNotification: fireNotification)
+        FileLog.shared.addMessage("Remove Top Episode \(currentEpisode.title ?? "Untitled")")
+        remove(episode: currentEpisode, fireNotification: fireNotification)
     }
 
     func add(episode: BaseEpisode, fireNotification: Bool, partOfBulkAdd: Bool = false, toTop: Bool = false) {
-        if let existingEpisode = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) {
-            existingEpisode.episodePosition = DataManager.shared.positionForPlaylistEpisode(bottomOfList: !toTop)
-            DataManager.shared.save(playlistEpisode: existingEpisode)
+        if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
+            existingEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
+            dataManager.save(playlistEpisode: existingEpisode)
         } else {
-            let newEpisode = PlaylistEpisode()
-            newEpisode.episodeUuid = episode.uuid
-            newEpisode.episodePosition = DataManager.shared.positionForPlaylistEpisode(bottomOfList: !toTop)
-            newEpisode.title = episode.displayableTitle()
-            newEpisode.podcastUuid = episode.parentIdentifier()
+            resetAutoDownloadExemption(for: episode)
 
-            DataManager.shared.save(playlistEpisode: newEpisode)
+            let newEpisode = makePlaylistEpisode(for: episode, position: dataManager.positionForPlaylistEpisode(bottomOfList: !toTop))
+            dataManager.save(playlistEpisode: newEpisode)
         }
 
         if !partOfBulkAdd, SyncManager.isUserLoggedIn() {
             if toTop {
-                DataManager.shared.saveUpNextAddToTop(episodeUuid: episode.uuid)
+                dataManager.saveUpNextAddToTop(episodeUuid: episode.uuid)
             } else {
-                DataManager.shared.saveUpNextAddToBottom(episodeUuid: episode.uuid)
+                dataManager.saveUpNextAddToBottom(episodeUuid: episode.uuid)
             }
 
             SyncManager.syncReason = .add
@@ -116,39 +97,37 @@ class PlaybackQueue: NSObject {
     }
 
     func bulkDelete(uuids: [String]) {
-        DataManager.shared.deleteAllUpNextEpisodesIn(uuids: uuids)
+        dataManager.deleteAllUpNextEpisodesIn(uuids: uuids)
         saveReplaceIfRequired()
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
 
     func bulkAdd(_ episodes: [BaseEpisode], toTop: Bool = false) {
-        let topPosition = DataManager.shared.positionForPlaylistEpisode(bottomOfList: !toTop)
+        let topPosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
         var playlistEpisodes = [PlaylistEpisode]()
         for (index, episode) in episodes.enumerated() {
-            if let existingEpisode = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) {
+            if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
                 existingEpisode.episodePosition = topPosition + Int32(index)
                 playlistEpisodes.append(existingEpisode)
             } else {
-                let newEpisode = PlaylistEpisode()
-                newEpisode.episodeUuid = episode.uuid
-                newEpisode.episodePosition = topPosition + Int32(index)
-                newEpisode.title = episode.displayableTitle()
-                newEpisode.podcastUuid = episode.parentIdentifier()
+                resetAutoDownloadExemption(for: episode)
+
+                let newEpisode = makePlaylistEpisode(for: episode, position: topPosition + Int32(index))
                 playlistEpisodes.append(newEpisode)
             }
         }
-        DataManager.shared.save(playlistEpisodes: playlistEpisodes)
+        dataManager.save(playlistEpisodes: playlistEpisodes)
 
         bulkOperationDidComplete()
     }
 
     func bulkMove(_ playlistEpisodes: [PlaylistEpisode], toTop: Bool) {
-        let firstIndex = DataManager.shared.positionForPlaylistEpisode(bottomOfList: !toTop)
+        let firstIndex = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
         for (index, playlistEpisode) in playlistEpisodes.enumerated() {
             playlistEpisode.episodePosition = Int32(index) + firstIndex
         }
 
-        DataManager.shared.save(playlistEpisodes: playlistEpisodes)
+        dataManager.save(playlistEpisodes: playlistEpisodes)
 
         bulkOperationDidComplete()
     }
@@ -159,21 +138,18 @@ class PlaybackQueue: NSObject {
     }
 
     func pushNewCurrentlyPlaying(episode: BaseEpisode) {
-        if let existingEpisode = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) {
-            DataManager.shared.movePlaylistEpisode(from: Int(existingEpisode.episodePosition), to: 0)
+        if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
+            dataManager.movePlaylistEpisode(from: Int(existingEpisode.episodePosition), to: 0)
         } else {
-            let newEpisode = PlaylistEpisode()
-            newEpisode.episodeUuid = episode.uuid
-            newEpisode.episodePosition = -1
-            newEpisode.title = episode.displayableTitle()
-            newEpisode.podcastUuid = episode.parentIdentifier()
+            resetAutoDownloadExemption(for: episode)
 
-            DataManager.shared.save(playlistEpisode: newEpisode)
-            DataManager.shared.movePlaylistEpisode(from: -1, to: 0)
+            let newEpisode = makePlaylistEpisode(for: episode, position: -1)
+            dataManager.save(playlistEpisode: newEpisode)
+            dataManager.movePlaylistEpisode(from: -1, to: 0)
         }
 
         if SyncManager.isUserLoggedIn() {
-            DataManager.shared.saveUpNextAddNowPlaying(episodeUuid: episode.uuid)
+            dataManager.saveUpNextAddNowPlaying(episodeUuid: episode.uuid)
             startSyncTimer()
         }
 
@@ -182,7 +158,7 @@ class PlaybackQueue: NSObject {
 
     func moveEpisode(from: Int, to: Int) {
         // externally to the rest of the app, the now playing episode isn't in up next, so we need to increment these indexes
-        DataManager.shared.movePlaylistEpisode(from: from + 1, to: to + 1)
+        dataManager.movePlaylistEpisode(from: from + 1, to: to + 1)
 
         saveReplaceIfRequired()
 
@@ -194,7 +170,7 @@ class PlaybackQueue: NSObject {
         guard sortedEpisodes.count > 1 else { return }
 
         // Up Next playlist entries, excluding the now playing episode at index 0.
-        var remaining = Array(DataManager.shared.allUpNextPlaylistEpisodes().dropFirst())
+        var remaining = Array(dataManager.allUpNextPlaylistEpisodes().dropFirst())
         var ordered = [PlaylistEpisode]()
 
         // Match the sorted episodes back to their playlist entries...
@@ -210,7 +186,7 @@ class PlaybackQueue: NSObject {
             // position 0 is the now playing episode, so the queue starts at 1
             playlistEpisode.episodePosition = Int32(index + 1)
         }
-        DataManager.shared.save(playlistEpisodes: ordered)
+        dataManager.save(playlistEpisodes: ordered)
 
         saveReplaceIfRequired()
 
@@ -218,29 +194,25 @@ class PlaybackQueue: NSObject {
     }
 
     func insert(episode: BaseEpisode, position: Int) {
-        let existingEpisode = contains(episode: episode)
-
-        if existingEpisode {
+        if contains(episode: episode) {
             move(episode: episode, to: position)
-        } else {
-            let newEpisode = PlaylistEpisode()
-            newEpisode.episodeUuid = episode.uuid
-            newEpisode.episodePosition = Int32(position + 1)
-            newEpisode.title = episode.displayableTitle()
-            newEpisode.podcastUuid = episode.parentIdentifier()
-
-            DataManager.shared.save(playlistEpisode: newEpisode)
-            saveReplaceIfRequired()
+            return
         }
+
+        resetAutoDownloadExemption(for: episode)
+
+        let newEpisode = makePlaylistEpisode(for: episode, position: Int32(position + 1))
+        dataManager.save(playlistEpisode: newEpisode)
+        saveReplaceIfRequired()
 
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
 
     func move(episode: BaseEpisode, to: Int, fireNotification: Bool = true) {
-        guard let episodeToMove = DataManager.shared.findPlaylistEpisode(uuid: episode.uuid) else { return }
+        guard let episodeToMove = dataManager.findPlaylistEpisode(uuid: episode.uuid) else { return }
 
         // externally to the rest of the app, the now playing episode isn't in up next, so we need to increment this index
-        DataManager.shared.movePlaylistEpisode(from: Int(episodeToMove.episodePosition), to: to + 1)
+        dataManager.movePlaylistEpisode(from: Int(episodeToMove.episodePosition), to: to + 1)
 
         saveReplaceIfRequired()
 
@@ -250,16 +222,14 @@ class PlaybackQueue: NSObject {
     func overrideAllEpisodesWith(episode: BaseEpisode) {
         FileLog.shared.addMessage("PlaybackQueue: overrideAllEpisodesWith with \(episode.title ?? "Untitled")")
 
-        let upNext = DataManager.shared.allUpNextEpisodes()
+        let upNext = dataManager.allUpNextEpisodes()
         let shouldRemoveInsteadOfReplace = FeatureFlag.avoidReplaceOnEpisodeSwap.enabled && upNext.count == 1
 
-        if shouldRemoveInsteadOfReplace {
-            if let episode = upNext.first {
-                remove(episode: episode, fireNotification: false)
-            }
+        if shouldRemoveInsteadOfReplace, let episode = upNext.first {
+            remove(episode: episode, fireNotification: false)
         }
 
-        DataManager.shared.deleteAllUpNextEpisodes()
+        dataManager.deleteAllUpNextEpisodes()
         if !shouldRemoveInsteadOfReplace {
             if FeatureFlag.replaceSpecificEpisode.enabled {
                 saveReplaceIfRequired(episodeList: [episode.uuid])
@@ -272,24 +242,24 @@ class PlaybackQueue: NSObject {
     }
 
     func removeAllEpisodes() {
-        DataManager.shared.snapshotUpNext()
+        dataManager.snapshotUpNext()
 
         FileLog.shared.addMessage("PlaybackQueue: removeAllEpisodes called, clearing list")
 
-        DataManager.shared.deleteAllUpNextEpisodes()
+        dataManager.deleteAllUpNextEpisodes()
 
-        topEpisode = nil
+        currentEpisode = nil
         saveReplaceIfRequired()
 
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.upNextQueueChanged)
     }
 
     func clearUpNextList() {
-        guard let topEpisode else { return }
+        guard let currentEpisode else { return }
 
-        DataManager.shared.snapshotUpNext()
+        dataManager.snapshotUpNext()
 
-        DataManager.shared.deleteAllUpNextEpisodesExcept(episodeUuid: topEpisode.uuid)
+        dataManager.deleteAllUpNextEpisodesExcept(episodeUuid: currentEpisode.uuid)
         FileLog.shared.addMessage("PlaybackQueue: clearUpNextList called, clearing list")
 
         saveReplaceIfRequired()
@@ -298,7 +268,7 @@ class PlaybackQueue: NSObject {
     }
 
     func refreshList(checkForAutoDownload: Bool) {
-        cacheTopEpisode()
+        cacheCurrentEpisode()
         updateUpNextInfo()
 
         #if !APPCLIP
@@ -308,8 +278,14 @@ class PlaybackQueue: NSObject {
         #endif
     }
 
+    func updateUpNextInfo() {
+        #if !os(watchOS) && !APPCLIP && !os(tvOS)
+            WidgetHelper.shared.updateSharedUpNext()
+        #endif
+    }
+
     func nowPlayingEpisodeChanged() {
-        cacheTopEpisode()
+        cacheCurrentEpisode()
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.currentlyPlayingEpisodeUpdated)
     }
 
@@ -320,47 +296,33 @@ class PlaybackQueue: NSObject {
     }
 
     func contains(episodeUuid: String) -> Bool {
-        DataManager.shared.upNextPlayListContains(episodeUuid: episodeUuid)
+        dataManager.upNextPlayListContains(episodeUuid: episodeUuid)
     }
 
     func allEpisodes(includeNowPlaying: Bool = true) -> [BaseEpisode] {
-        if includeNowPlaying { return DataManager.shared.allUpNextEpisodes() }
-
-        var episodes = DataManager.shared.allUpNextEpisodes()
-        if episodes.isEmpty { return episodes }
-
-        episodes.removeFirst()
-
-        return episodes
+        let episodes = dataManager.allUpNextEpisodes()
+        return includeNowPlaying ? episodes : Array(episodes.dropFirst())
     }
 
-    func allEpisodeUuids() -> [BaseEpisode] {
-        var episodes = DataManager.shared.allUpNextEpisodeUuids()
-        if episodes.isEmpty { return episodes }
-
-        episodes.removeFirst()
-
-        return episodes
+    /// The queued episodes, excluding now playing, with only their `uuid` populated.
+    var allEpisodeUuids: [BaseEpisode] {
+        Array(dataManager.allUpNextEpisodeUuids().dropFirst())
     }
 
-    func currentEpisode() -> BaseEpisode? {
-        topEpisode
-    }
-
-    func upNextCount() -> Int {
+    var upNextCount: Int {
         // the data manager counts the current episode, so we remove it here, since we don't expose that info to the rest of the app
-        max(0, DataManager.shared.playlistEpisodeCount() - 1)
+        max(0, dataManager.playlistEpisodeCount() - 1)
     }
 
     func episodeAt(index: Int) -> BaseEpisode? {
         let actualIndex = index + 1 // the rest of the app doesn't treat the current episode as being at position 0
         if actualIndex < 0 { return nil }
 
-        if let episode = DataManager.shared.episodeInUpNextAt(index: actualIndex) {
+        if let episode = dataManager.episodeInUpNextAt(index: actualIndex) {
             return episode
         }
 
-        guard let playlistEpisode = DataManager.shared.playlistEpisodeAt(index: actualIndex) else { return nil }
+        guard let playlistEpisode = dataManager.playlistEpisodeAt(index: actualIndex) else { return nil }
 
         let missingEpisode = UserEpisode()
         missingEpisode.title = playlistEpisode.title
@@ -372,23 +334,32 @@ class PlaybackQueue: NSObject {
     }
 
     func upNextTotalDuration(includePlayingEpisode: Bool) -> TimeInterval {
-        let episodes = allEpisodes(includeNowPlaying: includePlayingEpisode)
-
-        return episodes.map { $0.duration - $0.playedUpTo }.reduce(0, +)
+        allEpisodes(includeNowPlaying: includePlayingEpisode)
+            .reduce(0) { $0 + $1.duration - $1.playedUpTo }
     }
 
     // MARK: - Persistence
 
     func loadPersistedQueue() {
-        cacheTopEpisode()
+        cacheCurrentEpisode()
     }
 
     // MARK: - Private Helpers
 
-    func updateUpNextInfo() {
-        #if !os(watchOS) && !APPCLIP && !os(tvOS)
-            WidgetHelper.shared.updateSharedUpNext()
-        #endif
+    private func makePlaylistEpisode(for episode: BaseEpisode, position: Int32) -> PlaylistEpisode {
+        let playlistEpisode = PlaylistEpisode()
+        playlistEpisode.episodeUuid = episode.uuid
+        playlistEpisode.episodePosition = position
+        playlistEpisode.title = episode.displayableTitle()
+        playlistEpisode.podcastUuid = episode.parentIdentifier()
+        return playlistEpisode
+    }
+
+    /// An episode that joins Up Next can be auto downloaded again, even if the user removed its download before
+    private func resetAutoDownloadExemption(for episode: BaseEpisode) {
+        guard episode.exemptFromAutoDownload() else { return }
+
+        dataManager.saveEpisode(autoDownloadStatus: .notSpecified, episode: episode)
     }
 
     #if !APPCLIP
@@ -397,14 +368,16 @@ class PlaybackQueue: NSObject {
 
         DispatchQueue.global().async { [weak self] in
             guard let self else { return }
-            let episodes = self.allEpisodes(includeNowPlaying: true)
-            for episode in episodes {
-                self.autoDownloadIfRequired(episode: episode)
+            for episode in allEpisodes() {
+                autoDownloadIfRequired(episode: episode)
             }
         }
     }
 
     private func autoDownloadIfRequired(episode: BaseEpisode) {
+        // Don't bring back a download the user removed or cancelled while the episode was in Up Next
+        if episode.exemptFromAutoDownload() { return }
+
         // HLS is streamed directly and never cached, so downloading it in parallel would just
         // interrupt the stream once the download completes. Skip it. See DownloadManager.downloadParallelToStream.
         if EpisodeManager.hasHLSStream(episode) { return }
@@ -419,8 +392,8 @@ class PlaybackQueue: NSObject {
     }
     #endif
 
-    private func cacheTopEpisode() {
-        topEpisode = episodeAt(index: -1)
+    private func cacheCurrentEpisode() {
+        currentEpisode = episodeAt(index: -1)
     }
 
     private func refreshAppFiring(notificationName: Notification.Name?, notificationObject: Any? = nil, notificationUserInfo: [AnyHashable: Any]? = nil) {
@@ -436,18 +409,11 @@ class PlaybackQueue: NSObject {
     private func saveReplaceIfRequired(episodeList: [String]? = nil) {
         if !SyncManager.isUserLoggedIn() { return }
 
-        var episodeUuids = [String]()
-        if let episodeList {
-            episodeUuids = episodeList
-        } else {
-            for playlistEpisode in DataManager.shared.allUpNextPlaylistEpisodes() {
-                episodeUuids.append(playlistEpisode.episodeUuid)
-            }
-        }
+        let episodeUuids = episodeList ?? dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid)
 
-        FileLog.shared.addMessage("PlaybackQueue: Saving replace of \(upNextCount()) with \(episodeUuids.count) episodes")
+        FileLog.shared.addMessage("PlaybackQueue: Saving replace of \(upNextCount) with \(episodeUuids.count) episodes")
 
-        DataManager.shared.saveReplace(episodeList: episodeUuids)
+        dataManager.saveReplace(episodeList: episodeUuids)
 
         SyncManager.syncReason = .replace
 
@@ -456,40 +422,7 @@ class PlaybackQueue: NSObject {
 
     // MARK: - Sync Timer
 
-    private func cancelSyncTimer() {
-        syncTimer?.invalidate()
-        syncTimer = nil
-    }
-
-    private func startSyncTimer(after delay: TimeInterval? = nil) {
-        cancelSyncTimer()
-        scheduleSyncTimer(after: delay ?? syncTimerDelay)
-    }
-
-    private func scheduleSyncTimer(after delay: TimeInterval) {
-        let scheduleTimer: () -> Void = { [weak self] in
-            guard let self else { return }
-
-            self.syncTimer = Timer.scheduledTimer(timeInterval: delay, target: self, selector: #selector(self.syncTimerFired), userInfo: nil, repeats: false)
-        }
-
-        // schedule the timer on a thread that has a run loop, the main thread being a good option
-        if Thread.isMainThread {
-            scheduleTimer()
-        } else {
-            DispatchQueue.main.sync {
-                scheduleTimer()
-            }
-        }
-    }
-
-    @objc private func syncTimerFired() {
-        if let remainingDelay = remainingInteractionDelay() {
-            FileLog.shared.addMessage("PlaybackQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
-            startSyncTimer(after: remainingDelay)
-            return
-        }
-
-        RefreshManager.shared.syncUpNext()
+    private func startSyncTimer() {
+        syncTimer.start()
     }
 }

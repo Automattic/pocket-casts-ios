@@ -135,6 +135,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
         setupSignOutListener()
 
+        BookmarkEnrichmentObserver.shared.start()
+
         if FeatureFlag.earlyReloadSubscriptionStatus.enabled,
            SyncManager.isUserLoggedIn(),
            appInstallState == .updated {
@@ -224,7 +226,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
     func application(_ application: UIApplication, didChangeStatusBarFrame oldStatusBarFrame: CGRect) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.statusBarHeightChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.statusBarHeightChanged, object: nil)
     }
 
     func applicationWillTerminate(_ application: UIApplication) {

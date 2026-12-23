@@ -6,6 +6,7 @@ extension NSNotification.Name {
     static let referralURLChanged = NSNotification.Name("referralURLChanged")
 }
 
+@MainActor
 class ReferralsCoordinator {
 
     var referralsOfferInfo: ReferralsOfferInfo? {

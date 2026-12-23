@@ -39,7 +39,7 @@ class FolderHistoryModel: ObservableObject {
             podcast.folderUuid = folder.uuid
             podcast.syncStatus = SyncStatus.notSynced.rawValue
             dataManager.save(podcast: podcast)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+            NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
         }
         RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
         Toast.show(L10n.restoreFoldersSuccess)

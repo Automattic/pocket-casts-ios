@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+# The step runs in Docker, with the CI Toolkit mounted at `/a8c-ci-toolkit`.
+export PATH="$PATH:/a8c-ci-toolkit/bin"
+
 echo "--- :package: Installing unzip"
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq unzip > /dev/null

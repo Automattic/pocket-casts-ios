@@ -32,6 +32,7 @@ enum SwipeSourceType {
     }
 }
 
+@MainActor
 protocol SwipeHandler: AnyObject {
     var swipeSource: String { get }
     var swipeSourceType: SwipeSourceType { get }
@@ -44,6 +45,7 @@ protocol SwipeHandler: AnyObject {
     func removeFromManualPlaylist(episode: Episode, at: IndexPath)
 }
 
+@MainActor
 enum SwipeActionsHelper {
     // Contrast themes prioritise readability; the green `support02` background
     // doesn't pass against the white "+" icon, so fall back to `support06` (the
@@ -171,7 +173,7 @@ enum SwipeActionsHelper {
 
     fileprivate static func performAction(_ action: SwipeActions, handler: SwipeHandler, willBeRemoved: Bool, episodeUuid: String) {
         let source = handler.swipeSource
-        var properties = ["action": action, "source": source] as [String: Any]
+        var properties = ["action": action, "source": source] as [String: Sendable]
         let playlistSourceType = switch handler.swipeSourceType {
         case .manualPlaylistDetail:
             "manual"
@@ -229,6 +231,7 @@ enum SwipeActionsHelper {
 }
 
 fileprivate extension TableSwipeAction {
+    @MainActor
     static func removeAction(indexPath: IndexPath, tableView: UITableView, swipeHandler: SwipeHandler, episode: Episode) -> TableSwipeAction {
         return TableSwipeAction(indexPath: indexPath, title: L10n.delete, removesFromList: true, backgroundColor: ThemeColor.support05(), icon: UIImage(named: "delete"), tableView: tableView, handler: { _ -> Bool in
             swipeHandler.removeFromManualPlaylist(episode: episode, at: indexPath)

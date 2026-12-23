@@ -377,6 +377,9 @@ extension PlayerAction {
             return episode is Episode
         case .videoToggle:
             return PlaybackManager.shared.canToggleVideoRendering
+        case .download:
+            // The episode in the player keeps its download, so there's nothing to offer once it's downloaded
+            return !episode.downloaded(pathFinder: DownloadManager.shared)
         default:
             return true
         }
