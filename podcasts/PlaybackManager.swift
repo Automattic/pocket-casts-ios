@@ -44,7 +44,13 @@ class PlaybackManager: ServerPlaybackDelegate {
     private var wasPlayingBeforeInterruption = false
     private let aboutToPlay = Mutex(false)
 
-    private let shouldDeactivateSession = Mutex(false)
+    /// Runs every audio session activation and deactivation, so they can't overlap or be reordered.
+    private let audioSessionQueue = DispatchQueue(label: "AudioSessionQueue", qos: .userInitiated)
+
+    /// Identifies the latest audio session request. A deactivation only goes ahead if this hasn't
+    /// changed since it was requested, so a newer activation or delayed deactivation supersedes it.
+    private let audioSessionRequestID = Mutex(0)
+
     private var haveCalledPlayerLoad = false
 
     /// Tracks whether `playback_source_resolved` has been reported for the current player, so it's
@@ -377,7 +383,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackPaused)
         cancelUpdateTimer()
         syncSleepTimerLiveActivity(isPaused: true)
-        deactivateAudioSession()
+        deactivateAudioSessionAfterDelay()
 
         updateIdleTimer()
     }
@@ -986,34 +992,33 @@ class PlaybackManager: ServerPlaybackDelegate {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playbackEnded)
     }
 
-    private func deactivateAudioSession(waitBeforeDeactivating: Bool = true) {
-        if !waitBeforeDeactivating {
-            performDeactivate(audioSession: AVAudioSession.sharedInstance())
-            return
-        }
-
-        shouldDeactivateSession.value = true
-
-        // iOS gets cranky if you try to de-activate a session that's playing audio, and calling pause doesn't immediately cause audio to stop playing, so as a workaround wait a bit then do it
-        DispatchQueue.main.asyncAfter(deadline: .now().advanced(by: .seconds(3))) {
-            [weak self] in
-                guard let self else { return }
-
-                let audioSession = AVAudioSession.sharedInstance()
-                if !self.shouldDeactivateSession.value { return }
-                self.shouldDeactivateSession.value = false
-                self.performDeactivate(audioSession: audioSession)
+    /// Supersedes any pending audio session deactivation, returning the ID of the new request.
+    @discardableResult
+    private func startAudioSessionRequest() -> Int {
+        audioSessionRequestID.withLock { requestID in
+            requestID += 1
+            return requestID
         }
     }
 
-    private func performDeactivate(audioSession: AVAudioSession) {
-        DispatchQueue.global(qos: .userInitiated).async {
-            do {
-                try audioSession.setActive(false)
-                FileLog.shared.addMessage("deactivateAudioSession succeeded")
-            } catch {
-                FileLog.shared.addMessage("deactivateAudioSession failed")
-            }
+    private func deactivateAudioSessionAfterDelay() {
+        let requestID = startAudioSessionRequest()
+
+        // iOS gets cranky if you try to de-activate a session that's playing audio, and calling pause doesn't immediately cause audio to stop playing, so as a workaround wait a bit then do it
+        audioSessionQueue.asyncAfter(deadline: .now() + 3.seconds) { [weak self] in
+            self?.performDeactivate(requestID: requestID)
+        }
+    }
+
+    /// Must be called on `audioSessionQueue`.
+    private func performDeactivate(requestID: Int) {
+        guard audioSessionRequestID.value == requestID else { return }
+
+        do {
+            try AVAudioSession.sharedInstance().setActive(false)
+            FileLog.shared.addMessage("deactivateAudioSession succeeded")
+        } catch {
+            FileLog.shared.addMessage("deactivateAudioSession failed \(error.localizedDescription)")
         }
     }
 
@@ -1621,8 +1626,12 @@ class PlaybackManager: ServerPlaybackDelegate {
                     self.playersToCleanUp.remove(at: index)
                 }
 
+                // Read before checking `isPlaying`, so that playback starting after the check supersedes the deactivation
+                let requestID = self.audioSessionRequestID.value
                 if !self.isPlaying {
-                    self.deactivateAudioSession(waitBeforeDeactivating: false)
+                    self.audioSessionQueue.async {
+                        self.performDeactivate(requestID: requestID)
+                    }
                 }
             }
         }
@@ -1643,24 +1652,24 @@ class PlaybackManager: ServerPlaybackDelegate {
             }
         #endif
 
-        shouldDeactivateSession.value = false
+        startAudioSessionRequest()
 
-        #if os(watchOS)
-            do {
-                try setAudioSessionProperties()
-                AVAudioSession.sharedInstance().activate(options: []) { activated, _ in
-                    completeOnMain(activated)
+        // Perform audio session activation on a background queue to avoid blocking the main thread
+        audioSessionQueue.async {
+            #if os(watchOS)
+                do {
+                    try self.setAudioSessionProperties()
+                    AVAudioSession.sharedInstance().activate(options: []) { activated, _ in
+                        completeOnMain(activated)
+                    }
+                } catch {
+                    FileLog.shared.addMessage("activating audio session failed \(error.localizedDescription)")
+                    completeOnMain(false)
                 }
-            } catch {
-                FileLog.shared.addMessage("activating audio session failed \(error.localizedDescription)")
-                completeOnMain(false)
-            }
-        #else
-            // Perform audio session activation on a background queue to avoid blocking the main thread
-            DispatchQueue.global(qos: .userInitiated).async {
+            #else
                 self.activateSession(completion: completeOnMain)
-            }
-        #endif
+            #endif
+        }
     }
 
     private func activateSession(completion: ((Bool) -> Void)?) {
