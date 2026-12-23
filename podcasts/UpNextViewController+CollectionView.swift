@@ -120,8 +120,14 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         updateSelectionState(of: playerCell, at: indexPath)
     }
 
+    func updatePlayNowAccessibilityAction(of cell: PlayerCell, at indexPath: IndexPath) {
+        let episode = PlaybackManager.shared.queue.episodeAt(index: indexPath.item)
+        cell.playNowAccessibilityAction = episode.flatMap { playNowAccessibilityAction(for: $0) }
+    }
+
     private func updateSelectionState(of cell: PlayerCell, at indexPath: IndexPath) {
         cell.shouldShowSelect(show: isMultiSelectEnabled, animate: false)
+        updatePlayNowAccessibilityAction(of: cell, at: indexPath)
         if let episode = PlaybackManager.shared.queue.episodeAt(index: indexPath.item) {
             cell.showTick = selectedEpisodesContains(uuid: episode.uuid)
         }
@@ -208,7 +214,8 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
-        if sourceIndexPath == destinationIndexPath || isDiscardingReorder { return }
+        // An episode dropped on the now playing row starts playing instead of moving in the queue.
+        if sourceIndexPath == destinationIndexPath || isDiscardingReorder || dragToPlay?.isDropped == true { return }
 
         let playQueue = PlaybackManager.shared.queue
 
@@ -230,6 +237,10 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         }
 
         return IndexPath(item: 0, section: originalIndexPath.section)
+    }
+
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        updateDragToPlayTarget()
     }
 
     // MARK: - Multiselect
@@ -262,6 +273,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     @objc func reloadList() {
+        cancelDragToPlayBeforeReload()
         if isReorderInProgress {
             isDiscardingReorder = true
             upNextList.endInteractiveMovement()
@@ -296,7 +308,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         }
     }
 
-    private var isListInSyncWithQueue: Bool {
+    var isListInSyncWithQueue: Bool {
         let queueCount = PlaybackManager.shared.queue.upNextCount
         return queueCount > 0 && displayedUpNextCount == queueCount
     }

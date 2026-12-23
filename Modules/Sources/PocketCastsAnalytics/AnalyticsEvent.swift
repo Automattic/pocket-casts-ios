@@ -458,6 +458,7 @@ public enum AnalyticsEvent: String, CaseIterable {
     case upNextSelectAllButtonTapped = "up_next_select_all_button_tapped"
     case upNextMultiSelectExited = "up_next_multi_select_exited"
     case upNextQueueReordered = "up_next_queue_reordered"
+    case upNextQueueEpisodeDraggedToPlay = "up_next_queue_episode_dragged_to_play"
     case upNextDismissed = "up_next_dismissed"
     case upNextShuffleEnabled = "up_next_shuffle_enabled"
     case upNextSort = "up_next_sort"
