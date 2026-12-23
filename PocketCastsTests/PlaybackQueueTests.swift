@@ -34,41 +34,40 @@ final class PlaybackQueueTests: XCTestCase {
     }
 
     func testReorderUpNextPersistsNewOrderAndKeepsMissingEntriesAtBottom() {
-        let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let dataManager = DataManager.newTestDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: dataManager)
 
         // Position 0 is the now playing episode, which stays pinned and isn't reordered.
-        mockDataManager.upNextEpisodes = [
+        dataManager.save(playlistEpisodes: [
             playlistEpisode(uuid: "now-playing", position: 0),
             playlistEpisode(uuid: "a", position: 1),
-            playlistEpisode(uuid: "b", position: 2),
-            playlistEpisode(uuid: "missing", position: 3) // no matching episode in sortedEpisodes
-        ]
+            playlistEpisode(uuid: "missing", position: 2), // no matching episode in sortedEpisodes
+            playlistEpisode(uuid: "b", position: 3)
+        ])
 
         // Desired new order for the known episodes.
         playbackQueue.reorderUpNext(sortedEpisodes: [episode("b"), episode("a")])
 
-        let savedUuids = mockDataManager.savedPlaylistEpisodes.map { $0.episodeUuid }
-        let savedPositions = mockDataManager.savedPlaylistEpisodes.map { $0.episodePosition }
-
         // The known episodes follow the sorted order, the missing entry sinks to the bottom...
-        XCTAssertEqual(savedUuids, ["b", "a", "missing"])
-        // ...and positions start at 1 since position 0 is reserved for the now playing episode.
-        XCTAssertEqual(savedPositions, [1, 2, 3])
+        let queue = dataManager.allUpNextPlaylistEpisodes()
+        XCTAssertEqual(queue.map(\.episodeUuid), ["now-playing", "b", "a", "missing"])
+        // ...and position 0 stays reserved for the now playing episode.
+        XCTAssertEqual(queue.map(\.episodePosition), [0, 1, 2, 3])
     }
 
     func testReorderUpNextDoesNothingWithFewerThanTwoSortedEpisodes() {
-        let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let dataManager = DataManager.newTestDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: dataManager)
 
-        mockDataManager.upNextEpisodes = [
+        dataManager.save(playlistEpisodes: [
             playlistEpisode(uuid: "now-playing", position: 0),
-            playlistEpisode(uuid: "a", position: 1)
-        ]
+            playlistEpisode(uuid: "missing", position: 1),
+            playlistEpisode(uuid: "a", position: 2)
+        ])
 
         playbackQueue.reorderUpNext(sortedEpisodes: [episode("a")])
 
-        XCTAssertTrue(mockDataManager.savedPlaylistEpisodes.isEmpty, "Reordering one episode should be a no-op")
+        XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["now-playing", "missing", "a"], "Reordering one episode should be a no-op")
     }
 
     private func playlistEpisode(uuid: String, position: Int32) -> PlaylistEpisode {
@@ -157,7 +156,6 @@ final class PlaybackQueueTests: XCTestCase {
 
 fileprivate class MockDataManager: DataManager {
     var savedReplaceEpisodes: [String] = []
-    var savedPlaylistEpisodes: [PlaylistEpisode] = []
     var upNextEpisodes: [PlaylistEpisode] = []
     var deleteCalled = false
     var cacheManuallyDelayed = false
@@ -174,9 +172,7 @@ fileprivate class MockDataManager: DataManager {
         (episode as? Episode)?.autoDownloadStatus = autoDownloadStatus.rawValue
     }
 
-    override func save(playlistEpisodes: [PlaylistEpisode]) {
-        savedPlaylistEpisodes = playlistEpisodes
-    }
+    override func add(playlistEpisodes: [PlaylistEpisode], toTop: Bool) {}
 
     override func deleteAllUpNextEpisodes() {
         deleteCalled = true

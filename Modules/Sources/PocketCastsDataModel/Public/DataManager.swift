@@ -236,6 +236,25 @@ public class DataManager {
         upNextManager.movePlaylistEpisode(from: from, to: to, dbQueue: dbQueue)
     }
 
+    public func movePlaylistEpisode(uuid: String, to: Int) {
+        upNextManager.movePlaylistEpisode(uuid: uuid, to: to, dbQueue: dbQueue)
+    }
+
+    /// Adds the episodes to the top or bottom of Up Next, moving the ones that are already in it.
+    public func add(playlistEpisodes: [PlaylistEpisode], toTop: Bool) {
+        upNextManager.add(playlistEpisodes: playlistEpisodes, toTop: toTop, dbQueue: dbQueue)
+    }
+
+    /// Moves the episodes to the top or bottom of Up Next, skipping the ones that are no longer in it.
+    public func movePlaylistEpisodes(uuids: [String], toTop: Bool) {
+        upNextManager.movePlaylistEpisodes(uuids: uuids, toTop: toTop, dbQueue: dbQueue)
+    }
+
+    /// Reorders Up Next to match `uuids`. The now playing episode stays at the top, and the ones missing from `uuids` go to the bottom.
+    public func reorderPlaylistEpisodes(uuids: [String]) {
+        upNextManager.reorderPlaylistEpisodes(uuids: uuids, dbQueue: dbQueue)
+    }
+
     public func playlistEpisodeCount() -> Int {
         upNextManager.playlistEpisodeCount(dbQueue: dbQueue)
     }
