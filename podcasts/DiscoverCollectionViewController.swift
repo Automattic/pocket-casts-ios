@@ -341,8 +341,8 @@ extension DiscoverCollectionViewController: AnalyticsSourceProvider {
 // MARK: - Mini Player
 extension DiscoverCollectionViewController {
     fileprivate func setupMiniPlayerObservers() {
-        addCustomObserver(Constants.Notifications.miniPlayerDidDisappear.name, selector: #selector(miniPlayerStatusDidChange))
-        addCustomObserver(Constants.Notifications.miniPlayerDidAppear.name, selector: #selector(miniPlayerStatusDidChange))
+        addCustomObserver(Constants.Notifications.miniPlayerDidDisappear, selector: #selector(miniPlayerStatusDidChange))
+        addCustomObserver(Constants.Notifications.miniPlayerDidAppear, selector: #selector(miniPlayerStatusDidChange))
     }
 
     @objc func miniPlayerStatusDidChange() {

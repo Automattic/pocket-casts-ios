@@ -21,6 +21,10 @@ class SimpleNotificationsViewController: UIViewController {
         customObservers[name] = AnyCancellable { center.removeObserver(observer) }
     }
 
+    func addCustomObserver(_ notification: MainActorNotification, selector: Selector) {
+        addCustomObserver(notification.name, selector: selector)
+    }
+
     func removeAllCustomObservers() {
         customObservers.removeAll()
     }
