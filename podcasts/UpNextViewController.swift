@@ -123,7 +123,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     var isDiscardingReorder = false
 
     var dragToPlay: DragToPlay?
-    var dragToPlayOverlay: UpNextDragToPlayOverlayView?
+    weak var dragToPlayOverlay: UpNextDragToPlayOverlayView?
     lazy var dragTouchTracker: PassiveTouchTracker = {
         let tracker = PassiveTouchTracker()
         tracker.onMove = { [weak self] in self?.updateDragToPlayTarget() }

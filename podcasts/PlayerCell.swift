@@ -155,37 +155,13 @@ class PlayerCell: ThemeableListCell {
         ])
     }
 
-    /// Fades the whole cell, including its shadow. This uses a mask because the list controls the cell's alpha while it's being dragged.
-    func setFadedOut(_ isFadedOut: Bool, animated: Bool = true) {
-        if !isFadedOut, !animated {
-            layer.mask = nil
-            return
+    /// Hides the whole cell, including its shadow. This uses a mask because the list controls the cell's alpha while it's being dragged.
+    var isMaskedOut = false {
+        didSet {
+            guard oldValue != isMaskedOut else { return }
+            // An empty mask hides everything.
+            layer.mask = isMaskedOut ? CALayer() : nil
         }
-        guard isFadedOut || layer.mask != nil else { return }
-
-        let mask = layer.mask ?? {
-            let mask = CALayer()
-            mask.backgroundColor = UIColor.black.cgColor
-            mask.frame = bounds.insetBy(dx: -20, dy: -20)
-            layer.mask = mask
-            return mask
-        }()
-
-        let fade = CABasicAnimation(keyPath: #keyPath(CALayer.opacity))
-        fade.fromValue = mask.presentation()?.opacity ?? mask.opacity
-        fade.toValue = isFadedOut ? 0 : 1
-        fade.duration = 0.15
-
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        CATransaction.setCompletionBlock { [weak self, weak mask] in
-            // Unless it was faded out again in the meantime.
-            guard let self, let mask, layer.mask === mask, mask.opacity == 1 else { return }
-            layer.mask = nil
-        }
-        mask.opacity = isFadedOut ? 0 : 1
-        mask.add(fade, forKey: "fade")
-        CATransaction.commit()
     }
 
     override func updateConfiguration(using state: UICellConfigurationState) {
@@ -318,7 +294,7 @@ class PlayerCell: ThemeableListCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        layer.mask = nil
+        isMaskedOut = false
 
         showTick = false
     }

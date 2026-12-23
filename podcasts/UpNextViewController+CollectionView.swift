@@ -273,7 +273,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     @objc func reloadList() {
-        cancelDragToPlay()
+        cancelDragToPlayBeforeReload()
         if isReorderInProgress {
             isDiscardingReorder = true
             upNextList.endInteractiveMovement()
@@ -308,7 +308,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         }
     }
 
-    private var isListInSyncWithQueue: Bool {
+    var isListInSyncWithQueue: Bool {
         let queueCount = PlaybackManager.shared.queue.upNextCount()
         return queueCount > 0 && displayedUpNextCount == queueCount
     }

@@ -46,10 +46,8 @@ extension UpNextViewController {
         if isOverNowPlaying, let nowPlayingCell {
             HapticsHelper.triggerDragToPlayHaptic()
             showDragToPlayOverlay(for: drag.episode, over: nowPlayingCell)
-            // The overlay stands in for the dragged cell, which would otherwise stick out from behind it.
-            draggedCell?.setFadedOut(true)
         } else {
-            hideDragToPlayOverlay()
+            dragToPlayOverlay?.hide()
         }
     }
 
@@ -62,12 +60,9 @@ extension UpNextViewController {
         }
 
         dragToPlay?.isDropped = true
-        // Stays faded out until the list reloads, as the list animates it into the queue but the episode is going to the now playing row.
-        let draggedCell = draggedCell
         // Let the list finish handling the end of the touch first.
         DispatchQueue.main.async { [weak self] in
             self?.playDroppedEpisode()
-            draggedCell?.setFadedOut(false, animated: false)
         }
     }
 
@@ -76,7 +71,15 @@ extension UpNextViewController {
         guard let drag = dragToPlay, !drag.isDropped else { return }
 
         dragToPlay = nil
-        hideDragToPlayOverlay()
+        dragToPlayOverlay?.hide()
+    }
+
+    /// Call before the list reloads, as the cells that the overlay is animating are about to be reused.
+    func cancelDragToPlayBeforeReload() {
+        guard dragToPlay?.isDropped != true else { return }
+
+        dragToPlay = nil
+        dragToPlayOverlay?.cancel()
     }
 
     private func playDroppedEpisode() {
@@ -89,11 +92,36 @@ extension UpNextViewController {
         playNow(drag.episode)
         isApplyingReorder = false
 
-        UIView.transition(with: upNextList, duration: 0.25, options: [.transitionCrossDissolve, .allowUserInteraction]) {
-            self.dragToPlay = nil
-            self.dragToPlayOverlay?.removeFromSuperview()
-            self.dragToPlayOverlay = nil
-            self.reloadList()
+        updateListAfterDrop()
+        // Cleared after updating the list, as a reload would otherwise remove the overlay.
+        dragToPlay = nil
+        dragToPlayOverlay?.settle { [weak self] in self?.nowPlayingCell }
+        fadeInFirstQueuedEpisode()
+    }
+
+    private func updateListAfterDrop() {
+        guard !isReorderInProgress, isListInSyncWithQueue else {
+            reloadList()
+            upNextList.layoutIfNeeded()
+            return
+        }
+
+        // The list ignores `reloadData` while the rows are still moving out of the way of the dragged one, which happens
+        // when it's dropped quickly. The number of rows is the same, so the visible ones can be reloaded instead.
+        UIView.performWithoutAnimation {
+            upNextList.reloadItems(at: upNextList.indexPathsForVisibleItems)
+            upNextList.layoutIfNeeded()
+        }
+    }
+
+    /// The episode that was playing goes to the space at the top of the queue that the dragged one leaves.
+    private func fadeInFirstQueuedEpisode() {
+        guard let section = tableData.firstIndex(of: .upNextSection),
+              let cell = upNextList.cellForItem(at: IndexPath(item: 0, section: section)) else { return }
+
+        cell.contentView.alpha = 0
+        UIView.animate(withDuration: 0.3, delay: 0, options: .allowUserInteraction) {
+            cell.contentView.alpha = 1
         }
     }
 
@@ -130,117 +158,18 @@ extension UpNextViewController {
 
     /// The frame of the now playing card, in the list's coordinates.
     private func cardFrame(of cell: UpNextNowPlayingCell) -> CGRect {
-        cell.roundedBackgroundView.convert(cell.roundedBackgroundView.bounds, to: upNextList)
+        UpNextDragToPlayOverlayView.untransformedFrame(of: cell.roundedBackgroundView, in: upNextList)
     }
 
-    private func showDragToPlayOverlay(for episode: BaseEpisode, over cell: UpNextNowPlayingCell) {
-        dragToPlayOverlay?.removeFromSuperview()
+    private func showDragToPlayOverlay(for episode: BaseEpisode, over nowPlayingCell: UpNextNowPlayingCell) {
+        guard let draggedCell else { return }
 
-        let artworkFrame = cell.podcastImage.convert(cell.podcastImage.bounds, to: cell.roundedBackgroundView)
-        let overlay = UpNextDragToPlayOverlayView(episode: episode, artworkFrame: artworkFrame, themeOverride: themeOverride)
-        overlay.frame = cardFrame(of: cell)
-        // Above the dragged cell, which would otherwise cover the row.
-        overlay.layer.zPosition = 10_000
-        overlay.alpha = 0
-        overlay.transform = CGAffineTransform(scaleX: 0.96, y: 0.96)
-        upNextList.addSubview(overlay)
+        if let dragToPlayOverlay, dragToPlayOverlay.showAgain(from: draggedCell, over: nowPlayingCell) { return }
+
+        dragToPlayOverlay?.cancel()
+        let overlay = UpNextDragToPlayOverlayView(episode: episode, themeOverride: themeOverride)
+        overlay.show(in: upNextList, from: draggedCell, over: nowPlayingCell)
         dragToPlayOverlay = overlay
-
-        UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseOut]) {
-            overlay.alpha = 1
-            overlay.transform = .identity
-        }
-    }
-
-    private func hideDragToPlayOverlay() {
-        guard let overlay = dragToPlayOverlay else { return }
-
-        draggedCell?.setFadedOut(false)
-        dragToPlayOverlay = nil
-        UIView.animate(withDuration: 0.15, delay: 0, options: [.beginFromCurrentState, .curveEaseIn]) {
-            overlay.alpha = 0
-        } completion: { _ in
-            overlay.removeFromSuperview()
-        }
-    }
-}
-
-// MARK: - Overlay View
-
-/// Covers the now playing row while an episode is held over it, to say that letting go plays that episode.
-class UpNextDragToPlayOverlayView: UIView {
-    /// - Parameter artworkFrame: Where the row shows its artwork, so it stays in place when the episode starts playing.
-    init(episode: BaseEpisode, artworkFrame: CGRect, themeOverride: Theme.ThemeType?) {
-        super.init(frame: .zero)
-
-        // The same background as the now playing card.
-        let activeTheme = themeOverride ?? Theme.shared.activeTheme
-        let backgroundStyle: ThemeStyle = activeTheme == .rosé ? .primaryUi02Active : .primaryField01
-        let secondaryColor = AppTheme.colorForStyle(.primaryText02, themeOverride: themeOverride)
-
-        isUserInteractionEnabled = false
-        backgroundColor = AppTheme.colorForStyle(.primaryUi02, themeOverride: themeOverride)
-        layer.cornerRadius = 12
-        clipsToBounds = true
-
-        // On top of an opaque color, as some themes' card background is translucent.
-        let cardBackgroundView = UIView()
-        cardBackgroundView.backgroundColor = AppTheme.colorForStyle(backgroundStyle, themeOverride: themeOverride)
-        cardBackgroundView.frame = bounds
-        cardBackgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        addSubview(cardBackgroundView)
-
-        let artwork = PodcastImageView(frame: artworkFrame)
-        if let episode = episode as? Episode {
-            artwork.setPodcast(uuid: episode.podcastUuid, size: .list)
-        } else if let episode = episode as? UserEpisode {
-            artwork.setUserEpisode(uuid: episode.uuid, size: .list)
-        }
-        artwork.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(artwork)
-
-        let font = UIFont.font(ofSize: 13, weight: .semibold, scalingWith: .footnote)
-        let icon = UIImageView(image: UIImage(systemName: "play.fill", withConfiguration: UIImage.SymbolConfiguration(font: font)))
-        icon.tintColor = secondaryColor
-        icon.setContentHuggingPriority(.required, for: .horizontal)
-        icon.setContentCompressionResistancePriority(.required, for: .horizontal)
-
-        let label = UILabel()
-        label.text = L10n.upNextDragToPlayRelease
-        label.font = font
-        label.textColor = secondaryColor
-        label.adjustsFontSizeToFitWidth = true
-        label.minimumScaleFactor = 0.5
-
-        let title = UILabel()
-        title.text = episode.displayableTitle()
-        title.font = UIFont.font(ofSize: 15, weight: .medium, scalingWith: .subheadline)
-        title.textColor = AppTheme.colorForStyle(.primaryText01, themeOverride: themeOverride)
-
-        let actionStackView = UIStackView(arrangedSubviews: [icon, label])
-        actionStackView.spacing = 6
-        actionStackView.alignment = .center
-
-        let stackView = UIStackView(arrangedSubviews: [actionStackView, title])
-        stackView.axis = .vertical
-        stackView.alignment = .leading
-        stackView.spacing = 4
-        stackView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(stackView)
-        NSLayoutConstraint.activate([
-            artwork.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
-            artwork.topAnchor.constraint(equalTo: topAnchor, constant: artworkFrame.minY),
-            artwork.widthAnchor.constraint(equalToConstant: artworkFrame.width),
-            artwork.heightAnchor.constraint(equalToConstant: artworkFrame.height),
-            stackView.leadingAnchor.constraint(equalTo: artwork.trailingAnchor, constant: 10),
-            stackView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12),
-            stackView.centerYAnchor.constraint(equalTo: centerYAnchor)
-        ])
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
     }
 }
 

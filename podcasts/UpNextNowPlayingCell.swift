@@ -143,7 +143,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
         timeRemainingLabel.text = L10n.queueTimeRemaining(TimeFormatter.shared.multipleUnitFormattedShortTime(time: remaining))
 
         let percentageLapsed = CGFloat(currentTime / duration)
-        progressWidthReference = roundedBackgroundView.frame.width
+        progressWidthReference = roundedBackgroundView.bounds.width
         progressViewWidthConstraint.constant = percentageLapsed * progressWidthReference
 
         playingAnimationView.animating = PlaybackManager.shared.isPlaying
@@ -165,7 +165,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
         super.layoutSubviews()
         contentView.layoutIfNeeded()
 
-        if progressWidthReference != roundedBackgroundView.frame.width {
+        if progressWidthReference != roundedBackgroundView.bounds.width {
             progressUpdated(animated: false)
         }
     }
@@ -176,6 +176,14 @@ class UpNextNowPlayingCell: ThemeableListCell {
         progressWidthReference = 0
         progressViewWidthConstraint.constant = 0
         playingAnimationView.animating = false
+        resetDragToPlayAppearance()
+    }
+
+    /// Undoes what `UpNextDragToPlayOverlayView` changes while an episode is held over the cell.
+    func resetDragToPlayAppearance() {
+        roundedBackgroundView.transform = .identity
+        roundedBackgroundView.alpha = 1
+        episodeTitle.alpha = 1
     }
 
     override func handleThemeDidChange() {
