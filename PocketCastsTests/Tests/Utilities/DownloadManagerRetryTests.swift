@@ -1,6 +1,7 @@
 import XCTest
 @testable import podcasts
 import PocketCastsDataModel
+import PocketCastsUtils
 
 final class DownloadManagerRetryTests: DBTestCase {
 
@@ -114,7 +115,7 @@ final class DownloadManagerRetryTests: DBTestCase {
         foregroundTask.resume()
 
         let foregroundTaskCompleted = expectation(description: "Foreground task completed")
-        downloadManager.onTaskCompleted = { task in
+        downloadManager.onTaskCompleted.value = { task in
             if task === foregroundTask {
                 foregroundTaskCompleted.fulfill()
             }
@@ -154,11 +155,11 @@ final class DownloadManagerRetryTests: DBTestCase {
 }
 
 private final class CompletionObservingDownloadManager: DownloadManager {
-    var onTaskCompleted: ((URLSessionTask) -> Void)?
+    let onTaskCompleted = Mutex<(@Sendable (URLSessionTask) -> Void)?>(nil)
 
     override func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
         super.urlSession(session, task: task, didCompleteWithError: error)
-        onTaskCompleted?(task)
+        onTaskCompleted.value?(task)
     }
 }
 

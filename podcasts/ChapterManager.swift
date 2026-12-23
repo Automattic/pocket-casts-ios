@@ -26,7 +26,7 @@ enum ChapterOrigin {
     }
 }
 
-class ChapterManager {
+class ChapterManager: @unchecked Sendable {
     private var chapterParser = PodcastChapterParser()
     private var showInfoCoordinator: ShowInfoCoordinating
     private var chapters = [ChapterInfo]() {
@@ -135,11 +135,13 @@ class ChapterManager {
 
     func parseChapters(episode: BaseEpisode, duration: TimeInterval) async {
         // store the last episode uuid we were asked to check chapters for, we use that below in case this method is called multiple times to not return old results
+        nonisolated(unsafe) let episode = episode
         await MainActor.run {
             lastEpisodeUuid = episode.uuid
         }
 
-        let (chapters, origin) = await parseLocalAndRemoteChapters(for: episode, duration: duration)
+        let (parsedChapters, origin) = await parseLocalAndRemoteChapters(for: episode, duration: duration)
+        nonisolated(unsafe) let chapters = parsedChapters
 
         await MainActor.run {
             guard lastEpisodeUuid == episode.uuid else { return }

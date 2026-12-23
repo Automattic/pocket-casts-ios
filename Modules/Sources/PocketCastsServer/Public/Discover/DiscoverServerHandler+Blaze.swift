@@ -1,7 +1,7 @@
 import Foundation
 import PocketCastsUtils
 
-public struct BlazePromotion: Decodable {
+public struct BlazePromotion: Decodable, Sendable {
     public let id: String
     public let text: String
     public let imageURL: URL
@@ -10,7 +10,7 @@ public struct BlazePromotion: Decodable {
     public let urlApple: URL
     public let location: Location
 
-    public enum Location: String, Decodable {
+    public enum Location: String, Decodable, Sendable {
         case podcastList = "podcast_list"
         case player
         case unknown
@@ -60,17 +60,16 @@ extension DiscoverServerHandler {
         }
     }
 
-    public func blazePromotion(for location: BlazePromotion.Location, completion: @escaping (BlazePromotion, Bool) -> Void) {
+    @MainActor
+    public func blazePromotion(for location: BlazePromotion.Location, completion: @escaping @MainActor @Sendable (BlazePromotion, Bool) -> Void) {
         if let cachedPromotion = cachedBlazePromotion(for: location) {
             completion(cachedPromotion, false)
             return
         }
 
-        Task {
+        Task { @concurrent in
             if let result = await fetchBlazePromotion(for: location) {
-                await MainActor.run {
-                    completion(result.promotion, !result.useCache)
-                }
+                await completion(result.promotion, !result.useCache)
             }
         }
     }
