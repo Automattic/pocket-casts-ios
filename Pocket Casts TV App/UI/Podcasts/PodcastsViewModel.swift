@@ -10,6 +10,7 @@ enum PodcastViewModelState: Equatable, Hashable {
     case empty
 }
 
+@MainActor
 protocol PodcastsViewModelProtocol: AnyObject, Observation.Observable {
 
     var state: PodcastViewModelState { get }
@@ -34,7 +35,7 @@ extension LibrarySort {
     ]
 }
 
-@Observable
+@MainActor @Observable
 class PodcastsViewModel: PodcastsViewModelProtocol {
     private var cancellables: Set<AnyCancellable> = []
 
@@ -68,15 +69,15 @@ class PodcastsViewModel: PodcastsViewModelProtocol {
     private func fetchPodcasts() async {
         // Re-read the setting, a sync may have changed it from another device.
         let order = Settings.homeFolderSortOrder
-        let gridItems = await Task {
-            HomeGridDataHelper.gridItems(orderedBy: order)
-        }.value
+        let gridItems = await Self.loadGridItems(orderedBy: order)
 
-        await MainActor.run {
-            self.sortOrder = order
-            self.items = gridItems
-            self.state = gridItems.isEmpty ? .empty : .ready
-        }
+        self.sortOrder = order
+        self.items = gridItems
+        self.state = gridItems.isEmpty ? .empty : .ready
+    }
+
+    @concurrent private static func loadGridItems(orderedBy order: LibrarySort) async -> [HomeGridItem] {
+        HomeGridDataHelper.gridItems(orderedBy: order)
     }
 
     private func observePodcastUpdates() {
@@ -102,7 +103,7 @@ class PodcastsViewModel: PodcastsViewModelProtocol {
     }
 }
 
-@Observable
+@MainActor @Observable
 class PodcastsViewModelMock: PodcastsViewModelProtocol {
 
     private var cancellable: AnyCancellable?

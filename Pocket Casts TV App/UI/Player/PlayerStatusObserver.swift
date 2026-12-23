@@ -1,6 +1,7 @@
 import Swift
 import AVFoundation
 
+@MainActor
 class PlayerStatusObserver {
 
     static let shared = {

@@ -49,7 +49,7 @@ struct SigningInView<ViewModel: SigningInViewModelProtocol>: View {
     @State private var revealedCount: Int = 0
     @State private var blackOverlayOpaque = true
 
-    init(model: ViewModel = SigningInViewModel()) {
+    init(model: ViewModel) {
         self.model = model
     }
 
@@ -251,4 +251,10 @@ struct SigningInView<ViewModel: SigningInViewModelProtocol>: View {
 #Preview {
     SigningInView(model: SigningInViewModelMock())
         .environment(AppCoordinator())
+}
+
+extension SigningInView where ViewModel == SigningInViewModel {
+    init() {
+        self.init(model: SigningInViewModel())
+    }
 }

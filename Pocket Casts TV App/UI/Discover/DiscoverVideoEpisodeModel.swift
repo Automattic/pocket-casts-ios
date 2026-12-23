@@ -3,7 +3,7 @@ import AVFoundation
 import PocketCastsServer
 import PocketCastsUtils
 
-@Observable
+@MainActor @Observable
 class DiscoverVideoEpisodeModel {
 
     private let discoverManager: DiscoverManager
@@ -26,7 +26,7 @@ class DiscoverVideoEpisodeModel {
 
     private var timeObserver: Any?
 
-    private var fadeTimer: Timer?
+    private var fadeTask: Task<Void, Never>?
 
     private var playDelayTimer: Timer?
 
@@ -42,11 +42,11 @@ class DiscoverVideoEpisodeModel {
         self.playbackManager = playbackManager
     }
 
-    deinit {
+    isolated deinit {
         if let observer = timeObserver {
             player?.removeTimeObserver(observer)
         }
-        fadeTimer?.invalidate()
+        fadeTask?.cancel()
         playDelayTimer?.invalidate()
     }
 
@@ -72,9 +72,7 @@ class DiscoverVideoEpisodeModel {
                 _ = await ImageManager.shared.storeDiscoverVideoThumbnail(for: urlString, image: image)
                 videoFrame = image
             }
-            await MainActor.run { [videoFrame] in
-                thumbnail = videoFrame
-            }
+            thumbnail = videoFrame
         } catch {
             FileLog.shared.addMessage("[DiscoverVideoEpisodeModel] Failed to generate discover video thumbnail for episode \(episode.uuid ?? "unknown"): \(error.localizedDescription)")
         }
@@ -104,7 +102,7 @@ class DiscoverVideoEpisodeModel {
         episode.discoverPodcast
     }
 
-    private var isFadePausing: Bool { fadeTimer != nil }
+    private var isFadePausing: Bool { fadeTask != nil }
 
     private func setupPlayer(for videoUrl: URL) {
         player = AVPlayer(playerItem: AVPlayerItem(asset: episodeAsset(url: videoUrl)))
@@ -115,11 +113,13 @@ class DiscoverVideoEpisodeModel {
             forInterval: interval,
             queue: .main
         ) { [weak self] time in
-            guard let self else {
-                return
-            }
-            if time.seconds >= self.maxPreviewTime, self.isPlaying, !isFadePausing {
-                self.pause()
+            MainActor.assumeIsolated {
+                guard let self else {
+                    return
+                }
+                if time.seconds >= self.maxPreviewTime, self.isPlaying, !self.isFadePausing {
+                    self.pause()
+                }
             }
         }
     }
@@ -128,15 +128,17 @@ class DiscoverVideoEpisodeModel {
         // Wait a moment before starting so scrolling past a card doesn't trigger playback.
         playDelayTimer?.invalidate()
         playDelayTimer = Timer.scheduledTimer(withTimeInterval: playDelay, repeats: false) { [weak self] _ in
-            self?.playDelayTimer = nil
-            self?.startPlayback()
+            MainActor.assumeIsolated {
+                self?.playDelayTimer = nil
+                self?.startPlayback()
+            }
         }
     }
 
     private func startPlayback() {
         // Cancel any in-flight fade so it can't pause this fresh playback.
-        fadeTimer?.invalidate()
-        fadeTimer = nil
+        fadeTask?.cancel()
+        fadeTask = nil
 
         guard let player else {
             isPlaying = false
@@ -173,18 +175,16 @@ class DiscoverVideoEpisodeModel {
         let stepDuration = duration / Double(steps)
         let volumeStep = player.volume / Float(steps)
 
-        var currentStep = 0
-        fadeTimer?.invalidate()
-        fadeTimer = Timer.scheduledTimer(withTimeInterval: stepDuration, repeats: true) { [weak self] timer in
-            currentStep += 1
-            player.volume = max(0, player.volume - volumeStep)
-
-            if currentStep >= steps {
-                timer.invalidate()
-                self?.fadeTimer = nil
-                player.pause()
-                player.volume = 1.0
+        fadeTask?.cancel()
+        fadeTask = Task { [weak self] in
+            for _ in 0..<steps {
+                try? await Task.sleep(for: .seconds(stepDuration))
+                guard !Task.isCancelled else { return }
+                player.volume = max(0, player.volume - volumeStep)
             }
+            self?.fadeTask = nil
+            player.pause()
+            player.volume = 1.0
         }
     }
 }

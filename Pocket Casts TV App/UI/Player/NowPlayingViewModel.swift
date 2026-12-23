@@ -5,7 +5,7 @@ import PocketCastsServer
 import Combine
 import UIKit
 
-@Observable
+@MainActor @Observable
 class NowPlayingViewModel: Identifiable {
 
     private var cancellables: Set<AnyCancellable> = []
@@ -23,7 +23,6 @@ class NowPlayingViewModel: Identifiable {
     var episode: BaseEpisode?
     var podcast: Podcast?
 
-    @MainActor
     private var artworkManager = EpisodeArtwork()
 
     /// True while the player is still preparing its item (initial load or
@@ -137,15 +136,22 @@ class NowPlayingViewModel: Identifiable {
     }
 
     func loadEpisodeArtwork() {
-        Task.detached { [weak self] in
-            let image = await self?.loadEpisodeArtworkData()
-            let data = image?.jpegData(compressionQuality: 0.9)
-            await MainActor.run { [weak self] in
-                self?.imageData = data
-                self?.displayImage = image
-                self?.player = self?.playbackManager.avPlayer
-            }
+        Task { [weak self] in
+            guard let self else { return }
+            let image = await loadEpisodeArtworkData()
+            let data = await Self.jpegData(from: image)
+            imageData = data
+            displayImage = image
+            player = playbackManager.avPlayer
         }
+    }
+
+    @concurrent private static func jpegData(from image: UIImage?) async -> Data? {
+        image?.jpegData(compressionQuality: 0.9)
+    }
+
+    @concurrent private static func image(for episode: BaseEpisode, using imageManager: ImageManager) async -> UIImage? {
+        await imageManager.image(for: episode, size: .page)
     }
 
     var isVideo: Bool {
@@ -207,7 +213,7 @@ class NowPlayingViewModel: Identifiable {
             return image
         }
 
-        return await imageManager.image(for: episode, size: .page)
+        return await Self.image(for: episode, using: imageManager)
     }
 
     var podcastUuid: String? {
