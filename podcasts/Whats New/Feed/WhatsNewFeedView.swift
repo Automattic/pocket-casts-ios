@@ -38,6 +38,8 @@ struct WhatsNewFeedView: View {
                     }
                 }
             }
+            .frame(maxWidth: 720)
+            .frame(maxWidth: .infinity)
         }
         .refreshable { await viewModel.refresh() }
         .overlay {
@@ -134,6 +136,11 @@ private struct WhatsNewFeedRow: View {
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
             }
+
+            Image(systemName: "chevron.forward")
+                .font(style: .subheadline, weight: .medium, maxSizeCategory: .extraExtraExtraLarge)
+                .foregroundStyle(theme.primaryIcon02)
+                .accessibilityHidden(true)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
