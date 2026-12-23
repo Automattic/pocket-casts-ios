@@ -4,6 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import SwiftUI
 
+@MainActor
 class FolderModel: ObservableObject {
     @Published var folderUuid: String?
     @Published var selectedPodcastUuids: [String] = [] {
@@ -13,7 +14,7 @@ class FolderModel: ObservableObject {
             updateFoldersBasedOnSelection()
 
             DataManager.shared.bulkSetFolderUuid(folderUuid: folderUuid, podcastUuids: selectedPodcastUuids)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folderUuid)
+            NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folderUuid)
         }
     }
 
@@ -25,7 +26,7 @@ class FolderModel: ObservableObject {
                 folder.name = nameForFolder()
                 folder.syncModified = TimeFormatter.currentUTCTimeInMillis()
                 DataManager.shared.save(folder: folder)
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folderUuid)
+                NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folderUuid)
                 didChangeName = true
             }
         }
@@ -38,7 +39,7 @@ class FolderModel: ObservableObject {
             guard let folderUuid, saveOnChange else { return }
 
             DataManager.shared.updateFolderColor(folderUuid: folderUuid, color: Int32(colorInt), syncModified: TimeFormatter.currentUTCTimeInMillis())
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folderUuid)
+            NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folderUuid)
 
             didChangeColor = true
         }
@@ -81,7 +82,7 @@ class FolderModel: ObservableObject {
         // update all the podcasts in the folder to move them into it
         DataManager.shared.bulkSetFolderUuid(folderUuid: folder.uuid, podcastUuids: selectedPodcastUuids)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
 
         return folder.uuid
     }
@@ -90,7 +91,7 @@ class FolderModel: ObservableObject {
         guard let folderUuid else { return }
 
         DataManager.shared.delete(folderUuid: folderUuid, markAsDeleted: SyncManager.isUserLoggedIn())
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderDeleted, object: folderUuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderDeleted, object: folderUuid)
     }
 
     func nameForFolder() -> String {
