@@ -1215,7 +1215,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         case internetConnection(logMessage: String?)
         case episodeNotAvailable(errorCode: Int, logMessage: String?)
         case fileCorrupted(logMessage: String?)
-        case audioOutputFailed(logMessage: String?)
+        case audioOutputFailed(logMessage: String?, isAudioBusy: Bool = false)
         case chromecastError(logMessage: String?)
         case notEnoughStorage(logMessage: String?)
         case playbackError(logMessage: String?, isLocalFile: Bool)
@@ -1228,8 +1228,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.downloadErrorContactAuthorVersion2
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
-            case .audioOutputFailed:
-                return L10n.playerErrorAudioOutput
+            case .audioOutputFailed(_, let isAudioBusy):
+                return isAudioBusy ? L10n.playerErrorAudioBusy : L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1247,8 +1247,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.playerErrorEpisodeNotAvailable
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
-            case .audioOutputFailed:
-                return L10n.playerErrorAudioOutput
+            case .audioOutputFailed(_, let isAudioBusy):
+                return isAudioBusy ? L10n.playerErrorAudioBusy : L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1295,7 +1295,7 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return logMessage
             case .fileCorrupted(let logMessage):
                 return logMessage
-            case .audioOutputFailed(let logMessage):
+            case .audioOutputFailed(let logMessage, _):
                 return logMessage
             case .chromecastError(let logMessage):
                 return logMessage

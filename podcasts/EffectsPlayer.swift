@@ -169,7 +169,9 @@ class EffectsPlayer: PlaybackProtocol, Hashable {
                 try strongSelf.engine?.start()
             } catch {
                 strongSelf.playerLock.unlock()
-                PlaybackManager.shared.playbackDidFail(error: .audioOutputFailed(logMessage: error.localizedDescription))
+                let busyCodes: [AVAudioSession.ErrorCode] = [.cannotInterruptOthers, .insufficientPriority, .siriIsRecording]
+                let isAudioBusy = busyCodes.contains { $0.rawValue == (error as NSError).code }
+                PlaybackManager.shared.playbackDidFail(error: .audioOutputFailed(logMessage: error.localizedDescription, isAudioBusy: isAudioBusy))
                 return
             }
             // there seem to be cases where the above call succeeds but the engine isn't actually started. Handle that here

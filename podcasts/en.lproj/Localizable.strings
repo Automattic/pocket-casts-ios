@@ -1592,7 +1592,10 @@
 "player_error_corrupted_file" = "The episode might be corrupted, but you can try to play it again.";
 
 /* Error used when playback fails because the device's audio output could not be started. The episode itself is fine. Reconnecting the headphones, or restarting the device, usually fixes it. */
-"player_error_audio_output" = "Audio couldn't start. Reconnect your headphones or restart your device, then try again.";
+"player_error_audio_output" = "Audio couldn't start. Try again, and if that doesn't work, reconnect your headphones or restart your device.";
+
+/* Error used when playback fails because another app, a phone call, or Siri is using the device's audio. The episode itself is fine. */
+"player_error_audio_busy" = "Another app or a call is using audio. Try again when it's finished.";
 
 /* Generic error used when playback fails while streaming. Asks the user to verify their internet connection. */
 "player_error_internet_connection" = "Check your Internet connection and try again.";
