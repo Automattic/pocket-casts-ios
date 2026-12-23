@@ -3,6 +3,17 @@ import PocketCastsServer
 import PocketCastsDataModel
 
 extension DeveloperMenuSection {
+    static var server: DeveloperMenuSection {
+        #if DEBUG
+        let item = DeveloperMenuItem.custom("Server") {
+            ServerEnvironmentPicker()
+        }
+        #else
+        let item = DeveloperMenuItem.value("Server", ServerEnvironment.current.rawValue.capitalized)
+        #endif
+        return DeveloperMenuSection(title: "Server", items: [item])
+    }
+
     static var data: DeveloperMenuSection {
         DeveloperMenuSection(title: "Data", items: [
             .custom("Import Bundle") {
