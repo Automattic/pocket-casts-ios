@@ -77,6 +77,8 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
 
     private var isShowingErrorToast = false
     private var dismissErrorWorkItem: DispatchWorkItem?
+    private var reservedBottomBarsInset: (inset: CGFloat, windowSize: CGSize)?
+    private var releaseReservedInsetTask: Task<Void, Never>?
 
     // MARK: - State
 
@@ -1139,10 +1141,44 @@ extension MainTabBarController {
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds, execute: item)
     }
 
-    /// The distance from the bottom of the window to the top of the tab bar or the mini player, whichever is higher.
-    /// Zero when a presented screen, such as the full screen player, covers them.
+    /// The space at the bottom of the window that toasts should stay clear of.
+    /// Zero when a presented screen, such as the full screen player, covers the tab bar and the mini player.
     var toastBottomInset: CGFloat {
         guard let window = view.window else { return 0 }
+        let inset: CGFloat
+        if let reservedBottomBarsInset, reservedBottomBarsInset.windowSize == window.bounds.size {
+            inset = reservedBottomBarsInset.inset
+        } else {
+            inset = bottomBarsInset(in: window)
+        }
+        if let presentedViewController, !presentedViewController.isBeingDismissed, let presentedView = presentedViewController.viewIfLoaded,
+           presentedView.convert(presentedView.bounds, to: nil).maxY > window.bounds.height - inset {
+            return 0
+        }
+        return inset
+    }
+
+    /// Keeps the space of the bars reserved for toasts while a screen hides them temporarily, e.g. for multi-select.
+    /// A toast shown right before the bars come back would otherwise have to jump above them.
+    func updateReservedBottomBarsInset(barsHidden: Bool) {
+        releaseReservedInsetTask?.cancel()
+        releaseReservedInsetTask = nil
+
+        if barsHidden {
+            guard reservedBottomBarsInset == nil, let window = view.window else { return }
+            reservedBottomBarsInset = (bottomBarsInset(in: window), window.bounds.size)
+        } else {
+            // The mini player doesn't have its final frame until it finishes animating in
+            releaseReservedInsetTask = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                self?.reservedBottomBarsInset = nil
+            }
+        }
+    }
+
+    /// The distance from the bottom of the window to the top of the tab bar or the mini player, whichever is higher.
+    private func bottomBarsInset(in window: UIWindow) -> CGFloat {
         var top = window.bounds.height - window.safeAreaInsets.bottom
         let tabBarTop = tabBar.convert(tabBar.bounds, to: nil).minY
         if !tabBar.isHidden, tabBarTop > window.bounds.midY {
@@ -1153,10 +1189,6 @@ extension MainTabBarController {
             if frame.height > 0 {
                 top = min(top, frame.minY)
             }
-        }
-        if let presentedViewController, !presentedViewController.isBeingDismissed, let presentedView = presentedViewController.viewIfLoaded,
-           presentedView.convert(presentedView.bounds, to: nil).maxY > top {
-            return 0
         }
         return max(0, window.bounds.height - top)
     }

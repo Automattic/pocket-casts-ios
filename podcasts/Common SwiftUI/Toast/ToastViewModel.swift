@@ -17,10 +17,12 @@ class ToastViewModel: ObservableObject {
 
     private var frame: CGRect? = nil
     private var autoDismissTask: Task<Void, Never>?
+    private var isVisible = false
+    private var isDismissing = false
 
-    let title: String
-    let actions: [Toast.Action]
-    let dismissPolicy: ToastViewDismissPolicy
+    @Published private(set) var title: String
+    @Published private(set) var actions: [Toast.Action]
+    private(set) var dismissPolicy: ToastViewDismissPolicy
     /// Distance from the bottom of the window that the toast should stay clear of
     @Published var bottomInset: CGFloat
 
@@ -39,6 +41,20 @@ class ToastViewModel: ObservableObject {
         self.bottomInset = bottomInset
     }
 
+    /// Replaces the content of the toast and restarts the auto dismiss timer.
+    /// Returns `false` if the toast is already on its way out and can't be reused.
+    func update(title: String, actions: [Toast.Action]?, dismissPolicy: ToastViewDismissPolicy) -> Bool {
+        guard !isDismissing else { return false }
+
+        self.title = title
+        self.actions = actions ?? []
+        self.dismissPolicy = dismissPolicy
+        if isVisible {
+            startAutoDismissTimer()
+        }
+        return true
+    }
+
     // MARK: - Window Methods
 
     // Inform the window whether the touch point is within the toast view or not
@@ -54,7 +70,14 @@ class ToastViewModel: ObservableObject {
     }
 
     func didAppear() {
-        // Start the auto dismiss timer
+        isVisible = true
+        startAutoDismissTimer()
+    }
+
+    private func startAutoDismissTimer() {
+        autoDismissTask?.cancel()
+        autoDismissTask = nil
+
         switch dismissPolicy {
         case .never:
             return
@@ -69,6 +92,7 @@ class ToastViewModel: ObservableObject {
 
     // If the toast is already being dismiss, then cancel the timer
     func willDismiss() {
+        isDismissing = true
         autoDismissTask?.cancel()
         autoDismissTask = nil
 

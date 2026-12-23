@@ -19,10 +19,18 @@ class Toast {
 
     /// Retain the visible window
     private var window: UIWindow? = nil
+    private weak var viewModel: ToastViewModel?
+    private var themeType: (any ToastTheme.Type)?
     private var bottomInsetTask: Task<Void, Never>?
 
     /// Display the toast message with the given title and actions
     static func show<Style: ToastTheme>(_ title: String, actions: [Action]? = nil, dismissAfter: ToastViewDismissPolicy = .interval(5.0), theme: Style = .defaultTheme) {
+        // Update the visible toast in place so it doesn't animate in for the second time
+        if let viewModel = shared.viewModel, shared.themeType == Style.self, Style.self != ToastIconTheme.self,
+           viewModel.update(title: title, actions: actions, dismissPolicy: dismissAfter) {
+            return
+        }
+
         // Hide any active toasts
         shared.toastDismissed()
 
@@ -36,6 +44,8 @@ class Toast {
         window.makeKeyAndVisible()
 
         shared.window = window
+        shared.viewModel = viewModel
+        shared.themeType = Style.self
 
         shared.trackBottomInset(for: viewModel)
     }
@@ -65,6 +75,8 @@ class Toast {
         shared.bottomInsetTask = nil
         shared.window?.resignKey()
         shared.window = nil
+        shared.viewModel = nil
+        shared.themeType = nil
     }
 
     struct Action: Identifiable {
