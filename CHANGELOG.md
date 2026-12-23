@@ -1,5 +1,6 @@
 8.28
 -----
+- Explain when playback can't start because another app or a call is using audio [#6015](https://github.com/Automattic/pocket-casts-ios/pull/6015)
 - Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
 - Fix a bug when switching between downloads to streaming could corrupt the episode file [#5991](https://github.com/Automattic/pocket-casts-ios/pull/5991)
 - Fix the episode list jumping on podcast pages and playlists when you start multi-select with a two-finger swipe, and slide the selection circles in instead of showing them all at once [#5989](https://github.com/Automattic/pocket-casts-ios/pull/5989)
