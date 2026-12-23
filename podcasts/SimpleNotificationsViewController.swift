@@ -5,7 +5,7 @@ import UIKit
 /// Selectors always run on the main thread. A notification posted off the main thread reaches them asynchronously,
 /// unless the observer is removed first.
 class SimpleNotificationsViewController: UIViewController {
-    private var customObservers = [Notification.Name: AnyCancellable]()
+    private var customObservers = [AnyHashable: AnyCancellable]()
 
     func addCustomObserver(_ name: Notification.Name, selector: Selector) {
         guard customObservers[name] == nil else { return }
@@ -22,7 +22,11 @@ class SimpleNotificationsViewController: UIViewController {
     }
 
     func addCustomObserver(_ notification: MainActorNotification, selector: Selector) {
-        addCustomObserver(notification.name, selector: selector)
+        guard customObservers[notification] == nil else { return }
+
+        customObservers[notification] = notification.observe { [weak self] in
+            _ = self?.perform(selector)
+        }
     }
 
     func removeAllCustomObservers() {

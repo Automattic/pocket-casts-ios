@@ -1,4 +1,5 @@
 import Foundation
+import PocketCastsUtils
 import UIKit
 
 /// Class to adjust scroll insets and scroll indicator depending of mini-player visibility and multi-select being enabled
@@ -30,8 +31,8 @@ class InsetAdjuster {
         }
         scrollViewAdjustableToMiniPlayer = scrollView
 
-        NotificationCenter.default.addObserver(self, selector: #selector(miniPlayerVisibilityDidChange), name: Constants.Notifications.miniPlayerDidDisappear.name, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(miniPlayerVisibilityDidChange), name: Constants.Notifications.miniPlayerDidAppear.name, object: nil)
+        Constants.Notifications.miniPlayerDidDisappear.addObserver(self, selector: #selector(miniPlayerVisibilityDidChange))
+        Constants.Notifications.miniPlayerDidAppear.addObserver(self, selector: #selector(miniPlayerVisibilityDidChange))
 
         miniPlayerVisibilityDidChange()
     }
