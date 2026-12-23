@@ -129,8 +129,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
            let urlAsset = playerItem.asset as? AVURLAsset,
            !urlAsset.url.isFileURL,
            !(urlAsset.url.scheme?.hasPrefix(MediaExporterResourceLoaderDelegate.schemePrefix) ?? false) {
-            cellularTracker = StreamingCellularTracker()
-            cellularTracker?.startTracking(
+            cellularTracker = StreamingCellularTracker(
                 playerItem: playerItem,
                 episodeUuid: episode.uuid,
                 podcastUuid: episode.parentIdentifier()
@@ -286,7 +285,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
         cleanupPlayer()
 
         #if !os(watchOS) && !APPCLIP && !os(tvOS)
-        cellularTracker?.stopTracking()
+        cellularTracker?.stop()
         cellularTracker = nil
         #endif
 
