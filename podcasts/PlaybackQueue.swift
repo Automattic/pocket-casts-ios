@@ -12,10 +12,7 @@ class PlaybackQueue: NSObject {
 
     private let cachedTopEpisode = Mutex<BaseEpisode?>(nil)
 
-    private let syncTimerDelay: TimeInterval = 5
-    private let interactionGracePeriod: TimeInterval = 10
-    private var syncTimer: Timer?
-    private var lastUserInteractionTime: Date?
+    private let syncTimer = UpNextSyncTimer { RefreshManager.shared.syncUpNext() }
 
     private let dataManager: DataManager
 
@@ -27,20 +24,11 @@ class PlaybackQueue: NSObject {
     // MARK: - User Interaction Tracking
 
     func recordUpNextUserInteraction(at date: Date = Date()) {
-        lastUserInteractionTime = date
+        syncTimer.recordUserInteraction(at: date)
     }
 
     func recentUserInteraction(now: Date = Date()) -> Bool {
-        remainingInteractionDelay(now: now) != nil
-    }
-
-    private func remainingInteractionDelay(now: Date = Date()) -> TimeInterval? {
-        guard let lastUserInteractionTime else { return nil }
-
-        let elapsed = now.timeIntervalSince(lastUserInteractionTime)
-        let remaining = interactionGracePeriod - elapsed
-
-        return remaining > 0 ? remaining : nil
+        syncTimer.remainingInteractionDelay(now: now) != nil
     }
 
     // MARK: - Editing
@@ -480,40 +468,7 @@ class PlaybackQueue: NSObject {
 
     // MARK: - Sync Timer
 
-    private func cancelSyncTimer() {
-        syncTimer?.invalidate()
-        syncTimer = nil
-    }
-
-    private func startSyncTimer(after delay: TimeInterval? = nil) {
-        cancelSyncTimer()
-        scheduleSyncTimer(after: delay ?? syncTimerDelay)
-    }
-
-    private func scheduleSyncTimer(after delay: TimeInterval) {
-        let scheduleTimer: () -> Void = { [weak self] in
-            guard let self else { return }
-
-            self.syncTimer = Timer.scheduledTimer(timeInterval: delay, target: self, selector: #selector(self.syncTimerFired), userInfo: nil, repeats: false)
-        }
-
-        // schedule the timer on a thread that has a run loop, the main thread being a good option
-        if Thread.isMainThread {
-            scheduleTimer()
-        } else {
-            DispatchQueue.main.sync {
-                scheduleTimer()
-            }
-        }
-    }
-
-    @objc private func syncTimerFired() {
-        if let remainingDelay = remainingInteractionDelay() {
-            FileLog.shared.addMessage("PlaybackQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
-            startSyncTimer(after: remainingDelay)
-            return
-        }
-
-        RefreshManager.shared.syncUpNext()
+    private func startSyncTimer() {
+        syncTimer.start()
     }
 }
