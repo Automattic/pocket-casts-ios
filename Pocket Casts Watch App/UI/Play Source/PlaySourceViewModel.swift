@@ -4,6 +4,7 @@ import PocketCastsDataModel
 import SwiftUI
 
 struct PlaySourceHelper {
+    @MainActor
     static var playSourceViewModel: PlaySourceViewModel {
         SourceManager.shared.isWatch() ? WatchSourceViewModel() : PhoneSourceViewModel()
     }
@@ -14,6 +15,7 @@ enum PlaySourceError: Error {
     case wrongBaseType
 }
 
+@MainActor
 protocol PlaySourceViewModel {
     var isPlaying: Bool { get }
 

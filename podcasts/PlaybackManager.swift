@@ -913,6 +913,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// so this just shows/hides the video surface (a display-only switch). When the episode is downloaded
     /// its local file is audio-only, so we flip the streaming preference and reload playback in place to
     /// switch between the downloaded audio file and the streamed HLS video.
+    @MainActor
     func toggleVideoRendering() {
         guard canToggleVideoRendering, let episode = currentEpisode else { return }
 
@@ -924,7 +925,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             switchedToVideo = videoRenderingEnabled.withLock { $0.toggle(); return $0 }
         }
         analyticsPlaybackHelper.videoRenderingToggled(switchedToVideo: switchedToVideo, episode: episode)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.videoRenderingToggled)
+        NotificationCenter.default.post(name: Constants.Notifications.videoRenderingToggled, object: nil)
     }
 
     private func hasDownloadedFile(_ episode: BaseEpisode) -> Bool {
