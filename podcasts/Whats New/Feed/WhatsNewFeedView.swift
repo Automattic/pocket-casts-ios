@@ -38,8 +38,6 @@ struct WhatsNewFeedView: View {
                     }
                 }
             }
-            .frame(maxWidth: 720)
-            .frame(maxWidth: .infinity)
         }
         .refreshable { await viewModel.refresh() }
         .overlay {
