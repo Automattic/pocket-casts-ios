@@ -16,7 +16,7 @@ class SourceInterfaceModel: ObservableObject {
 
     @Published var usernameLabel: String = L10n.signedOut
 
-    private var refreshTimedActionHelper = TimedActionHelper()
+    private var refreshTimer: Timer?
 
     func willActivate() {
         addObservers()
@@ -25,8 +25,8 @@ class SourceInterfaceModel: ObservableObject {
     }
 
     func handleDataUpdated() {
-        guard !refreshTimedActionHelper.isTimerValid() else {
-            refreshTimedActionHelper.cancelTimer()
+        if let refreshTimer, refreshTimer.isValid {
+            refreshTimer.invalidate()
             RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: false)
             return
         }
@@ -141,9 +141,10 @@ class SourceInterfaceModel: ObservableObject {
         WKInterfaceDevice.current().play(.success)
         SessionManager.shared.requestData()
 
-        refreshTimedActionHelper.startTimer(for: 5.seconds, action: {
+        refreshTimer?.invalidate()
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5.seconds, repeats: false) { _ in
             RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
-        })
+        }
 
         lastRefreshLabel = L10n.refreshing
     }
