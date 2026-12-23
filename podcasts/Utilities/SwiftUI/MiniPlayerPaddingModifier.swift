@@ -1,3 +1,4 @@
+import PocketCastsUtils
 import SwiftUI
 
 /// Apply a bottom padding whenever the mini player is visible
@@ -23,10 +24,10 @@ public struct MiniPlayerSafeAreaInset: ViewModifier {
                     isMiniPlayerVisible = (PlaybackManager.shared.currentEpisode != nil)
                 }
                 .ignoresSafeArea(.keyboard)
-                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear.name), perform: { _ in
+                .onReceive(Constants.Notifications.miniPlayerDidAppear.publisher, perform: { _ in
                     isMiniPlayerVisible = true
                 })
-                .onReceive(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear.name), perform: { _ in
+                .onReceive(Constants.Notifications.miniPlayerDidDisappear.publisher, perform: { _ in
                     isMiniPlayerVisible = false
                 })
         } else {

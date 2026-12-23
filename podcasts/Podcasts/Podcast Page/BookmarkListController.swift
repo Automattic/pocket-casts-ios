@@ -1,5 +1,6 @@
 import Combine
 import PocketCastsDataModel
+import PocketCastsUtils
 import SwiftUI
 import UIKit
 
@@ -123,8 +124,8 @@ final class BookmarkListController {
             }
             .store(in: &cancellables)
 
-        Publishers.Merge(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear.name),
-                         NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear.name))
+        Publishers.Merge(Constants.Notifications.miniPlayerDidAppear.publisher,
+                         Constants.Notifications.miniPlayerDidDisappear.publisher)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.updateActionBarBottomConstraint()

@@ -1,11 +1,11 @@
+import Combine
 import Foundation
 
 /// A notification that can only be posted from the main actor, so its observers always run on the main thread.
 ///
-/// Subscribe with `name`, from any thread. Post with `post()` and never with `name` directly, because that
-/// skips the compile-time check.
-public struct MainActorNotification: Sendable {
-    public let name: Notification.Name
+/// The name is private because posting with it directly would skip the compile-time check.
+public struct MainActorNotification: Hashable, Sendable {
+    private let name: Notification.Name
 
     public init(_ rawValue: String) {
         name = Notification.Name(rawValue)
@@ -14,5 +14,26 @@ public struct MainActorNotification: Sendable {
     @MainActor
     public func post() {
         NotificationCenter.default.post(name: name, object: nil)
+    }
+
+    public func addObserver(_ observer: Any, selector: Selector) {
+        NotificationCenter.default.addObserver(observer, selector: selector, name: name, object: nil)
+    }
+
+    /// Calls the handler synchronously on every post, until the returned value is cancelled or deallocated.
+    public func observe(_ handler: @escaping @MainActor () -> Void) -> AnyCancellable {
+        let center = NotificationCenter.default
+        let observer = center.addObserver(forName: name, object: nil, queue: nil) { _ in
+            MainActor.assumeIsolated {
+                handler()
+            }
+        }
+        return AnyCancellable { center.removeObserver(observer) }
+    }
+
+    public var publisher: AnyPublisher<Void, Never> {
+        NotificationCenter.default.publisher(for: name)
+            .map { _ in }
+            .eraseToAnyPublisher()
     }
 }
