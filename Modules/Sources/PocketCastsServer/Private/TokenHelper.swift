@@ -6,14 +6,16 @@ import UIKit
 import WatchKit
 #endif
 
-class TokenHelper {
+class TokenHelper: @unchecked Sendable {
 
     static let shared = TokenHelper(urlConnection: URLConnection(handler: URLSession.shared))
 
     private let urlConnection: URLConnection
+    private let tokenRefresher: TokenRefresher
 
-    init(urlConnection: URLConnection) {
+    init(urlConnection: URLConnection, tokenRefresher: TokenRefresher = .shared) {
         self.urlConnection = urlConnection
+        self.tokenRefresher = tokenRefresher
     }
 
     func callSecureUrl(request: URLRequest, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
@@ -27,36 +29,23 @@ class TokenHelper {
     /// - Returns: A tuple containing the HTTPURLResponse and Data
     /// - Throws: Any error returned from the URLConnection
     func callSecureUrl(request: URLRequest) async throws -> (HTTPURLResponse?, Data?) {
-        try await withCheckedThrowingContinuation { continuation in
-            // Goes through the completion-handler overload so that `acquireToken()`, which blocks on
-            // a semaphore, waits on a global queue thread rather than on a cooperative thread.
-            callSecureUrl(request: request) { response, data, error in
-                if let error {
-                    continuation.resume(throwing: error)
-                    return
-                }
-                continuation.resume(returning: (response, data))
-            }
-        }
+        try await performCallSecureUrl(request: request)
     }
 
-    private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
+    private func performCallSecureUrl(request: URLRequest, rejectedToken: String? = nil, retryOnUnauthorized: Bool = true, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
         var mutableRequest = request
 
         mutableRequest.addUserAgent()
 
+        var token: String?
         if SyncManager.isUserLoggedIn() {
-            let token: String
-            if let storedToken = try? KeychainHelper.string(for: ServerConstants.Values.syncingV2TokenKey) {
-                token = storedToken
-            } else if let newToken = acquireToken() {
-                token = newToken
-            } else {
+            guard let validToken = (rejectedToken == nil ? ServerSettings.syncingV2Token : nil) ?? acquireToken(replacing: rejectedToken) else {
                 completion(nil, nil, nil)
                 return
             }
 
-            mutableRequest.setValue("Bearer \(token)", forHTTPHeaderField: ServerConstants.HttpHeaders.authorization)
+            token = validToken
+            mutableRequest.setValue("Bearer \(validToken)", forHTTPHeaderField: ServerConstants.HttpHeaders.authorization)
         }
 
         urlConnection.send(request: mutableRequest) { [weak self] data, response, error in
@@ -67,14 +56,12 @@ class TokenHelper {
 
             if httpResponse.statusCode == ServerConstants.HttpConstants.unauthorized {
                 if SyncManager.isUserLoggedIn(), retryOnUnauthorized {
-                    KeychainHelper.removeKey(ServerConstants.Values.syncingV2TokenKey)
-                    FileLog.shared.addMessage("TokenHelper: Removed syncingV2TokenKey due to 401 unauthorized retrying url: \(request.url?.absoluteString ?? "unknown")")
-                    // This closure runs on the session's serial delegate queue. The retry has no stored
-                    // token, so it calls `acquireToken()`, which blocks until the token request's own
-                    // completion handler has run on that same queue. Retrying here would deadlock the
-                    // retry and every other request on the session, so hop off the queue first.
+                    FileLog.shared.addMessage("TokenHelper: Retrying 401 unauthorized url: \(request.url?.absoluteString ?? "unknown")")
+                    // This closure runs on the session's serial delegate queue. The retry calls `acquireToken(replacing:)`,
+                    // which blocks until the token request's own completion handler has run on that same queue. Retrying
+                    // here would deadlock the retry and every other request on the session, so hop off the queue first.
                     DispatchQueue.global().async {
-                        self?.performCallSecureUrl(request: request, retryOnUnauthorized: false, completion: completion)
+                        self?.performCallSecureUrl(request: request, rejectedToken: token, retryOnUnauthorized: false, completion: completion)
                     }
                 } else {
                     completion(httpResponse, nil, error)
@@ -87,71 +74,100 @@ class TokenHelper {
         }
     }
 
-    func acquireToken() -> String? {
-        let semaphore = DispatchSemaphore(value: 0)
-        var refreshedToken: String? = nil
-        var refreshedRefreshToken: String? = nil
-        var error: Error? = nil
+    private func performCallSecureUrl(request: URLRequest, rejectedToken: String? = nil, retryOnUnauthorized: Bool = true) async throws -> (HTTPURLResponse?, Data?) {
+        var mutableRequest = request
 
-        asyncAcquireToken { result in
-            switch result {
-            case .success(let authenticationResponse):
-                refreshedToken = authenticationResponse?.token
-                refreshedRefreshToken = authenticationResponse?.refreshToken
-            case .failure(let resultError):
-                refreshedToken = nil
-                error = resultError
-            }
-            semaphore.signal()
-        }
+        mutableRequest.addUserAgent()
 
-        semaphore.wait()
-
-        if let token = refreshedToken, !token.isEmpty {
-            ServerSettings.syncingV2Token = token
-            ServerSettings.setRefreshToken(refreshedRefreshToken)
-        }
-        else {
-            if isApplicationBackgrounded() {
-                FileLog.shared.addMessage("TokenHelper: Skipped logout in background due to error: \(String(describing: error))")
-            } else {
-                // if the user doesn't have an email and password or SSO token, they aren't going to be able to acquire a sync token
-                switch error as? APIError {
-                case APIError.TOKEN_DEAUTH?, APIError.PERMISSION_DENIED?:
-                    tokenCleanUp()
-                default:
-                    // Do nothing so the user is not disrupted in the case of non-auth errors
-                    FileLog.shared.addMessage("TokenHelper: Unable to acquire token but avoided logout due to error: \(String(describing: error))")
-                }
+        var token: String?
+        if SyncManager.isUserLoggedIn() {
+            guard let validToken = await validToken(replacing: rejectedToken) else {
+                return (nil, nil)
             }
 
-            return nil
+            token = validToken
+            mutableRequest.setValue("Bearer \(validToken)", forHTTPHeaderField: ServerConstants.HttpHeaders.authorization)
         }
 
-        return refreshedToken
+        let (data, response) = try await urlConnection.send(request: mutableRequest)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            return (nil, nil)
+        }
+
+        if httpResponse.statusCode == ServerConstants.HttpConstants.unauthorized {
+            if SyncManager.isUserLoggedIn(), retryOnUnauthorized {
+                FileLog.shared.addMessage("TokenHelper: Retrying 401 unauthorized url: \(request.url?.absoluteString ?? "unknown")")
+                return try await performCallSecureUrl(request: request, rejectedToken: token, retryOnUnauthorized: false)
+            }
+
+            return (httpResponse, nil)
+        }
+
+        return (httpResponse, data)
     }
 
-    private func isApplicationBackgrounded() -> Bool {
+    func acquireToken(replacing rejectedToken: String? = nil) -> String? {
         let semaphore = DispatchSemaphore(value: 0)
-        var isBackgrounded = false
+        nonisolated(unsafe) var token: String?
 
-        DispatchQueue.main.async {
-            #if os(iOS)
-            isBackgrounded = UIApplication.shared.applicationState == .background
-            #elseif os(watchOS)
-            isBackgrounded = WKApplication.shared().applicationState == .background
-            #endif
-
+        Task {
+            token = await validToken(replacing: rejectedToken)
             semaphore.signal()
         }
 
         semaphore.wait()
-        return isBackgrounded
+        return token
+    }
+
+    func validToken(replacing rejectedToken: String? = nil) async -> String? {
+        await tokenRefresher.token(replacing: rejectedToken) { [self] in
+            await refreshToken()
+        }
+    }
+
+    private func refreshToken() async -> String? {
+        var refreshError: Error?
+        do {
+            let authenticationResponse = try await requestAuthentication()
+            if let token = authenticationResponse?.token, !token.isEmpty {
+                ServerSettings.syncingV2Token = token
+                ServerSettings.setRefreshToken(authenticationResponse?.refreshToken)
+                return token
+            }
+        } catch {
+            refreshError = error
+        }
+
+        if await Self.isApplicationBackgrounded() {
+            FileLog.shared.addMessage("TokenHelper: Skipped logout in background due to error: \(String(describing: refreshError))")
+        } else {
+            // if the user doesn't have an email and password or SSO token, they aren't going to be able to acquire a sync token
+            switch refreshError as? APIError {
+            case APIError.TOKEN_DEAUTH?, APIError.PERMISSION_DENIED?:
+                tokenCleanUp()
+            default:
+                // Do nothing so the user is not disrupted in the case of non-auth errors
+                FileLog.shared.addMessage("TokenHelper: Unable to acquire token but avoided logout due to error: \(String(describing: refreshError))")
+            }
+        }
+
+        return nil
+    }
+
+    @MainActor
+    private static func isApplicationBackgrounded() -> Bool {
+        #if os(iOS)
+        return UIApplication.shared.applicationState == .background
+        #elseif os(watchOS)
+        return WKApplication.shared().applicationState == .background
+        #else
+        return false
+        #endif
     }
 
     // MARK: - Email / Password Token
 
-    func acquirePasswordToken() throws -> AuthenticationResponse? {
+    func acquirePasswordToken() async throws -> AuthenticationResponse? {
         guard let email = ServerSettings.syncingEmail(), let password = ServerSettings.syncingPassword() else {
             // if the user doesn't have an email and password, then we'll check if they're using SSO
             return nil
@@ -173,7 +189,7 @@ class TokenHelper {
             let data = try loginRequest.serializedData()
             request.httpBody = data
 
-            let (responseData, response) = try urlConnection.sendSynchronousRequest(with: request)
+            let (responseData, response) = try await urlConnection.send(request: request)
             guard let validData = responseData, let httpResponse = response as? HTTPURLResponse else {
                 FileLog.shared.addMessage("TokenHelper: Unable to acquire token")
                 return nil
@@ -197,28 +213,12 @@ class TokenHelper {
         }
     }
 
-
-    // MARK: - Email / Password Token
-
-    func asyncAcquireToken(completion: @escaping (Result<AuthenticationResponse?, Error>) -> Void) {
-        do {
-            if let authenticationResponse = try acquirePasswordToken() {
-                completion(.success(authenticationResponse))
-                return
-            }
-        } catch {
-            completion(.failure(error))
-            return
+    func requestAuthentication() async throws -> AuthenticationResponse? {
+        if let authenticationResponse = try await acquirePasswordToken() {
+            return authenticationResponse
         }
 
-        Task {
-            do {
-                let authenticationResponse = try await acquireIdentityToken()
-                completion(.success(authenticationResponse))
-            } catch {
-                completion(.failure(error))
-            }
-        }
+        return try await acquireIdentityToken()
     }
 
     // MARK: - SSO Identity Token
