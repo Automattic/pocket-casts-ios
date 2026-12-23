@@ -914,6 +914,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     /// so this just shows/hides the video surface (a display-only switch). When the episode is downloaded
     /// its local file is audio-only, so we flip the streaming preference and reload playback in place to
     /// switch between the downloaded audio file and the streamed HLS video.
+    @MainActor
     func toggleVideoRendering() {
         guard canToggleVideoRendering, let episode = currentEpisode else { return }
 
@@ -925,7 +926,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             switchedToVideo = videoRenderingEnabled.withLock { $0.toggle(); return $0 }
         }
         analyticsPlaybackHelper.videoRenderingToggled(switchedToVideo: switchedToVideo, episode: episode)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.videoRenderingToggled)
+        NotificationCenter.default.post(name: Constants.Notifications.videoRenderingToggled, object: nil)
     }
 
     private func hasDownloadedFile(_ episode: BaseEpisode) -> Bool {
@@ -1188,6 +1189,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         case internetConnection(logMessage: String?)
         case episodeNotAvailable(errorCode: Int, logMessage: String?)
         case fileCorrupted(logMessage: String?)
+        case audioOutputFailed(logMessage: String?)
         case chromecastError(logMessage: String?)
         case notEnoughStorage(logMessage: String?)
         case playbackError(logMessage: String?, isLocalFile: Bool)
@@ -1200,6 +1202,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.downloadErrorContactAuthorVersion2
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
+            case .audioOutputFailed:
+                return L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1217,6 +1221,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return L10n.playerErrorEpisodeNotAvailable
             case .fileCorrupted:
                 return L10n.playerErrorCorruptedFile
+            case .audioOutputFailed:
+                return L10n.playerErrorAudioOutput
             case .chromecastError:
                 return L10n.chromecastError
             case .notEnoughStorage:
@@ -1263,6 +1269,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return logMessage
             case .fileCorrupted(let logMessage):
                 return logMessage
+            case .audioOutputFailed(let logMessage):
+                return logMessage
             case .chromecastError(let logMessage):
                 return logMessage
             case .notEnoughStorage(let logMessage):
@@ -1284,6 +1292,8 @@ class PlaybackManager: ServerPlaybackDelegate {
                 return "episode_not_available"
             case .fileCorrupted:
                 return "file_corrupted"
+            case .audioOutputFailed:
+                return "audio_output_failed"
             case .chromecastError:
                 return "chromecast_error"
             case .notEnoughStorage:
@@ -1298,6 +1308,8 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     func playbackDidFail(error: PlaybackError, fallbackToDefaultPlayer: Bool = false) {
         FileLog.shared.addMessage("[PlaybackManager] Playback did fail with error: \(error.logMessage ?? "No error detail provided")")
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs.map { "\($0.portName) (\($0.portType.rawValue))" }.joined(separator: ", ")
+        FileLog.shared.addMessage("[PlaybackManager] Audio outputs at failure: [\(outputs)]")
 
         AnalyticsPlaybackHelper.shared.playbackFailed(episode: currentEpisode, error: error.logMessage ?? "Unknown", hlsErrorDetail: error.analyticsDetail, player: player)
 

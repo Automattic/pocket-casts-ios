@@ -1,6 +1,8 @@
 8.28
 -----
 - Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
+- Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
+- Show long playback errors in the full-screen player on two lines instead of shrinking the text [#6013](https://github.com/Automattic/pocket-casts-ios/pull/6013)
 - Fix a bug when switching between downloads to streaming could corrupt the episode file [#5991](https://github.com/Automattic/pocket-casts-ios/pull/5991)
 - Fix the episode list jumping on podcast pages and playlists when you start multi-select with a two-finger swipe, and slide the selection circles in instead of showing them all at once [#5989](https://github.com/Automattic/pocket-casts-ios/pull/5989)
 - Select or deselect several episodes at once in multi-select by dragging one finger down the selection circles, with the list scrolling when you reach the top or bottom [#5984](https://github.com/Automattic/pocket-casts-ios/pull/5984)

@@ -442,16 +442,16 @@ class Settings: NSObject {
 
     static let mediaSessionActionsKey = "MediaSessionActions"
     static var extraMediaSessionActionsEnabled: Bool {
-        get {
-            UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
-        }
-        set {
-            UserDefaults.standard.set(newValue, forKey: Settings.mediaSessionActionsKey)
+        UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
+    }
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.extraMediaSessionActionsChanged)
+    @MainActor
+    static func setExtraMediaSessionActionsEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Settings.mediaSessionActionsKey)
 
-            Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: newValue)
-        }
+        NotificationCenter.default.post(name: Constants.Notifications.extraMediaSessionActionsChanged, object: nil)
+
+        Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: enabled)
     }
 
     // MARK: - Legacy Bluetooth Support
