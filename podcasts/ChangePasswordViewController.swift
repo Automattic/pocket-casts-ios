@@ -289,6 +289,7 @@ class ChangePasswordViewController: PCViewController, UITextFieldDelegate {
     private func updateButtonState() {
         mainButton.isEnabled = validFields()
         mainButton.buttonStyle = mainButton.isEnabled ? .primaryInteractive01 : .primaryInteractive01Disabled
+        isModalInPresentation = currentField.hasText || newField.hasText || confirmField.hasText
     }
 
     private func validFields() -> Bool {
