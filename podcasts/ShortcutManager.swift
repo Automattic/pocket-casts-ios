@@ -3,7 +3,7 @@ import PocketCastsUtils
 import UIKit
 import Combine
 
-class ShortcutManager: CustomObserver {
+class ShortcutManager: NSObject {
 
     private var cancelable: Cancellable?
     private var backgroundCancelable: Cancellable?
