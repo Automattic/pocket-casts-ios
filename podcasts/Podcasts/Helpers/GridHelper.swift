@@ -3,8 +3,9 @@ import UIKit
 
 @MainActor
 class GridHelper {
-    private static let bigDevicePortraitWidth: CGFloat = 600
-    private static let bigDeviceLandscapeWidth: CGFloat = 900
+    private static let largeTileWidth: CGFloat = 168
+    private static let smallTileWidth: CGFloat = 124
+    private static let maxListRowWidth: CGFloat = 690
 
     private static let moveScale: CGFloat = 1.05
     private static let moveAlpha: CGFloat = 0.8
@@ -44,7 +45,6 @@ class GridHelper {
     func collectionView(_ collectionView: UICollectionView, sizeForItemAt indexPath: IndexPath, itemCount: Int) -> CGSize {
         let gridType = Settings.libraryType
         let viewWidth = collectionView.bounds.width - collectionView.adjustedContentInset.left - collectionView.adjustedContentInset.right
-        let viewHeight = collectionView.bounds.height
 
         let largerSizes = Set<UIContentSizeCategory>([.accessibilityExtraLarge, .accessibilityExtraExtraLarge, .accessibilityExtraExtraExtraLarge])
 
@@ -55,28 +55,19 @@ class GridHelper {
                 baseSize = 85
             }
             let imageSize = max(baseSize, metric.scaledValue(for: baseSize))
-            return CGSize(width: viewWidth, height: imageSize)
+            let columns = max(1, ceil(viewWidth / GridHelper.maxListRowWidth))
+            return CGSize(width: floor(viewWidth / columns), height: imageSize)
         }
 
-        var divideBy: CGFloat
-        if viewWidth > viewHeight {
-            if viewWidth > GridHelper.bigDeviceLandscapeWidth {
-                divideBy = gridType == .threeByThree ? 10 : 14
-            } else {
-                divideBy = gridType == .threeByThree ? 5 : 7
-            }
-        } else {
-            if viewWidth > GridHelper.bigDevicePortraitWidth {
-                divideBy = gridType == .threeByThree ? 6 : 8
-            } else {
-                divideBy = gridType == .threeByThree ? 3 : 4
-            }
+        var targetWidth = gridType == .threeByThree ? GridHelper.largeTileWidth : GridHelper.smallTileWidth
+        var minColumns: CGFloat = gridType == .threeByThree ? 3 : 4
+
+        if largerSizes.contains(collectionView.traitCollection.preferredContentSizeCategory) {
+            targetWidth *= 1.25
+            minColumns -= 1
         }
 
-        if  largerSizes.contains(collectionView.traitCollection.preferredContentSizeCategory) {
-            divideBy = ceil(divideBy * 2 / 3)
-        }
-
+        let divideBy = max(minColumns, ((viewWidth + spacing) / (targetWidth + spacing)).rounded())
         let availableWidth = viewWidth - (spacing * (divideBy-1))
         let cellWidth =  availableWidth / divideBy
         let roundedSizeStr = cellSizeFormatter.string(from: NSNumber(value: Double(cellWidth)))
