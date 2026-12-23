@@ -13,16 +13,13 @@
     "NonSendableInAsyncConformanceOrOverride": 2,
     "SendableConformance": 18
   },
-  "PocketCastsServer": {
-    "SendableClosureCaptures": 2
-  },
   "podcasts": {
     "ActorIsolatedReference": 2,
-    "AddPreconcurrencyImport": 10,
+    "AddPreconcurrencyImport": 9,
     "NonSendableEnteringActor": 13,
     "NonSendableExitingActor": 16,
     "NonSendableInAsyncConformanceOrOverride": 2,
-    "SendableClosureCaptures": 40,
-    "SendableConformance": 43
+    "SendableClosureCaptures": 34,
+    "SendableConformance": 41
   }
 }
