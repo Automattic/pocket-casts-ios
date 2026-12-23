@@ -19,7 +19,7 @@ struct Constants {
         static let playbackTrackChanged = NSNotification.Name(rawValue: "SJTrackChanged")
         static let podcastChaptersDidUpdate = NSNotification.Name(rawValue: "SJChaptersChanged")
         static let podcastChapterChanged = NSNotification.Name(rawValue: "SJChapterChanged")
-        static let chapterSelectionChanged = NSNotification.Name(rawValue: "SJChapterSelectionChanged")
+        static let chapterSelectionChanged = MainActorNotification("SJChapterSelectionChanged")
         static let podcastColorsDownloaded = NSNotification.Name(rawValue: "SJPodcastColorsReady")
         static let playbackEnded = NSNotification.Name(rawValue: "SJPlaybackEnd")
         static let playbackFailed = NSNotification.Name(rawValue: "playbackFailed")
@@ -30,12 +30,12 @@ struct Constants {
         static let downloadProgress = NSNotification.Name(rawValue: "SJDwnProg")
         static let podcastImageReCacheRequired = NSNotification.Name(rawValue: "PCPodcastImageReCacheRequired")
 
-        static let skipTimesChanged = NSNotification.Name(rawValue: "SJSkipTimesChanged")
+        static let skipTimesChanged = MainActorNotification("SJSkipTimesChanged")
         static let subscribeRequestedFromCell = NSNotification.Name(rawValue: "SJSubscribeRequestFromCell")
         static let chartRegionChanged = NSNotification.Name(rawValue: "SJChartRegionChanged")
         static let episodeDownloaded = NSNotification.Name(rawValue: "SJEpisodeDownloaded")
-        static let miniPlayerDidDisappear = NSNotification.Name(rawValue: "SJMiniPlayerDisappeared")
-        static let miniPlayerDidAppear = NSNotification.Name(rawValue: "SJMiniPlayerAppeared")
+        static let miniPlayerDidDisappear = MainActorNotification("SJMiniPlayerDisappeared")
+        static let miniPlayerDidAppear = MainActorNotification("SJMiniPlayerAppeared")
         static let playlistChanged = NSNotification.Name(rawValue: "FilterChanged")
         static let statusBarHeightChanged = NSNotification.Name(rawValue: "SJBarHeightChanged")
         static let podcastSearchRequest = NSNotification.Name(rawValue: "PodcastSearchRequest")
@@ -43,14 +43,14 @@ struct Constants {
         static let systemThemeMayHaveChanged = NSNotification.Name(rawValue: "SystemThemeChanged")
         static let followSystemThemeTurnedOn = NSNotification.Name(rawValue: "FollowSystemThemeTurnedOn")
         static let playbackEffectsChanged = NSNotification.Name(rawValue: "SJEffectsChanged")
-        static let extraMediaSessionActionsChanged = NSNotification.Name(rawValue: "SJMediaSessionActionsChanged")
+        static let extraMediaSessionActionsChanged = MainActorNotification("SJMediaSessionActionsChanged")
         static let remoteCommandSettingsChanged = NSNotification.Name(rawValue: "SJRemoteCommandSettingsChanged")
         static let currentlyPlayingEpisodeUpdated = NSNotification.Name(rawValue: "SJCurrentlyPlayingEpisodeUpdated")
         static let sleepTimerChanged = NSNotification.Name(rawValue: "SJSleepTimerChanged")
         static let videoPlaybackEngineSwitched = NSNotification.Name(rawValue: "SJVideoPlaybackEngineSwitched")
         /// Posted when the user toggles the audio/video shelf action. Distinct from
         /// `videoPlaybackEngineSwitched` (runtime video detection) so it doesn't trigger auto-open behaviour.
-        static let videoRenderingToggled = NSNotification.Name(rawValue: "SJVideoRenderingToggled")
+        static let videoRenderingToggled = MainActorNotification("SJVideoRenderingToggled")
 
         // episode notifications
         static let episodePlayStatusChanged = NSNotification.Name(rawValue: "SJEpPlayStatusChanged")
@@ -76,7 +76,7 @@ struct Constants {
         static let textEditingDidEnd = NSNotification.Name(rawValue: "SJTextEditingEnded")
 
         // shelf icons
-        static let playerActionsUpdated = NSNotification.Name(rawValue: "SJPlayerActionsUpdated")
+        static let playerActionsUpdated = MainActorNotification("SJPlayerActionsUpdated")
 
         // tabs
         static let tappedOnSelectedTab = NSNotification.Name(rawValue: "SJTappedOnSelectedTab")

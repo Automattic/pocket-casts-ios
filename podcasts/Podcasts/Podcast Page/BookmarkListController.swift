@@ -123,8 +123,8 @@ final class BookmarkListController {
             }
             .store(in: &cancellables)
 
-        Publishers.Merge(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear),
-                         NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear))
+        Publishers.Merge(NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidAppear.name),
+                         NotificationCenter.default.publisher(for: Constants.Notifications.miniPlayerDidDisappear.name))
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
                 self?.updateActionBarBottomConstraint()

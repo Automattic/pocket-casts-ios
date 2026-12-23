@@ -449,7 +449,7 @@ class Settings: NSObject {
     static func setExtraMediaSessionActionsEnabled(_ enabled: Bool) {
         UserDefaults.standard.set(enabled, forKey: Settings.mediaSessionActionsKey)
 
-        NotificationCenter.default.post(name: Constants.Notifications.extraMediaSessionActionsChanged, object: nil)
+        Constants.Notifications.extraMediaSessionActionsChanged.post()
 
         Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: enabled)
     }
@@ -680,7 +680,7 @@ class Settings: NSObject {
         let actionInts = actions.map(\.intValue)
         UserDefaults.standard.set(actionInts, forKey: Settings.playerActionsKey)
 
-        NotificationCenter.default.post(name: Constants.Notifications.playerActionsUpdated, object: nil)
+        Constants.Notifications.playerActionsUpdated.post()
     }
 
     // MARK: Multi Select Gesture
