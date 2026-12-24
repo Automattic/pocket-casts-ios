@@ -1,6 +1,10 @@
 8.28
 -----
 - Fix Trim Silence fading only the left channel on mono episodes [#6026](https://github.com/Automattic/pocket-casts-ios/pull/6026)
+- Keep What's New messages at a readable width on iPad, and show a chevron on the feed rows [#6022](https://github.com/Automattic/pocket-casts-ios/pull/6022)
+- Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
+- Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
+- Show long playback errors in the full-screen player on two lines instead of shrinking the text [#6013](https://github.com/Automattic/pocket-casts-ios/pull/6013)
 - Fix a bug when switching between downloads to streaming could corrupt the episode file [#5991](https://github.com/Automattic/pocket-casts-ios/pull/5991)
 - Fix the episode list jumping on podcast pages and playlists when you start multi-select with a two-finger swipe, and slide the selection circles in instead of showing them all at once [#5989](https://github.com/Automattic/pocket-casts-ios/pull/5989)
 - Select or deselect several episodes at once in multi-select by dragging one finger down the selection circles, with the list scrolling when you reach the top or bottom [#5984](https://github.com/Automattic/pocket-casts-ios/pull/5984)
@@ -26,10 +30,12 @@
 - Use US spelling ("Customize") in the Headphone Controls settings footer [#5963](https://github.com/Automattic/pocket-casts-ios/pull/5963)
 - Read the episode title for the artwork on each bookmark row in VoiceOver [#5964](https://github.com/Automattic/pocket-casts-ios/pull/5964)
 - Read the region's translated name for the Discover region button in VoiceOver [#5881](https://github.com/Automattic/pocket-casts-ios/pull/5881)
+- Fix the guest pass gift sheet's title being cut off at the largest text sizes with Bold Text on [#5895](https://github.com/Automattic/pocket-casts-ios/pull/5895)
 - Read Show Password or Hide Password for the password button on the Log in and Create Account screens in VoiceOver [#5960](https://github.com/Automattic/pocket-casts-ios/pull/5960)
 - Fix the badge on the #1 podcast in Discover's Show All lists reading "Anfang" (beginning) in German instead of meaning top-ranked [#5961](https://github.com/Automattic/pocket-casts-ios/pull/5961)
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 - Fix the Not on Wi-Fi prompt sometimes appearing when streaming on Wi-Fi [#5889](https://github.com/Automattic/pocket-casts-ios/pull/5889)
+- Open Change Email and Change Password as sheets on iPad and other large screens [#6024](https://github.com/Automattic/pocket-casts-ios/pull/6024)
 
 8.27
 -----

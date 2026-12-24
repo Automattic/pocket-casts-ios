@@ -1222,7 +1222,7 @@ extension MainTabBarController {
         guard #available(iOS 26.0, *) else { return }
 
         // Clamping lives in `composeUpNextTabImage`; track the true count here.
-        let count = PlaybackManager.shared.queue.upNextCount()
+        let count = PlaybackManager.shared.queue.upNextCount
         let previous = previousUpNextCount
         previousUpNextCount = count
 

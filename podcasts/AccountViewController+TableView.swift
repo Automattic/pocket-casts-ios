@@ -173,10 +173,10 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
         case .changeEmail:
             let changeEmailVC = ChangeEmailViewController()
             changeEmailVC.delegate = self
-            present(SJUIUtils.popupNavController(for: changeEmailVC), animated: true, completion: nil)
+            presentForm(changeEmailVC)
         case .changePassword:
             let changePasswordVC = ChangePasswordViewController()
-            present(SJUIUtils.popupNavController(for: changePasswordVC), animated: true, completion: nil)
+            presentForm(changePasswordVC)
         case .newsletter:
             break
         case .logout:
@@ -200,6 +200,14 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
             Analytics.track(.accountDetailsShowTOS)
         }
         tableView.deselectRow(at: indexPath, animated: false)
+    }
+
+    private func presentForm(_ controller: UIViewController) {
+        let navController = SJUIUtils.popupNavController(for: controller)
+        if traitCollection.horizontalSizeClass == .regular, traitCollection.verticalSizeClass == .regular {
+            navController.modalPresentationStyle = .formSheet
+        }
+        present(navController, animated: true)
     }
 
     private func showSignOutWarning() {

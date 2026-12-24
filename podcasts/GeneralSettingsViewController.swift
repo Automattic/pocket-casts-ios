@@ -573,7 +573,7 @@ class GeneralSettingsViewController: PCViewController, UITableViewDelegate, UITa
     }
 
     @objc private func extraMediaSessionActionsToggled(_ sender: UISwitch) {
-        Settings.extraMediaSessionActionsEnabled = sender.isOn
+        Settings.setExtraMediaSessionActionsEnabled(sender.isOn)
     }
 
     @objc private func openPlayerToggled(_ sender: UISwitch) {

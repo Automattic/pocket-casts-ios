@@ -292,11 +292,12 @@ class Settings: NSObject {
     }
 
     static let upNextShuffleKey = "SJUpNextShuffleKey"
+    @MainActor
     class func upNextShuffleToggle() {
         let isOn = upNextShuffleEnabled()
         UserDefaults.standard.set(!isOn, forKey: Settings.upNextShuffleKey)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.upNextShuffleToggle)
+        NotificationCenter.default.post(name: Constants.Notifications.upNextShuffleToggle, object: nil)
     }
 
     class func upNextShuffleEnabled() -> Bool {
@@ -333,10 +334,11 @@ class Settings: NSObject {
         return discoverLayout.defaultRegionCode
     }
 
+    @MainActor
     class func setDiscoverRegion(region: String) {
         UserDefaults.standard.set(region, forKey: chartRegion)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.chartRegionChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.chartRegionChanged, object: nil)
 
         if FeatureFlag.enableLocalizationHeaders.enabled {
             LocalizationHelper.update(userRegion: region)
@@ -440,16 +442,16 @@ class Settings: NSObject {
 
     static let mediaSessionActionsKey = "MediaSessionActions"
     static var extraMediaSessionActionsEnabled: Bool {
-        get {
-            UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
-        }
-        set {
-            UserDefaults.standard.set(newValue, forKey: Settings.mediaSessionActionsKey)
+        UserDefaults.standard.bool(forKey: Settings.mediaSessionActionsKey)
+    }
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.extraMediaSessionActionsChanged)
+    @MainActor
+    static func setExtraMediaSessionActionsEnabled(_ enabled: Bool) {
+        UserDefaults.standard.set(enabled, forKey: Settings.mediaSessionActionsKey)
 
-            Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: newValue)
-        }
+        NotificationCenter.default.post(name: Constants.Notifications.extraMediaSessionActionsChanged, object: nil)
+
+        Settings.trackValueToggled(.settingsGeneralExtraPlaybackActionsToggled, enabled: enabled)
     }
 
     // MARK: - Legacy Bluetooth Support
@@ -673,11 +675,12 @@ class Settings: NSObject {
         return playerActions + defaultActions.filter { !playerActions.contains($0) }
     }
 
+    @MainActor
     class func updatePlayerActions(_ actions: [PlayerAction]) {
         let actionInts = actions.map(\.intValue)
         UserDefaults.standard.set(actionInts, forKey: Settings.playerActionsKey)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playerActionsUpdated)
+        NotificationCenter.default.post(name: Constants.Notifications.playerActionsUpdated, object: nil)
     }
 
     // MARK: Multi Select Gesture

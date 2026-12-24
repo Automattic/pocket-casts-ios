@@ -1591,6 +1591,9 @@
 /* Generic error used when playback fails but the episode has a downloaded file. Warns the user that playback is failing because the associated file likely has been corrupted. */
 "player_error_corrupted_file" = "The episode might be corrupted, but you can try to play it again.";
 
+/* Error used when playback fails because the device's audio output could not be started. The episode itself is fine. Reconnecting the headphones, or restarting the device, usually fixes it. */
+"player_error_audio_output" = "Audio couldn't start. Reconnect your headphones or restart your device, then try again.";
+
 /* Generic error used when playback fails while streaming. Asks the user to verify their internet connection. */
 "player_error_internet_connection" = "Check your Internet connection and try again.";
 

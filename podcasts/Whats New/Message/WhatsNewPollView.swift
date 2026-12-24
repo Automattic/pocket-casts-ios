@@ -17,6 +17,9 @@ struct WhatsNewPollView: View {
     /// The gutter the design leaves either side of the poll.
     private let horizontalPadding: CGFloat = 20
 
+    /// The widest the poll draws.
+    private let maximumContentWidth: CGFloat = 680
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -47,10 +50,11 @@ struct WhatsNewPollView: View {
                 }
                 .padding(.top, 24)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .frame(maxWidth: maximumContentWidth, alignment: .leading)
             .padding(.horizontal, horizontalPadding)
             .padding(.top, 16)
             .padding(.bottom, 24)
+            .frame(maxWidth: .infinity)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { footer }
     }
@@ -74,8 +78,10 @@ struct WhatsNewPollView: View {
                 .disabled(!viewModel.canSubmitResponse)
             }
         }
+        .frame(maxWidth: maximumContentWidth)
         .padding(.horizontal, 16)
         .padding(.vertical, 16)
+        .frame(maxWidth: .infinity)
         .background(theme.primaryUi02)
     }
 }
