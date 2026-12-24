@@ -1,6 +1,6 @@
 8.28
 -----
-- Fix Trim Silence fading only the left channel on mono episodes
+- Fix Trim Silence fading only the left channel on mono episodes [#6026](https://github.com/Automattic/pocket-casts-ios/pull/6026)
 - Fix a bug when switching between downloads to streaming could corrupt the episode file [#5991](https://github.com/Automattic/pocket-casts-ios/pull/5991)
 - Fix the episode list jumping on podcast pages and playlists when you start multi-select with a two-finger swipe, and slide the selection circles in instead of showing them all at once [#5989](https://github.com/Automattic/pocket-casts-ios/pull/5989)
 - Select or deselect several episodes at once in multi-select by dragging one finger down the selection circles, with the list scrolling when you reach the top or bottom [#5984](https://github.com/Automattic/pocket-casts-ios/pull/5984)
