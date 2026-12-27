@@ -1,5 +1,6 @@
 import PocketCastsUtils
 import Foundation
+import GRDB
 
 class UpNextDataManager {
     static let upNextPlaylistId = 1
@@ -182,16 +183,32 @@ class UpNextDataManager {
         cacheEpisodes(dbQueue: dbQueue)
     }
 
-    func deleteAllUpNextEpisodesIn(uuids: [String], dbQueue: GRDBQueue) {
-        guard !uuids.isEmpty else { return }
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid IN (\(DataHelper.convertArrayToInString(uuids))) AND playlist_id = ?", values: [UpNextDataManager.upNextPlaylistId])
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodesNotIn error: \(error)")
+    func deleteAllUpNextEpisodesIn(uuids: [String], changes: UpNextChangesDataManager?, dbQueue: GRDBQueue) -> Bool {
+        guard !uuids.isEmpty else { return false }
+        do {
+            let didDelete = try dbQueue.dbPool.write { db in
+                // Record only the rows this transaction removed, even if sync just changed the queue.
+                let database = GRDBDatabase(database: db)
+                var removed = false
+                for batch in uuids.chunked(into: db.maximumStatementArgumentCount) {
+                    let sql = """
+                    DELETE FROM \(DataManager.playlistEpisodeTableName)
+                    WHERE playlist_id = \(Self.upNextPlaylistId) AND episodeUuid IN \(DBUtils.valuesQuestionMarks(amount: batch.count))
+                    RETURNING episodeUuid
+                    """
+                    for uuid in try String.fetchAll(db, sql: sql, arguments: StatementArguments(batch)) {
+                        try changes?.saveUpdate(action: .remove, episodeUuid: uuid, db: database)
+                        removed = true
+                    }
+                }
+                return removed
             }
+            if didDelete { saveOrdering(dbQueue: dbQueue) }
+            return didDelete
+        } catch {
+            FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodesIn error: \(error)")
+            return false
         }
-        saveOrdering(dbQueue: dbQueue)
     }
 
     func movePlaylistEpisode(from: Int, to: Int, dbQueue: GRDBQueue) {
