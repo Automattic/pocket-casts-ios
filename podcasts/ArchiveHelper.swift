@@ -53,14 +53,21 @@ enum ArchiveHelper {
         }
 
         if episodeLimit > 0 {
+            // Apply the limit before filtering. Archived and exempt episodes still count toward it.
+            let query = """
+            SELECT * FROM (
+                SELECT * FROM \(DataManager.episodeTableName)
+                WHERE podcast_id = ? AND id <> 0
+                ORDER BY publishedDate DESC, addedDate DESC
+                LIMIT -1 OFFSET ?
+            )
+            WHERE archived = 0 AND excludeFromEpisodeLimit = 0
+            """
             let currentlyPlayingUuid = PlaybackManager.shared.isPlaying ? PlaybackManager.shared.currentEpisode?.uuid : nil
-            let episodes = DataManager.shared.findEpisodesWhere(customWhere: "podcast_id = ? ORDER BY publishedDate DESC, addedDate DESC", arguments: [podcast.id])
-            for (index, episode) in episodes.enumerated() {
-                if index < episodeLimit { continue }
+            let episodes = DataManager.shared.findPlaylistEpisodesWhere(query: query, arguments: [podcast.id, episodeLimit])
+            for episode in episodes {
+                if (!archiveStarred && episode.keepEpisode) || episode.uuid == currentlyPlayingUuid { continue }
 
-                if episode.archived || episode.excludeFromEpisodeLimit || (!archiveStarred && episode.keepEpisode) || episode.uuid == currentlyPlayingUuid { continue }
-
-                // if we get here we're past the episode limit, and the episode is un-archived and hasn't been excluded, so archive it
                 EpisodeManager.archiveEpisode(episode: episode, fireNotification: false, userInitiated: false)
             }
         }
