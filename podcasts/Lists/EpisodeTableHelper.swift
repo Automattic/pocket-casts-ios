@@ -16,27 +16,28 @@ struct EpisodeTableHelper {
 
     static func loadSectionedEpisodes(tintColor: UIColor = AppTheme.appTintColor, query: String, arguments: [Any]?, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListEpisode>] {
         let loadedEpisodes = DataManager.shared.findEpisodesWhere(customWhere: query, arguments: arguments)
+        return sectionedEpisodes(loadedEpisodes, tintColor: tintColor, episodeShortKey: episodeShortKey)
+    }
 
-        var previousSectionName = ""
-        var currSectionIndex = -1
-        var newData = [ArraySection<String, ListEpisode>]()
-        for episode in loadedEpisodes {
-            let currSectionName = episodeShortKey(episode)
+    static func searchSectionedEpisodes(for search: String, listenedTo: Bool, tintColor: UIColor = AppTheme.appTintColor, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListEpisode>] {
+        let escapedSearch = search.escapeLike(escapeChar: "\\")
+        let loadedEpisodes = DataManager.shared.findEpisodesAndPodcastsWhere(customWhere: escapedSearch, listenedTo: listenedTo)
+        return sectionedEpisodes(loadedEpisodes, tintColor: tintColor, episodeShortKey: episodeShortKey)
+    }
 
-            if previousSectionName == currSectionName {
-                var existingSection = newData[currSectionIndex]
-                let listEpisode = ListEpisode(episode: episode, tintColor: tintColor)
-                existingSection.elements.append(listEpisode)
-                newData[currSectionIndex] = existingSection
+    private static func sectionedEpisodes(_ episodes: [Episode], tintColor: UIColor, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListEpisode>] {
+        var sections = [ArraySection<String, ListEpisode>]()
+        for episode in episodes {
+            let key = episodeShortKey(episode)
+            let item = ListEpisode(episode: episode, tintColor: tintColor)
+            if let last = sections.indices.last, sections[last].model == key {
+                sections[last].elements.append(item)
             } else {
-                let listEpisode = ListEpisode(episode: episode, tintColor: tintColor)
-                newData.append(ArraySection(model: currSectionName, elements: [listEpisode]))
-                currSectionIndex += 1
-                previousSectionName = currSectionName
+                sections.append(ArraySection(model: key, elements: [item]))
             }
         }
 
-        return newData
+        return sections
     }
 
     static func loadSortedSectionedEpisodes(tintColor: UIColor = AppTheme.appTintColor, query: String, arguments: [Any]?, sectionComparator: (String, String) -> Bool, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListItem>] {
@@ -45,12 +46,7 @@ struct EpisodeTableHelper {
         var sections = [String: [ListEpisode]]()
         for episode in loadedEpisodes {
             let sectionKey = episodeShortKey(episode)
-
-            var section = sections[sectionKey] ?? [ListEpisode]()
-
-            let listEpisode = ListEpisode(episode: episode, tintColor: tintColor)
-            section.append(listEpisode)
-            sections[sectionKey] = section
+            sections[sectionKey, default: []].append(ListEpisode(episode: episode, tintColor: tintColor))
         }
 
         let sortedSections = sections.sorted { section1, section2 -> Bool in
@@ -64,30 +60,5 @@ struct EpisodeTableHelper {
         }
 
         return [newData]
-    }
-
-    static func searchSectionedEpisodes(for search: String, listenedTo: Bool, tintColor: UIColor = AppTheme.appTintColor, episodeShortKey: (Episode) -> String) -> [ArraySection<String, ListEpisode>] {
-        let escapedSearch = search.escapeLike(escapeChar: "\\")
-        let loadedEpisodes = DataManager.shared.findEpisodesAndPodcastsWhere(customWhere: escapedSearch, listenedTo: listenedTo)
-
-        var previousSectionName = ""
-        var currSectionIndex = -1
-        var newData = [ArraySection<String, ListEpisode>]()
-        for episode in loadedEpisodes {
-            let currSectionName = episodeShortKey(episode)
-
-            if previousSectionName == currSectionName {
-                var existingSection = newData[currSectionIndex]
-                let listEpisode = ListEpisode(episode: episode, tintColor: tintColor)
-                existingSection.elements.append(listEpisode)
-                newData[currSectionIndex] = existingSection
-            } else {
-                let listEpisode = ListEpisode(episode: episode, tintColor: tintColor)
-                newData.append(ArraySection(model: currSectionName, elements: [listEpisode]))
-                currSectionIndex += 1
-                previousSectionName = currSectionName
-            }
-        }
-        return newData
     }
 }
