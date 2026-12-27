@@ -492,10 +492,21 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             var change = Api_UpNextChanges.Change()
             change.action = action.type
             change.modified = action.utcTime
-            let uuidArr = uuids.components(separatedBy: ",")
+            guard !uuids.isEmpty else { return change }
+
+            // A file stored on another device may only have a playlist entry here.
+            var queued = Dictionary(dataManager.allUpNextEpisodes().map { ($0.uuid, $0) }, uniquingKeysWith: { first, _ in first })
+            for item in dataManager.allUpNextPlaylistEpisodes() where item.podcastUuid == DataConstants.userEpisodeFakePodcastId && queued[item.episodeUuid] == nil {
+                let file = UserEpisode()
+                file.uuid = item.episodeUuid
+                file.title = item.title
+                queued[file.uuid] = file
+            }
+
             var episodes = [Api_UpNextEpisodeRequest]()
-            for uuid in uuidArr {
-                if let episode = dataManager.findBaseEpisode(uuid: uuid) {
+            for uuid in uuids.components(separatedBy: ",") {
+                // A later edit may have removed this episode from the live queue.
+                if let episode = queued[uuid] ?? dataManager.findBaseEpisode(uuid: uuid) {
                     var episodeInfo = Api_UpNextEpisodeRequest()
                     episodeInfo.title = episode.displayableTitle()
                     episodeInfo.url = episode.downloadUrl ?? ""
