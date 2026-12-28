@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix a bug where archiving episodes or marking them played in bulk could clear Up Next on another device [#6027](https://github.com/Automattic/pocket-casts-ios/pull/6027)
 - Keep What's New messages at a readable width on iPad, and show a chevron on the feed rows [#6022](https://github.com/Automattic/pocket-casts-ios/pull/6022)
 - Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
 - Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
