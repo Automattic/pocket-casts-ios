@@ -455,7 +455,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         updateCell()
     }
 
-    @objc private func updateCellFromSpecificEvent(_ notification: Notification) {
+    @objc nonisolated private func updateCellFromSpecificEvent(_ notification: Notification) {
         guard let episodeUuid = notification.object as? String else { return }
 
         MainActor.runOrDispatch { [weak self] in
@@ -532,7 +532,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         populate(progressOnly: true)
     }
 
-    @objc private func uploadProgressDidUpdate() {
+    @objc nonisolated private func uploadProgressDidUpdate() {
         MainActor.runOrDispatch { [weak self] in
             self?.uploadProgressDidUpdateOnMain()
         }
