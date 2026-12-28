@@ -2,18 +2,11 @@ import PocketCastsDataModel
 import SwiftUI
 
 struct EpisodeRow: View {
-    @StateObject var viewModel: EpisodeRowViewModel
+    @ObservedObject var viewModel: EpisodeRowViewModel
     let showArtwork: Bool
     private let progressScale: CGFloat = 0.3
     private let iconSize: CGFloat = 12
     private let artworkSize: CGFloat = 26
-
-    init(viewModel: EpisodeRowViewModel, showArtwork: Bool) {
-        // https://stackoverflow.com/questions/62635914/initialize-stateobject-with-a-parameter-in-swiftui
-        _viewModel = StateObject(wrappedValue: viewModel)
-        viewModel.hydrate()
-        self.showArtwork = showArtwork
-    }
 
     var body: some View {
         Group {
@@ -26,6 +19,10 @@ struct EpisodeRow: View {
         .font(.dynamic(size: 13))
         .multilineTextAlignment(.leading)
         .accessibilityLabel(viewModel.accessibilityInfo)
+        // A list reload can replace the view model without the row appearing again, so `onAppear` isn't enough
+        .onChange(of: ObjectIdentifier(viewModel), initial: true) {
+            viewModel.hydrate()
+        }
     }
 
     var iconLayout: some View {
