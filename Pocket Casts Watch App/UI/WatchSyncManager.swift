@@ -81,13 +81,6 @@ class WatchSyncManager {
     }
 
     @objc func handleContextUpdate() {
-        MainActor.runOrDispatch {
-            self.scheduleContextUpdate()
-        }
-    }
-
-    @MainActor
-    private func scheduleContextUpdate() {
         if FeatureFlag.watchUpNextSyncFix.enabled,
            WKApplication.shared().applicationState != .background {
             // Debounce context updates to allow watch to fully process phone's changes
