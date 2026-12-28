@@ -368,7 +368,7 @@ class GeneratedTranscriptsPremiumOverlay: UIViewController, AnalyticsSourceProvi
         }
     }
 
-    @objc private func subscriptionStatusDidChange() {
+    @objc nonisolated private func subscriptionStatusDidChange() {
         DispatchQueue.main.async { [weak self] in
             if SubscriptionHelper.hasActiveSubscription(), SyncManager.isUserLoggedIn() {
                 self?.purchaseSuccessfull?()

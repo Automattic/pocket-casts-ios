@@ -320,7 +320,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         shuffleButton.imageView?.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    @objc private func subscriptionStatusDidChange() {
+    @objc nonisolated private func subscriptionStatusDidChange() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             FileLog.shared.addMessage("UpNext subscriptionStatusDidChange: user has active subscription: \(SubscriptionHelper.hasActiveSubscription()) and is logged in: \(SyncManager.isUserLoggedIn())")
