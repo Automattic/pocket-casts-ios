@@ -6,7 +6,14 @@ import XCTest
 @MainActor
 final class LocalSearchCoordinatorTests: XCTestCase {
     func testDatabaseWorkRunsOffTheMainThread() async throws {
-        let dataManager = try ThreadRecordingDataManager(dbQueue: GRDBQueue(dbPool: XCTUnwrap(DatabasePool.newTestDatabase())))
+        let databaseFolder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: databaseFolder, withIntermediateDirectories: true)
+        let dbPool = try DatabasePool(path: databaseFolder.appendingPathComponent("db.sqlite3").path)
+        defer {
+            try? dbPool.close()
+            try? FileManager.default.removeItem(at: databaseFolder)
+        }
+        let dataManager = ThreadRecordingDataManager(dbQueue: GRDBQueue(dbPool: dbPool))
         let episode = Episode()
         episode.uuid = "episode"
         episode.podcastUuid = "podcast"
