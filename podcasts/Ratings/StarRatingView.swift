@@ -71,6 +71,7 @@ struct StarRatingView: View {
             }, content: {
                 if let podcast = viewModel.podcast {
                     RatePodcastView(viewModel: RatePodcastViewModel(presented: $viewModel.presentingGiveRatings, dismissAction: $dismissAction, podcast: podcast, onRate: onRate))
+                        .setupDefaultEnvironment()
                 }
             })
             if style == .long {
