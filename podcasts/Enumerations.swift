@@ -393,7 +393,7 @@ extension PlayerAction {
 }
 
 enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
-    case playLast = 1, playNext, download, archive, markAsPlayed, star, moveToTop, moveToBottom, removeFromUpNext, unstar, unarchive, removeDownload, markAsUnplayed, delete, share, removeListeningHistory, addToPlaylist
+    case playLast = 1, playNext, download, archive, markAsPlayed, star, moveToTop, moveToBottom, removeFromUpNext, unstar, unarchive, removeDownload, markAsUnplayed, delete, share, removeListeningHistory, addToPlaylist, removeFromPlaylist
 
     func title(isUpNextContext: Bool = false) -> String {
         switch self {
@@ -433,6 +433,8 @@ enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
             return L10n.listeningHistoryRemove
         case .addToPlaylist:
             return L10n.playlistManualEpisodeAddToPlaylist
+        case .removeFromPlaylist:
+            return L10n.removeFromPlaylist
         }
     }
 
@@ -472,6 +474,8 @@ enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
             return "episode-delete"
         case .addToPlaylist:
             return "plus-circle"
+        case .removeFromPlaylist:
+            return "episode-delete"
         }
     }
 
@@ -511,6 +515,8 @@ enum MultiSelectAction: Int32, CaseIterable, AnalyticsDescribable {
             return "listening_history_remove_episode"
         case .addToPlaylist:
             return "add_to_playlist"
+        case .removeFromPlaylist:
+            return "remove_from_playlist"
         }
     }
 

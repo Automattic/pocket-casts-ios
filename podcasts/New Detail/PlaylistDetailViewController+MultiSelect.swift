@@ -18,6 +18,10 @@ extension PlaylistDetailViewController: MultiSelectActionDelegate {
             nil
         }
 
+        func multiSelectedManualPlaylist() -> EpisodeFilter? {
+            viewModel.isManualPlaylist ? viewModel.playlist : nil
+        }
+
         func multiSelectActionBegan(status: String) {
             multiSelectActionInProgress = true
             multiSelectFooter.setStatus(status: status)

@@ -1369,6 +1369,12 @@
 /* Title for the prompt to mark the selected items as not having been played. */
 "multi_select_remove_mark_unplayed" = "Mark as Unplayed";
 
+/* Multi-select status message informing the user that one episode is being removed from the playlist. */
+"multi_select_removing_episodes_singular" = "Removing 1 episode.";
+
+/* Multi-select status message informing the user how many episodes are being removed from the playlist. '%1$@' is a placeholder for the number of episodes, this will be more than one. */
+"multi_select_removing_episodes_plural_format" = "Removing %1$@ episodes.";
+
 /* Multi-select label indicating the number of selected items. '%1$@' is a placeholder for the number of selected items, this will be more than one. */
 "multi_select_selected_count_plural" = "%1$@ SELECTED EPISODES";
 
