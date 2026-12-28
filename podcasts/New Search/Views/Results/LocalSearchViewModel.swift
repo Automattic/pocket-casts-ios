@@ -74,23 +74,26 @@ final class LocalSearchViewModel: ObservableObject {
             self.isLoadingDefaultLibrary = true
         }
 
-        let items = await Task.detached {
-            let sortOrder = Settings.homeFolderSortOrder
-            let items = HomeGridDataHelper.gridItems(orderedBy: sortOrder)
-            return items.compactMap { item in
-                if let podcast = item.podcast {
-                    return PodcastFolderSearchResult(from: podcast)
-                }
-                if let folder = item.folder {
-                    return PodcastFolderSearchResult(from: folder)
-                }
-                return nil
-            }
-        }.value
+        let items = await Self.fetchDefaultLibraryItems()
 
         await MainActor.run {
             self.defaultLibraryItems = items
             self.isLoadingDefaultLibrary = false
+        }
+    }
+
+    @concurrent
+    nonisolated private static func fetchDefaultLibraryItems() async -> [PodcastFolderSearchResult] {
+        let sortOrder = Settings.homeFolderSortOrder
+        let items = HomeGridDataHelper.gridItems(orderedBy: sortOrder)
+        return items.compactMap { item in
+            if let podcast = item.podcast {
+                return PodcastFolderSearchResult(from: podcast)
+            }
+            if let folder = item.folder {
+                return PodcastFolderSearchResult(from: folder)
+            }
+            return nil
         }
     }
 
@@ -329,19 +332,22 @@ final class LocalSearchViewModel: ObservableObject {
             self.isLoadingFolderPodcasts = true
         }
 
-        let sorted = await Task.detached {
-            let podcasts = DataManager.shared.allPodcastsInFolder(folder: folder)
-            return podcasts.sorted { lhs, rhs in
-                let lhsTitle = lhs.title ?? ""
-                let rhsTitle = rhs.title ?? ""
-                return lhsTitle.localizedCaseInsensitiveCompare(rhsTitle) == .orderedAscending
-            }
-        }.value
+        let sorted = await Self.fetchSortedPodcasts(in: folder)
 
         await MainActor.run {
             self.folderPodcasts = sorted
             self.filteredFolderPodcasts = sorted
             self.isLoadingFolderPodcasts = false
+        }
+    }
+
+    @concurrent
+    nonisolated private static func fetchSortedPodcasts(in folder: Folder) async -> [Podcast] {
+        let podcasts = DataManager.shared.allPodcastsInFolder(folder: folder)
+        return podcasts.sorted { lhs, rhs in
+            let lhsTitle = lhs.title ?? ""
+            let rhsTitle = rhs.title ?? ""
+            return lhsTitle.localizedCaseInsensitiveCompare(rhsTitle) == .orderedAscending
         }
     }
 
@@ -372,12 +378,7 @@ final class LocalSearchViewModel: ObservableObject {
             if trimmed.isEmpty {
                 filtered = folderPodcastsCopy
             } else {
-                filtered = await Task.detached {
-                    folderPodcastsCopy.filter { podcast in
-                        guard let title = podcast.title else { return false }
-                        return title.localizedCaseInsensitiveContains(trimmed)
-                    }
-                }.value
+                filtered = await Self.filter(folderPodcastsCopy, matching: trimmed)
             }
 
             await MainActor.run {
@@ -401,6 +402,14 @@ final class LocalSearchViewModel: ObservableObject {
             } else {
                 searchResultsModel.searchLocally(term: trimmed)
             }
+        }
+    }
+
+    @concurrent
+    nonisolated private static func filter(_ podcasts: [Podcast], matching term: String) async -> [Podcast] {
+        podcasts.filter { podcast in
+            guard let title = podcast.title else { return false }
+            return title.localizedCaseInsensitiveContains(term)
         }
     }
 
