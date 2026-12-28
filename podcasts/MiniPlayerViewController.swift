@@ -160,11 +160,9 @@ class MiniPlayerViewController: SimpleNotificationsViewController {
 
     @available(iOS 26.0, *)
     private func setupLiquidGlassLayout() {
-        gradientView.isHidden = true
-        shadowView.isHidden = true
-        mainView.isHidden = true
-        playbackProgressView.isHidden = true
-        upNextBtn.isHidden = true
+        gradientView.removeFromSuperview()
+        shadowView.removeFromSuperview()
+        mainView.removeFromSuperview()
 
         view.backgroundColor = .clear
 
