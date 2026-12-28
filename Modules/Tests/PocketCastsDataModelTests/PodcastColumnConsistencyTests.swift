@@ -20,7 +20,7 @@ final class PodcastColumnConsistencyTests: DataManagerTestCase {
         )
         XCTAssertEqual(
             tableColumns.subtracting(encodedColumns),
-            ["settings", "thumbnailURL", "wasDeleted"],
+            ["thumbnailURL", "wasDeleted"],
             "Table columns that saving a Podcast doesn't write"
         )
     }

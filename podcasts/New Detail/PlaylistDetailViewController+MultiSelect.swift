@@ -83,3 +83,14 @@ extension PlaylistDetailViewController: MultiSelectActionDelegate {
             multiSelectFooter.setSelectedCount(count: selectedEpisodes.count)
         }
 }
+
+extension PlaylistDetailViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        guard viewModel.dataSource[safe: indexPath.section]?.model == .episodes else { return nil }
+        return viewModel.episodes[safe: indexPath.row]?.episode.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
+}

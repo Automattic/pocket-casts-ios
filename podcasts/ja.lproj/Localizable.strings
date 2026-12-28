@@ -1827,20 +1827,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ロックを解除中</string>
     <key>pause</key>
     <string>一時停止</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Pocket Casts Plus でバナー広告などにさよならしましょう</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Pocket Casts Plus でファイルのアップロードなどを利用しましょう</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Pocket Casts Plus でポッドキャストの整理などを利用しましょう</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Pocket Casts Plus で専用アプリアイコンの取得などを利用しましょう</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Pocket Casts Plus で専用テーマの取得などを利用しましょう</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Pocket Casts Plus でエピソードのシャッフルなどを利用しましょう</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Pocket Casts Plus でスマートウォッチからの聴取などを利用しましょう</string>
     <key>pcasts_import_message</key>
     <string>これにより、ポッドキャストと設定がこのファイルの内容に置き換えられ、Pocket Casts が閉じます。</string>
     <key>pcasts_import_title</key>
@@ -2230,8 +2216,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>アカウントを作成するか、ログインして Pocket Casts Plus へアクセスしてください。</string>
     <key>plus_account_trial_details</key>
     <string>トライアルが終了しても、標準アカウントのすべてのメリットを受けることができます。 ポッドキャストをお楽しみください !</string>
-    <key>plus_cancel_terms</key>
-    <string>いつでもキャンセルできます</string>
     <key>plus_champion</key>
     <string>Pocket Casts の真のサポーター</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2242,34 +2226,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>ご支援をありがとうございます。このプロモーションには残念ながらご参加いただけません。</string>
     <key>plus_expiration_format</key>
     <string>%1$@に期限切れ</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>どのエピソードでもお気に入りの部分を保存して、後で見返すことができます。</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Pocket Casts の Windows 版、macOS 版、ウェブ版アプリを使用して、さらに多くの場所で聴きましょう。</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>あなたの個性を表現しましょう。 購読者限定のアイコンとテーマです。</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>ポッドキャストをフォルダーに整理し、すべての端末間で同期させます。</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Slumber Studios のプレミアムコンテンツ1年分をご利用ください。</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>音声ファイルをクラウドストレージにアップロードしてどこからでも利用できるようにします。</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>スマートフォンを手放してランニングに出かけましょう。</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>ブックマーク</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>デスクトップアプリとウェブアプリ</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>追加のテーマとアイコン</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>フォルダー</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Slumber Studios でぐっすり眠る</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20GB のストレージ</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Apple Watch と Wear OS での再生</string>
     <key>plus_feature_gratitude</key>
     <string>Pocket Casts をお使いの皆さまに感謝の気持ちを込めて</string>
     <key>plus_feature_librofm</key>
@@ -2284,8 +2240,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>Pocket Casts Plus の詳細</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>バナー広告なし</string>
-    <key>plus_marketing_title</key>
-    <string>お気に入りの Pocket Casts の機能に加え、さらなる機能を利用できます</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@/ 月</string>
     <key>plus_payment_canceled</key>
@@ -2668,8 +2622,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>Pocket Casts Plus の%1$@のゲストパス !</string>
     <key>referrals_tip_message</key>
     <string>Pocket Casts Plus を%1$@プレゼント !</string>
-    <key>referrals_tip_title</key>
-    <string>共有できるパスが%1$@個あります</string>
     <key>refresh_control_fetching_episodes</key>
     <string>新しいポッドキャストエピソードを検索しています</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3530,8 +3482,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>チャプターを事前に選択: 選択したチャプターに移動します</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>シャッフル: 自動選出を楽しむことができます</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ / %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Plus のすべての機能を確認</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3983,48 +3933,6 @@ Pocket Casts を最大限に活用しましょう。</string>
     <string>お試し期間の終了をお知らせします。</string>
     <key>upgrade_account_title</key>
     <string>ポッドキャストをパワーアップ</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>初年度は50%% オフ。</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>%1$@ の Plus 無料トライアル</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Pocket Casts Plus を入手</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>App ストアのレビューをすべて見る</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>%1$@ 評価 (%2$@千件のレビュー)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>長い間愛用していますが、無料版の機能性とカスタマイズの多さには驚かされます。 端末間で同期されるので、スマートフォンで聴き始めたあとに Alexa 端末で続きを聴くことができるのも気に入っています。 ポッドキャストを聴く人全員におすすめのアプリです。 また、統計機能も気に入っています !</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8年間の卓越性と継続的な改善</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>2017年から Pocket Casts のユーザーです。
-
-Pocket Casts は間違いなく、ポッドキャストを聴くための最高のアプリです。 機能が豊富で、積極的な開発が行われています。 Ul の変更について不満の声があるようですが、私はあまり気になっていません。
-
-このアプリは自分の思いどおりにシンプルにも複雑にもできます。 すぐに使い始めることも、アウトロのスキップやイントロのタイマーを設定することも、その他の細かい機能を有効にすることも可能です。</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>同期機能は魔法のようです。 このアプリでどんな特別な魔法が使われているかはわかりませんが、今まで使ったどのアプリよりも優れています。</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>このアプリを6年以上使っています。使い始めたのは Android 版で、今は iOS 版を1年近く使っています。 両方のプラットフォームで同じように動作します。 新しいポッドキャストを簡単に見つけて再生できます。Ul が使いやすく、RSS フィードの URL でもポッドキャストを追加できます。 Watch アプリも便利ですが、私はほとんど再生や一時停止のために使っています。 端末間での同期にはアカウントでサインインする必要がありますが、そうしなくても使えます。</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC は長年のお気に入りです。他のポッドキャストアプリも試しましたが、PC はシンプルさ、Ul、サポートが優れているため、いつも PC に戻ってきます。 特に、今使っているポッドキャストアプリに飽きてしまった人は、PC をチェックする価値があります。</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>今までで一番のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>必須のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>最高のポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>素晴らしいアプリ</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>使いやすく、新しいポッドキャストを簡単に見つけて再生できる</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>お気に入りのポッドキャストアプリ</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Plus にアップグレードした理由を見る</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>ポッドキャストを聴くのにまさに最適な方法</string>
     <key>upgrade_to_plan</key>
     <string>%1$@ にアップグレード</string>
     <key>upgrade_to_plus</key>

@@ -179,7 +179,7 @@ class FilterDurationViewController: PCViewController {
 
         filter.syncStatus = SyncStatus.notSynced.rawValue
         DataManager.shared.save(playlist: filter)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: filter)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: filter)
         navigationController?.popViewController(animated: true)
 
         if !filter.isNew {

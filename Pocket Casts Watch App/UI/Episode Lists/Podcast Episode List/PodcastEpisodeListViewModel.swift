@@ -3,6 +3,7 @@ import Foundation
 import PocketCastsDataModel
 import PocketCastsUtils
 
+@MainActor
 class PodcastEpisodeListViewModel: ObservableObject {
     static func createEpisodesQuery(forPodcast podcast: Podcast?) -> String {
         guard let podcast else { return "" }
@@ -73,6 +74,6 @@ class PodcastEpisodeListViewModel: ObservableObject {
     func didChangeSortOrder(option: PodcastEpisodeSortOrder) {
         podcast.episodeSortOrder = option.old.rawValue
         DataManager.shared.save(podcast: podcast)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
     }
 }

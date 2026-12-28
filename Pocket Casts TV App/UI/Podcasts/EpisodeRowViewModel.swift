@@ -197,7 +197,7 @@ enum EpisodeUpNextActions {
 
     static func playLast(_ episode: BaseEpisode, playbackManager: PlaybackManager = .shared) {
         if playbackManager.inUpNext(episode: episode) {
-            let queueCount = playbackManager.queue.upNextCount()
+            let queueCount = playbackManager.queue.upNextCount
             playbackManager.queue.move(episode: episode, to: max(queueCount - 1, 0))
             Analytics.track(.upNextQueueReordered, properties: ["direction": "down", "is_next": queueCount == 1])
         } else {

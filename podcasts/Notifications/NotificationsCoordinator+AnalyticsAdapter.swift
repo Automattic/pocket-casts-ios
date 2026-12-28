@@ -33,7 +33,7 @@ extension NotificationsCoordinator: AnalyticsAdapter {
         }
 
         let event: AnalyticsEvent = .applicationClosed
-        if event.rawValue.toSnakeCaseFromCamelCase() == name {
+        if event.eventName == name {
             updateNotifications(for: .newFeaturesAndTips)
         }
     }
@@ -86,7 +86,7 @@ extension NotificationType {
             possibleConditions = [.downloadsShown]
         }
         let eventMatch = possibleConditions.contains {
-            $0.rawValue.toSnakeCaseFromCamelCase() == name
+            $0.eventName == name
         }
         guard eventMatch else {
             return false

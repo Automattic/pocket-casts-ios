@@ -26,7 +26,45 @@
 */
 
 #import "MNAVChapterReader.h"
+#import <ImageIO/ImageIO.h>
 #import <UIKit/UIKit.h>
+
+static const NSInteger MNAVChapterArtworkMaxPixelSize = 960;
+
+static UIImage *MNAVImageWithData(NSData *data, NSInteger maxPixelSize) {
+    CGImageSourceRef source = CGImageSourceCreateWithData((__bridge CFDataRef)data, NULL);
+    if (!source) return nil;
+
+    NSDictionary *properties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
+    NSInteger width = [properties[(__bridge NSString *)kCGImagePropertyPixelWidth] integerValue];
+    NSInteger height = [properties[(__bridge NSString *)kCGImagePropertyPixelHeight] integerValue];
+    CFStringRef type = CGImageSourceGetType(source);
+
+    NSData *imageData = data;
+    if (MAX(width, height) > maxPixelSize && type) {
+        NSDictionary *options = @{
+            (__bridge NSString *)kCGImageSourceCreateThumbnailFromImageAlways: @YES,
+            (__bridge NSString *)kCGImageSourceCreateThumbnailWithTransform: @YES,
+            (__bridge NSString *)kCGImageSourceThumbnailMaxPixelSize: @(maxPixelSize)
+        };
+        CGImageRef thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, (__bridge CFDictionaryRef)options);
+        if (thumbnail) {
+            NSMutableData *encoded = [NSMutableData data];
+            CGImageDestinationRef destination = CGImageDestinationCreateWithData((__bridge CFMutableDataRef)encoded, type, 1, NULL);
+            if (destination) {
+                NSDictionary *encodingOptions = @{(__bridge NSString *)kCGImageDestinationLossyCompressionQuality: @0.9};
+                CGImageDestinationAddImage(destination, thumbnail, (__bridge CFDictionaryRef)encodingOptions);
+                if (CGImageDestinationFinalize(destination)) {
+                    imageData = encoded;
+                }
+                CFRelease(destination);
+            }
+            CGImageRelease(thumbnail);
+        }
+    }
+    CFRelease(source);
+    return [UIImage imageWithData:imageData];
+}
 
 #define _unused(x) ((void)(x))
 
@@ -156,7 +194,7 @@ static NSString *const MNAVMetadataFormatID3 = @"org.id3";
     NSArray *itemArray = [self itemsFromArray:group.items withKey:@"artwork"];
     if ([itemArray count] > 0) {
         AVMetadataItem *item = itemArray[0];
-        return [UIImage imageWithData:item.dataValue];
+        return MNAVImageWithData(item.dataValue, MNAVChapterArtworkMaxPixelSize);
     }
     return NULL;
 }
@@ -338,7 +376,7 @@ long btoi(char* bytes, long size, long offset);
         
         content = SUBDATA(content, imageDescriptionData.length, content.length-imageDescriptionData.length);
         
-        result = [UIImage imageWithData:content];
+        result = MNAVImageWithData(content, MNAVChapterArtworkMaxPixelSize);
     }
     @catch (NSException *exception) {}
     @finally {

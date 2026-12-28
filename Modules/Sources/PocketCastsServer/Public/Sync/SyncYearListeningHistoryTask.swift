@@ -102,9 +102,7 @@ class SyncYearListeningHistoryTask: ApiBaseTask, @unchecked Sendable {
     }
 
     private func updateEpisodes(updates: [Api_HistoryChange]) {
-        let lock = NSLock()
-
-        var podcastsToUpdate: Set<String> = []
+        let podcastsToUpdate = Mutex(Set<String>())
 
         // Get the list of missing episodes in the database
         let uuids = updates.map { $0.episode }
@@ -125,10 +123,7 @@ class SyncYearListeningHistoryTask: ApiBaseTask, @unchecked Sendable {
                 ServerPodcastManager.shared.addMissingPodcastAndEpisode(episodeUuid: change.episode, podcastUuid: change.podcast)
                 DataManager.shared.setEpisodePlaybackInteractionDate(interactionDate: interactionDate, episodeUuid: change.episode)
 
-                // Ensure podcastsToUpdate access is thread-safe to avoid crashes
-                lock.lock()
-                podcastsToUpdate.insert(change.podcast)
-                lock.unlock()
+                podcastsToUpdate.withLock { _ = $0.insert(change.podcast) }
 
                 DispatchQueue.main.async {
                     SyncYearListeningProgress.shared.episodeSynced()
@@ -141,7 +136,7 @@ class SyncYearListeningHistoryTask: ApiBaseTask, @unchecked Sendable {
         dispatchGroup.wait()
 
         // Sync episode status for the retrieved podcasts' episodes
-        updateEpisodes(for: podcastsToUpdate)
+        updateEpisodes(for: podcastsToUpdate.value)
     }
 
     private func updateEpisodes(for podcastsUuids: Set<String>) {
@@ -194,9 +189,8 @@ public class YearListeningHistory {
     /// Syncs the listening history of `year` and of the year before, concurrently, and returns
     /// once both are done: whether both succeeded.
     public static func sync(_ year: Int) -> Bool {
-        var syncResults: [Bool] = []
         // The two years finish on their own threads.
-        let syncResultsLock = NSLock()
+        let syncResults = Mutex<[Bool]>([])
         let yearsToSync: [Int32] = [Int32(year), Int32(year - 1)]
 
         let dispatchGroup = DispatchGroup()
@@ -212,9 +206,9 @@ public class YearListeningHistory {
 
                 syncRatings.start()
 
-                syncResultsLock.withLock {
-                    syncResults.append(syncYearListeningHistory.success)
-                    syncResults.append(syncRatings.success)
+                syncResults.withLock {
+                    $0.append(syncYearListeningHistory.success)
+                    $0.append(syncRatings.success)
                 }
 
                 dispatchGroup.leave()
@@ -223,6 +217,6 @@ public class YearListeningHistory {
 
         dispatchGroup.wait()
 
-        return syncResults.allSatisfy { $0 == true }
+        return syncResults.value.allSatisfy { $0 == true }
     }
 }

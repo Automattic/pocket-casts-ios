@@ -25,7 +25,6 @@ final class FingerprintPreparationTests: XCTestCase {
     private let featureFlags = FeatureFlagMock()
     private var manager: FingerprintTimingManager!
     private var fixture: FingerprintEpisodeFixture!
-    private var currentEpisode: CurrentEpisodeOverride!
     /// Scratch space for a publisher's copy of an episode — audio the listener
     /// never has, which only exists to be fingerprinted into a reference.
     private var directory: URL!
@@ -41,8 +40,6 @@ final class FingerprintPreparationTests: XCTestCase {
     override func tearDown() {
         manager?.stop()
         manager = nil
-        currentEpisode?.restore()
-        currentEpisode = nil
         fixture?.removeFiles()
         fixture = nil
         try? FileManager.default.removeItem(at: directory)
@@ -308,7 +305,6 @@ final class FingerprintPreparationTests: XCTestCase {
         let fixture = FingerprintEpisodeFixture(duration: duration)
         try writeFiles(fixture)
         self.fixture = fixture
-        currentEpisode = CurrentEpisodeOverride(episode: fixture.episode)
-        manager = FingerprintTimingManager()
+        manager = FingerprintTimingManager(currentEpisode: { fixture.episode })
     }
 }

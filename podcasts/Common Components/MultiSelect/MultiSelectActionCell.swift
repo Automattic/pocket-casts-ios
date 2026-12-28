@@ -32,10 +32,12 @@ class MultiSelectActionCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: MultiSelectActionCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: MultiSelectActionCell, _) in
+                view.updateSize()
+            }
         }
     }
 

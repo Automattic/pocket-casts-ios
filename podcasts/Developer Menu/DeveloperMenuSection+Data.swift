@@ -14,7 +14,7 @@ extension DeveloperMenuSection {
             .action("Force Reload Discover") {
                 DiscoverServerHandler.shared.discoveryCache.removeAllCachedResponses()
                 URLSession.shared.configuration.urlCache?.removeAllCachedResponses()
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.chartRegionChanged)
+                NotificationCenter.default.post(name: Constants.Notifications.chartRegionChanged, object: nil)
             },
             .action("Force Reload Feature Flags") {
                 FirebaseManager.refreshRemoteConfig(expirationDuration: 0) { _ in

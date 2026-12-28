@@ -56,6 +56,7 @@ class ShareViewController: UIViewController {
                 destURL = container.appendingPathComponent(url.lastPathComponent)
             }
 
+            try? fileManager.removeItem(at: destURL)
             do { try FileManager.default.copyItem(at: url, to: destURL) } catch { }
 
             self?.close()

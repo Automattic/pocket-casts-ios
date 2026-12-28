@@ -37,10 +37,12 @@ class NewsletterCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: NewsletterCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: NewsletterCell, _) in
+                view.updateSize()
+            }
         }
     }
 

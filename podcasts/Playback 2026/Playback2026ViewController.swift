@@ -37,7 +37,7 @@ final class Playback2026ViewController: UIHostingController<Playback2026ViewCont
         screenshots = NotificationCenter.default.publisher(for: UIApplication.userDidTakeScreenshotNotification)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in
-                MainActor.assumeIsolated {
+                MainActor.runOrDispatch { [weak self] in
                     guard let self, self.viewIfLoaded?.window != nil else { return }
                     self.controller.didTakeScreenshot()
                 }

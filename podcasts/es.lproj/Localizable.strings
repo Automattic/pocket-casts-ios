@@ -1827,20 +1827,6 @@ pódcast contigo</string>
     <string>Desbloqueando</string>
     <key>pause</key>
     <string>Pausa</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Despídete de los banners publicitarios y más con Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Sube tus archivos con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Organiza tus podcasts con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Consigue iconos exclusivos de aplicaciones con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Consigue temas exclusivos con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Reproduce tus episodios de forma aleatoria con Pocket Casts Plus, y mucho más</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Escucha desde tu reloj con Pocket Casts Plus, y mucho más</string>
     <key>pcasts_import_message</key>
     <string>Esto sustituirá tus podcasts y ajustes por el contenido de este archivo, y Pocket Casts se cerrará.</string>
     <key>pcasts_import_title</key>
@@ -2230,8 +2216,6 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Crea una cuenta o inicia sesión para conseguir acceso a Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>Cuando termine la prueba, podrás seguir disfrutando de todas las ventajas de tu cuenta habitual. ¡Disfruta de los podcasts!</string>
-    <key>plus_cancel_terms</key>
-    <string>Se puede cancelar en cualquier momento</string>
     <key>plus_champion</key>
     <string>Campeón de Pocket Casts</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2242,34 +2226,6 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Gracias por tu apoyo, pero lamentablemente esto significa que no puedes participar en esta promoción.</string>
     <key>plus_expiration_format</key>
     <string>Caduca %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Guarda tus fragmentos favoritos de cualquier episodio y vuelve a ellos.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Escucha podcasts en más lugares con nuestras aplicaciones para Windows, macOS y web.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Muéstrate tal y como eres. Iconos y temas exclusivos para nuestros suscriptores.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Organiza tus podcasts en carpetas y mantenlos sincronizados en todos tus dispositivos.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Consigue 1 año de contenido premium de Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Sube tus archivos de audio al almacenamiento en la nube para que estén disponibles desde cualquier lugar.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Deja el teléfono y sal a correr.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Marcadores</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Aplicaciones web y para ordenador</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Temas e iconos adicionales</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Carpetas</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Sueña con Slumber Studios</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 GB de almacenamiento</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Reproducción de Apple Watch y Wear OS</string>
     <key>plus_feature_gratitude</key>
     <string>El eterno agradecimiento del equipo de Pocket Casts</string>
     <key>plus_feature_librofm</key>
@@ -2284,8 +2240,6 @@ Intenta ajustar las reglas, o guarda esta playlist para futuros episodios que pu
     <string>Más información sobre Pocket Casts Plus</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Sin anuncios de banner</string>
-    <key>plus_marketing_title</key>
-    <string>Todo lo que te encanta de Pocket Casts y mucho más</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ al mes</string>
     <key>plus_payment_canceled</key>
@@ -2668,8 +2622,6 @@ Aquí tienes un pase de invitado de %1$@ para Pocket Casts Plus, mi reproductor 
     <string>Pase de invitado de %1$@ para Pocket Casts Plus.</string>
     <key>referrals_tip_message</key>
     <string>Regala %1$@ de Pocket Casts Plus.</string>
-    <key>referrals_tip_title</key>
-    <string>Tienes %1$@ pases para compartir</string>
     <key>refresh_control_fetching_episodes</key>
     <string>BUSCANDO NUEVOS EPISODIOS DE PODCAST</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3530,8 +3482,6 @@ Nunca se compartirá tu dirección de correo electrónico, contraseña ni otra i
     <string>Preselección de capítulos: ve a donde te interesa</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>Modo aleatorio: la alegría de no elegir</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ por %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Ver todas las funciones de Plus</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3983,48 +3933,6 @@ Toca el botón de abajo para volver a acceder a tu cuenta de Pocket Casts.</stri
     <string>Te avisaremos de la finalización del periodo de prueba.</string>
     <key>upgrade_account_title</key>
     <string>Tus podcasts, mejor que nunca</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>Ahorra un 50 %% de descuento en tu primer año</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Prueba gratuita de %1$@ Plus</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Obtener Pocket Casts Plus</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Ver todas las reseñas en la App Store</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>Puntuación: %1$@ (%2$@K reseñas)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>Soy usuario desde hace mucho tiempo y la cantidad de funcionalidades y personalización que obtienes con la versión gratuita es asombrosa. Me encanta que se sincronice entre dispositivos; de este modo, puedo empezar a escuchar un podcast en mi teléfono y luego seguir en un dispositivo Alexa. Es mi recomendación para cualquiera que escuche podcasts. También me encantan las estadísticas.</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8 años de excelencia y mejora continua</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>Soy usuario de Pocket Casts desde 2017.
-
-Esta es sin duda la mejor aplicación para escuchar podcasts. Tiene muchas funciones y se desarrolla activamente. Ha habido algunas quejas sobre el cambio de IU, pero la verdad es que yo no lo he notado demasiado.
-
-Esta aplicación puede ser tan sencilla o difícil de usar como tú quieras. Puedes instalarla automáticamente o puedes configurar temporizadores para saltar la música de la introducción y del final, entre otras funciones que quieras habilitar.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>La función de sincronización es mágica. No sé qué magia especial tiene esta aplicación, pero es mejor que cualquier otra que haya utilizado.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>Llevo usando esta aplicación 6 años o más; empecé en Android y ahora llevo casi un año en iOS. Funciona igual en ambas plataformas. Es fácil encontrar nuevos podcasts para escuchar; tiene una IU muy agradable. También puedes añadir podcasts por URL de feed de RSS. La aplicación Watch es funcional, pero yo la utilizo principalmente para reproducir/pausar. Puedes iniciar sesión con una cuenta para sincronizar todos los dispositivos, pero no es obligatorio.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC ha sido mi opción durante años. He probado otras aplicaciones de podcasts y siempre vuelvo a PC por su sencillez, IU y soporte. Merece la pena echarle un vistazo, sobre todo si te has cansado de tu actual aplicación de podcasts.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>La mejor aplicación de podcasts con diferencia</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>La aplicación de podcasts imprescindible</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>La mejor aplicación de podcasts</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Una aplicación fantástica</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>Funciona muy bien; es fácil encontrar o añadir nuevos podcasts</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Aplicación de podcasts favorita</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Descubre por qué la gente se ha pasado a Plus</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Sencillamente, la mejor forma de escuchar podcasts</string>
     <key>upgrade_to_plan</key>
     <string>Actualizar a %1$@</string>
     <key>upgrade_to_plus</key>

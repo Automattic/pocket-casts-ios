@@ -135,19 +135,28 @@ class ChapterManager {
 
     func parseChapters(episode: BaseEpisode, duration: TimeInterval) async {
         // store the last episode uuid we were asked to check chapters for, we use that below in case this method is called multiple times to not return old results
-        lastEpisodeUuid = episode.uuid
+        await MainActor.run {
+            lastEpisodeUuid = episode.uuid
+        }
 
-        try? await parseLocalAndRemoteChapters(for: episode, duration: duration)
+        let (chapters, origin) = await parseLocalAndRemoteChapters(for: episode, duration: duration)
+
+        await MainActor.run {
+            guard lastEpisodeUuid == episode.uuid else { return }
+
+            if let origin {
+                chaptersOrigin = origin
+            }
+            handleChaptersLoaded(chapters, for: episode)
+        }
     }
 
-    private func parseLocalAndRemoteChapters(for episode: BaseEpisode, duration: TimeInterval) async throws {
+    private func parseLocalAndRemoteChapters(for episode: BaseEpisode, duration: TimeInterval) async -> (chapters: [ChapterInfo], origin: ChapterOrigin?) {
         // Parse chapters from the file and request external chapters
         async let fileChaptersAsync = loadChapters(for: episode, duration: duration)
 
         async let (podloveChaptersAsync, podcastIndexChaptersAsync, generatedChaptersAsync) = await
         showInfoCoordinator.loadChapters(podcastUuid: episode.parentIdentifier(), episodeUuid: episode.uuid)
-
-        var chapters: [ChapterInfo]
 
         do {
             let (fileChapters, podloveChapters, podcastIndexChapters, generatedChapters) = try await (fileChaptersAsync, podloveChaptersAsync, podcastIndexChaptersAsync, generatedChaptersAsync)
@@ -155,23 +164,22 @@ class ChapterManager {
             // Prioritize embedded chapters, given for some shows it will take
             // into account dynamic ads
             if !fileChapters.isEmpty {
-                chapters = fileChapters
                 FileLog.shared.addMessage("ChapterManager: using file chapters")
-                chaptersOrigin = .nativeMedia
-            } else if let externalChapters = parseExternalChapters(podlove: podloveChapters, podcastIndex: podcastIndexChapters, generated: generatedChapters, duration: duration) {
-                chapters = externalChapters
-                FileLog.shared.addMessage("ChapterManager: using external chapters")
-            } else {
-                chapters = []
-                FileLog.shared.addMessage("ChapterManager: failed. Displaying no chapters.")
+                return (fileChapters, .nativeMedia)
             }
-        } catch {
-            chapters = await fileChaptersAsync
-            FileLog.shared.addMessage("ChapterManager: using file chapters because there was an error retrieving external sources")
-        }
 
-        if lastEpisodeUuid == episode.uuid {
-            handleChaptersLoaded(chapters, for: episode)
+            let (externalChapters, externalOrigin) = parseExternalChapters(podlove: podloveChapters, podcastIndex: podcastIndexChapters, generated: generatedChapters, duration: duration)
+            if let externalChapters {
+                FileLog.shared.addMessage("ChapterManager: using external chapters")
+                return (externalChapters, externalOrigin)
+            }
+
+            FileLog.shared.addMessage("ChapterManager: failed. Displaying no chapters.")
+            return ([], externalOrigin)
+        } catch {
+            let chapters = await fileChaptersAsync
+            FileLog.shared.addMessage("ChapterManager: using file chapters because there was an error retrieving external sources")
+            return (chapters, nil)
         }
     }
 
@@ -185,24 +193,20 @@ class ChapterManager {
         return []
     }
 
-    private func parseExternalChapters(podlove: [Episode.Metadata.EpisodeChapter]?, podcastIndex: [PodcastIndexChapter]?, generated: [GeneratedChapter]?, duration: TimeInterval) -> [ChapterInfo]? {
+    private func parseExternalChapters(podlove: [Episode.Metadata.EpisodeChapter]?, podcastIndex: [PodcastIndexChapter]?, generated: [GeneratedChapter]?, duration: TimeInterval) -> (chapters: [ChapterInfo]?, origin: ChapterOrigin) {
         if let podcastIndex {
-            chaptersOrigin = .podcastIndex
-            return chapterParser.parsePodcastIndexChapters(podcastIndex, episodeDuration: duration)
+            return (chapterParser.parsePodcastIndexChapters(podcastIndex, episodeDuration: duration), .podcastIndex)
         }
 
         if let podlove {
-            chaptersOrigin = .showNotes
-            return chapterParser.parsePodloveChapters(podlove, episodeDuration: duration)
+            return (chapterParser.parsePodloveChapters(podlove, episodeDuration: duration), .showNotes)
         }
 
         if let generated {
-            chaptersOrigin = .generated
-            return chapterParser.parseGeneratedChapters(generated, episodeDuration: duration)
+            return (chapterParser.parseGeneratedChapters(generated, episodeDuration: duration), .generated)
         }
 
-        chaptersOrigin = .unknown
-        return nil
+        return (nil, .unknown)
     }
 
     func clearChapterInfo() {
@@ -245,6 +249,7 @@ class ChapterManager {
         return ["origin": chaptersOrigin.analyticsDescription]
     }
 
+    @MainActor
     private func handleChaptersLoaded(_ chapters: [ChapterInfo], for episode: BaseEpisode) {
         self.chapters = chapters
 
@@ -255,6 +260,6 @@ class ChapterManager {
 
         updateCurrentChapter(time: PlaybackManager.shared.currentTime)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastChaptersDidUpdate)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastChaptersDidUpdate, object: nil)
     }
 }

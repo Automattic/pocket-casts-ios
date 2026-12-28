@@ -4,7 +4,7 @@ import PocketCastsDataModel
 import PocketCastsUtils
 
 class EpisodeRowViewModel: EpisodeViewModel, Identifiable {
-    var id: String { episode.uuid }
+    let id: String
 
     @Published var displayInfo: String = ""
     @Published var accessibilityInfo: String = ""
@@ -12,6 +12,7 @@ class EpisodeRowViewModel: EpisodeViewModel, Identifiable {
     @Published var isDownloading = false
 
     init(episode: BaseEpisode) {
+        id = episode.uuid
         super.init(episode: episode, skipHydration: true)
     }
 

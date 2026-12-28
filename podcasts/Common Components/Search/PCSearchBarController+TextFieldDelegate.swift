@@ -3,13 +3,13 @@ import UIKit
 
 extension PCSearchBarController: UITextFieldDelegate {
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
         showCancelButton()
         searchDelegate?.searchDidBegin()
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {

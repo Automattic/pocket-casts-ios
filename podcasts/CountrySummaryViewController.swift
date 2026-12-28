@@ -54,10 +54,7 @@ class CountrySummaryViewController: UIViewController, DiscoverSummaryProtocol {
         countryChooser.changed = { [weak self] region in
             self?.updateRegion(region)
         }
-        let regions = Array(serverRegions().values)
-        countryChooser.regions = regions.sorted(by: { region1, region2 -> Bool in
-            region1.name.localized.compare(region2.name.localized) == .orderedAscending
-        })
+        countryChooser.regions = Array(serverRegions().values).sortedByLocalizedName()
         countryChooser.selectedRegion = Settings.discoverRegion(discoverLayout: discoverLayout)
         delegate?.navController()?.pushViewController(countryChooser, animated: true)
     }
@@ -67,10 +64,16 @@ class CountrySummaryViewController: UIViewController, DiscoverSummaryProtocol {
 
         countryName.text = serverRegion.name.localized
         countryFlag.kf.setImage(with: URL(string: serverRegion.flag))
-        discoverSectionView.accessibilityLabel = L10n.discoverChangeRegion(serverRegion.name)
+        discoverSectionView.accessibilityLabel = L10n.discoverChangeRegion(serverRegion.name.localized)
     }
 
     func serverRegions() -> [String: DiscoverRegion] {
         discoverLayout.regions!
+    }
+}
+
+extension Array where Element == DiscoverRegion {
+    func sortedByLocalizedName(locale: Locale = .current) -> [DiscoverRegion] {
+        sorted { $0.name.localized.compare($1.name.localized, locale: locale) == .orderedAscending }
     }
 }

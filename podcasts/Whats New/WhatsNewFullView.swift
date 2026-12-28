@@ -72,7 +72,7 @@ struct WhatsNewFullView: View {
             track(.whatsnewShown)
         }
         .onDisappear {
-            NotificationCenter.postOnMainThread(notification: .whatsNewDismissed)
+            NotificationCenter.default.post(name: .whatsNewDismissed, object: nil)
         }
     }
 

@@ -10,7 +10,7 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
     private var episodeDownloadQueue: Set<String> = []
     private var episodeUploadQueue: Set<String> = []
     // Keep track of where a download was initiated so completion/failure logs use the same source
-    private let episodeDownloadSources = ThreadSafeDictionary<String, AnalyticsSource>()
+    private let episodeDownloadSources = Mutex<[String: AnalyticsSource]>([:])
 
     override init() {
         super.init()
@@ -176,24 +176,24 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
 private extension AnalyticsEpisodeHelper {
     func cacheDownloadSource(for episodeUUID: String) -> AnalyticsSource {
         let source = currentAnalyticsSource
-        episodeDownloadSources[episodeUUID] = source
+        episodeDownloadSources.withLock { $0[episodeUUID] = source }
         return source
     }
 
     func cacheDownloadSource(for episodeUUIDs: [String]) -> AnalyticsSource {
         let source = currentAnalyticsSource
-        episodeUUIDs.forEach { episodeDownloadSources[$0] = source }
+        episodeDownloadSources.withLock { sources in
+            episodeUUIDs.forEach { sources[$0] = source }
+        }
         return source
     }
 
     func consumeDownloadSource(for episodeUUID: String) -> AnalyticsSource? {
-        let source = episodeDownloadSources[episodeUUID]
-        episodeDownloadSources[episodeUUID] = nil
-        return source
+        episodeDownloadSources.withLock { $0.removeValue(forKey: episodeUUID) }
     }
 
     func clearDownloadSource(for episodeUUID: String) {
-        episodeDownloadSources.removeValue(forKey: episodeUUID)
+        episodeDownloadSources.withLock { _ = $0.removeValue(forKey: episodeUUID) }
     }
 
     func episodeEvent(_ event: AnalyticsEvent, episode: BaseEpisode? = nil, uuid: String? = nil) {

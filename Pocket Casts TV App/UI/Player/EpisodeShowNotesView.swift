@@ -1,5 +1,6 @@
 import SwiftUI
 import PocketCastsDataModel
+import PocketCastsHTML
 import PocketCastsServer
 import PocketCastsUtils
 

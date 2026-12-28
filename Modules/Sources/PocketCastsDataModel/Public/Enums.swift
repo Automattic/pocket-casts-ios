@@ -1,6 +1,6 @@
 import Foundation
 
-public enum UploadedSort: Int32, CaseIterable, Codable {
+public enum UploadedSort: Int32, CaseIterable, Codable, Sendable {
     case newestToOldest = 0, oldestToNewest = 1, titleAtoZ = 2, titleZtoA = 3, shortestToLongest = 4, longestToShortest = 5
 }
 
@@ -28,7 +28,7 @@ public enum PlayingStatus: Int32 {
     case notPlayed = 1, inProgress = 2, completed = 3, old = 4
 }
 
-public enum UploadStatus: Int32 {
+public enum UploadStatus: Int32, Sendable {
     case notUploaded = 1, queued = 2, uploading = 3, uploadFailed = 4, uploaded = 5, waitingForWifi = 6, missing = 7, deleteFromCloudPending = 8, deleteFromCloudAndLocalPending = 9
 }
 
@@ -64,7 +64,7 @@ public struct EpisodeBasicData {
     public var deselectedChapters: String?
 }
 
-public enum LibrarySort: Int32, CaseIterable, Codable {
+public enum LibrarySort: Int32, CaseIterable, Codable, Sendable {
     case dateAddedNewestToOldest = 0, titleAtoZ = 1, episodeDateNewestToOldest = 2, custom = 3, recentlyPlayed = 4
 }
 
@@ -76,7 +76,7 @@ public enum BadgeType: Int32, Codable {
     case off = 0, latestEpisode, allUnplayed
 }
 
-public enum PodcastEpisodeSortOrder: Int32, Codable, CaseIterable {
+public enum PodcastEpisodeSortOrder: Int32, Codable, CaseIterable, Sendable {
     case titleAtoZ
     case titleZtoA
     case oldestToNewest

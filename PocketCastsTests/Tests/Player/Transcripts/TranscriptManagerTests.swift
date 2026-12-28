@@ -5,14 +5,6 @@ import XCTest
 final class TranscriptManagerTests: XCTestCase {
 
     class MockShowCoordinator: ShowInfoCoordinating {
-        func loadShowNotes(podcastUuid: String, episodeUuid: String) async throws -> String {
-            return ""
-        }
-
-        func loadEpisodeArtworkUrl(podcastUuid: String, episodeUuid: String) async throws -> URL? {
-            return nil
-        }
-
         func loadChapters(podcastUuid: String, episodeUuid: String) async throws -> ([Episode.Metadata.EpisodeChapter]?, [podcasts.PodcastIndexChapter]?, [GeneratedChapter]?) {
             return (nil, nil, nil)
         }

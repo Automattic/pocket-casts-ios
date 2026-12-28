@@ -2,6 +2,7 @@ import UIKit
 import SwiftUI
 import PocketCastsDataModel
 
+@MainActor
 protocol FilterCreatedDelegate: AnyObject {
     func filterCreated(newFilter: EpisodeFilter)
     var presentingPlaylistDetail: Bool { get set }
@@ -241,7 +242,7 @@ class NewPlaylistViewController: PCViewController {
         if creationType == .default {
             UserDefaults.standard.set(playlist.uuid, forKey: Constants.UserDefaults.lastFilterShown)
             delegate?.filterCreated(newFilter: playlist)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
         } else if case let .addEpisode(episode) = creationType {
             let didAdd = DataManager.shared.add(episodes: [episode], to: playlist)
             guard didAdd else {
@@ -252,7 +253,7 @@ class NewPlaylistViewController: PCViewController {
 
             Analytics.track(.addToPlaylistsCreateNewPlaylistTapped, properties: ["source": analyticsSource ?? "unknown"])
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
 
             Analytics.track(.filterCreated)
             Analytics.track(.filterCreateAsManualPlaylistTapped)
@@ -266,12 +267,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                NavigationManager.filterPageKey,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }
@@ -292,7 +288,7 @@ class NewPlaylistViewController: PCViewController {
 
             Analytics.track(.addToPlaylistsCreateNewPlaylistTapped, properties: ["source": analyticsSource ?? "unknown"])
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
 
             Analytics.track(.filterCreated)
             Analytics.track(.filterCreateAsManualPlaylistTapped)
@@ -306,12 +302,7 @@ class NewPlaylistViewController: PCViewController {
                 rootVC.dismiss(animated: true) {
                     Toast.show(L10n.playlistEpisodesAddedToSinglePlaylist(playlist.playlistName), actions: [
                         .init(title: L10n.bookmarkAddedButtonTitle) {
-                            NavigationManager.shared.navigateTo(
-                                NavigationManager.filterPageKey,
-                                data: [
-                                    NavigationManager.filterUuidKey: playlist.uuid
-                                ]
-                            )
+                            NavigationManager.shared.navigateTo(.filterPage(uuid: playlist.uuid))
                         }
                     ])
                 }

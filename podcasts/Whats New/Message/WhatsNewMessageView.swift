@@ -57,12 +57,15 @@ private struct WhatsNewMessagePageView: View {
     /// The gutter the design leaves either side of a page's content.
     private let horizontalPadding: CGFloat = 20
 
+    /// The widest a page's content draws.
+    private let maximumContentWidth: CGFloat = 680
+
     let page: WhatsNewMessageViewModel.Page
     let perform: (WhatsNewAction) -> Void
 
     var body: some View {
         GeometryReader { proxy in
-            let contentSize = CGSize(width: proxy.size.width - horizontalPadding * 2, height: proxy.size.height)
+            let contentSize = CGSize(width: min(proxy.size.width - horizontalPadding * 2, maximumContentWidth), height: proxy.size.height)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
@@ -88,8 +91,10 @@ private struct WhatsNewMessagePageView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.top, 16)
                 }
+                .frame(maxWidth: maximumContentWidth)
                 .padding(.horizontal, horizontalPadding)
                 .padding(.bottom, 24)
+                .frame(maxWidth: .infinity)
             }
             .safeAreaInset(edge: .bottom, spacing: 0) { action }
         }
@@ -100,9 +105,11 @@ private struct WhatsNewMessagePageView: View {
     private var action: some View {
         if let action = page.action {
             WhatsNewActionView(action: action) { perform(action) }
+                .frame(maxWidth: maximumContentWidth)
                 .padding(.horizontal, horizontalPadding)
                 .padding(.top, 16)
                 .padding(.bottom, 8)
+                .frame(maxWidth: .infinity)
                 .background(theme.primaryUi02)
         }
     }

@@ -48,6 +48,7 @@ class ListeningHistoryViewController: PCViewController {
             listeningHistoryTable.rowHeight = UITableView.automaticDimension
             listeningHistoryTable.allowsMultipleSelection = true
             listeningHistoryTable.allowsMultipleSelectionDuringEditing = true
+            listeningHistoryTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerLongPress()
         }
     }
@@ -303,7 +304,7 @@ class ListeningHistoryViewController: PCViewController {
                 actions: [
                     .init(title: L10n.goToDiscover, action: {
                         Analytics.track(.listeningHistoryDiscoverButtonTapped)
-                        NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey)
+                        NavigationManager.shared.navigateTo(.discoverPage())
                     })
                 ]
             )

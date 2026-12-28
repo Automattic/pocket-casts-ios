@@ -11,10 +11,8 @@ protocol TranscriptExcerptViewModeling: ObservableObject {
 }
 
 enum TranscriptExcerptLoadingState {
-    case idle
     case loading
     case success
-    case failure
 }
 
 class TranscriptExcerptViewModel: ObservableObject, TranscriptExcerptViewModeling {

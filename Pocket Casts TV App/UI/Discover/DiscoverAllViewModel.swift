@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsServer
 import PocketCastsUtils
 
-@Observable
+@MainActor @Observable
 class DiscoverAllViewModel {
     private let discoverManager: DiscoverManager
 
@@ -31,17 +31,14 @@ class DiscoverAllViewModel {
                 item.categoryID == nil
             }
         } catch {
-            await MainActor.run { state = .failed }
+            state = .failed
             return
         }
 
-        await MainActor.run {
-            state = items.isEmpty ? .empty : .ready
-            self.sections = items
-        }
+        state = items.isEmpty ? .empty : .ready
+        sections = items
     }
 
-    @MainActor
     func retry() async {
         state = .loading
         await load()

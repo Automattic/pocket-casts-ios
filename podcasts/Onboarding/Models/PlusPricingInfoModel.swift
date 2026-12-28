@@ -98,30 +98,21 @@ class PlusPricingInfoModel: ObservableObject {
         let offerEndDateLocalized: String
         let discountPercent: String
 
-        var title: String {
-            switch type {
-            case .freeTrial:
-                return L10n.plusStartMyFreeTrial
-            case .discount:
-                return L10n.discountOfferDescription(discountPercent, duration)
-            }
-        }
-
-        var description: String {
-            switch type {
-            case .freeTrial:
-                return L10n.plusFreeMembershipFormat(duration)
-            case .discount:
-                return L10n.discountOfferDescription(discountPercent, duration)
-            }
-        }
-
         var terms: String {
             switch type {
             case .freeTrial:
                 return L10n.pricingTermsAfterTrialLong(duration, offerEndDateLocalized.nonBreakingSpaces())
             case .discount:
                 return L10n.pricingTermsAfterDiscount(rawPrice, duration, offerEndDateLocalized.nonBreakingSpaces())
+            }
+        }
+
+        var claimText: String {
+            switch type {
+            case .freeTrial:
+                return L10n.freeTrialStartButton
+            case .discount:
+                return L10n.discountOfferClaimButton(discountPercent)
             }
         }
     }
@@ -139,10 +130,6 @@ class PlusPricingInfoModel: ObservableObject {
 
     func product(for plan: Plan, frequency: PlanFrequency) -> PlusProductPricingInfo? {
         pricingInfo.products.first(where: { $0.identifier == (frequency == .yearly ? plan.yearly : plan.monthly) })
-    }
-
-    func product(for productID: IAPProductID) -> PlusProductPricingInfo? {
-        pricingInfo.products.first(where: { $0.identifier == productID })
     }
 }
 

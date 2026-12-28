@@ -1823,20 +1823,6 @@ podcasts mee</string>
     <string>Ontgrendelen</string>
     <key>pause</key>
     <string>Pauzeren</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Zeg vaarwel tegen banneradvertenties en meer met Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Upload je bestanden met Pocket Casts Plus, en meer</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Organiseer je podcasts met Pocket Casts Plus, en meer</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Krijg exclusief toegang tot app-iconen met Pocket Casts Plus, en meer</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Krijg exclusief toegang tot themas met Pocket Casts Plus, en meer</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Speel afleveringen op willekeurige volgorde af met Pocket Casts Plus en meer</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Luister vanaf je horloge met Pocket Casts Plus, en meer</string>
     <key>pcasts_import_message</key>
     <string>Hiermee worden je podcasts en instellingen vervangen door de inhoud van dit bestand en wordt Pocket Casts gesloten.</string>
     <key>pcasts_import_title</key>
@@ -2224,8 +2210,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Maak een account aan of meld je aan om je toegang tot Pocket Casts Plus te verzilveren.</string>
     <key>plus_account_trial_details</key>
     <string>Wanneer je proefperiode afgelopen is, kan je nog altijd profiteren van de geweldige voordelen van je normale account. Veel plezier met podcasten!</string>
-    <key>plus_cancel_terms</key>
-    <string>Kan op elk moment worden opgezegd</string>
     <key>plus_champion</key>
     <string>Pocket Casts-kampioen</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2236,34 +2220,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Bedankt voor je ondersteuning, maar dit wil helaas zeggen dat je niet kunt deelnemen aan deze promotie.</string>
     <key>plus_expiration_format</key>
     <string>Verloopt %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Sla je favoriete stukjes uit afleveringen op en beluister ze later opnieuw.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Luister op meer plekken met Windows en macOS en webapps.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Toon je ware aard. Exclusieve pictogrammen en thema's voor onze abonnees.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Organiseer je podcasts in mappen en synchroniseer ze op al je apparaten.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Krijg 1 jaar premium content van Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Wanneer je je audiobestanden naar een cloudopslag uploadt, zijn ze overal beschikbaar.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Leg je telefoon aan de kant en ga hardlopen.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Bladwijzers</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Desktop- en web-apps</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Extra thema's en pictogrammen</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Mappen</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Droom met Slumber Studios</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 GB opslag</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Afspelen op Apple Watch en Wear OS</string>
     <key>plus_feature_gratitude</key>
     <string>De eeuwige dank van iedereen bij Pocket Casts</string>
     <key>plus_feature_librofm</key>
@@ -2278,8 +2234,6 @@ Pas de regels aan of sla deze playlist op voor toekomstige afleveringen.</string
     <string>Bekijk meer informatie over Pocket Casts Plus</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Geen banneradvertenties</string>
-    <key>plus_marketing_title</key>
-    <string>Alles wat je geweldig vindt aan Pocket Casts en meer</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ per maand</string>
     <key>plus_payment_canceled</key>
@@ -2660,8 +2614,6 @@ Hier is een gastenpas van %1$@ voor Pocket Casts Plus, mijn favoriete podcastspe
     <string>Gastenpas van %1$@ voor Pocket Casts Plus!</string>
     <key>referrals_tip_message</key>
     <string>Geef %1$@ Pocket Casts Plus weg!</string>
-    <key>referrals_tip_title</key>
-    <string>Je hebt %1$@ passen die je kan delen</string>
     <key>refresh_control_fetching_episodes</key>
     <string>NIEUWE PODCASTAFLEVERINGEN ZOEKEN</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3522,8 +3474,6 @@ Je e-mailadres, wachtwoord en andere gevoelige gegevens worden nooit gedeeld.</s
     <string>Hoofdstukken voorselecteren: ga direct naar wat je wil horen</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>Shuffle: het plezier van niet kiezen</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ per %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Bekijk alle functies van Plus</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3975,48 +3925,6 @@ Tik op de onderstaande knop om opnieuw in te loggen bij je Pocket Casts-account.
     <string>We laten je weten wanneer je proefabonnement afloopt.</string>
     <key>upgrade_account_title</key>
     <string>Superkrachten voor je podcasts</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>50%% korting op je eerste jaar.</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Gratis %1$@ Plus-proefperiode</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Neem Pocket Casts Plus</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Bekijk alle beoordelingen in App Store</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>Beoordeling van %1$@ (%2$@K beoordelingen)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>Ik gebruik de app al een hele lange tijd en het is echt verbazingwekkend hoeveel functies en aanpassingen je in de gratis versie krijgt. Ik vind het geweldig dat de app op al je apparaten synchroniseert. Nu kan ik op mijn telefoon beginnen met luisteren en thuis verdergaan op Alexa. Ik wil deze app aanbevelen aan iedereen die maar naar podcasts luistert. De statistieken zijn ook een van mijn favo onderdelen!</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>Al 8 jaar uitstekend en continu vernieuwend</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>Ik gebruik Pocket Casts al sinds 2017.
-
-En dit is absoluut de beste app die er bestaat om podcasts mee te luisteren. Er zijn talloze functies en de app wordt actief verder ontwikkeld. Er hebben wat mensen geklaagd over de veranderde UI maar ik heb er zelf niet zoveel van gemerkt.
-
-Deze app kan zo eenvoudig of moeilijk te gebruiken zijn als je zelf maar wilt. Dus gebruik hem als plug-and-play of stel van alles in zoals outro's overslaan, timers voor intro's en andere kleine functies die je wilt inschakelen.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>De sync-functie is echt magisch. Ik weet niet wat voor tovenarij deze app gebruikt, maar deze app is beter dan welke andere app dan ook.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>Ik gebruik deze app al 6 jaar, of eigenlijk ik ben ermee begonnen op Android en gebruik hem nu bijna een jaar op iOS. De app werkt op beide platforms hetzelfde. Het is makkelijk om nieuwe podcasts te vinden, de app heeft een mooie UI en je kan zelf podcasts toevoegen via een rss feed-url. De horloge-app werkt ook, maar deze gebruik voornamelijk voor afspelen/pauzeren. Maak een account aan om op verschillende apparaten te kunnen synchroniseren, maar dit is niet verplicht.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>PC is al jaren mijn favoriet. Ik heb andere podcastapps geprobeerd, maar kwam altijd weer terug naar PC vanwege de eenvoud, UI en support. Deze app is het zeker waard om even te bekijken, vooral als je je huidige podcastapp zat bent geworden.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>Sowieso de beste podcastapp</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>De essentiële podcastapp</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>De beste podcastapp die er is</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Fantastische app.</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>De app werkt geweldig en je kan gemakkelijk nieuwe pods vinden en toevoegen.</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Favoriete podcastapp</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Ontdek waarom anderen naar Plus hebben geüpgraded</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Simpelweg de beste manier om naar podcasts te luisteren</string>
     <key>upgrade_to_plan</key>
     <string>Upgrade naar %1$@</string>
     <key>upgrade_to_plus</key>

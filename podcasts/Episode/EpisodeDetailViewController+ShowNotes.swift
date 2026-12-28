@@ -5,7 +5,7 @@ import PocketCastsUtils
 import SafariServices
 import WebKit
 
-extension EpisodeDetailViewController: WKNavigationDelegate, SFSafariViewControllerDelegate {
+extension EpisodeDetailViewController: WKNavigationDelegate, @MainActor SFSafariViewControllerDelegate {
     func setupWebView() {
         showNotesWebView = WKWebView()
 

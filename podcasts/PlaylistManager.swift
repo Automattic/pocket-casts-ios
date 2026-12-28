@@ -64,6 +64,7 @@ class PlaylistManager {
         NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
     }
 
+    @MainActor
     class func delete(playlist: EpisodeFilter?, fireEvent: Bool) {
         guard let playlist else { return }
 
@@ -76,7 +77,7 @@ class PlaylistManager {
         }
 
         if fireEvent {
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: nil)
         }
     }
 

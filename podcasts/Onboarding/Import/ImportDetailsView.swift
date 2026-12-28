@@ -16,6 +16,7 @@ struct ImportDetailsView: View {
 
     let importSource: ImportViewModel.ImportSource
     let viewModel: ImportViewModel
+    let onDone: (()->())?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -102,15 +103,19 @@ struct ImportDetailsView: View {
     private var opmlViewButton: some View {
         Button(action: {
             if opmlURLImportResult == .success {
-                viewModel.navigationController?.dismiss(animated: true)
+                if let nv = viewModel.navigationController {
+                    nv.dismiss(animated: true)
+                } else {
+                    onDone?()
+                }
                 return
             }
             opmlURLImportResult = .none
-            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportCompleted"), object: nil, queue: nil) { _ in
+            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportCompleted"), object: nil, queue: .main) { _ in
                 opmlURLImportResult = .success
                 opmlImportInProgress = false
             }
-            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportFailed"), object: nil, queue: nil) { _ in
+            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportFailed"), object: nil, queue: .main) { _ in
                 opmlURLImportResult = .failure
                 opmlImportInProgress = false
             }

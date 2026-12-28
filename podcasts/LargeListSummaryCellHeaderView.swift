@@ -107,7 +107,9 @@ class LargeListSummaryCellHeaderView: UIView {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
+        }
     }
 
     // MARK: - Dynamic Type support

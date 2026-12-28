@@ -80,12 +80,25 @@ class PlayerCell: ThemeableListCell {
 
     var showTick = false {
         didSet {
+            selectTickImageView.layer.removeAllAnimations()
+            selectTickImageView.transform = .identity
             selectTickImageView.isHidden = !showTick
             selectView.backgroundColor = showTick ? AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride) : AppTheme.colorForStyle(.primaryUi04, themeOverride: themeOverride)
             selectView.layer.borderWidth = showTick ? 0 : 2
+            selectTickImageView.backgroundColor = AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride)
             selectTickImageView.tintColor = AppTheme.colorForStyle(.primaryInteractive02, themeOverride: themeOverride)
 
             selectView.accessibilityLabel = showTick ? L10n.accessibilityDeselectEpisode : L10n.accessibilitySelectEpisode
+        }
+    }
+
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, ring: selectView, fill: selectTickImageView, isChecked: showTick) {
+            self.showTick = showTick
         }
     }
 
@@ -107,6 +120,7 @@ class PlayerCell: ThemeableListCell {
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadProgressChange), name: Constants.Notifications.downloadProgress, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadStatusChange(_:)), name: Constants.Notifications.episodeDownloaded, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForDownloadStatusChange(_:)), name: Constants.Notifications.episodeDownloadStatusChanged, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(updateCellForBulkEpisodeChange), name: Constants.Notifications.manyEpisodesChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateCellForStarredChange(_:)), name: Constants.Notifications.episodeStarredChanged, object: nil)
 
         accessories = [.reorder(displayed: .always)]
@@ -198,6 +212,15 @@ class PlayerCell: ThemeableListCell {
         updateDownloadStatus()
     }
 
+    /// Bulk changes, like removing the downloads of several episodes, don't say which episodes changed
+    @objc private func updateCellForBulkEpisodeChange() {
+        guard let ourEpisode = episode, let updatedEpisode = DataManager.shared.findBaseEpisode(uuid: ourEpisode.uuid) else { return }
+
+        episode = updatedEpisode
+
+        updateDownloadStatus()
+    }
+
     @objc private func updateCellForStarredChange(_ notification: Notification) {
         // make sure this event is related to our episode
         guard let ourEpisode = episode, let uuid = notification.object as? String, ourEpisode.uuid == uuid else { return }
@@ -253,7 +276,10 @@ class PlayerCell: ThemeableListCell {
         showTick = false
     }
 
+    private var isShowingSelect = false
+
     func shouldShowSelect(show: Bool, animate: Bool) {
+        isShowingSelect = show
         if animate {
             if show {
                 selectView.layer.borderWidth = 2
@@ -279,6 +305,7 @@ class PlayerCell: ThemeableListCell {
         selectView.layer.borderColor = AppTheme.colorForStyle(.primaryIcon02, themeOverride: themeOverride).cgColor
         selectView.backgroundColor = showTick ? AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride) : AppTheme.colorForStyle(.primaryUi04, themeOverride: themeOverride)
         selectView.layer.borderWidth = showTick ? 0 : 2
+        selectTickImageView.backgroundColor = AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride)
         selectTickImageView.tintColor = AppTheme.colorForStyle(.primaryInteractive02, themeOverride: themeOverride)
         downloadingIndicator.color = AppTheme.colorForStyle(.primaryIcon01, themeOverride: themeOverride)
         // Update the reorder control color
@@ -305,5 +332,11 @@ class PlayerCell: ThemeableListCell {
         episodeTitle.numberOfLines = isAccessibilitySize ? 3 : 2
         dayName.numberOfLines = isAccessibilitySize ? 2 : 1
         invalidateIntrinsicContentSize()
+    }
+}
+
+extension PlayerCell: MultiSelectCheckmarkCell {
+    var multiSelectCheckmark: UIView? {
+        isShowingSelect ? selectView : nil
     }
 }

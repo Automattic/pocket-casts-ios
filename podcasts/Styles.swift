@@ -59,7 +59,7 @@ extension View {
     }
 }
 
-struct RequiredFieldStyle: TextFieldStyle {
+struct RequiredFieldStyle: @MainActor TextFieldStyle {
     let hasErrored: Bool
     @EnvironmentObject var theme: Theme
 

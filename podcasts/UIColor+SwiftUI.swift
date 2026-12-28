@@ -1,9 +1,19 @@
 import Foundation
+import PocketCastsUtils
 import SwiftUI
 
 extension UIColor {
     var color: Color {
         Color(self)
+    }
+
+    func readable(onDarkBackground background: UIColor) -> UIColor {
+        var result = self
+        for whiteAmount in stride(from: 0.05, through: 1, by: 0.05) {
+            if result.color.contrast(with: background.color) >= 4.5 { break }
+            result = UIColor.calculateColor(orgColor: self, overlayColor: UIColor.white.withAlphaComponent(whiteAmount))
+        }
+        return result
     }
 }
 

@@ -6,6 +6,7 @@ import SwiftUI
 /// Refreshes podcasts when the app returns to the foreground, mirroring the iOS app's
 /// `handleBecomeActive`. Launch is handled by `AppCoordinator`, so only a return from
 /// `.background` triggers a refresh.
+@MainActor
 class ForegroundRefreshManagement {
 
     private static let minTimeBetweenRefreshes = 1.minutes

@@ -88,7 +88,7 @@ extension ServerPodcastManager {
             podcast.fundingURL = url
         }
 
-        DataManager.shared.save(podcast: podcast)
+        dataManager.save(podcast: podcast)
 
         var latestEpisodeWasMissing: Bool?
 
@@ -103,7 +103,7 @@ extension ServerPodcastManager {
 
             // for existing episodes, update the fields we want to pick up when they change
             let newEpisode = newEpisodes[uuid]
-            if let existingEpisode = newEpisode ?? DataManager.shared.findEpisode(uuid: uuid) {
+            if let existingEpisode = newEpisode ?? dataManager.findEpisode(uuid: uuid) {
                 var episodeChanged = false
                 if let title = episodeJson["title"] as? String, existingEpisode.title != title {
                     existingEpisode.title = title
@@ -142,7 +142,7 @@ extension ServerPodcastManager {
                 }
 
                 if episodeChanged, newEpisode == nil {
-                    DataManager.shared.save(episode: existingEpisode)
+                    dataManager.save(episode: existingEpisode)
                 }
 
                 if latestEpisodeWasMissing == true {
@@ -213,11 +213,11 @@ extension ServerPodcastManager {
         }
 
         if !newEpisodes.isEmpty {
-            DataManager.shared.insertMissing(episodes: Array(newEpisodes.values))
+            dataManager.insertMissing(episodes: Array(newEpisodes.values))
         }
 
         if !podcast.isSubscribed() {
-            ServerPodcastManager.shared.updateLatestEpisodeInfo(podcast: podcast, setDefaults: false)
+            updateLatestEpisodeInfo(podcast: podcast, setDefaults: false)
         } else {
             // for subscribed podcasts remove any non-interacted with episodes that aren't in the server JSON
             cleanupDeletedEpisodes(podcast: podcast, serverEpisodes: episodesJson)
@@ -233,7 +233,7 @@ extension ServerPodcastManager {
     }
 
     public func updateLatestEpisodeInfo(podcast: Podcast, setDefaults: Bool, autoDownloadLimit: Int = 1) {
-        let latestEpisodes = podcast.latestEpisodes(limit: max(autoDownloadLimit, 1))
+        let latestEpisodes = dataManager.findLatestEpisodes(podcast: podcast, limit: max(autoDownloadLimit, 1))
         guard let latestEpisode = latestEpisodes.first else { return }
 
         // no need to re-save one we already have
@@ -241,7 +241,7 @@ extension ServerPodcastManager {
 
         podcast.latestEpisodeDate = latestEpisode.publishedDate
         podcast.latestEpisodeUuid = latestEpisode.uuid
-        DataManager.shared.save(podcast: podcast)
+        dataManager.save(podcast: podcast)
 
         if setDefaults {
             setDefaultsAndLoadMetadataForNewlyAddedPodcast(podcast, latestEpisodes: latestEpisodes, autoDownload: autoDownloadLimit > 0)
@@ -253,8 +253,8 @@ extension ServerPodcastManager {
         let autoDownloadQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1 AND autoDownloadSetting = 1"
         let totalQuery = "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE subscribed = 1"
 
-        let autoDownloadCount = DataManager.shared.count(query: autoDownloadQuery, values: nil)
-        let totalCount = (DataManager.shared.count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
+        let autoDownloadCount = dataManager.count(query: autoDownloadQuery, values: nil)
+        let totalCount = (dataManager.count(query: totalQuery, values: nil) - 1) // -1 because the podcast we're currently adding could be returned by this query
         let shouldTriggerAutoDownload: Bool
         if FeatureFlag.autoDownloadOnSubscribe.enabled {
             shouldTriggerAutoDownload = autoDownload
@@ -273,11 +273,11 @@ extension ServerPodcastManager {
         podcast.episodeGrouping = (podcast.episodeGrouping == PodcastGrouping.none.rawValue) ?  ServerConfig.shared.syncDelegate?.defaultPodcastGrouping() ?? 0 : podcast.episodeGrouping
         podcast.showArchived = ServerConfig.shared.syncDelegate?.defaultShowArchived() ?? false
 
-        DataManager.shared.save(podcast: podcast)
-        DataManager.shared.setPushDefaultForNewPodcast(podcast)
+        dataManager.save(podcast: podcast)
+        dataManager.setPushDefaultForNewPodcast(podcast)
         #if !os(watchOS)
         if FeatureFlag.newPodcastMetadataRequest.enabled, let latestEpisode = latestEpisodes.first {
-                MetadataUpdater.shared.updatedMetadata(episodeUuid: latestEpisode.uuid)
+                metadataUpdater.updatedMetadata(episodeUuid: latestEpisode.uuid)
             }
         #endif
     }
@@ -290,7 +290,7 @@ extension ServerPodcastManager {
         let inStr = serverUuids.joined(separator: ",")
         let playlistTable = DataManager.playlistEpisodeTableName
         let customWhere = "podcast_id == ? AND uuid NOT IN (\(inStr)) AND uuid NOT IN (SELECT episodeUuid FROM \(playlistTable) WHERE wasDeleted = 0 AND playlist_uuid IS NOT NULL)"
-        let nonServerEpisodes = DataManager.shared.findEpisodesWhere(customWhere: customWhere, arguments: [podcast.id])
+        let nonServerEpisodes = dataManager.findEpisodesWhere(customWhere: customWhere, arguments: [podcast.id])
         for episode in nonServerEpisodes {
             guard ServerConfig.shared.syncDelegate?.episodeCanBeCleanedUp(episode: episode) == true else { continue }
 
@@ -298,7 +298,7 @@ extension ServerPodcastManager {
             if let publishedDate = episode.publishedDate, fabs(publishedDate.timeIntervalSinceNow) < ServerConstants.Values.oldEpisodeCutoff { continue }
 
             // this is an old episode we can safely blow away
-            DataManager.shared.delete(episodeUuid: episode.uuid)
+            dataManager.delete(episodeUuid: episode.uuid)
         }
     }
 }

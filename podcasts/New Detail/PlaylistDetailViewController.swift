@@ -40,6 +40,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
             tableView.isHidden = true
             tableView.allowsMultipleSelection = true
             tableView.allowsMultipleSelectionDuringEditing = true
+            tableView.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerCells()
             registerLongPress()
         }

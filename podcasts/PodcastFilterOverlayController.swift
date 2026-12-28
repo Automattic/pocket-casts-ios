@@ -40,7 +40,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
         NSLayoutConstraint.activate([
             searchController.view.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             searchController.view.trailingAnchor.constraint(equalTo: view.trailingAnchor),
-            searchController.view.heightAnchor.constraint(equalToConstant: PCSearchBarController.defaultHeight),
+            searchController.view.heightAnchor.constraint(equalToConstant: PCSearchBarController.height(compatibleWith: traitCollection)),
             searchController.view.topAnchor.constraint(equalTo: view.topAnchor)
         ])
 
@@ -188,7 +188,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
 
         filterToEdit.syncStatus = SyncStatus.notSynced.rawValue
         DataManager.shared.save(playlist: filterToEdit)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: filterToEdit)
+        NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: filterToEdit)
         navigationController?.popViewController(animated: true)
 
         if !filterToEdit.isNew {
@@ -375,7 +375,7 @@ extension PodcastFilterOverlayController: PCSearchBarDelegate {
 
     func tableView(_ tableView: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
         if section == 1 {
-            return PCSearchBarController.defaultHeight
+            return PCSearchBarController.height(compatibleWith: traitCollection)
         }
         return .leastNormalMagnitude
     }

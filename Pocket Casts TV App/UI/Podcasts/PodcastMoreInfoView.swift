@@ -1,6 +1,6 @@
 import SwiftUI
 import PocketCastsDataModel
-import PocketCastsServer
+import PocketCastsHTML
 
 struct PodcastMoreInfoView: View {
 

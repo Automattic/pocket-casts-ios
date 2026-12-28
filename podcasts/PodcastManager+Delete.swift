@@ -10,7 +10,7 @@ extension PodcastManager {
         if SyncManager.isUserLoggedIn() {
             let episodes = dataManager.allEpisodes(forPodcastId: podcast.id)
             for episode in episodes {
-                EpisodeManager.deleteDownloadedFiles(episode: episode)
+                EpisodeManager.deleteDownloadedFiles(episode: episode, dataManager: dataManager)
             }
 
             // if the user has signed in, there's a cleanup task (PodcastManager.deletePodcastIfUnused) that will run later to remove episodes they haven't interacted but we do some basic cleanup here

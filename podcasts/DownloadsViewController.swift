@@ -26,6 +26,7 @@ class DownloadsViewController: PCViewController {
             registerTableCells()
             registerLongPress()
             downloadsTable.allowsMultipleSelectionDuringEditing = true
+            downloadsTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             if LiquidGlass.isEnabled {
                 downloadsTable.themeStyle = .primaryUi02
             }

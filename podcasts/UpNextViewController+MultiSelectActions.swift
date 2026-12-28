@@ -53,3 +53,14 @@ extension UpNextViewController: MultiSelectActionDelegate {
         }
     }
 }
+
+extension UpNextViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        guard tableData[safe: indexPath.section] == .upNextSection else { return nil }
+        return DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1)?.episodeUuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
+}

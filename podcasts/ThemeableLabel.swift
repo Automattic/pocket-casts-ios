@@ -29,7 +29,9 @@ class ThemeableLabel: UILabel {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        updateTextColor()
+        MainActor.assumeIsolated {
+            updateTextColor()
+        }
     }
 
     deinit {

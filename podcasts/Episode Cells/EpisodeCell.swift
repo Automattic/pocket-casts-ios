@@ -1,5 +1,6 @@
 import PocketCastsDataModel
 import PocketCastsServer
+import PocketCastsUtils
 import UIKit
 
 @MainActor
@@ -130,7 +131,6 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     var playlist: AutoplayHelper.Playlist?
 
-    private var inUpNext = false
     private var playlistUuid: String?
     private var podcastUuid: String?
     private var listUuid: String?
@@ -151,34 +151,36 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: EpisodeCell, _) in
-            view.updateSize()
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: EpisodeCell, _) in
+                view.updateSize()
+            }
+
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackStarted, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackEnded, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackPaused, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackFailed, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.googleCastStatusChanged, object: nil)
+
+            NotificationCenter.default.addObserver(self, selector: #selector(downloadProgressDidUpdate(_:)), name: Constants.Notifications.downloadProgress, object: nil)
+
+            // events that are specific to an episode
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDurationChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeStarredChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDownloadStatusChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: ServerNotifications.episodeTypeOrLengthChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.playbackPositionSaved, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodePlayStatusChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDownloaded, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: ServerNotifications.userEpisodeUploadStatusChanged, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(uploadProgressDidUpdate), name: ServerNotifications.userEpisodeUploadProgress, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(reloadArtwork(_:)), name: Constants.Notifications.userEpisodeUpdated, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(upNextEpisodeChanged(_:)), name: Constants.Notifications.upNextEpisodeAdded, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(upNextEpisodeChanged(_:)), name: Constants.Notifications.upNextEpisodeRemoved, object: nil)
+            NotificationCenter.default.addObserver(self, selector: #selector(upNextQueueChanged), name: Constants.Notifications.upNextQueueChanged, object: nil)
+
+            updateSize()
         }
-
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackStarted, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackEnded, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackPaused, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.playbackFailed, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromGenericEvent), name: Constants.Notifications.googleCastStatusChanged, object: nil)
-
-        NotificationCenter.default.addObserver(self, selector: #selector(downloadProgressDidUpdate), name: Constants.Notifications.downloadProgress, object: nil)
-
-        // events that are specific to an episode
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDurationChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeStarredChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDownloadStatusChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: ServerNotifications.episodeTypeOrLengthChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.playbackPositionSaved, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodePlayStatusChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: Constants.Notifications.episodeDownloaded, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateCellFromSpecificEvent(_:)), name: ServerNotifications.userEpisodeUploadStatusChanged, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(uploadProgressDidUpdate), name: ServerNotifications.userEpisodeUploadProgress, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(reloadArtwork(_:)), name: Constants.Notifications.userEpisodeUpdated, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(upNextEpisodeChanged(_:)), name: Constants.Notifications.upNextEpisodeAdded, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(upNextEpisodeChanged(_:)), name: Constants.Notifications.upNextEpisodeRemoved, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(upNextQueueChanged), name: Constants.Notifications.upNextQueueChanged, object: nil)
-
-        updateSize()
     }
 
     deinit {
@@ -193,9 +195,19 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         super.setEditing(false, animated: animated)
         isMultiSelectEnabled = isMultiSelecting
 
-        shouldShowSelect = isMultiSelecting
-        if !isMultiSelecting {
-            showTick = false
+        let updateSelect = {
+            self.shouldShowSelect = isMultiSelecting
+            if !isMultiSelecting {
+                self.showTick = false
+            }
+        }
+        if animated, shouldShowSelect != isMultiSelecting, UIView.inheritedAnimationDuration == 0, window != nil {
+            UIView.animate(withDuration: 0.3) {
+                updateSelect()
+                self.layoutIfNeeded()
+            }
+        } else {
+            updateSelect()
         }
         accessibilityLabel = labelForAccessibility(episode: episode)
     }
@@ -329,8 +341,6 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
             }
         }
 
-        inUpNext = PlaybackManager.shared.inUpNext(episode: episode)
-
         EpisodeDateHelper.setDate(episode: episode, on: dayName, tintColor: mainTintColor)
 
         if episode.wasDeleted {
@@ -442,31 +452,23 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     // MARK: - Event Handling
 
     @objc private func updateCellFromGenericEvent() {
-        guard let episode else { return }
-
-        updateCell(episodeUuid: episode.uuid)
+        updateCell()
     }
 
     @objc private func updateCellFromSpecificEvent(_ notification: Notification) {
-        guard let episodeUuid = notification.object as? String, episodeUuid == episode?.uuid else {
-            return
-        }
+        guard let episodeUuid = notification.object as? String else { return }
 
-        updateCell(episodeUuid: episodeUuid)
+        MainActor.runOrDispatch { [weak self] in
+            guard let self, episodeUuid == self.episode?.uuid else { return }
+
+            self.updateCell()
+        }
     }
 
-    private func updateCell(episodeUuid: String) {
-        guard let newEpisode = DataManager.shared.findBaseEpisode(uuid: episodeUuid) else { return }
+    private func updateCell() {
+        guard let newEpisode = reloadEpisode() else { return }
 
-        if Thread.isMainThread {
-            populateFrom(episode: newEpisode, tintColor: mainTintColor, playlistUuid: playlistUuid, podcastUuid: podcastUuid)
-        } else {
-            DispatchQueue.main.async { [weak self] in
-                guard let self else { return }
-
-                self.populateFrom(episode: newEpisode, tintColor: self.mainTintColor, playlistUuid: self.playlistUuid, podcastUuid: self.podcastUuid)
-            }
-        }
+        populateFrom(episode: newEpisode, tintColor: mainTintColor, playlistUuid: playlistUuid, podcastUuid: podcastUuid, listUuid: listUuid)
     }
 
     @objc private func upNextEpisodeChanged(_ notification: Notification) {
@@ -483,9 +485,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     private func updateUpNextIndicator(animated: Bool) {
         guard let episode else { return }
 
-        let isInUpNext = PlaybackManager.shared.inUpNext(episode: episode)
-        inUpNext = isInUpNext
-        setUpNextIndicator(visible: isInUpNext, animated: animated)
+        setUpNextIndicator(visible: PlaybackManager.shared.inUpNext(episode: episode), animated: animated)
     }
 
     private func setUpNextIndicator(visible: Bool, animated: Bool) {
@@ -521,8 +521,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         }
     }
 
-    @objc private func downloadProgressDidUpdate() {
-        guard let ourEpisode = episode, let _ = DownloadManager.shared.progressManager.progress(forEpisodeUuid: ourEpisode.uuid) else { return }
+    @objc private func downloadProgressDidUpdate(_ notification: Notification) {
+        guard let ourEpisode = episode, notification.object as? String == ourEpisode.uuid, let _ = DownloadManager.shared.progressManager.progress(forEpisodeUuid: ourEpisode.uuid) else { return }
 
         // if this episode isn't listed as downloading, update it from the DB
         if !ourEpisode.downloading() {
@@ -533,10 +533,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     }
 
     @objc private func uploadProgressDidUpdate() {
-        if Thread.isMainThread {
-            MainActor.assumeIsolated { uploadProgressDidUpdateOnMain() }
-        } else {
-            Task { @MainActor in uploadProgressDidUpdateOnMain() }
+        MainActor.runOrDispatch { [weak self] in
+            self?.uploadProgressDidUpdateOnMain()
         }
     }
 
@@ -632,6 +630,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
     override func prepareForReuse() {
         super.prepareForReuse()
 
+        episode = nil
         starIndicator.isHidden = true
         upNextIndicator.layer.removeAllAnimations()
         upNextIndicator.isHidden = true
@@ -642,6 +641,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         uploadStatusIndicator.isHidden = true
         playlistUuid = nil
         podcastUuid = nil
+        listUuid = nil
+        playlist = nil
         showTick = false
         shouldShowSelect = false
         actionButton.isHidden = false
@@ -659,6 +660,9 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
     var showTick = false {
         didSet {
+            selectTickImageView.layer.removeAllAnimations()
+            selectTickImageView.transform = .identity
+
             guard isSelectableForMultiSelect else {
                 selectTickImageView.isHidden = true
                 selectCircleView.layer.borderWidth = 2
@@ -671,6 +675,16 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
             accessibilityLabel = labelForAccessibility(episode: episode)
             style = showTick ? .primaryUi02Selected : .primaryUi02
             updateColor()
+        }
+    }
+
+    func setShowTick(_ showTick: Bool, animated: Bool) {
+        guard animated, showTick != self.showTick, isSelectableForMultiSelect else {
+            self.showTick = showTick
+            return
+        }
+        animateCheckmark(selectView, ring: selectCircleView, fill: selectTickImageView, isChecked: showTick) {
+            self.showTick = showTick
         }
     }
 
@@ -727,5 +741,11 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         episodeTitle.updateNumberOfLines(regular: 2, accessibility: 3)
         dayName.updateNumberOfLines(regular: 1, accessibility: 3)
         informationLabel.updateNumberOfLines(regular: 1, accessibility: 3)
+    }
+}
+
+extension EpisodeCell: MultiSelectCheckmarkCell {
+    var multiSelectCheckmark: UIView? {
+        selectView.isHidden ? nil : selectView
     }
 }

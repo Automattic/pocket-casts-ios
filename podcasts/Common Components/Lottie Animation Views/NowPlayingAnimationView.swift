@@ -32,13 +32,15 @@ class NowPlayingAnimationView: UIView {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        animationView.isUserInteractionEnabled = false
-        animationView.isHidden = true
-        animationView.loopMode = .loop
-        animationView.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(animationView)
+        MainActor.assumeIsolated {
+            animationView.isUserInteractionEnabled = false
+            animationView.isHidden = true
+            animationView.loopMode = .loop
+            animationView.translatesAutoresizingMaskIntoConstraints = false
+            addSubview(animationView)
 
-        animationView.anchorToAllSidesOf(view: self)
+            animationView.anchorToAllSidesOf(view: self)
+        }
     }
 
     private func animateToOn() {

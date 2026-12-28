@@ -4,6 +4,8 @@ class SmartInvertImageView: UIImageView {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        accessibilityIgnoresInvertColors = true
+        MainActor.assumeIsolated {
+            accessibilityIgnoresInvertColors = true
+        }
     }
 }

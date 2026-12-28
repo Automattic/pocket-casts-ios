@@ -14,6 +14,10 @@ enum HapticsHelper {
         triggerSuccessHaptic()
     }
 
+    static func triggerUpNextChangedHaptic() {
+        triggerSuccessHaptic()
+    }
+
     static func triggerStarHaptic() {
         triggerImpactOccurredHaptic(style: .light)
     }

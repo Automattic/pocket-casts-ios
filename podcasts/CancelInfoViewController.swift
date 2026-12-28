@@ -2,7 +2,7 @@ import PocketCastsServer
 import SafariServices
 import UIKit
 
-class CancelInfoViewController: UIViewController, SFSafariViewControllerDelegate {
+class CancelInfoViewController: UIViewController, @MainActor SFSafariViewControllerDelegate {
     @IBOutlet var cancelLabel: ThemeableLabel! {
         didSet {
             cancelLabel.style = .primaryText02

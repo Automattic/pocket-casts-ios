@@ -142,14 +142,6 @@ final class ListeningHeatmapViewModelTests: XCTestCase {
         enUSCalendar.date(from: DateComponents(year: year, month: month, day: day))!
     }
 
-    private func formattedKey(for date: Date) -> String {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.timeZone = enUSCalendar.timeZone
-        return formatter.string(from: date)
-    }
-
     private func waitForLoad(_ viewModel: ListeningHeatmapViewModel) {
         let expectation = XCTestExpectation(description: "weeks published")
         viewModel.$weeks

@@ -23,7 +23,9 @@ class ThemeableUIButton: UIButton {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        updateColors()
+        MainActor.assumeIsolated {
+            updateColors()
+        }
     }
 
     deinit {

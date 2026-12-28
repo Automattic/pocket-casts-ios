@@ -1821,20 +1821,6 @@ Nota: Potser necessitaràs enviar-te per correu electrònic el fitxer OPML, mant
     <string>Desbloquejant</string>
     <key>pause</key>
     <string>Pausa</string>
-    <key>paywall_dynamic_headline_banner_ad</key>
-    <string>Digues adeu als anuncis publicitaris i més amb Pocket Casts Plus</string>
-    <key>paywall_dynamic_headline_files</key>
-    <string>Carrega els teus arxius amb Pocket Casts Plus, i més</string>
-    <key>paywall_dynamic_headline_folder</key>
-    <string>Organitza els teus pòdcasts amb Pocket Casts Plus, i més</string>
-    <key>paywall_dynamic_headline_icons</key>
-    <string>Aconsegueix icones de l'app exclusives amb Pocket Casts Plus, i més</string>
-    <key>paywall_dynamic_headline_themes</key>
-    <string>Aconsegueix temes exclusius amb Pocket Casts Plus, i més</string>
-    <key>paywall_dynamic_headline_up_next_shuffle</key>
-    <string>Barreja els teus episodis amb Pocket Casts Plus, i més</string>
-    <key>paywall_dynamic_headline_watch</key>
-    <string>Escolta des del teu rellotge amb Pocket Casts Plus, i més</string>
     <key>pcasts_import_message</key>
     <string>Això substituirà els teus pòdcasts i la configuració pel contingut d'aquest fitxer, i Pocket Casts es tancarà.</string>
     <key>pcasts_import_title</key>
@@ -2224,8 +2210,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Crea un compte o inicia sessió per a canviar el teu accés a Pocket Casts Plus.</string>
     <key>plus_account_trial_details</key>
     <string>Quan acabi la prova, podràs continuar gaudint de tots els avantatges del teu compte de sempre. Gaudeix dels pòdcasts!</string>
-    <key>plus_cancel_terms</key>
-    <string>Es pot cancel·lar en qualsevol moment</string>
     <key>plus_champion</key>
     <string>Campió de Pocket Casts</string>
     <key>plus_cloud_storage_limit_format</key>
@@ -2236,34 +2220,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Gràcies pel teu suport, però lamentablement això significa que no pots participar en aquesta promoció.</string>
     <key>plus_expiration_format</key>
     <string>Caduca %1$@</string>
-    <key>plus_feature_card_text_bookmarks</key>
-    <string>Desa els teus fragments favorits de qualsevol episodi i recupera'ls.</string>
-    <key>plus_feature_card_text_desktop</key>
-    <string>Escolta en més llocs amb les nostres aplicacions per a Windows, macOS i Web.</string>
-    <key>plus_feature_card_text_extra_themes</key>
-    <string>Mostra't tal com ets. Icones i temes exclusius per als nostres subscriptors.</string>
-    <key>plus_feature_card_text_folders</key>
-    <string>Organitza els teus pòdcasts en carpetes i mantingues-los sincronitzats en tots els teus dispositius.</string>
-    <key>plus_feature_card_text_slumber_studio</key>
-    <string>Aconsegueix 1 any de contingut prèmium de Slumber Studios.</string>
-    <key>plus_feature_card_text_storage</key>
-    <string>Carrega els teus arxius a l'emmagatzematge al núvol per a poder accedir-hi des de qualsevol lloc.</string>
-    <key>plus_feature_card_text_wear_os</key>
-    <string>Deixa el telèfon i ves a córrer.</string>
-    <key>plus_feature_card_title_bookmarks</key>
-    <string>Marcadors</string>
-    <key>plus_feature_card_title_desktop</key>
-    <string>Aplicacions d'escriptori i web</string>
-    <key>plus_feature_card_title_extra_themes</key>
-    <string>Temes extra i imatges d'icones</string>
-    <key>plus_feature_card_title_folders</key>
-    <string>Carpetes</string>
-    <key>plus_feature_card_title_slumber_studio</key>
-    <string>Somnia amb Slumber Studios</string>
-    <key>plus_feature_card_title_storage</key>
-    <string>20 GB d'emmagatzematge</string>
-    <key>plus_feature_card_title_wear_os</key>
-    <string>Reproducció d'Apple Watch i Wear OS</string>
     <key>plus_feature_gratitude</key>
     <string>L'etern agraïment de l'equip de Pocket Casts</string>
     <key>plus_feature_librofm</key>
@@ -2278,8 +2234,6 @@ Prova d'ajustar les regles, o desa aquesta llista de reproducció per a futurs e
     <string>Més informació sobre Pocket Casts Plus</string>
     <key>plus_marketing_no_banner_ads</key>
     <string>Sense anuncis publicitaris</string>
-    <key>plus_marketing_title</key>
-    <string>Tot el que t'agrada de Pocket Casts, i molt més</string>
     <key>plus_monthly_frequency_pricing_format</key>
     <string>%1$@ al mes</string>
     <key>plus_payment_canceled</key>
@@ -2661,8 +2615,6 @@ Aquí tens una invitació de  %1$@ per a Pocket Casts Plus, el meu reproductor d
     <string>%1$@ accés convidat a Pocket Casts Plus!</string>
     <key>referrals_tip_message</key>
     <string>Regala %1$@ de Pocket Casts Plus!</string>
-    <key>referrals_tip_title</key>
-    <string>Tens %1$@ invitacions per a compartir</string>
     <key>refresh_control_fetching_episodes</key>
     <string>CERCANT NOUS EPISODIS DELS PÒDCASTS</string>
     <key>refresh_control_pull_to_refresh</key>
@@ -3522,8 +3474,6 @@ Mai es compartirà la teva adreça de correu electrònic, ni la contrasenya ni c
     <string>Preselecciona capítols: directe al més interessant</string>
     <key>subscription_feature_custom_title_shuffle_upnext</key>
     <string>Reproducció aleatòria: la joia de triar</string>
-    <key>subscription_frequency_pricing_format</key>
-    <string>%1$@ per %2$@</string>
     <key>subscription_plan_features_info_link</key>
     <string>Mostra totes les funcions Plus</string>
     <key>subscription_plan_free_trial_info_link</key>
@@ -3975,48 +3925,6 @@ Prem el botó de sota per a tornar a iniciar sessió al teu compte de Pocket Cas
     <string>T'informarem del final del teu període gratuït.</string>
     <key>upgrade_account_title</key>
     <string>Superpoders per als teus pòdcasts</string>
-    <key>upgrade_experiment_discount_yearly_membership</key>
-    <string>Estalvia un 50%% en el teu primer any</string>
-    <key>upgrade_experiment_free_membership_format</key>
-    <string>Prova gratuïta de %1$@ Plus</string>
-    <key>upgrade_experiment_paywall_button</key>
-    <string>Aconsegueix Pocket Casts Plus</string>
-    <key>upgrade_experiment_reviews_app_store_button</key>
-    <string>Mostra totes les ressenyes a l'App Store</string>
-    <key>upgrade_experiment_reviews_app_store_info</key>
-    <string>%1$@ Puntuació (%2$@K ressenyes)</string>
-    <key>upgrade_experiment_reviews_review_text_0</key>
-    <string>He estat un usuari durant molt de temps i la quantitat de funcionalitats i personalització que es té amb la versió gratuïta és sorprenent. M'encanta que se sincronitzi entre dispositius, així puc començar a escoltar al meu telèfon i després continuar en un dispositiu Alexa. És la meva recomanació per a qualsevol que escolti pòdcasts. També m'encanten les estadístiques!</string>
-    <key>upgrade_experiment_reviews_review_text_1</key>
-    <string>8 anys d'excel·lència i millora contínua</string>
-    <key>upgrade_experiment_reviews_review_text_2</key>
-    <string>He estat usuari de Pocket Casts des del 2017.
-
-Aquesta és, sense dubte, la millor app per a escoltar pòdcasts. Té moltes funcions i es desenvolupa activament. Hi ha hagut algunes queixes sobre el canvi d'interfície, però jo no ho he notat massa.
-
-Aquesta app pot ser tan senzilla o difícil d'utilitzar com tu vulguis. Així que pots fer que sigui un 'plug and play' o configurar temporitzadors per a saltar les intros i els temps finals i qualsevol altra petita funció que vulguis activar.</string>
-    <key>upgrade_experiment_reviews_review_text_3</key>
-    <string>La funció de sincronització és màgica. No sé quina màgia especial té aquesta app, però és millor que qualsevol altra app que he utilitzat.</string>
-    <key>upgrade_experiment_reviews_review_text_4</key>
-    <string>He estat utilitzant aquesta app durant 6 anys o més, vaig començar amb Android i ara fa gairebé un any que estic a iOS. Funciona igual a les dues plataformes. És fàcil trobar nous pòdcasts per a escoltar, té una interfície molt bonica, també es poden afegir pòdcasts mitjançant l'URL del feed RSS. L'app per a rellotge és funcional, però la faig servir sobretot per a reproduir/posar en pausa. Inicia sessió amb un compte per a sincronitzar entre dispositius, però no és obligatori fer-ho.</string>
-    <key>upgrade_experiment_reviews_review_text_5</key>
-    <string>El PC ha estat el meu preferit durant anys. He provat altres aplicacions de pòdcast i sempre torno a PC per la seva simplicitat, interfície i suport. Definitivament, val la pena provar-ho, especialment si t'has cansat de la teva actual aplicació de pòdcast.</string>
-    <key>upgrade_experiment_reviews_review_title_0</key>
-    <string>La millor aplicació de pòdcast DE LLUNY</string>
-    <key>upgrade_experiment_reviews_review_title_1</key>
-    <string>L'aplicació de pòdcast essencial</string>
-    <key>upgrade_experiment_reviews_review_title_2</key>
-    <string>La millor app de pòdcasts que hi ha</string>
-    <key>upgrade_experiment_reviews_review_title_3</key>
-    <string>Una aplicació fantàstica</string>
-    <key>upgrade_experiment_reviews_review_title_4</key>
-    <string>Funciona molt bé i és fàcil trobar-hi o afegir-hi pòdcasts nous</string>
-    <key>upgrade_experiment_reviews_review_title_5</key>
-    <string>Ves a l'aplicació de Pòdcasts</string>
-    <key>upgrade_experiment_reviews_text</key>
-    <string>Mostra per què la gent ha actualitzat a Plus</string>
-    <key>upgrade_experiment_reviews_title</key>
-    <string>Simplement la millor manera d'escoltar pòdcasts</string>
     <key>upgrade_to_plan</key>
     <string>Actualitza a %1$@</string>
     <key>upgrade_to_plus</key>

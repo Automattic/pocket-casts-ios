@@ -6,28 +6,28 @@ extension WhatsNewAction.Kind {
     func perform() {
         switch self {
         case .createPlaylist:
-            NavigationManager.shared.navigateTo(NavigationManager.filterAddKey, data: nil)
+            NavigationManager.shared.navigateTo(.filterAdd)
         case .openDiscover:
-            NavigationManager.shared.navigateTo(NavigationManager.discoverPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.discoverPage())
         case .openFiles:
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowFilesKey])
+            NavigationManager.shared.navigateTo(.settingsProfile(row: .files))
         case .openNetworks:
-            NavigationManager.shared.navigateTo(NavigationManager.discoverNetworksPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.discoverNetworksPage)
         case .openPlaylists:
-            NavigationManager.shared.navigateTo(NavigationManager.filterPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.filterPage())
         case .openPodcasts:
-            NavigationManager.shared.navigateTo(NavigationManager.podcastListPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.podcastList)
         case .openProfile:
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: nil)
+            NavigationManager.shared.navigateTo(.settingsProfile())
         case .openSettings:
-            NavigationManager.shared.navigateTo(NavigationManager.settingsPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.settingsPage())
         case .openUpNext:
-            NavigationManager.shared.navigateTo(NavigationManager.upNextPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.upNextPage)
         case .openUpsell:
             guard let controller = SceneHelper.rootViewController() else { return }
             NavigationManager.shared.showUpsellView(from: controller, source: .whatsNew)
         case .openPlayback:
-            NavigationManager.shared.navigateTo(NavigationManager.settingsProfileKey, data: [NavigationManager.profileRowKey: NavigationManager.profileRowEndOfYearKey, NavigationManager.analyticsSourceKey: Playback2026Analytics.Source.whatsNew.rawValue])
+            NavigationManager.shared.navigateTo(.settingsProfile(row: .endOfYear, source: Playback2026Analytics.Source.whatsNew.rawValue))
         case .openLink(let url):
             UIApplication.shared.openSafariVCIfPossible(url)
         }

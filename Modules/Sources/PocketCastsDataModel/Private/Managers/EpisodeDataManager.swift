@@ -586,10 +586,10 @@ class EpisodeDataManager {
                         values.append(duration)
                     }
 
-                    if let playingStatus = episode.playingStatus {
-                        let actualStatus = PlayingStatus(rawValue: Int32(playingStatus))?.rawValue ?? PlayingStatus.notPlayed.rawValue
+                    // Only save a recognized status, so an unknown or zero value never overwrites the one stored locally
+                    if let playingStatus = episode.playingStatus, let status = PlayingStatus(rawValue: Int32(playingStatus)) {
                         fields.append("playingStatus")
-                        values.append(actualStatus)
+                        values.append(status.rawValue)
                     }
 
                     if let playedUpTo = episode.playedUpTo, playedUpTo > 0 {
@@ -611,6 +611,7 @@ class EpisodeDataManager {
                         fields.append("deselectedChapters")
                         values.append(deselectedChapters)
                     }
+                    guard !fields.isEmpty else { continue }
                     values.append(uuid)
 
                     let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"

@@ -2,6 +2,7 @@ import Combine
 import Foundation
 import PocketCastsDataModel
 
+@MainActor
 class FolderViewModel: ObservableObject {
     @Published var folder: Folder
     @Published var podcasts = [Podcast]()

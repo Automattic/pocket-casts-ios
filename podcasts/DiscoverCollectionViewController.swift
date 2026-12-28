@@ -47,6 +47,10 @@ class DiscoverCollectionViewController: PCViewController {
         super.viewDidLoad()
 
         title = L10n.discover
+        if #available(iOS 27.0, *) {
+            navigationItem.navigationBarMinimization.minimizationBehavior = .onScrollDown
+            navigationItem.navigationBarMinimization.safeAreaAdjustment = .disabled
+        }
 
         handleThemeChanged()
         setupCollectionView()

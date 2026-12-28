@@ -93,6 +93,7 @@ enum DiscoverCellType: CaseIterable {
         }
     }
 
+    @MainActor
     func createCellRegistration(parentViewController: UIViewController, delegate: DiscoverDelegate) -> UICollectionView.CellRegistration<UICollectionViewCell, ItemType> {
         return UICollectionView.CellRegistration<UICollectionViewCell, ItemType> { cell, _, item in
 

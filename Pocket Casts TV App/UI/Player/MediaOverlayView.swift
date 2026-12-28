@@ -23,12 +23,14 @@ struct MediaOverlayView: View {
                             Spacer()
                             Image(uiImage: uiImage)
                                 .resizable()
-                                .frame(width: Layout.artworkSize, height: Layout.artworkSize)
+                                .aspectRatio(contentMode: .fit)
                                 .clipShape(RoundedRectangle(cornerRadius: 24))
+                                .frame(width: Layout.artworkSize, height: Layout.artworkSize)
                                 .accessibilityHidden(true)
                                 .blurredCoverBackground(size: Layout.artworkSize, radius: 100, scale: 1.5, offset: -0.5) {
                                     Image(uiImage: uiImage)
                                         .resizable()
+                                        .aspectRatio(contentMode: .fit)
                                         .accessibilityHidden(true)
                                 }
                                 .background {

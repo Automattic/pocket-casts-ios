@@ -75,11 +75,6 @@ private extension Api_SyncUpdateResponse {
 }
 
 private extension Api_SyncUserEpisode {
-    static func fromBookmark(_ episode: Episode) -> Self {
-        return .init(uuid: episode.uuid,
-                     podcast: episode.podcastUuid)
-    }
-
     init(uuid: String,
          podcast: String) {
         self.init()

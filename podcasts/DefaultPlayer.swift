@@ -901,7 +901,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
         }
 
         let nc = NotificationCenter.default
-        playToEndObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: nil, queue: nil) { [weak self] notification in
+        playToEndObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] notification in
             guard let self else { return }
 
             if !FeatureFlag.checkFinishedTimeBeforeShouldKeepPlaying.enabled {
@@ -945,7 +945,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
             PlaybackManager.shared.playerDidFinishPlayingEpisode()
         }
 
-        playFailedObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: nil, queue: nil) { [weak self] notification in
+        playFailedObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: nil, queue: .main) { [weak self] notification in
             guard let self else { return }
 
             self.shouldKeepPlaying = false
@@ -959,7 +959,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
             }
         }
 
-        playStalledObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemPlaybackStalled, object: nil, queue: nil) { [weak self] _ in
+        playStalledObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemPlaybackStalled, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
             FileLog.shared.addMessage("Received notification of playback stall")
             guard self.shouldKeepPlaying else { return }

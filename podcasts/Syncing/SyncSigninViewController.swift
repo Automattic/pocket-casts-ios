@@ -3,6 +3,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
+@MainActor
 protocol SyncSigninDelegate: AnyObject {
     func signingProcessCompleted()
 }
@@ -227,7 +228,7 @@ class SyncSigninViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidBeginEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidStart)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidStart, object: nil)
         if textField == emailField {
             emailBorderView.isSelected = true
             passwordBorderView.isSelected = false
@@ -238,7 +239,7 @@ class SyncSigninViewController: PCViewController, UITextFieldDelegate {
     }
 
     func textFieldDidEndEditing(_ textField: UITextField) {
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.textEditingDidEnd)
+        NotificationCenter.default.post(name: Constants.Notifications.textEditingDidEnd, object: nil)
     }
 
     @objc func emailFieldDidChange() {
@@ -298,7 +299,7 @@ class SyncSigninViewController: PCViewController, UITextFieldDelegate {
                     RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
                     Settings.promotionFinishedAcknowledged = true
 
-                    NotificationCenter.postOnMainThread(notification: .userSignedIn)
+                    NotificationCenter.default.post(name: .userSignedIn, object: nil)
                 })
             }
         }

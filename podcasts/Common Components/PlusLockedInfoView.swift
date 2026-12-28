@@ -1,5 +1,6 @@
 import UIKit
 
+@MainActor
 protocol PlusLockedInfoDelegate: AnyObject {
     func closeInfoTapped()
     var displayingViewController: UIViewController { get }
@@ -102,7 +103,7 @@ class PlusLockedInfoView: ThemeableView {
 
     @IBAction func learnMoreTapped(_ sender: Any) {
         guard let displayingVC = delegate?.displayingViewController else {
-            NavigationManager.shared.navigateTo(NavigationManager.showPlusMarketingPageKey, data: nil)
+            NavigationManager.shared.navigateTo(.showPlusMarketingPage)
             return
         }
 

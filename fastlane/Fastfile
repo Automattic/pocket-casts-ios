@@ -225,7 +225,9 @@ platform :ios do
 
   # Run the unit tests
   #
-  lane :test do
+  # @param apps_zip_path [String] Where to zip the built apps under `Payload/`, once the tests pass, for the secret scan.
+  #
+  lane :test do |apps_zip_path: nil|
     run_tests(
       scheme: SCHEME,
       devices: ['iPhone 18 Pro'],
@@ -234,6 +236,19 @@ platform :ios do
       # Drop once a newer Xcode no longer does.
       xcargs: '-collect-test-diagnostics never'
     )
+    next if apps_zip_path.nil?
+
+    products = File.join(lane_context[SharedValues::SCAN_DERIVED_DATA_PATH], 'Build', 'Products', 'Debug-iphonesimulator')
+    zip_path = project_path(apps_zip_path)
+    FileUtils.mkdir_p(File.dirname(zip_path))
+    Dir.mktmpdir do |dir|
+      payload = File.join(dir, 'Payload')
+      FileUtils.mkdir_p(payload)
+      ['podcasts.app', 'Pocket Casts App Clip.app'].each do |app|
+        FileUtils.ln_s(File.join(products, app), File.join(payload, app))
+      end
+      sh('zip', '-qr', zip_path, 'Payload', chdir: dir)
+    end
   end
 
   # Download and configure code signing certificates and provisioning profiles for the App Store build.

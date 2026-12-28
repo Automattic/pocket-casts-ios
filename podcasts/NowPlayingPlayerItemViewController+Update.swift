@@ -238,7 +238,7 @@ extension NowPlayingPlayerItemViewController {
 
     func hideError() {
         // Move error out
-        errorBottomSpacing.constant = -48
+        errorBottomSpacing.constant = -64
         playerBottomSpacing.constant = 30
         UIView.animate(withDuration: 0.3,
                        delay: 0,
@@ -273,7 +273,6 @@ extension NowPlayingPlayerItemViewController {
         if chapters.count > 0 {
             episodeName.text = !chapters.title.isEmpty ? chapters.title : playingEpisode.displayableTitle()
             updateChapterProgress(for: chapters.visibleChapter, playheadPosition: time)
-            updateUpTo(upTo: time, duration: chapters.duration, moveSlider: false)
             chapterCounter.text = L10n.playerChapterCount((chapters.index + 1).localized(), PlaybackManager.shared.chapterCount().localized())
         }
     }

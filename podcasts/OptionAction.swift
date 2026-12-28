@@ -8,7 +8,6 @@ class OptionAction {
     let selected: Bool
     var destructive = false
     var outline = false
-    var onOffAction = false
     var tintIcon: Bool = true
     /// When set, tapping the action presents the returned picker as a submenu
     /// on top of the current one. Choosing an option in the submenu dismisses
@@ -22,15 +21,5 @@ class OptionAction {
         self.tintIcon = tintIcon
         self.action = action
         self.selected = selected
-    }
-
-    init(label: String, icon: String, tintIcon: Bool = true, selected: Bool, onOffAction: Bool, action: @escaping @MainActor () -> Void) {
-        self.label = label
-        self.icon = icon
-        self.tintIcon = tintIcon
-        self.action = action
-        self.onOffAction = onOffAction
-        self.selected = selected
-        secondaryLabel = nil
     }
 }
