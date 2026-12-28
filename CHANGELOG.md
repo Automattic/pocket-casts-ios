@@ -38,6 +38,7 @@
 
 8.27
 -----
+- Fix the hard-to-read podcast name and progress bar on the episode details sheet on podcasts with dark, saturated colors [#5956](https://github.com/Automattic/pocket-casts-ios/pull/5956)
 - Fix hard-to-read links and play buttons on the podcast page on podcasts with dark, saturated colors, and use the podcast color for links in its description [#5907](https://github.com/Automattic/pocket-casts-ios/pull/5907)
 - [tvOS] Allow to show archived episodes of podcast, when all are archive [#5886](https://github.com/Automattic/pocket-casts-ios/pull/5886)
 - Fix importing podcasts from another app's OPML export while the Import screen is open [#5892](https://github.com/Automattic/pocket-casts-ios/pull/5892)
@@ -98,6 +99,12 @@
 - Fix the Newsletter switch on the Account screen being squeezed at accessibility text sizes [#5773](https://github.com/Automattic/pocket-casts-ios/pull/5773)
 - Fix the Podcasts and folder badges staying out of date after marking several episodes as played from Up Next [#5774](https://github.com/Automattic/pocket-casts-ios/pull/5774)
 - Opening a Pocket Casts database export no longer replaces your podcasts and settings [#5845](https://github.com/Automattic/pocket-casts-ios/pull/5845)
+
+8.26.3
+-----
+- Fix importing podcasts from another app's OPML export while the Import screen is open [#5910](https://github.com/Automattic/pocket-casts-ios/pull/5910)
+- Show the current offer, such as a discount, on the generated transcripts upgrade button instead of always offering a free trial [#5899](https://github.com/Automattic/pocket-casts-ios/pull/5899)
+- Import OPML files that have an `&` in a feed URL or title, such as the ones made by the Apple Podcasts shortcut [#5901](https://github.com/Automattic/pocket-casts-ios/pull/5901)
 
 8.26.2
 -----
