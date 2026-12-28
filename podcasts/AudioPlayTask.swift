@@ -85,8 +85,7 @@ class AudioPlayTask {
 
         if let nextBuffer = bufferManager.pop() {
             if nextBuffer.shouldFadeOut || nextBuffer.shouldFadeIn {
-                let channelCount = nextBuffer.audioBuffer.audioBufferList.pointee.mNumberBuffers
-                AudioUtils.fadeAudio(nextBuffer, fadeOut: nextBuffer.shouldFadeOut, channelCount: channelCount)
+                AudioUtils.fadeAudio(nextBuffer, fadeOut: nextBuffer.shouldFadeOut)
             }
 
             updateQueue.sync {
