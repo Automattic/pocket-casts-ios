@@ -25,11 +25,13 @@ class PlaylistEpisodePreviewCell: ThemeableCell {
         preservesSuperviewLayoutMargins = false
 
         addSubview(separatorView)
+        let separatorHeight = separatorView.heightAnchor.constraint(equalToConstant: 1)
+        applyHairlineWidth(to: separatorHeight)
         NSLayoutConstraint.activate([
             separatorView.bottomAnchor.constraint(equalTo: bottomAnchor),
-            separatorView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16.0),
+            separatorView.leadingAnchor.constraint(equalTo: leadingAnchor),
             separatorView.trailingAnchor.constraint(equalTo: trailingAnchor),
-            separatorView.heightAnchor.constraint(equalToConstant: 1.0)
+            separatorHeight
         ])
     }
 
@@ -55,14 +57,8 @@ class PlaylistEpisodePreviewCell: ThemeableCell {
 
     func set(episode: Episode) {
         contentConfiguration = UIHostingConfiguration {
-            PlaylistEpisodePreviewRowView(
-                episode: episode,
-                hideSeparator: true
-            )
-            .environmentObject(Theme.shared)
-            .frame(maxWidth: .infinity, minHeight: 80.0, alignment: .leading)
-            .padding(.leading, 16.0)
-            .padding(.vertical, 5.0)
+            EpisodeRow(episode: episode, style: .playlist, showsDivider: false)
+                .environmentObject(Theme.shared)
         }
         .margins(.horizontal, 0)
         .margins(.vertical, 0)

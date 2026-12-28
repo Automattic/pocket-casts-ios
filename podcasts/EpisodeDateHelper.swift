@@ -2,6 +2,7 @@ import Foundation
 import PocketCastsDataModel
 import PocketCastsUtils
 #if !os(watchOS)
+    import SwiftUI
     import UIKit
 #endif
 
@@ -34,31 +35,26 @@ struct EpisodeDateHelper {
             }
         }
 
-        static func formattedDate(for episode: BaseEpisode) -> String {
-            let episodeDate = DateFormatHelper.shared.tinyLocalizedFormat(episode.publishedDate).localizedUppercase
+        static func formattedDate(for episode: BaseEpisode, indicatorColor: Color) -> AttributedString {
+            let date = AttributedString(DateFormatHelper.shared.tinyLocalizedFormat(episode.publishedDate).localizedUppercase)
 
             guard let episode = episode as? Episode else {
-                return episodeDate
+                return date
             }
-            if episode.isBonus() {
-                return rowTitle(dateText: episodeDate, episode: episode, indicatorText: L10n.episodeIndicatorBonus.localizedUppercase)
-            } else if episode.isTrailer() {
-                let indicator = seasonTrailerText(episode.seasonNumber).localizedUppercase
-                return rowTitle(dateText: episodeDate, episode: episode, indicatorText: indicator)
-            } else {
-                return rowTitle(dateText: episodeDate, episode: episode)
-            }
-        }
 
-        private static func rowTitle(dateText: String, episode: Episode, indicatorText: String? = nil) -> String {
-            guard let indicatorText else {
-                if episode.episodeNumber < 1 {
-                    return dateText
-                }
-                let prefix = L10n.seasonEpisodeShorthand(seasonNumber: episode.seasonNumber, episodeNumber: episode.episodeNumber)
-                return "\(prefix) • \(dateText)"
+            var prefix: AttributedString
+            if episode.isBonus() {
+                prefix = AttributedString(L10n.episodeIndicatorBonus.localizedUppercase)
+                prefix.foregroundColor = indicatorColor
+            } else if episode.isTrailer() {
+                prefix = AttributedString(seasonTrailerText(episode.seasonNumber).localizedUppercase)
+                prefix.foregroundColor = indicatorColor
+            } else if episode.episodeNumber > 0 {
+                prefix = AttributedString(L10n.seasonEpisodeShorthand(seasonNumber: episode.seasonNumber, episodeNumber: episode.episodeNumber))
+            } else {
+                return date
             }
-            return "\(indicatorText) • \(dateText)"
+            return prefix + AttributedString(" • ") + date
         }
 
         private static func setRowTitle(dateText: String, episode: Episode, label: UILabel, tintColor: UIColor?, indicatorText: String? = nil) {

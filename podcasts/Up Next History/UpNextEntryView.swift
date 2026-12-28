@@ -3,7 +3,7 @@ import PocketCastsUtils
 
 struct UpNextEntryView: View {
     @EnvironmentObject var theme: Theme
-    @ObservedObject var model = UpNextHistoryModel()
+    @StateObject private var model = UpNextHistoryModel()
     @Environment(\.dismiss) var dismiss
 
     @State var showingAlert = false
@@ -69,7 +69,7 @@ struct UpNextEntryView: View {
 
     private var episodeList: some View {
         List(model.episodes, id: \.uuid) { episode in
-            UpNextHistoryEpisodeRow(episode: episode)
+            EpisodeRow(episode: episode)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(theme.primaryUi02)

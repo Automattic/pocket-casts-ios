@@ -192,13 +192,9 @@ struct SmartPlaylistRulesEpisodesSection: View {
                 .padding(.horizontal, 16.0)
             } else {
                 ForEach(episodes, id: \.id) { episode in
-                    PlaylistEpisodePreviewRowView(
-                        episode: episode.episode
-                    )
-                        .frame(minHeight: 80)
+                    EpisodeRow(episode: episode.episode, style: .playlist)
                         .listRowClearStyle()
                 }
-                .padding(.leading, 16.0)
             }
         }
     }
