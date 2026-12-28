@@ -1,6 +1,6 @@
 8.28
 -----
-- Fix Trim Silence fading only the left channel on mono episodes [#6026](https://github.com/Automattic/pocket-casts-ios/pull/6026)
+- Fix Trim Silence fading only the left channel on mono episodes [#6033](https://github.com/Automattic/pocket-casts-ios/pull/6033)
 - Match the episode rows in Up Next History to the Up Next list, with two-line titles and starred and downloaded icons [#6032](https://github.com/Automattic/pocket-casts-ios/pull/6032)
 - Keep What's New messages at a readable width on iPad, and show a chevron on the feed rows [#6022](https://github.com/Automattic/pocket-casts-ios/pull/6022)
 - Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
