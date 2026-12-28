@@ -29,7 +29,7 @@ class ThemeableCollectionView: UICollectionView {
 
     private func updateColor() {
         backgroundColor = AppTheme.colorForStyle(style, themeOverride: themeOverride)
-        indicatorStyle = AppTheme.indicatorStyle()
+        indicatorStyle = AppTheme.indicatorStyle(for: themeOverride)
     }
 
    // MARK: - Auto scroll handling
