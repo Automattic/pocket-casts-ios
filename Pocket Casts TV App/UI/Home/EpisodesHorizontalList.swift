@@ -10,8 +10,8 @@ struct EpisodesHorizontalList: View {
     let onPlay: () -> Void
 
     enum Layout {
-        static var buttonSpacing = CGFloat(24)
-        static var buttonWidth = CGFloat(864)
+        static let buttonSpacing = CGFloat(24)
+        static let buttonWidth = CGFloat(864)
     }
 
     var body: some View {

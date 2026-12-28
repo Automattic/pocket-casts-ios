@@ -38,7 +38,7 @@ public enum SubscriptionTier: String {
 }
 
 extension SubscriptionTier: Comparable {
-    private static var tierOrder: [Self] = [.none, .plus, .patron]
+    private static let tierOrder: [Self] = [.none, .plus, .patron]
 
     public static func < (lhs: SubscriptionTier, rhs: SubscriptionTier) -> Bool {
         let lhsIndex = Self.tierOrder.firstIndex(of: lhs) ?? -1
