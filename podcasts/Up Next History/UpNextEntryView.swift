@@ -26,7 +26,6 @@ struct UpNextEntryView: View {
     private var liquidGlassBody: some View {
         NavigationStack {
             episodeList
-                .listStyle(.plain)
                 .navigationTitle("\(entryDate.formatted())")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
@@ -70,24 +69,12 @@ struct UpNextEntryView: View {
 
     private var episodeList: some View {
         List(model.episodes, id: \.uuid) { episode in
-            HStack {
-                EpisodeImage(episode: episode)
-                    .frame(width: 48, height: 48)
-                VStack(alignment: .leading) {
-                    Text("\(DateFormatHelper.shared.tinyLocalizedFormat(episode.publishedDate).localizedUppercase)")
-                        .foregroundStyle(theme.primaryText02)
-                        .font(style: .footnote)
-                    Text("\(episode.title ?? "")")
-                        .lineLimit(1)
-                        .font(style: .body)
-                    Text(episode.displayableInfo(includeSize: false))
-                        .foregroundStyle(theme.primaryText02)
-                        .font(style: .footnote)
-                }
-            }
-            .listRowBackground(theme.primaryUi02)
-            .listRowSeparatorTint(theme.primaryUi05)
+            UpNextHistoryEpisodeRow(episode: episode)
+                .listRowInsets(EdgeInsets())
+                .listRowSeparator(.hidden)
+                .listRowBackground(theme.primaryUi02)
         }
+        .listStyle(.plain)
         .scrollContentBackground(.hidden)
         .onAppear { model.loadEpisodes(for: entryDate) }
     }
