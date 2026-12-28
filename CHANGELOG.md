@@ -6,6 +6,7 @@
 - Match the episode rows in Up Next History to the Up Next list, with two-line titles and starred and downloaded icons [#6032](https://github.com/Automattic/pocket-casts-ios/pull/6032)
 - Keep What's New messages at a readable width on iPad, and show a chevron on the feed rows [#6022](https://github.com/Automattic/pocket-casts-ios/pull/6022)
 - Ensure audio session activations and deactivations are all done in order out of main thread [#6011](https://github.com/Automattic/pocket-casts-ios/pull/6011)
+- Remove several episodes from a manual playlist at once with the new Remove from playlist action in multi-select [#6042](https://github.com/Automattic/pocket-casts-ios/pull/6042)
 - Show the right error when playback fails because the audio output couldn't start, instead of saying the episode might be corrupted [#6008](https://github.com/Automattic/pocket-casts-ios/pull/6008)
 - Show long playback errors in the full-screen player on two lines instead of shrinking the text [#6013](https://github.com/Automattic/pocket-casts-ios/pull/6013)
 - Fix a bug when switching between downloads to streaming could corrupt the episode file [#5991](https://github.com/Automattic/pocket-casts-ios/pull/5991)
