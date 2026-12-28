@@ -24,7 +24,7 @@ class SimpleNotificationsViewController: UIViewController {
     func addCustomObserver(_ notification: MainActorNotification, selector: Selector) {
         guard customObservers[notification] == nil else { return }
 
-        customObservers[notification] = notification.observe { [weak self] in
+        customObservers[notification] = NotificationCenter.default.observe(notification) { [weak self] in
             _ = self?.perform(selector)
         }
     }
