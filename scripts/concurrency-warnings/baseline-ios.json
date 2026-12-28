@@ -15,11 +15,11 @@
   },
   "podcasts": {
     "ActorIsolatedReference": 2,
-    "AddPreconcurrencyImport": 9,
-    "NonSendableEnteringActor": 13,
-    "NonSendableExitingActor": 16,
+    "AddPreconcurrencyImport": 5,
+    "NonSendableEnteringActor": 7,
+    "NonSendableExitingActor": 10,
     "NonSendableInAsyncConformanceOrOverride": 2,
     "SendableClosureCaptures": 34,
-    "SendableConformance": 41
+    "SendableConformance": 23
   }
 }
