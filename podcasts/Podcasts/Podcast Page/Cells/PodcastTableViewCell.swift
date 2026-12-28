@@ -3,7 +3,7 @@ import PocketCastsServer
 import PocketCastsDataModel
 
 final class PodcastTableViewCell: ThemeableCell {
-    static var reuseIdentifier: String = "PodcastTableViewCell"
+    static let reuseIdentifier: String = "PodcastTableViewCell"
     private var viewModel: PodcastCellViewModel?
 
     override func prepareForReuse() {

@@ -3,7 +3,7 @@ import Foundation
 public struct StorageManager {
     public typealias Attributes = [FileAttributeKey: Any]
 
-    private static var fileManager: FileManager = .default
+    private static let fileManager: FileManager = .default
 
     @discardableResult
     public static func moveItem(at fromURL: URL, to toURL: URL, attributes: Attributes? = nil, options: Options? = nil) throws -> Bool {
