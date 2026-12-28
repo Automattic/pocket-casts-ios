@@ -298,6 +298,47 @@ final class UpNextDataManagerTests: DataManagerTestCase {
         }
     }
 
+    // MARK: - add, move and reorder Tests
+
+    func testEditsKeepTheExpectedOrder() throws {
+        try runWithDataManager { dataManager in
+            func items(_ uuids: [String]) -> [UpNextEpisode] {
+                uuids.map {
+                    var item = UpNextEpisode()
+                    item.episodeUuid = $0
+                    return item
+                }
+            }
+            func assertQueue(_ uuids: [String], line: UInt = #line) {
+                let queue = dataManager.allUpNextPlaylistEpisodes()
+                XCTAssertEqual(queue.map(\.episodeUuid), uuids, line: line)
+                XCTAssertEqual(queue.map { Int($0.episodePosition) }, Array(uuids.indices), line: line)
+            }
+
+            dataManager.add(upNextEpisodes: items(["now", "a", "b"]), toTop: false)
+            assertQueue(["now", "a", "b"])
+            dataManager.add(upNextEpisodes: items(["c", "b"]), toTop: true)
+            assertQueue(["now", "c", "b", "a"])
+            dataManager.add(upNextEpisodes: items(["c", "d"]), toTop: false)
+            assertQueue(["now", "b", "a", "c", "d"])
+            dataManager.moveUpNextEpisodes(uuids: ["a", "d", "unknown"], toTop: true)
+            assertQueue(["now", "a", "d", "b", "c"])
+            dataManager.moveUpNextEpisodes(uuids: ["a", "b"], toTop: false)
+            assertQueue(["now", "d", "c", "a", "b"])
+            dataManager.moveUpNextEpisode(uuid: "b", to: 1)
+            assertQueue(["now", "b", "d", "c", "a"])
+            dataManager.moveUpNextEpisode(uuid: "b", to: 10)
+            assertQueue(["now", "d", "c", "a", "b"])
+            dataManager.reorderUpNextEpisodes(uuids: ["a", "now", "b", "c"])
+            assertQueue(["now", "a", "b", "c", "d"])
+
+            dataManager.add(upNextEpisodes: [], toTop: true)
+            dataManager.moveUpNextEpisodes(uuids: [], toTop: true)
+            dataManager.moveUpNextEpisode(uuid: "unknown", to: 1)
+            assertQueue(["now", "a", "b", "c", "d"])
+        }
+    }
+
     // MARK: - Transactions
 
     func testEveryCommitLeavesTheQueueInOrder() throws {

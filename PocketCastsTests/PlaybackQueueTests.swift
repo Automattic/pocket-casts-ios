@@ -1,3 +1,4 @@
+import GRDB
 import XCTest
 @testable import podcasts
 @testable import PocketCastsDataModel
@@ -33,42 +34,52 @@ final class PlaybackQueueTests: XCTestCase {
                        "Should not include stale episode UUID in replacement list")
     }
 
-    func testReorderUpNextPersistsNewOrderAndKeepsMissingEntriesAtBottom() {
-        let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+    func testReorderUpNextPersistsNewOrderAndKeepsMissingEntriesAtBottom() throws {
+        let dataManager = try makeDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: dataManager)
 
         // Position 0 is the now playing episode, which stays pinned and isn't reordered.
-        mockDataManager.upNextEpisodes = [
+        dataManager.save(upNextEpisodes: [
             upNextEpisode(uuid: "now-playing", position: 0),
             upNextEpisode(uuid: "a", position: 1),
-            upNextEpisode(uuid: "b", position: 2),
-            upNextEpisode(uuid: "missing", position: 3) // no matching episode in sortedEpisodes
-        ]
+            upNextEpisode(uuid: "missing", position: 2), // no matching episode in sortedEpisodes
+            upNextEpisode(uuid: "b", position: 3)
+        ])
 
         // Desired new order for the known episodes.
         playbackQueue.reorderUpNext(sortedEpisodes: [episode("b"), episode("a")])
 
-        let savedUuids = mockDataManager.savedUpNextEpisodes.map { $0.episodeUuid }
-        let savedPositions = mockDataManager.savedUpNextEpisodes.map { $0.episodePosition }
-
         // The known episodes follow the sorted order, the missing entry sinks to the bottom...
-        XCTAssertEqual(savedUuids, ["b", "a", "missing"])
-        // ...and positions start at 1 since position 0 is reserved for the now playing episode.
-        XCTAssertEqual(savedPositions, [1, 2, 3])
+        let queue = dataManager.allUpNextPlaylistEpisodes()
+        XCTAssertEqual(queue.map(\.episodeUuid), ["now-playing", "b", "a", "missing"])
+        // ...and position 0 stays reserved for the now playing episode.
+        XCTAssertEqual(queue.map(\.episodePosition), [0, 1, 2, 3])
     }
 
-    func testReorderUpNextDoesNothingWithFewerThanTwoSortedEpisodes() {
-        let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+    func testReorderUpNextDoesNothingWithFewerThanTwoSortedEpisodes() throws {
+        let dataManager = try makeDataManager()
+        let playbackQueue = PlaybackQueue(dataManager: dataManager)
 
-        mockDataManager.upNextEpisodes = [
+        dataManager.save(upNextEpisodes: [
             upNextEpisode(uuid: "now-playing", position: 0),
-            upNextEpisode(uuid: "a", position: 1)
-        ]
+            upNextEpisode(uuid: "missing", position: 1),
+            upNextEpisode(uuid: "a", position: 2)
+        ])
 
         playbackQueue.reorderUpNext(sortedEpisodes: [episode("a")])
 
-        XCTAssertTrue(mockDataManager.savedUpNextEpisodes.isEmpty, "Reordering one episode should be a no-op")
+        XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["now-playing", "missing", "a"], "Reordering one episode should be a no-op")
+    }
+
+    private func makeDataManager() throws -> DataManager {
+        let databaseFolder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: databaseFolder, withIntermediateDirectories: true)
+        let dbPool = try DatabasePool(path: databaseFolder.appendingPathComponent("db.sqlite3").path)
+        addTeardownBlock {
+            try dbPool.close()
+            try FileManager.default.removeItem(at: databaseFolder)
+        }
+        return DataManager(dbQueue: GRDBQueue(dbPool: dbPool))
     }
 
     private func upNextEpisode(uuid: String, position: Int32) -> UpNextEpisode {
@@ -157,7 +168,6 @@ final class PlaybackQueueTests: XCTestCase {
 
 fileprivate class MockDataManager: DataManager {
     var savedReplaceEpisodes: [String] = []
-    var savedUpNextEpisodes: [UpNextEpisode] = []
     var upNextEpisodes: [UpNextEpisode] = []
     var deleteCalled = false
     var cacheManuallyDelayed = false
@@ -174,9 +184,7 @@ fileprivate class MockDataManager: DataManager {
         (episode as? Episode)?.autoDownloadStatus = autoDownloadStatus.rawValue
     }
 
-    override func save(upNextEpisodes: [UpNextEpisode]) {
-        savedUpNextEpisodes = upNextEpisodes
-    }
+    override func add(upNextEpisodes: [UpNextEpisode], toTop: Bool) {}
 
     override func deleteAllUpNextEpisodes() {
         deleteCalled = true

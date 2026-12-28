@@ -96,6 +96,33 @@ class UpNextDataManager {
         }
     }
 
+    /// Adds the episodes to the top or bottom of the queue, moving the ones that are already in it.
+    func add(upNextEpisodes: [UpNextEpisode], toTop: Bool, dbQueue: GRDBQueue) {
+        update(dbQueue: dbQueue) { db in
+            let queue = try fetchEpisodes(in: db)
+            let episodes = upNextEpisodes.map { new in queue.first { $0.episodeUuid == new.episodeUuid } ?? new }
+            try save(episodes, toTop: toTop, of: queue, in: db)
+        }
+    }
+
+    /// Moves the episodes to the top or bottom of the queue, skipping the ones that are no longer in it.
+    func moveUpNextEpisodes(uuids: [String], toTop: Bool, dbQueue: GRDBQueue) {
+        update(dbQueue: dbQueue) { db in
+            let queue = try fetchEpisodes(in: db)
+            let episodes = uuids.compactMap { uuid in queue.first { $0.episodeUuid == uuid } }
+            try save(episodes, toTop: toTop, of: queue, in: db)
+        }
+    }
+
+    private func save(_ upNextEpisodes: [UpNextEpisode], toTop: Bool, of queue: [UpNextEpisode], in db: PCDatabase) throws {
+        let firstPosition = toTop ? 1 : (queue.last?.episodePosition ?? 0) + 1
+        var upNextEpisodes = upNextEpisodes
+        for index in upNextEpisodes.indices {
+            upNextEpisodes[index].episodePosition = firstPosition + Int32(index)
+        }
+        try save(upNextEpisodes, in: db)
+    }
+
     func delete(upNextEpisode: UpNextEpisode, dbQueue: GRDBQueue) {
         deleteEpisodes(where: "id = ?", values: [upNextEpisode.id], dbQueue: dbQueue)
     }
@@ -128,13 +155,36 @@ class UpNextDataManager {
     }
 
     func moveUpNextEpisode(from: Int, to: Int, dbQueue: GRDBQueue) {
+        moveUpNextEpisode(to: to, dbQueue: dbQueue) { $0.indices.contains(from) ? from : nil }
+    }
+
+    func moveUpNextEpisode(uuid: String, to: Int, dbQueue: GRDBQueue) {
+        moveUpNextEpisode(to: to, dbQueue: dbQueue) { $0.firstIndex { $0.episodeUuid == uuid } }
+    }
+
+    private func moveUpNextEpisode(to: Int, dbQueue: GRDBQueue, from index: ([UpNextEpisode]) -> Int?) {
         update(dbQueue: dbQueue) { db in
             var queue = try fetchEpisodes(in: db)
-            guard queue.indices.contains(from) else { return }
+            guard let from = index(queue) else { return }
 
             let episodeToMove = queue.remove(at: from)
             queue.insert(episodeToMove, at: min(to, queue.count))
             try saveOrdering(of: queue, in: db)
+        }
+    }
+
+    /// Reorders the queue to match `uuids`. The first episode stays at the top, and the ones missing from `uuids` go to the bottom.
+    func reorderUpNextEpisodes(uuids: [String], dbQueue: GRDBQueue) {
+        update(dbQueue: dbQueue) { db in
+            let queue = try fetchEpisodes(in: db)
+            var remaining = Array(queue.dropFirst())
+            var ordered = Array(queue.prefix(1))
+            for uuid in uuids {
+                if let index = remaining.firstIndex(where: { $0.episodeUuid == uuid }) {
+                    ordered.append(remaining.remove(at: index))
+                }
+            }
+            try saveOrdering(of: ordered + remaining, in: db)
         }
     }
 

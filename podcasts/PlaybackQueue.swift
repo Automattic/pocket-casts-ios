@@ -58,15 +58,7 @@ final class PlaybackQueue {
     }
 
     func add(episode: BaseEpisode, fireNotification: Bool, partOfBulkAdd: Bool = false, toTop: Bool = false) {
-        if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
-            existingEpisode.episodePosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
-            dataManager.save(upNextEpisode: existingEpisode)
-        } else {
-            resetAutoDownloadExemption(for: episode)
-
-            let newEpisode = makeUpNextEpisode(for: episode, position: dataManager.positionForUpNextEpisode(bottomOfList: !toTop))
-            dataManager.save(upNextEpisode: newEpisode)
-        }
+        addToQueue([episode], toTop: toTop)
 
         if !partOfBulkAdd, SyncManager.isUserLoggedIn() {
             if toTop {
@@ -103,32 +95,13 @@ final class PlaybackQueue {
     }
 
     func bulkAdd(_ episodes: [BaseEpisode], toTop: Bool = false) {
-        let topPosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
-        var upNextEpisodes = [UpNextEpisode]()
-        for (index, episode) in episodes.enumerated() {
-            if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
-                existingEpisode.episodePosition = topPosition + Int32(index)
-                upNextEpisodes.append(existingEpisode)
-            } else {
-                resetAutoDownloadExemption(for: episode)
-
-                let newEpisode = makeUpNextEpisode(for: episode, position: topPosition + Int32(index))
-                upNextEpisodes.append(newEpisode)
-            }
-        }
-        dataManager.save(upNextEpisodes: upNextEpisodes)
+        addToQueue(episodes, toTop: toTop)
 
         bulkOperationDidComplete()
     }
 
     func bulkMove(_ upNextEpisodes: [UpNextEpisode], toTop: Bool) {
-        let firstIndex = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
-        var upNextEpisodes = upNextEpisodes
-        for index in upNextEpisodes.indices {
-            upNextEpisodes[index].episodePosition = Int32(index) + firstIndex
-        }
-
-        dataManager.save(upNextEpisodes: upNextEpisodes)
+        dataManager.moveUpNextEpisodes(uuids: upNextEpisodes.map(\.episodeUuid), toTop: toTop)
 
         bulkOperationDidComplete()
     }
@@ -169,24 +142,7 @@ final class PlaybackQueue {
     func reorderUpNext(sortedEpisodes: [BaseEpisode]) {
         guard sortedEpisodes.count > 1 else { return }
 
-        // Up Next playlist entries, excluding the now playing episode at index 0.
-        var remaining = Array(dataManager.allUpNextPlaylistEpisodes().dropFirst())
-        var ordered = [UpNextEpisode]()
-
-        // Match the sorted episodes back to their playlist entries...
-        for episode in sortedEpisodes {
-            if let index = remaining.firstIndex(where: { $0.episodeUuid == episode.uuid }) {
-                ordered.append(remaining.remove(at: index))
-            }
-        }
-        // ...and keep any entries without metadata (e.g. not-yet-synced episodes) at the bottom.
-        ordered.append(contentsOf: remaining)
-
-        for index in ordered.indices {
-            // position 0 is the now playing episode, so the queue starts at 1
-            ordered[index].episodePosition = Int32(index + 1)
-        }
-        dataManager.save(upNextEpisodes: ordered)
+        dataManager.reorderUpNextEpisodes(uuids: sortedEpisodes.map(\.uuid))
 
         saveReplaceIfRequired()
 
@@ -209,10 +165,10 @@ final class PlaybackQueue {
     }
 
     func move(episode: BaseEpisode, to: Int, fireNotification: Bool = true) {
-        guard let episodeToMove = dataManager.findUpNextEpisode(uuid: episode.uuid) else { return }
+        guard contains(episode: episode) else { return }
 
         // externally to the rest of the app, the now playing episode isn't in up next, so we need to increment this index
-        dataManager.moveUpNextEpisode(from: Int(episodeToMove.episodePosition), to: to + 1)
+        dataManager.moveUpNextEpisode(uuid: episode.uuid, to: to + 1)
 
         saveReplaceIfRequired()
 
@@ -346,7 +302,14 @@ final class PlaybackQueue {
 
     // MARK: - Private Helpers
 
-    private func makeUpNextEpisode(for episode: BaseEpisode, position: Int32) -> UpNextEpisode {
+    private func addToQueue(_ episodes: [BaseEpisode], toTop: Bool) {
+        for episode in episodes where dataManager.findUpNextEpisode(uuid: episode.uuid) == nil {
+            resetAutoDownloadExemption(for: episode)
+        }
+        dataManager.add(upNextEpisodes: episodes.map { makeUpNextEpisode(for: $0) }, toTop: toTop)
+    }
+
+    private func makeUpNextEpisode(for episode: BaseEpisode, position: Int32 = 0) -> UpNextEpisode {
         var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = episode.uuid
         upNextEpisode.episodePosition = position
