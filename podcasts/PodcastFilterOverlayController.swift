@@ -62,6 +62,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
         podcastTable.delegate = self
         podcastTable.dataSource = self
         podcastTable.separatorStyle = .none
+        podcastTable.keyboardDismissMode = .onDrag
         podcastTable.register(UINib(nibName: "PodcastFilterSelectionCell", bundle: nil), forCellReuseIdentifier: podcastFilterCellId)
         podcastTable.estimatedRowHeight = UITableView.automaticDimension
         podcastTable.register(UITableViewCell.self, forCellReuseIdentifier: podcastsSmartRuleHeaderCellId)
@@ -148,7 +149,7 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
             saveButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -16),
             saveButton.heightAnchor.constraint(equalToConstant: 60),
             saveButton.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor),
-            saveButton.bottomAnchor.constraint(lessThanOrEqualTo: view.bottomAnchor, constant: -16),
+            saveButton.bottomAnchor.constraint(lessThanOrEqualTo: view.keyboardLayoutGuide.topAnchor, constant: -16),
             saveButtonBottomConstraint,
 
             podcastTable.bottomAnchor.constraint(equalTo: footerView.topAnchor)
@@ -353,15 +354,6 @@ class PodcastFilterOverlayController: PodcastChooserViewController, PodcastSelec
 
     override var supportedInterfaceOrientations: UIInterfaceOrientationMask {
         .portrait // since this controller is presented modally it needs to tell iOS it only goes portrait
-    }
-
-    override func viewDidLayoutSubviews() {
-        super.viewDidLayoutSubviews()
-
-        let keyboardHeight = max(0, view.bounds.maxY - view.keyboardLayoutGuide.layoutFrame.minY)
-        let keyBoardHeight = isSearching ? max(0, keyboardHeight - footerView.bounds.height) : 0
-        podcastTable.contentInset = UIEdgeInsets(top: 0, left: 0, bottom: keyBoardHeight, right: 0)
-        podcastTable.verticalScrollIndicatorInsets = podcastTable.contentInset
     }
 }
 
