@@ -16,6 +16,7 @@ struct ImportDetailsView: View {
 
     let importSource: ImportViewModel.ImportSource
     let viewModel: ImportViewModel
+    let onDone: (()->())?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -102,7 +103,11 @@ struct ImportDetailsView: View {
     private var opmlViewButton: some View {
         Button(action: {
             if opmlURLImportResult == .success {
-                viewModel.navigationController?.dismiss(animated: true)
+                if let nv = viewModel.navigationController {
+                    nv.dismiss(animated: true)
+                } else {
+                    onDone?()
+                }
                 return
             }
             opmlURLImportResult = .none
