@@ -1,5 +1,6 @@
 8.28
 -----
+- Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6038](https://github.com/Automattic/pocket-casts-ios/pull/6038)
 - Fix Trim Silence fading only the left channel on mono episodes [#6033](https://github.com/Automattic/pocket-casts-ios/pull/6033)
 - Match the episode rows in Up Next History to the Up Next list, with two-line titles and starred and downloaded icons [#6032](https://github.com/Automattic/pocket-casts-ios/pull/6032)
 - Keep What's New messages at a readable width on iPad, and show a chevron on the feed rows [#6022](https://github.com/Automattic/pocket-casts-ios/pull/6022)
