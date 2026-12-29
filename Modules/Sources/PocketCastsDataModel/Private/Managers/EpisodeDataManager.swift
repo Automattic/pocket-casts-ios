@@ -92,16 +92,8 @@ class EpisodeDataManager {
 
     func findPlayedEpisodesCount(podcastId: Int64, dbQueue: GRDBQueue) async -> Int {
         return await withCheckedContinuation { continuation in
-            var count = 0
-            let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE podcast_id = ? AND playedUpTo > (duration / 2)"
-            dbQueue.read { db in
-                let resultSet = try db.executeQuery(query, values: [podcastId])
-
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            }
-            continuation.resume(returning: count)
+            let query = "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE podcast_id = ? AND playedUpTo > (duration / 2)"
+            continuation.resume(returning: dbQueue.loadInt(query: query, values: [podcastId]))
         }
     }
 
@@ -315,31 +307,11 @@ class EpisodeDataManager {
     }
 
     func downloadedEpisodeCount(dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)"
-        dbQueue.read { db in
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                count = Int(resultSet.int(forColumn: "Count"))
-            }
-        }
-
-        return count
+        dbQueue.loadInt(query: "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)")
     }
 
     func failedDownloadEpisodeCount(dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue)"
-        dbQueue.read { db in
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                count = Int(resultSet.int(forColumn: "Count"))
-            }
-        }
-
-        return count
+        dbQueue.loadInt(query: "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue)")
     }
 
     func failedDownloadFirstDate(dbQueue: GRDBQueue, sortOrder: SortOrder) -> Date? {

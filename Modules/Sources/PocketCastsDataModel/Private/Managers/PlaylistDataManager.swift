@@ -4,30 +4,13 @@ import GRDB
 
 class PlaylistDataManager {
     func count(includeDeleted: Bool, dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        dbQueue.read { db in
-            let query = includeDeleted ? "SELECT COUNT(*) from \(DataManager.playlistsTableName)" : "SELECT COUNT(*) from \(DataManager.playlistsTableName) WHERE wasDeleted = 0"
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                count = resultSet.long(forColumnIndex: 0)
-            }
-        }
-        return count
+        let query = includeDeleted ? "SELECT COUNT(*) from \(DataManager.playlistsTableName)" : "SELECT COUNT(*) from \(DataManager.playlistsTableName) WHERE wasDeleted = 0"
+        return dbQueue.loadInt(query: query)
     }
 
     func playlistEpisodeCount(clause: PlaylistQueryBuilder.SelectClause, playlist: EpisodeFilter, episodeUuidToAdd: String?, shouldShowArchived: Bool, dataManager: DataManager, dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        dbQueue.read { db in
-            let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                count = resultSet.long(forColumnIndex: 0)
-            }
-        }
-
-        return count
+        let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
+        return dbQueue.loadInt(query: query)
     }
 
     func playlistContainsPodcast(podcastUuid: String, includeDeleted: Bool = false, dbQueue: GRDBQueue) -> Bool {
@@ -259,31 +242,11 @@ class PlaylistDataManager {
     }
 
     func nextSortPositionForPlaylist(dbQueue: GRDBQueue) -> Int {
-        var highestPosition = 0
-        dbQueue.read { db in
-            let query = "SELECT MAX(sortPosition) from \(DataManager.playlistsTableName)"
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                highestPosition = resultSet.long(forColumnIndex: 0)
-            }
-        }
-
-        return highestPosition + 1
+        dbQueue.loadInt(query: "SELECT MAX(sortPosition) from \(DataManager.playlistsTableName)") + 1
     }
 
     func firstSortPositionForPlaylist(dbQueue: GRDBQueue) -> Int {
-        var lowestPosition = 0
-        dbQueue.read { db in
-            let query = "SELECT MIN(sortPosition) from \(DataManager.playlistsTableName)"
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                lowestPosition = resultSet.long(forColumnIndex: 0)
-            }
-        }
-
-        return lowestPosition
+        dbQueue.loadInt(query: "SELECT MIN(sortPosition) from \(DataManager.playlistsTableName)")
     }
 
     func bumpSortPositionForAllPlaylists(adding value: Int, dbQueue: GRDBQueue) {

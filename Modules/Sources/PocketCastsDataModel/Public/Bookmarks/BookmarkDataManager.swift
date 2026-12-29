@@ -170,19 +170,7 @@ public struct BookmarkDataManager {
 
         let query = "SELECT COUNT(*) FROM \(Self.tableName) WHERE \(whereString)"
 
-        var count = 0
-        dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: [episodeUuid])
-                if resultSet.next() {
-                    count = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("BookmarkManager.bookmarkCount failed: \(error)")
-            }
-        }
-
-        return count
+        return dbQueue.loadInt(query: query, values: [episodeUuid])
     }
 
     // MARK: - Syncing

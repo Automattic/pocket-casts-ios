@@ -138,16 +138,7 @@ class UserEpisodeDataManager {
     }
 
     func downloadedEpisodeCount(dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        let query = "SELECT COUNT(*) as Count from \(DataManager.userEpisodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)"
-        dbQueue.read { db in
-            let resultSet = try db.executeQuery(query, values: nil)
-
-            if resultSet.next() {
-                count = Int(resultSet.int(forColumn: "Count"))
-            }
-        }
-        return count
+        dbQueue.loadInt(query: "SELECT COUNT(*) from \(DataManager.userEpisodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)")
     }
 
     // MARK: - Updates
