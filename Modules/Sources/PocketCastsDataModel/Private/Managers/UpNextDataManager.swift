@@ -26,15 +26,8 @@ class UpNextDataManager {
     }
 
     func findUpNextEpisode(uuid: String, dbQueue: GRDBQueue) -> UpNextEpisode? {
-        cache.withLock { cache in
-            for episode in cache.items {
-                if episode.episodeUuid == uuid {
-                    return episode
-                }
-            }
-
-            return nil
-        }
+        let items = cache.withLock { $0.items }
+        return items.first { $0.episodeUuid == uuid }
     }
 
     func upNextEpisodeAt(index: Int, dbQueue: GRDBQueue) -> UpNextEpisode? {
@@ -162,7 +155,8 @@ class UpNextDataManager {
         dbQueue.read { db in
             do {
                 let newItems = try fetchEpisodes(in: db)
-                cache.withLock { $0 = (newItems, Set(newItems.map(\.episodeUuid))) }
+                let newUuids = Set(newItems.map(\.episodeUuid))
+                cache.withLock { $0 = (newItems, newUuids) }
             } catch {
                 FileLog.shared.addMessage("UpNextDataManager.cacheEpisodes error: \(error)")
             }
