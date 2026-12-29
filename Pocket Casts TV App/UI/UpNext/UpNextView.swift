@@ -6,7 +6,7 @@ struct UpNextView: View {
     @Environment(AppCoordinator.self) var coordinator
     @Environment(MainTabViewModel.self) var tabRouter: MainTabViewModel
 
-    @Bindable var model: UpNextViewModel
+    let model: UpNextViewModel
     @State private var path = StackPath()
 
     @Namespace private var rowNamespace
