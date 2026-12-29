@@ -1122,19 +1122,7 @@ public class DataManager {
     // MARK: - Advanced
 
     public func count(query: String, values: [Any]?) -> Int {
-        var count = 0
-        dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
-                if resultSet.next() {
-                    count = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("DataManager.count error: \(error)")
-            }
-        }
-
-        return count
+        dbQueue.loadInt(query: query, values: values)
     }
 
     // MARK: - Path Related
