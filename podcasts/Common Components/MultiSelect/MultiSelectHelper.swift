@@ -46,6 +46,8 @@ enum MultiSelectHelper {
             removeListeningHistory(actionDelegate: actionDelegate)
         case .addToPlaylist:
             addToPlaylist(actionDelegate: actionDelegate)
+        case .removeFromPlaylist:
+            removeFromPlaylist(actionDelegate: actionDelegate)
         }
     }
 
@@ -366,6 +368,26 @@ enum MultiSelectHelper {
         }
         let navController = UINavigationController(rootViewController: chooser)
         presentingVC.present(navController, animated: true)
+    }
+
+    private static func removeFromPlaylist(actionDelegate: MultiSelectActionDelegate) {
+        guard let playlist = actionDelegate.multiSelectedManualPlaylist() else {
+            actionDelegate.multiSelectActionCompleted()
+            return
+        }
+        let episodes = actionDelegate.multiSelectedBaseEpisodes().compactMap { $0 as? Episode }
+        let status = episodes.count == 1 ? L10n.multiSelectRemovingEpisodesSingular : L10n.multiSelectRemovingEpisodesPluralFormat(episodes.count.localized())
+        actionDelegate.multiSelectActionBegan(status: status)
+
+        if let tracker = actionDelegate as? PlaylistTypeTrackerProvider {
+            episodes.forEach { tracker.track(episode: $0, added: false, to: playlist, source: "multi_select") }
+        }
+
+        Task.detached {
+            DataManager.shared.deleteEpisodes(episodes.map(\.uuid), from: playlist)
+            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged)
+            await actionDelegate.multiSelectActionCompleted()
+        }
     }
 
     private static func removeListeningHistory(actionDelegate: MultiSelectActionDelegate) {

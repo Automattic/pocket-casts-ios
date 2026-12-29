@@ -121,6 +121,10 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
             multiSelectFooter.translatesAutoresizingMaskIntoConstraints = false
             multiSelectFooter.isHidden = true
             multiSelectFooter.delegate = self
+            if viewModel.isManualPlaylist {
+                multiSelectFooter.getActionsFunc = Settings.manualPlaylistMultiSelectActions
+                multiSelectFooter.setActionsFunc = Settings.updateManualPlaylistMultiSelectActions
+            }
         }
     }
 

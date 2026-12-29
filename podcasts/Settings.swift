@@ -717,6 +717,30 @@ class Settings: NSObject {
         UserDefaults.standard.set(actionInts, forKey: Settings.multiSelectActionsKey)
     }
 
+    private static let manualPlaylistMultiSelectActionsKey = "ManualPlaylistMultiSelectActions"
+
+    /// Until the user rearranges the actions in a manual playlist, follows the order of ``multiSelectActions()``.
+    class func manualPlaylistMultiSelectActions() -> [MultiSelectAction] {
+        var defaultActions = multiSelectActions()
+        let addIndex = defaultActions.firstIndex(of: .addToPlaylist) ?? defaultActions.endIndex - 1
+        // The first two actions are the shortcuts in the action bar
+        defaultActions.insert(.removeFromPlaylist, at: max(addIndex + 1, 2))
+
+        guard let savedInts = UserDefaults.standard.object(forKey: Settings.manualPlaylistMultiSelectActionsKey) as? [Int32] else {
+            return defaultActions
+        }
+
+        let actions = savedInts.compactMap { MultiSelectAction(rawValue: $0) }
+
+        // Make sure new items are shown
+        return actions + defaultActions.filter { !actions.contains($0) }
+    }
+
+    class func updateManualPlaylistMultiSelectActions(_ actions: [MultiSelectAction]) {
+        let actionInts = actions.map(\.rawValue)
+        UserDefaults.standard.set(actionInts, forKey: Settings.manualPlaylistMultiSelectActionsKey)
+    }
+
     private static let listeningHistoryMultiSelectActionsKey = "ListeningHistoryMultiSelectActions"
     class func listeningHistoryMultiSelectActions() -> [MultiSelectAction] {
         let defaultActions: [MultiSelectAction] = [.playNext, .playLast, .removeFromUpNext, .download, .archive, .share, .removeListeningHistory, .markAsPlayed, .star]
