@@ -69,7 +69,7 @@ struct UpNextEntryView: View {
 
     private var episodeList: some View {
         List(model.episodes, id: \.uuid) { episode in
-            EpisodeRow(episode: episode)
+            UpNextHistoryEpisodeRow(episode: episode)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
                 .listRowBackground(theme.primaryUi02)

@@ -192,8 +192,9 @@ struct SmartPlaylistRulesEpisodesSection: View {
                 .padding(.horizontal, 16.0)
             } else {
                 ForEach(episodes, id: \.id) { episode in
-                    EpisodeRow(episode: episode.episode)
-                        .opacity(episode.episode.played() ? 0.5 : 1)
+                    PlaylistEpisodePreviewRowView(
+                        episode: episode.episode
+                    )
                         .listRowClearStyle()
                 }
             }

@@ -2,7 +2,7 @@ import SwiftUI
 import PocketCastsDataModel
 
 /// A read-only episode row that matches the design of the Up Next list
-struct EpisodeRow: View {
+struct UpNextHistoryEpisodeRow: View {
     @EnvironmentObject private var theme: Theme
 
     @Environment(\.displayScale) private var displayScale
