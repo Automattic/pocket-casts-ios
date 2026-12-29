@@ -13,7 +13,7 @@ final class PlaybackQueueTests: XCTestCase {
         let mockDataManager = MockDataManager()
         let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
 
-        let staleEpisode = UpNextEpisode()
+        var staleEpisode = UpNextEpisode()
         staleEpisode.episodeUuid = "stale-uuid"
         staleEpisode.title = "Stale Episode"
         mockDataManager.upNextEpisodes = [staleEpisode]
@@ -72,7 +72,7 @@ final class PlaybackQueueTests: XCTestCase {
     }
 
     private func upNextEpisode(uuid: String, position: Int32) -> UpNextEpisode {
-        let upNextEpisode = UpNextEpisode()
+        var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = uuid
         upNextEpisode.episodePosition = position
         return upNextEpisode

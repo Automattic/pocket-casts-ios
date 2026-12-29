@@ -1,6 +1,6 @@
 import Foundation
 
-public class UpNextEpisode: Equatable, Hashable {
+public struct UpNextEpisode: Hashable, Sendable {
     public var id = 0 as Int64
     public var episodePosition = 0 as Int32
     public var episodeUuid = ""

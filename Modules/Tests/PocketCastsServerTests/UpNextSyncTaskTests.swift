@@ -78,7 +78,7 @@ final class UpNextSyncTaskTests: XCTestCase {
 
     private func saveQueue(_ uuids: [String]) {
         dataManager.save(upNextEpisodes: uuids.enumerated().map { index, uuid in
-            let item = UpNextEpisode()
+            var item = UpNextEpisode()
             item.episodeUuid = uuid
             item.podcastUuid = podcast.uuid
             item.episodePosition = Int32(index)

@@ -42,7 +42,7 @@ final class HistoryModelsTests: XCTestCase {
             episode.addedDate = Date()
             dataManager.save(episode: episode)
 
-            let upNextEpisode = UpNextEpisode()
+            var upNextEpisode = UpNextEpisode()
             upNextEpisode.episodeUuid = uuid
             upNextEpisode.podcastUuid = "podcast"
             upNextEpisode.title = uuid

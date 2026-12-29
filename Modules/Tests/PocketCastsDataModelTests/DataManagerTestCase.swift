@@ -154,7 +154,7 @@ class DataManagerTestCase: XCTestCase {
         podcastUuid: String = "",
         dataManager: DataManager
     ) {
-        let upNextEpisode = UpNextEpisode()
+        var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = episodeUuid
         upNextEpisode.title = title
         upNextEpisode.podcastUuid = podcastUuid
@@ -169,7 +169,7 @@ class DataManagerTestCase: XCTestCase {
         podcastUuid: String = "",
         dataManager: DataManager
     ) {
-        let upNextEpisode = UpNextEpisode()
+        var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = episodeUuid
         upNextEpisode.title = title
         upNextEpisode.podcastUuid = podcastUuid

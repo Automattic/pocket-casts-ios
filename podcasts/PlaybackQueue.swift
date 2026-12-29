@@ -58,7 +58,7 @@ final class PlaybackQueue {
     }
 
     func add(episode: BaseEpisode, fireNotification: Bool, partOfBulkAdd: Bool = false, toTop: Bool = false) {
-        if let existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
+        if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
             existingEpisode.episodePosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
             dataManager.save(upNextEpisode: existingEpisode)
         } else {
@@ -106,7 +106,7 @@ final class PlaybackQueue {
         let topPosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
         var upNextEpisodes = [UpNextEpisode]()
         for (index, episode) in episodes.enumerated() {
-            if let existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
+            if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
                 existingEpisode.episodePosition = topPosition + Int32(index)
                 upNextEpisodes.append(existingEpisode)
             } else {
@@ -123,8 +123,9 @@ final class PlaybackQueue {
 
     func bulkMove(_ upNextEpisodes: [UpNextEpisode], toTop: Bool) {
         let firstIndex = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
-        for (index, upNextEpisode) in upNextEpisodes.enumerated() {
-            upNextEpisode.episodePosition = Int32(index) + firstIndex
+        var upNextEpisodes = upNextEpisodes
+        for index in upNextEpisodes.indices {
+            upNextEpisodes[index].episodePosition = Int32(index) + firstIndex
         }
 
         dataManager.save(upNextEpisodes: upNextEpisodes)
@@ -181,9 +182,9 @@ final class PlaybackQueue {
         // ...and keep any entries without metadata (e.g. not-yet-synced episodes) at the bottom.
         ordered.append(contentsOf: remaining)
 
-        for (index, upNextEpisode) in ordered.enumerated() {
+        for index in ordered.indices {
             // position 0 is the now playing episode, so the queue starts at 1
-            upNextEpisode.episodePosition = Int32(index + 1)
+            ordered[index].episodePosition = Int32(index + 1)
         }
         dataManager.save(upNextEpisodes: ordered)
 
@@ -346,7 +347,7 @@ final class PlaybackQueue {
     // MARK: - Private Helpers
 
     private func makeUpNextEpisode(for episode: BaseEpisode, position: Int32) -> UpNextEpisode {
-        let upNextEpisode = UpNextEpisode()
+        var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = episode.uuid
         upNextEpisode.episodePosition = position
         upNextEpisode.title = episode.displayableTitle()
