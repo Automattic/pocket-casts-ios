@@ -231,27 +231,27 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         let episodePlayingBeforeChanges = ServerConfig.shared.playbackDelegate?.currentEpisode
         var uuids = [String]()
         let savesInBulk = FeatureFlag.efficientUpNextSaves.enabled
-        var newEpisodes = [String: PlaylistEpisode]()
+        var newEpisodes = [String: UpNextEpisode]()
         if !modifiedList.isEmpty {
             for (index, episodeInfo) in modifiedList.enumerated() {
                 uuids.append(episodeInfo.uuid)
 
                 // if the episode exists in the queue already
                 // move it to a new position if it's not already there
-                if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episodeInfo.uuid) {
+                if let existingEpisode = dataManager.findUpNextEpisode(uuid: episodeInfo.uuid) {
                     FileLog.shared.addMessage("UpNextSyncTask: Found episode \(episodeInfo.uuid) in the queue already at position \(existingEpisode.episodePosition)")
 
                     if existingEpisode.episodePosition != Int32(index) {
                         FileLog.shared.addMessage("UpNextSyncTask: Moving existing episode \(episodeInfo.uuid) from \(existingEpisode.episodePosition) to \(index)")
                         if !savesInBulk {
                             existingEpisode.episodePosition = Int32(index)
-                            dataManager.save(playlistEpisode: existingEpisode)
+                            dataManager.save(upNextEpisode: existingEpisode)
                         }
                     }
                 } else {
                     FileLog.shared.addMessage("UpNextSyncTask: Incoming episode not found \(episodeInfo.uuid) in the devices queue.")
 
-                    let newEpisode = PlaylistEpisode()
+                    let newEpisode = UpNextEpisode()
                     newEpisode.episodePosition = Int32(index)
                     newEpisode.episodeUuid = episodeInfo.uuid
 
@@ -270,7 +270,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         if savesInBulk {
                             newEpisodes[episodeInfo.uuid] = newEpisode
                         } else {
-                            dataManager.save(playlistEpisode: newEpisode)
+                            dataManager.save(upNextEpisode: newEpisode)
                         }
                     }
                     // 2. If the episode is a custom episode..
@@ -283,7 +283,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         if savesInBulk {
                             newEpisodes[episodeInfo.uuid] = newEpisode
                         } else {
-                            dataManager.save(playlistEpisode: newEpisode)
+                            dataManager.save(upNextEpisode: newEpisode)
                         }
                     }
                     // 3. The episode is not in the local database, and is not custom so it will attempt to retrieve the episode from
@@ -307,7 +307,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
                                 newEpisode.podcastUuid = episodeInfo.podcast
                                 newEpisode.title = episodeInfo.title
-                                self.dataManager.save(playlistEpisode: newEpisode)
+                                self.dataManager.save(upNextEpisode: newEpisode)
                             } else {
                                 FileLog.shared.addMessage("UpNextSyncTask [EpisodeServerFetch]: Episode (UUID: \(episodeInfo.uuid) - Title: \(episodeInfo.title)) NOT FOUND. It will not be added to the queue")
                             }
@@ -414,10 +414,10 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         }
     }
 
-    private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: PlaylistEpisode]) {
+    private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: UpNextEpisode]) {
         var queued = Dictionary(dataManager.allUpNextPlaylistEpisodes().map { ($0.episodeUuid, $0) }, uniquingKeysWith: { first, _ in first })
         var newEpisodes = newEpisodes
-        var ordered = [PlaylistEpisode]()
+        var ordered = [UpNextEpisode]()
         for uuid in uuids {
             let newEpisode = newEpisodes.removeValue(forKey: uuid)
             guard let episode = queued.removeValue(forKey: uuid) ?? newEpisode else { continue }
@@ -433,7 +433,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         for (index, episode) in unsaved {
             episode.episodePosition = Int32(index)
         }
-        dataManager.save(playlistEpisodes: unsaved.map(\.element))
+        dataManager.save(upNextEpisodes: unsaved.map(\.element))
     }
 
     private func addPlayingEpisode(list: [Api_UpNextResponse.EpisodeResponse]) -> [Api_UpNextResponse.EpisodeResponse] {
