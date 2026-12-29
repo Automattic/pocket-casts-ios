@@ -185,7 +185,7 @@ class PlaylistDataManager {
     func deleteEpisodes(_ episodeUuids: [String], from playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         guard !episodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            let inClause = DataHelper.convertArrayToInString(episodeUuids)
+            let inClause = DBUtils.convertArrayToInString(episodeUuids)
             try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
             let removedCount = db.changes
             if removedCount == 0 { return }
@@ -207,7 +207,7 @@ class PlaylistDataManager {
     func rawDeleteEpisodes(_ episodeUuids: [String], from playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         guard !episodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            let inClause = DataHelper.convertArrayToInString(episodeUuids)
+            let inClause = DBUtils.convertArrayToInString(episodeUuids)
             try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
         }
     }

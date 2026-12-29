@@ -406,7 +406,7 @@ class UserEpisodeDataManager {
     func delete(userEpisodeUuids: [String], dbQueue: GRDBQueue) {
         guard !userEpisodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DataHelper.convertArrayToInString(userEpisodeUuids)))", values: nil)
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DBUtils.convertArrayToInString(userEpisodeUuids)))", values: nil)
         }
     }
 

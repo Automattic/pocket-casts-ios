@@ -64,7 +64,7 @@ class FolderDataManager {
     }
 
     func bulkSetSyncModified(_ syncModified: Int64, onFolders folderUuids: [String], dbQueue: GRDBQueue) {
-        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid IN (\(DataHelper.convertArrayToInString(folderUuids)))", values: [syncModified], dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid IN (\(DBUtils.convertArrayToInString(folderUuids)))", values: [syncModified], dbQueue: dbQueue)
     }
 
     func allUnsyncedFolders(dbQueue: GRDBQueue) -> [Folder] {
@@ -86,7 +86,9 @@ class FolderDataManager {
     }
 
     private func update(query: String, values: [Any]?, dbQueue: GRDBQueue, function: String = #function) {
-        DataHelper.run(query: query, values: values, onQueue: dbQueue, function: function)
+        dbQueue.write(function: function) { db in
+            try db.executeUpdate(query, values: values)
+        }
         cacheFolders(dbQueue: dbQueue)
     }
 
