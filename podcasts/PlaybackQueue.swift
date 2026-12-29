@@ -311,7 +311,7 @@ final class PlaybackQueue {
 
     var upNextCount: Int {
         // the data manager counts the current episode, so we remove it here, since we don't expose that info to the rest of the app
-        max(0, dataManager.upNextEpisodeCount() - 1)
+        max(0, dataManager.upNextEpisodeCount - 1)
     }
 
     func episodeAt(index: Int) -> BaseEpisode? {

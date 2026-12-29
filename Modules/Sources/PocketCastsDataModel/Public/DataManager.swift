@@ -238,7 +238,7 @@ public class DataManager {
         upNextManager.moveUpNextEpisode(from: from, to: to, dbQueue: dbQueue)
     }
 
-    public func upNextEpisodeCount() -> Int {
+    public var upNextEpisodeCount: Int {
         upNextManager.upNextEpisodeCount(dbQueue: dbQueue)
     }
 

@@ -134,7 +134,7 @@ private final class QueueDelegate: ServerPlaybackDelegate {
 
     var isPlaying: Bool { false }
     var currentEpisode: BaseEpisode? { dataManager.episodeInUpNextAt(index: 0) }
-    var upNextQueueCount: Int { dataManager.upNextEpisodeCount() }
+    var upNextQueueCount: Int { dataManager.upNextEpisodeCount }
 
     func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { dataManager.allUpNextEpisodes() }
     func isCurrentEpisode(uuid: String) -> Bool { currentEpisode?.uuid == uuid }
