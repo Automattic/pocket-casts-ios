@@ -409,6 +409,7 @@ class UserEpisodeDataManager {
     }
 
     func clearUploadTaskId(episode: UserEpisode, dbQueue: GRDBQueue) {
+        episode.uploadTaskId = nil
         save(fieldName: "uploadTaskId", value: NSNull(), episodeId: episode.id, dbQueue: dbQueue)
     }
 

@@ -373,6 +373,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
             let found = dataManager.findUserEpisode(uuid: episode.uuid)
             XCTAssertNil(found?.uploadTaskId, "Upload task ID should be cleared")
+            XCTAssertNil(episode.uploadTaskId, "Upload task ID should be cleared on the passed episode")
         }
     }
 
