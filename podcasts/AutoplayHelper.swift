@@ -34,7 +34,7 @@ class AutoplayHelper {
     private let userDefaults: UserDefaults
     private let userDefaultsKey = "playlist"
     private let episodesDataManager: EpisodesDataManager
-    private let upNextQueue: PlaybackQueue
+    private let upNextQueue: UpNextQueue
 
     /// Returns the latest playlist that the user played an episode from
     var lastPlaylist: Playlist? {
@@ -53,7 +53,7 @@ class AutoplayHelper {
 
     init(userDefaults: UserDefaults = UserDefaults.standard,
          episodesDataManager: EpisodesDataManager = EpisodesDataManager(),
-         queue: PlaybackQueue = PlaybackQueue()) {
+         queue: UpNextQueue = UpNextQueue()) {
         self.userDefaults = userDefaults
         self.episodesDataManager = episodesDataManager
         self.upNextQueue = queue

@@ -22,7 +22,7 @@ final class UpNextSyncTimer: Sendable {
             do {
                 try await wait(for: delay)
                 while let remainingDelay = remainingInteractionDelay() {
-                    FileLog.shared.addMessage("PlaybackQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
+                    FileLog.shared.addMessage("UpNextQueue: Delaying Up Next sync for \(Int(remainingDelay.rounded(.up))) seconds due to recent interaction")
                     try await wait(for: remainingDelay)
                 }
                 sync()

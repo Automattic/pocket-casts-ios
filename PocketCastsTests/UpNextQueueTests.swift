@@ -3,7 +3,7 @@ import XCTest
 @testable import PocketCastsDataModel
 @testable import PocketCastsUtils
 
-final class PlaybackQueueTests: XCTestCase {
+final class UpNextQueueTests: XCTestCase {
 
     let featureFlagMock = FeatureFlagMock()
 
@@ -11,7 +11,7 @@ final class PlaybackQueueTests: XCTestCase {
         FeatureFlagMock().set(.replaceSpecificEpisode, value: true)
 
         let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let upNextQueue = UpNextQueue(dataManager: mockDataManager)
 
         let staleEpisode = UpNextEpisode()
         staleEpisode.episodeUuid = "stale-uuid"
@@ -23,7 +23,7 @@ final class PlaybackQueueTests: XCTestCase {
         newEpisode.uuid = "current-uuid"
         newEpisode.title = "Current Episode"
 
-        playbackQueue.overrideAllEpisodesWith(episode: newEpisode)
+        upNextQueue.overrideAllEpisodesWith(episode: newEpisode)
 
         // Simulate delayed clearing of the cache
         mockDataManager.manuallyClearCache()
@@ -35,7 +35,7 @@ final class PlaybackQueueTests: XCTestCase {
 
     func testReorderUpNextPersistsNewOrderAndKeepsMissingEntriesAtBottom() {
         let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let upNextQueue = UpNextQueue(dataManager: mockDataManager)
 
         // Position 0 is the now playing episode, which stays pinned and isn't reordered.
         mockDataManager.upNextEpisodes = [
@@ -46,7 +46,7 @@ final class PlaybackQueueTests: XCTestCase {
         ]
 
         // Desired new order for the known episodes.
-        playbackQueue.reorderUpNext(sortedEpisodes: [episode("b"), episode("a")])
+        upNextQueue.reorderUpNext(sortedEpisodes: [episode("b"), episode("a")])
 
         let savedUuids = mockDataManager.savedUpNextEpisodes.map { $0.episodeUuid }
         let savedPositions = mockDataManager.savedUpNextEpisodes.map { $0.episodePosition }
@@ -59,14 +59,14 @@ final class PlaybackQueueTests: XCTestCase {
 
     func testReorderUpNextDoesNothingWithFewerThanTwoSortedEpisodes() {
         let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let upNextQueue = UpNextQueue(dataManager: mockDataManager)
 
         mockDataManager.upNextEpisodes = [
             upNextEpisode(uuid: "now-playing", position: 0),
             upNextEpisode(uuid: "a", position: 1)
         ]
 
-        playbackQueue.reorderUpNext(sortedEpisodes: [episode("a")])
+        upNextQueue.reorderUpNext(sortedEpisodes: [episode("a")])
 
         XCTAssertTrue(mockDataManager.savedUpNextEpisodes.isEmpty, "Reordering one episode should be a no-op")
     }
@@ -87,11 +87,11 @@ final class PlaybackQueueTests: XCTestCase {
 
     func testAddingAnEpisodeToUpNextMakesItEligibleForAutoDownloadAgain() {
         let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let upNextQueue = UpNextQueue(dataManager: mockDataManager)
         let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
         let cancelledDownload = episode("b", autoDownloadStatus: .userCancelledDownload)
 
-        playbackQueue.bulkAdd([removedDownload, cancelledDownload])
+        upNextQueue.bulkAdd([removedDownload, cancelledDownload])
 
         XCTAssertFalse(removedDownload.exemptFromAutoDownload())
         XCTAssertFalse(cancelledDownload.exemptFromAutoDownload())
@@ -99,51 +99,51 @@ final class PlaybackQueueTests: XCTestCase {
 
     func testMovingAnEpisodeAlreadyInUpNextKeepsItExemptFromAutoDownload() {
         let mockDataManager = MockDataManager()
-        let playbackQueue = PlaybackQueue(dataManager: mockDataManager)
+        let upNextQueue = UpNextQueue(dataManager: mockDataManager)
         mockDataManager.upNextEpisodes = [upNextEpisode(uuid: "a", position: 1)]
         let removedDownload = episode("a", autoDownloadStatus: .userDeletedFile)
 
-        playbackQueue.bulkAdd([removedDownload], toTop: true)
+        upNextQueue.bulkAdd([removedDownload], toTop: true)
 
         XCTAssertTrue(removedDownload.exemptFromAutoDownload())
     }
 
     func testRecentUserInteractionReturnsFalseWhenNoPreviousInteraction() {
-        let playbackQueue = PlaybackQueue()
+        let upNextQueue = UpNextQueue()
 
-        XCTAssertFalse(playbackQueue.recentUserInteraction(now: Date(timeIntervalSince1970: 15)))
+        XCTAssertFalse(upNextQueue.recentUserInteraction(now: Date(timeIntervalSince1970: 15)))
     }
 
     func testRecentUserInteractionReturnsTrueWithinGracePeriod() {
-        let playbackQueue = PlaybackQueue()
+        let upNextQueue = UpNextQueue()
         let interactionTime = Date(timeIntervalSince1970: 1_000)
-        playbackQueue.recordUpNextUserInteraction(at: interactionTime)
+        upNextQueue.recordUpNextUserInteraction(at: interactionTime)
 
-        XCTAssertTrue(playbackQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(3)))
+        XCTAssertTrue(upNextQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(3)))
     }
 
     func testRecentUserInteractionReturnsFalseAtGracePeriodBoundary() {
-        let playbackQueue = PlaybackQueue()
+        let upNextQueue = UpNextQueue()
         let interactionTime = Date(timeIntervalSince1970: 1_000)
-        playbackQueue.recordUpNextUserInteraction(at: interactionTime)
+        upNextQueue.recordUpNextUserInteraction(at: interactionTime)
 
-        XCTAssertFalse(playbackQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(10)))
+        XCTAssertFalse(upNextQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(10)))
     }
 
     func testRecentUserInteractionReturnsFalseOutsideGracePeriod() {
-        let playbackQueue = PlaybackQueue()
+        let upNextQueue = UpNextQueue()
         let interactionTime = Date(timeIntervalSince1970: 1_000)
-        playbackQueue.recordUpNextUserInteraction(at: interactionTime)
+        upNextQueue.recordUpNextUserInteraction(at: interactionTime)
 
-        XCTAssertFalse(playbackQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(11)))
+        XCTAssertFalse(upNextQueue.recentUserInteraction(now: interactionTime.addingTimeInterval(11)))
     }
 
     func testChangingTheQueueDoesNotWaitForTheMainThread() {
-        let playbackQueue = PlaybackQueue(dataManager: MockDataManager())
+        let upNextQueue = UpNextQueue(dataManager: MockDataManager())
         let finished = DispatchSemaphore(value: 0)
 
         DispatchQueue.global().async {
-            playbackQueue.persistLocalCopyAsReplace()
+            upNextQueue.persistLocalCopyAsReplace()
             finished.signal()
         }
 

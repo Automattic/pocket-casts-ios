@@ -11,7 +11,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
     private let updatesPerSave = 30 // save the users progress every 30 seconds
 
-    let queue: PlaybackQueue
+    let queue: UpNextQueue
     private(set) var uuidOfPlayingList = ""
 
     private static let notSeeking: TimeInterval = -1
@@ -103,7 +103,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     private let commandCenterSource: AnalyticsSource = .nowPlayingWidget
 
     private init() {
-        queue = PlaybackQueue()
+        queue = UpNextQueue()
         queue.loadPersistedQueue()
 
         playerCleanupQueue = DispatchQueue(label: "PlayerCleanupQueue")
@@ -1434,10 +1434,10 @@ class PlaybackManager: ServerPlaybackDelegate {
                     // No App Clip episodes should be user episodes
                     #if !APPCLIP
                     if Settings.userEpisodeRemoveFileAfterPlaying {
-                        UserEpisodeManager.deleteFromDevice(userEpisode: episode, removeFromPlaybackQueue: false)
+                        UserEpisodeManager.deleteFromDevice(userEpisode: episode, removeFromUpNextQueue: false)
                     }
                     if Settings.userEpisodeRemoveFromCloudAfterPlaying() {
-                        UserEpisodeManager.deleteFromCloud(episode: episode, removeFromPlaybackQueue: false)
+                        UserEpisodeManager.deleteFromCloud(episode: episode, removeFromUpNextQueue: false)
                     }
                     #endif
                 }

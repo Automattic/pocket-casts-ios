@@ -87,10 +87,10 @@ class EpisodeManager: NSObject {
             userEpisodeToMarkAsPlayed.forEach { userEpisode in
                 // Do this last as it may delete the episode from the database
                 if Settings.userEpisodeRemoveFileAfterPlaying {
-                    UserEpisodeManager.deleteFromDevice(userEpisode: userEpisode, removeFromPlaybackQueue: false)
+                    UserEpisodeManager.deleteFromDevice(userEpisode: userEpisode, removeFromUpNextQueue: false)
                 }
                 if Settings.userEpisodeRemoveFromCloudAfterPlaying() {
-                    UserEpisodeManager.deleteFromCloud(episode: userEpisode, removeFromPlaybackQueue: false)
+                    UserEpisodeManager.deleteFromCloud(episode: userEpisode, removeFromUpNextQueue: false)
                 }
             }
             #endif

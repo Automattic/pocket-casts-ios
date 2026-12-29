@@ -63,11 +63,11 @@ struct UserEpisodeManager {
 
     // MARK: Delete
 
-    static func deleteFromCloud(episode: UserEpisode, removeFromPlaybackQueue: Bool = true) {
+    static func deleteFromCloud(episode: UserEpisode, removeFromUpNextQueue: Bool = true) {
         if !episode.uploaded() { return }
 
         guard episode.downloaded(pathFinder: DownloadManager.shared) else {
-            deleteFromEverywhere(userEpisode: episode, removeFromPlaybackQueue: removeFromPlaybackQueue)
+            deleteFromEverywhere(userEpisode: episode, removeFromUpNextQueue: removeFromUpNextQueue)
             return
         }
 
@@ -86,9 +86,9 @@ struct UserEpisodeManager {
         #endif
     }
 
-    static func deleteFromDevice(userEpisode: UserEpisode, removeFromPlaybackQueue: Bool = true) {
+    static func deleteFromDevice(userEpisode: UserEpisode, removeFromUpNextQueue: Bool = true) {
         DownloadManager.shared.removeFromQueue(episodeUuid: userEpisode.uuid, fireNotification: false, userInitiated: true)
-        if removeFromPlaybackQueue {
+        if removeFromUpNextQueue {
             PlaybackManager.shared.removeIfPlayingOrQueued(episode: userEpisode, fireNotification: true)
         }
         EpisodeManager.deleteDownloadedFiles(episode: userEpisode)
@@ -102,11 +102,11 @@ struct UserEpisodeManager {
         }
     }
 
-    static func deleteFromEverywhere(userEpisode: UserEpisode, removeFromPlaybackQueue: Bool = true) {
+    static func deleteFromEverywhere(userEpisode: UserEpisode, removeFromUpNextQueue: Bool = true) {
         DataManager.shared.saveEpisode(uploadStatus: .deleteFromCloudAndLocalPending, episode: userEpisode)
         NotificationCenter.default.post(name: ServerNotifications.userEpisodeUploadStatusChanged, object: userEpisode.uuid)
 
-        if removeFromPlaybackQueue {
+        if removeFromUpNextQueue {
             PlaybackManager.shared.removeIfPlayingOrQueued(episode: userEpisode, fireNotification: true)
         }
 
@@ -114,7 +114,7 @@ struct UserEpisodeManager {
             guard let success else { return }
             if success {
                 DataManager.shared.saveEpisode(uploadStatus: .notUploaded, episode: userEpisode)
-                UserEpisodeManager.deleteFromDevice(userEpisode: userEpisode, removeFromPlaybackQueue: false)
+                UserEpisodeManager.deleteFromDevice(userEpisode: userEpisode, removeFromUpNextQueue: false)
                 UserEpisodeManager.updateUserEpisodes()
             }
         })
@@ -129,7 +129,7 @@ struct UserEpisodeManager {
         let allLocalAndCloudDeletes = DataManager.shared.findUserEpisodesWithUploadStatus(.deleteFromCloudAndLocalPending)
         if !allLocalAndCloudDeletes.isEmpty {
             ApiServerHandler.shared.processPendingCloudDeletes(episodes: allLocalAndCloudDeletes) { episode in
-                UserEpisodeManager.deleteFromDevice(userEpisode: episode, removeFromPlaybackQueue: false)
+                UserEpisodeManager.deleteFromDevice(userEpisode: episode, removeFromUpNextQueue: false)
             }
         }
     }

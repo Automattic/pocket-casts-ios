@@ -3,7 +3,8 @@ import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
 
-final class PlaybackQueue {
+/// The Up Next queue, including the now playing episode at position 0. Indexes and `upNextCount` exclude it.
+final class UpNextQueue {
     // we get asked for this a lot, so might as well cache it
     private(set) var currentEpisode: BaseEpisode? {
         get { cachedCurrentEpisode.withLock { $0 } }
@@ -39,7 +40,7 @@ final class PlaybackQueue {
     func remove(uuid: String, fireNotification: Bool) {
         guard let episodeToRemove = dataManager.findUpNextEpisode(uuid: uuid) else { return }
 
-        FileLog.shared.addMessage("PlaybackQueue: removing \(episodeToRemove.title) episode")
+        FileLog.shared.addMessage("UpNextQueue: removing \(episodeToRemove.title) episode")
         dataManager.delete(upNextEpisode: episodeToRemove)
         if SyncManager.isUserLoggedIn() {
             dataManager.saveUpNextRemove(episodeUuid: uuid)
@@ -82,7 +83,7 @@ final class PlaybackQueue {
         // don't update until this bulk operation is complete
         if partOfBulkAdd { return }
 
-        FileLog.shared.addMessage("PlaybackQueue: added single episode \(episode.title ?? "Untitled")")
+        FileLog.shared.addMessage("UpNextQueue: added single episode \(episode.title ?? "Untitled")")
 
         let notificationName = fireNotification ? Constants.Notifications.upNextEpisodeAdded : nil
         refreshAppFiring(notificationName: notificationName, notificationObject: episode.uuid, notificationUserInfo: [Constants.Notifications.upNextEpisodeAddedToTopKey: toTop])
@@ -91,7 +92,7 @@ final class PlaybackQueue {
     func bulkOperationDidComplete() {
         saveReplaceIfRequired()
 
-        FileLog.shared.addMessage("PlaybackQueue: finished bulk add")
+        FileLog.shared.addMessage("UpNextQueue: finished bulk add")
 
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
@@ -219,7 +220,7 @@ final class PlaybackQueue {
     }
 
     func overrideAllEpisodesWith(episode: BaseEpisode) {
-        FileLog.shared.addMessage("PlaybackQueue: overrideAllEpisodesWith with \(episode.title ?? "Untitled")")
+        FileLog.shared.addMessage("UpNextQueue: overrideAllEpisodesWith with \(episode.title ?? "Untitled")")
 
         let upNext = dataManager.allUpNextEpisodes()
         let shouldRemoveInsteadOfReplace = FeatureFlag.avoidReplaceOnEpisodeSwap.enabled && upNext.count == 1
@@ -243,7 +244,7 @@ final class PlaybackQueue {
     func removeAllEpisodes() {
         dataManager.snapshotUpNext()
 
-        FileLog.shared.addMessage("PlaybackQueue: removeAllEpisodes called, clearing list")
+        FileLog.shared.addMessage("UpNextQueue: removeAllEpisodes called, clearing list")
 
         dataManager.deleteAllUpNextEpisodes()
 
@@ -259,7 +260,7 @@ final class PlaybackQueue {
         dataManager.snapshotUpNext()
 
         dataManager.deleteAllUpNextEpisodesExcept(episodeUuid: currentEpisode.uuid)
-        FileLog.shared.addMessage("PlaybackQueue: clearUpNextList called, clearing list")
+        FileLog.shared.addMessage("UpNextQueue: clearUpNextList called, clearing list")
 
         saveReplaceIfRequired()
 
@@ -410,7 +411,7 @@ final class PlaybackQueue {
 
         let episodeUuids = episodeList ?? dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid)
 
-        FileLog.shared.addMessage("PlaybackQueue: Saving replace of \(upNextCount) with \(episodeUuids.count) episodes")
+        FileLog.shared.addMessage("UpNextQueue: Saving replace of \(upNextCount) with \(episodeUuids.count) episodes")
 
         dataManager.saveReplace(episodeList: episodeUuids)
 
