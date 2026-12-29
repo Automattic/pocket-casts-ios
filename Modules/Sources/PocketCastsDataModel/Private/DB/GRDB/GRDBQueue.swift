@@ -11,13 +11,15 @@ public final class GRDBQueue {
         self.logger = logger
     }
 
-    func read(_ block: (any PCDatabase) -> Void) {
+    /// Runs `block` with read-only access. If it throws, the error is logged.
+    func read(fileID: String = #fileID, function: String = #function, _ block: (any PCDatabase) throws -> Void) {
         do {
             try dbPool.read { db in
                 let dbWrapper = GRDBDatabase(database: db)
-                block(dbWrapper)
+                try block(dbWrapper)
             }
         } catch {
+            FileLog.shared.addMessage("\(fileID) \(function) error: \(error)")
             logger?.log(error: error, context: [:])
         }
     }
