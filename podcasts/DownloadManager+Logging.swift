@@ -8,7 +8,7 @@ extension DownloadManager {
     func logDownload(_ episode: BaseEpisode, failure: FailureReason, extraProperties: [String: Any?] = [:]) {
         let properties = ["reason": failure.localizedDescription].merging(extraProperties) { current, _ in return current }
         AnalyticsEpisodeHelper.shared.downloadFailed(episodeUUID: episode.uuid,
-                                                     podcastUUID: episode.parentIdentifier(),
+                                                     podcastUUID: episode.parentIdentifier,
                                                      extraProperties: properties.compactMapValues({ $0 }))
     }
 

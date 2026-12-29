@@ -42,7 +42,7 @@ struct MediaTrimBar: View {
                         playbackManager.stop()
                     }
                     let event: AnalyticsEvent = isPlaying ? .shareScreenPlayTapped : .shareScreenPauseTapped
-                    Analytics.track(event, source: analyticsSource, properties: ["podcast_uuid": episode.parentIdentifier(), "episode_uuid": episode.uuid, "clip_uuid": clipUUID])
+                    Analytics.track(event, source: analyticsSource, properties: ["podcast_uuid": episode.parentIdentifier, "episode_uuid": episode.uuid, "clip_uuid": clipUUID])
                 }
                 .onDisappear {
                     playbackManager.stop()

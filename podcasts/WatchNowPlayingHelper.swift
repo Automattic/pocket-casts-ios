@@ -32,13 +32,13 @@ enum WatchNowPlayingHelper {
     }
 
     private static func titleForNowPlayingInfo(episode: BaseEpisode) -> String {
-        episode.displayableTitle()
+        episode.displayableTitle
     }
 
     private static func nowPlayingInfo(for episode: BaseEpisode) -> [String: AnyObject] {
         var nowPlayingInfo = [String: AnyObject]()
 
-        let nowPlayingMediaType = episode.videoPodcast() ? MPNowPlayingInfoMediaType.video.rawValue : MPNowPlayingInfoMediaType.audio.rawValue
+        let nowPlayingMediaType = episode.videoPodcast ? MPNowPlayingInfoMediaType.video.rawValue : MPNowPlayingInfoMediaType.audio.rawValue
         nowPlayingInfo[MPNowPlayingInfoPropertyMediaType] = NSNumber(value: nowPlayingMediaType)
         nowPlayingInfo[MPMediaItemPropertyAlbumTrackCount] = NSNumber(value: 1)
         nowPlayingInfo[MPMediaItemPropertyAlbumTrackNumber] = NSNumber(value: 1)

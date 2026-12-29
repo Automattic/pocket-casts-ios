@@ -156,7 +156,7 @@ class NowPlayingViewModel: Identifiable {
     }
 
     var displayTitle: String {
-        return episode?.displayableTitle() ?? ""
+        return episode?.displayableTitle ?? ""
     }
 
     var displaySubTitle: String {

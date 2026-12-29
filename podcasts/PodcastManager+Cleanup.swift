@@ -6,7 +6,7 @@ import PocketCastsUtils
 extension PodcastManager {
     func deletePodcastIfUnused(_ podcast: Podcast) async {
         // we don't delete podcasts that haven't been synced or you're still subscribed to
-        if podcast.syncStatus == SyncStatus.notSynced.rawValue || podcast.isSubscribed() { return }
+        if podcast.syncStatus == SyncStatus.notSynced.rawValue || podcast.isSubscribed { return }
 
         // we don't delete podcasts added to the phone in the last week. This is to prevent stuff you just leave open in discover from being removed
         if let addedDate = podcast.addedDate, abs(addedDate.timeIntervalSinceNow) < 1.week { return }

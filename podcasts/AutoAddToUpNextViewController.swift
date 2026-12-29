@@ -63,7 +63,7 @@ class AutoAddToUpNextViewController: PCViewController, UITableViewDelegate, UITa
 
         let cell = tableView.dequeueReusableCell(withIdentifier: podcastDisclosureCellId, for: indexPath) as! PodcastDisclosureCell
         let podcast = autoDownloadPodcasts[indexPath.row]
-        let autoDownloadSetting = podcast.autoAddToUpNextSetting() ?? .addLast
+        let autoDownloadSetting = podcast.autoAddToUpNextSetting ?? .addLast
         cell.populate(from: podcast, secondaryText: autoDownloadSetting.description)
 
         return cell
@@ -97,7 +97,7 @@ class AutoAddToUpNextViewController: PCViewController, UITableViewDelegate, UITa
                 podcastSelectViewController.analyticsSource = .autoAdd
                 podcastSelectViewController.delegate = self
                 let allPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-                podcastSelectViewController.selectedUuids = allPodcasts.filter { $0.autoAddToUpNextOn() }.map(\.uuid)
+                podcastSelectViewController.selectedUuids = allPodcasts.filter { $0.isAutoAddToUpNextOn }.map(\.uuid)
                 navigationController?.pushViewController(podcastSelectViewController, animated: true)
             }
         } else {
@@ -136,11 +136,11 @@ class AutoAddToUpNextViewController: PCViewController, UITableViewDelegate, UITa
     }
 
     func reloadDownloadedPodcasts() {
-        autoDownloadPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false).filter { $0.autoAddToUpNextOn() }
+        autoDownloadPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false).filter { $0.isAutoAddToUpNextOn }
     }
 
     private func addActionForPodcast(podcast: Podcast, setting: AutoAddToUpNextSetting, label: String, to: OptionsPicker) {
-        let action = OptionAction(label: label, selected: podcast.autoAddToUpNextSetting() == setting) { [weak self] in
+        let action = OptionAction(label: label, selected: podcast.autoAddToUpNextSetting == setting) { [weak self] in
             podcast.setAutoAddToUpNext(setting: setting)
             DataManager.shared.save(podcast: podcast)
             NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
