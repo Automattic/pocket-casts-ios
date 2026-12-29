@@ -35,22 +35,25 @@ class Settings: NSObject {
     // MARK: - Library Type
 
     static let podcastLibraryGridTypeKey = "SJPodcastLibraryGridType"
-    private static let cachedlibrarySortType = Mutex<LibraryType?>(nil)
+    private static var cachedlibrarySortType: LibraryType?
     static var libraryType: LibraryType {
         get {
-            cachedlibrarySortType.withLock { cachedType in
-                if let cachedType { return cachedType }
+            if let type = cachedlibrarySortType {
+                return type
+            }
 
-                let storedValue = UserDefaults.standard.integer(forKey: Settings.podcastLibraryGridTypeKey)
-                let type = LibraryType(oldValue: storedValue) ?? .threeByThree
-                cachedType = type
+            let storedValue = UserDefaults.standard.integer(forKey: Settings.podcastLibraryGridTypeKey)
+            if let type = LibraryType(oldValue: storedValue) {
+                cachedlibrarySortType = type
 
                 return type
             }
+
+            return LibraryType.threeByThree // default value
         }
         set(type) {
             UserDefaults.standard.set(type.old.rawValue, forKey: Settings.podcastLibraryGridTypeKey)
-            cachedlibrarySortType.value = type
+            cachedlibrarySortType = type
         }
     }
 
@@ -196,25 +199,21 @@ class Settings: NSObject {
     // MARK: - Primary Row Action
 
     static let primaryRowActionKey = "SJRowAction"
-    private static let cachedPrimaryRowAction = Mutex<PrimaryRowAction?>(nil) // we cache this because it's used in lists
+    private static var cachedPrimaryRowAction: PrimaryRowAction? // we cache this because it's used in lists
     static var primaryRowAction: PrimaryRowAction {
         get {
-            cachedPrimaryRowAction.withLock { cachedAction in
-                if let cachedAction { return cachedAction }
-
-                let storedValue = UserDefaults.standard.integer(forKey: primaryRowActionKey)
-                let action = PrimaryRowAction(rawValue: Int32(storedValue)) ?? .stream
-                cachedAction = action
-
-                return action
-            }
+            if let action = cachedPrimaryRowAction { return action }
+            let storedValue = UserDefaults.standard.integer(forKey: primaryRowActionKey)
+            let action = PrimaryRowAction(rawValue: Int32(storedValue)) ?? .stream
+            cachedPrimaryRowAction = action
+            return action
         }
         set(action) {
             UserDefaults.standard.set(
                 action.rawValue,
                 forKey: primaryRowActionKey
             )
-            cachedPrimaryRowAction.value = action
+            cachedPrimaryRowAction = action
 
             trackValueChanged(.settingsGeneralRowActionChanged, value: action)
         }
@@ -239,22 +238,20 @@ class Settings: NSObject {
     // MARK: - Podcast Grouping Default
 
     static let podcastGroupingDefaultKey = "SJDefaultPodcastGrouping"
-    private static let cachedPodcastGrouping = Mutex<PodcastGrouping?>(nil)
+    private static var cachedPodcastGrouping: PodcastGrouping?
     static var defaultPodcastGrouping: PodcastGrouping {
         get {
-            cachedPodcastGrouping.withLock { cachedGrouping in
-                if let cachedGrouping { return cachedGrouping }
+            if let grouping = cachedPodcastGrouping { return grouping }
 
-                let storedValue = UserDefaults.standard.integer(forKey: podcastGroupingDefaultKey)
-                let defaultGrouping = PodcastGrouping(rawValue: Int32(storedValue)) ?? .none
-                cachedGrouping = defaultGrouping
+            let storedValue = UserDefaults.standard.integer(forKey: podcastGroupingDefaultKey)
+            let defaultGrouping = PodcastGrouping(rawValue: Int32(storedValue)) ?? .none
+            cachedPodcastGrouping = defaultGrouping
 
-                return defaultGrouping
-            }
+            return defaultGrouping
         }
         set(grouping) {
             UserDefaults.standard.set(grouping.rawValue, forKey: podcastGroupingDefaultKey)
-            cachedPodcastGrouping.value = grouping
+            cachedPodcastGrouping = grouping
 
             trackValueChanged(.settingsGeneralEpisodeGroupingChanged, value: grouping)
         }
@@ -263,22 +260,20 @@ class Settings: NSObject {
     // MARK: - Primary Up Next Swipe Action
 
     static let primaryUpNextSwipeActionKey = "SJUpNextSwipe"
-    private static let cachedPrimaryUpNextSwipeAction = Mutex<PrimaryUpNextSwipeAction?>(nil) // we cache this because it's used in lists
+    private static var cachedPrimaryUpNextSwipeAction: PrimaryUpNextSwipeAction? // we cache this because it's used in lists
     static var primaryUpNextSwipeAction: PrimaryUpNextSwipeAction {
         get {
-            cachedPrimaryUpNextSwipeAction.withLock { cachedAction in
-                if let cachedAction { return cachedAction }
+            if let action = cachedPrimaryUpNextSwipeAction { return action }
 
-                let storedValue = UserDefaults.standard.integer(forKey: primaryUpNextSwipeActionKey)
-                let primaryAction = PrimaryUpNextSwipeAction(rawValue: Int32(storedValue)) ?? .playNext
-                cachedAction = primaryAction
+            let storedValue = UserDefaults.standard.integer(forKey: primaryUpNextSwipeActionKey)
+            let primaryAction = PrimaryUpNextSwipeAction(rawValue: Int32(storedValue)) ?? .playNext
+            cachedPrimaryUpNextSwipeAction = primaryAction
 
-                return primaryAction
-            }
+            return primaryAction
         }
         set(action) {
             UserDefaults.standard.set(action.rawValue, forKey: primaryUpNextSwipeActionKey)
-            cachedPrimaryUpNextSwipeAction.value = action
+            cachedPrimaryUpNextSwipeAction = action
 
             trackValueChanged(.settingsGeneralUpNextSwipeChanged, value: action)
         }
