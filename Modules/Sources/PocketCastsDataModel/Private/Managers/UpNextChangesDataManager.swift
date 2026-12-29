@@ -66,49 +66,35 @@ class UpNextChangesDataManager {
 
     func saveReplace(episodeList: [String], dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                // a replace literally replaces everything that came before it, so empty the table out
-                try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName)", values: nil)
-
-                let upNextRemove = UpNextChanges()
-                upNextRemove.id = DBUtils.generateUniqueId()
-                upNextRemove.type = UpNextChanges.Actions.replace.rawValue
-                upNextRemove.uuids = episodeList.joined(separator: ",")
-                upNextRemove.utcTime = DBUtils.currentUTCTimeInMillis()
-                try db.executeUpdate("INSERT INTO \(DataManager.upNextChangesTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(upNextChanges: upNextRemove))
-            } catch {
-                FileLog.shared.addMessage("UpNextChangesDataManager.saveReplace error: \(error)")
-            }
+            // a replace literally replaces everything that came before it, so empty the table out
+            try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName)", values: nil)
+            try insert(action: .replace, uuids: episodeList.joined(separator: ","), in: db)
         }
     }
 
     private func saveUpdate(action: UpNextChanges.Actions, episodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                // an update replaces any other update that is for the same episode, so delete any that might exist
-                try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) WHERE uuid = ?", values: [episodeUuid])
-
-                let upNextRemove = UpNextChanges()
-                upNextRemove.id = DBUtils.generateUniqueId()
-                upNextRemove.type = action.rawValue
-                upNextRemove.uuid = episodeUuid
-                upNextRemove.utcTime = DBUtils.currentUTCTimeInMillis()
-                try db.executeUpdate("INSERT INTO \(DataManager.upNextChangesTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(upNextChanges: upNextRemove))
-            } catch {
-                FileLog.shared.addMessage("UpNextChangesDataManager.saveUpdate error: \(error)")
-            }
+            // an update replaces any other update that is for the same episode, so delete any that might exist
+            try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) WHERE uuid = ?", values: [episodeUuid])
+            try insert(action: action, uuid: episodeUuid, in: db)
         }
+    }
+
+    private func insert(action: UpNextChanges.Actions, uuid: String? = nil, uuids: String? = nil, in db: PCDatabase) throws {
+        let change = UpNextChanges()
+        change.id = DBUtils.generateUniqueId()
+        change.type = action.rawValue
+        change.uuid = uuid
+        change.uuids = uuids
+        change.utcTime = DBUtils.currentUTCTimeInMillis()
+        try db.executeUpdate("INSERT INTO \(DataManager.upNextChangesTableName) (\(columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: columnNames.count))", values: createValuesFrom(upNextChanges: change))
     }
 
     // MARK: - Delete
 
     func deleteChangesOlderThan(utcTime: Int64, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) where utcTime <= ?", values: [utcTime])
-            } catch {
-                FileLog.shared.addMessage("UpNextChangesDataManager.deleteChangesOlderThan error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) where utcTime <= ?", values: [utcTime])
         }
     }
 
