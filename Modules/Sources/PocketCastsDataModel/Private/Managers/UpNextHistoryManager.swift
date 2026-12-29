@@ -23,12 +23,8 @@ public class UpNextHistoryManager {
     /// So it can be reverted later in case of wrong syncs
     func snapshot(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("INSERT INTO PlaylistEpisodeHistory SELECT \(columnNames.joined(separator: ",")), ? as 'date' FROM SJPlaylistEpisode WHERE playlist_id = ?", values: [Date(), UpNextDataManager.upNextPlaylistId])
-                try db.executeUpdate("DELETE FROM PlaylistEpisodeHistory WHERE date <= ?", values: [Date().addingTimeInterval(-periodOfSnapshot)])
-            } catch {
-                FileLog.shared.addMessage("UpNextHistoryManager.snapshot error: \(error)")
-            }
+            try db.executeUpdate("INSERT INTO PlaylistEpisodeHistory SELECT \(columnNames.joined(separator: ",")), ? as 'date' FROM SJPlaylistEpisode WHERE playlist_id = ?", values: [Date(), UpNextDataManager.upNextPlaylistId])
+            try db.executeUpdate("DELETE FROM PlaylistEpisodeHistory WHERE date <= ?", values: [Date().addingTimeInterval(-periodOfSnapshot)])
         }
     }
 
