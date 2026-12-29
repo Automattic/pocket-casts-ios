@@ -385,7 +385,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             _ = self.createTestUserEpisode(title: "Downloaded 2", episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
             _ = self.createTestUserEpisode(title: "Not Downloaded", episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertGreaterThanOrEqual(count, 2, "Should count downloaded user episodes")
         }
@@ -395,7 +395,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
         try runWithDataManager { dataManager in
             _ = self.createTestUserEpisode(title: "Not Downloaded", episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no downloaded episodes")
         }

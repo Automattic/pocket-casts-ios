@@ -143,7 +143,7 @@ final class PodcastDataManagerTests: DataManagerTestCase {
             _ = self.createTestPodcast(title: "No Folder 2", dataManager: dataManager)
             _ = self.createTestPodcast(title: "In Folder", folderUuid: folder.uuid, dataManager: dataManager)
 
-            let count = dataManager.countOfPodcastsInRootFolder()
+            let count = dataManager.countOfPodcastsInRootFolder
 
             XCTAssertEqual(count, 2, "Should count only podcasts not in a folder")
         }
@@ -606,7 +606,7 @@ final class PodcastDataManagerTests: DataManagerTestCase {
             _ = self.createTestPodcast(title: "Subscribed 2", subscribed: 1, dataManager: dataManager)
             _ = self.createTestPodcast(title: "Unsubscribed", subscribed: 0, dataManager: dataManager)
 
-            let count = dataManager.podcastCount()
+            let count = dataManager.podcastCount
 
             XCTAssertEqual(count, 2, "Should count only subscribed podcasts")
         }
@@ -614,7 +614,7 @@ final class PodcastDataManagerTests: DataManagerTestCase {
 
     func testCountReturnsZeroWhenEmpty() throws {
         try runWithDataManager { dataManager in
-            let count = dataManager.podcastCount()
+            let count = dataManager.podcastCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no podcasts")
         }

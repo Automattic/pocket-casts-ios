@@ -155,7 +155,7 @@ final class DataManagerTests: DataManagerTestCase {
             createTestEpisode(uuid: "ep-3", podcast: podcast, episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
             _ = createTestUserEpisode(uuid: "user-ep-2", episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
             XCTAssertEqual(count, 3, "should return combined count of 3 (2 regular + 1 user)")
         }
     }
@@ -338,7 +338,7 @@ final class DataManagerTests: DataManagerTestCase {
 
     func testUpNextEpisodeCountReturnsZeroForEmpty() throws {
         try runWithDataManager { dataManager in
-            let count = dataManager.upNextEpisodeCount()
+            let count = dataManager.upNextEpisodeCount
             XCTAssertEqual(count, 0, "should return 0 for empty playlist")
         }
     }
@@ -352,7 +352,7 @@ final class DataManagerTests: DataManagerTestCase {
             addToUpNextBottom(episodeUuid: episode1.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
             addToUpNextBottom(episodeUuid: episode2.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            let count = dataManager.upNextEpisodeCount()
+            let count = dataManager.upNextEpisodeCount
             XCTAssertEqual(count, 2, "should return 2 for playlist with 2 episodes")
         }
     }

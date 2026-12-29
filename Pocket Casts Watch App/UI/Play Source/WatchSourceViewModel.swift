@@ -162,7 +162,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
     }
 
     var downloadedCount: Int {
-        return DataManager.shared.downloadedEpisodeCount()
+        return DataManager.shared.downloadedEpisodeCount
     }
 
     // MARK: User Episodes
