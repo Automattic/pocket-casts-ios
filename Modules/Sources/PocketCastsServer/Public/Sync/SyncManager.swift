@@ -63,6 +63,8 @@ public class SyncManager {
         UserDefaults.standard.removeObject(forKey: ServerConstants.UserDefaults.subscriptionCreateDate)
         ServerSettings.liveAnalyticsUrl = nil
 
+        StatsManager.shared.setSyncStatus(.notSynced)
+
         ServerConfig.shared.syncDelegate?.cleanupCloudOnlyFiles()
     }
 
