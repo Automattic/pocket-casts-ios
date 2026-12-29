@@ -1,4 +1,3 @@
-import PocketCastsUtils
 import UIKit
 
 class CustomTimeStepper: UIControl {
@@ -97,15 +96,11 @@ class CustomTimeStepper: UIControl {
         holdTimer?.invalidate()
 
         holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.initialHoldTime, repeats: false, block: { [weak self] _ in
-            MainActor.runOrDispatch { [weak self] in
-                guard let self, self.currentValue != self.minimumValue else { return }
+            if self?.currentValue == self?.minimumValue { return }
 
-                self.holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.holdRepetition, repeats: true, block: { [weak self] _ in
-                    MainActor.runOrDispatch { [weak self] in
-                        self?.performHoldLessDown()
-                    }
-                })
-            }
+            self?.holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.holdRepetition, repeats: true, block: { _ in
+                self?.performHoldLessDown()
+            })
         })
     }
 
@@ -124,15 +119,11 @@ class CustomTimeStepper: UIControl {
         holdTimer?.invalidate()
 
         holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.initialHoldTime, repeats: false, block: { [weak self] _ in
-            MainActor.runOrDispatch { [weak self] in
-                guard let self, self.currentValue != self.maximumValue else { return }
+            if self?.currentValue == self?.maximumValue { return }
 
-                self.holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.holdRepetition, repeats: true, block: { [weak self] _ in
-                    MainActor.runOrDispatch { [weak self] in
-                        self?.performHoldMoreDown()
-                    }
-                })
-            }
+            self?.holdTimer = Timer.scheduledTimer(withTimeInterval: CustomTimeStepper.holdRepetition, repeats: true, block: { _ in
+                self?.performHoldMoreDown()
+            })
         })
     }
 
