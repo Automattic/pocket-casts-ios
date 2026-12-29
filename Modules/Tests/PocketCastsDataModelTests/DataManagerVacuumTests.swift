@@ -40,7 +40,60 @@ final class DataManagerVacuumTests: DataManagerTestCase {
         }
     }
 
+    func testVacuumDatabaseTruncatesWAL() throws {
+        try runWithDataManager { dataManager in
+            try self.createFreePages(dataManager: dataManager)
+
+            dataManager.vacuumDatabase()
+
+            XCTAssertEqual(try self.walSize(dataManager: dataManager), 0, "vacuum should not leave a copy of the database in the WAL")
+        }
+    }
+
+    func testAsyncVacuumDatabaseReclaimsFreePages() async throws {
+        try await runWithDataManager { dataManager in
+            try self.createFreePages(dataManager: dataManager)
+
+            let succeeded = await dataManager.vacuumDatabase()
+
+            XCTAssertTrue(succeeded)
+            XCTAssertEqual(try self.freelistCount(dataManager: dataManager), 0, "vacuum should reclaim every free page")
+            XCTAssertEqual(try self.walSize(dataManager: dataManager), 0, "vacuum should not leave a copy of the database in the WAL")
+        }
+    }
+
+    func testCancelledAsyncVacuumDatabaseKeepsFreePages() async throws {
+        try await runWithDataManager { dataManager in
+            try self.createFreePages(dataManager: dataManager)
+            let freelistCount = try self.freelistCount(dataManager: dataManager)
+
+            let vacuum = Task {
+                withUnsafeCurrentTask { $0?.cancel() }
+                return await dataManager.vacuumDatabase()
+            }
+
+            let succeeded = await vacuum.value
+            XCTAssertFalse(succeeded)
+            XCTAssertEqual(try self.freelistCount(dataManager: dataManager), freelistCount, "a cancelled vacuum should leave the database as it was")
+        }
+    }
+
+    func testNeedsVacuum() throws {
+        try runWithDataManager { dataManager in
+            XCTAssertFalse(dataManager.needsVacuum(), "a new database has no free pages")
+
+            try self.createFreePages(dataManager: dataManager)
+
+            XCTAssertTrue(dataManager.needsVacuum())
+        }
+    }
+
     // MARK: - Helpers
+
+    private func walSize(dataManager: DataManager) throws -> Int {
+        let attributes = try FileManager.default.attributesOfItem(atPath: dataManager.dbQueue.dbPool.path + "-wal")
+        return (attributes[.size] as? NSNumber)?.intValue ?? 0
+    }
 
     private func createFreePages(dataManager: DataManager) throws {
         let podcast = createTestPodcast(dataManager: dataManager)
