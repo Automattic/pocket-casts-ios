@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix listening stats sometimes not syncing until the next time you listen [#6058](https://github.com/Automattic/pocket-casts-ios/pull/6058)
 - Fix file uploads sometimes being ignored on the first try, or getting stuck waiting for Wi-Fi [#6055](https://github.com/Automattic/pocket-casts-ios/pull/6055)
 - Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
 - Match the episode rows in smart playlist previews and custom playlist order to the Up Next list, with two-line titles and starred and downloaded icons [#6044](https://github.com/Automattic/pocket-casts-ios/pull/6044)
