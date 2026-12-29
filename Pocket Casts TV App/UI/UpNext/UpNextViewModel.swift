@@ -40,12 +40,12 @@ class UpNextViewModel {
         fetchTask = Task { [weak self, dataManager] in
             let episodes = await Self.loadEpisodeViewModels(using: dataManager)
             guard !Task.isCancelled, let self else { return }
-            
+
             state = episodes.isEmpty ? .empty : .ready
             self.episodes = episodes
         }
     }
-    
+
     @concurrent nonisolated private static func loadEpisodeViewModels(using dataManager: DataManager) async -> [EpisodeRowViewModel] {
         dataManager.allUpNextEpisodes().dropFirst().map { episode in
             let podcast = (episode as? Episode).flatMap { $0.parentPodcast(dataManager: dataManager) }
