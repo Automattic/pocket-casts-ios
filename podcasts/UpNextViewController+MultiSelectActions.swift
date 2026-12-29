@@ -9,11 +9,11 @@ extension UpNextViewController: MultiSelectActionDelegate {
     }
 
     func multiSelectedBaseEpisodes() -> [BaseEpisode] {
-        selectedPlayListEpisodes.compactMap { DataManager.shared.findBaseEpisode(uuid: $0.episodeUuid) }
+        selectedUpNextEpisodes.compactMap { DataManager.shared.findBaseEpisode(uuid: $0.episodeUuid) }
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
-        selectedPlayListEpisodes
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
+        selectedUpNextEpisodes
     }
 
     func multiSelectActionBegan(status: String) {
@@ -42,14 +42,14 @@ extension UpNextViewController: MultiSelectActionDelegate {
     // MARK: - Selected Episode
 
     func selectedEpisodesContains(uuid: String) -> Bool {
-        let selectedUuids = selectedPlayListEpisodes.map(\.episodeUuid)
+        let selectedUuids = selectedUpNextEpisodes.map(\.episodeUuid)
         return selectedUuids.contains(uuid)
     }
 
     func selectedEpisodesRemove(uuid: String) {
-        let selectedUuids = selectedPlayListEpisodes.map(\.episodeUuid)
+        let selectedUuids = selectedUpNextEpisodes.map(\.episodeUuid)
         if let currentEpisodeIndex = selectedUuids.firstIndex(of: uuid) {
-            selectedPlayListEpisodes.remove(at: currentEpisodeIndex)
+            selectedUpNextEpisodes.remove(at: currentEpisodeIndex)
         }
     }
 }
@@ -57,7 +57,7 @@ extension UpNextViewController: MultiSelectActionDelegate {
 extension UpNextViewController: MultiSelectGestureTracking {
     func multiSelectItemID(at indexPath: IndexPath) -> String? {
         guard tableData[safe: indexPath.section] == .upNextSection else { return nil }
-        return DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1)?.episodeUuid
+        return DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1)?.episodeUuid
     }
 
     func isMultiSelectItemSelected(_ uuid: String) -> Bool {

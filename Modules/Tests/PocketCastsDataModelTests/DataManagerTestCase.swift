@@ -154,12 +154,12 @@ class DataManagerTestCase: XCTestCase {
         podcastUuid: String = "",
         dataManager: DataManager
     ) {
-        let playlistEpisode = PlaylistEpisode()
-        playlistEpisode.episodeUuid = episodeUuid
-        playlistEpisode.title = title
-        playlistEpisode.podcastUuid = podcastUuid
-        playlistEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: true)
-        dataManager.save(playlistEpisode: playlistEpisode)
+        let upNextEpisode = UpNextEpisode()
+        upNextEpisode.episodeUuid = episodeUuid
+        upNextEpisode.title = title
+        upNextEpisode.podcastUuid = podcastUuid
+        upNextEpisode.episodePosition = dataManager.positionForUpNextEpisode(bottomOfList: true)
+        dataManager.save(upNextEpisode: upNextEpisode)
     }
 
     /// Adds an episode to the Up Next playlist at the top
@@ -169,11 +169,11 @@ class DataManagerTestCase: XCTestCase {
         podcastUuid: String = "",
         dataManager: DataManager
     ) {
-        let playlistEpisode = PlaylistEpisode()
-        playlistEpisode.episodeUuid = episodeUuid
-        playlistEpisode.title = title
-        playlistEpisode.podcastUuid = podcastUuid
-        playlistEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: false)
-        dataManager.save(playlistEpisode: playlistEpisode)
+        let upNextEpisode = UpNextEpisode()
+        upNextEpisode.episodeUuid = episodeUuid
+        upNextEpisode.title = title
+        upNextEpisode.podcastUuid = podcastUuid
+        upNextEpisode.episodePosition = dataManager.positionForUpNextEpisode(bottomOfList: false)
+        dataManager.save(upNextEpisode: upNextEpisode)
     }
 }

@@ -63,7 +63,7 @@ class RefreshOperation: Operation, @unchecked Sendable {
                     upNextSyncTask: UpNextSyncTask(),
                     syncTask: syncTask,
                     isFullSyncPending: SyncTask.isFullSyncPending(),
-                    isUpNextEmpty: DataManager.shared.playlistEpisodeCount() == 0
+                    isUpNextEmpty: DataManager.shared.upNextEpisodeCount() == 0
                 )
                 for task in upNextAndSyncTasks {
                     addTimedOperation(task)

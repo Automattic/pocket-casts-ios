@@ -14,7 +14,7 @@ extension UploadedViewController: MultiSelectActionDelegate {
         selectedEpisodes.map { $0 as BaseEpisode }
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 

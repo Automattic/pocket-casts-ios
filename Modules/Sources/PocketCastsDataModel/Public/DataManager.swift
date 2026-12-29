@@ -9,6 +9,8 @@ public class DataManager {
     public static let episodeTableName = "SJEpisode"
     public static let userEpisodeTableName = "SJUserEpisode"
     public static let playlistsTableName = "SJFilteredPlaylist"
+    /// Holds the entries of two kinds of lists: the Up Next queue (`playlist_id` is `UpNextDataManager.upNextPlaylistId`)
+    /// and manual playlists (`playlist_uuid` is set). `UpNextEpisode` represents only the Up Next entries.
     public static let playlistEpisodeTableName = "SJPlaylistEpisode"
     public static let upNextChangesTableName = "UpNextChanges"
     public static let folderTableName = "Folder"
@@ -144,7 +146,7 @@ public class DataManager {
 
     // MARK: - Up Next
 
-    public func allUpNextPlaylistEpisodes() -> [PlaylistEpisode] {
+    public func allUpNextPlaylistEpisodes() -> [UpNextEpisode] {
         upNextManager.allUpNextPlaylistEpisodes(dbQueue: dbQueue)
     }
 
@@ -196,12 +198,12 @@ public class DataManager {
         }
     }
 
-    public func findPlaylistEpisode(uuid: String) -> PlaylistEpisode? {
-        upNextManager.findPlaylistEpisode(uuid: uuid, dbQueue: dbQueue)
+    public func findUpNextEpisode(uuid: String) -> UpNextEpisode? {
+        upNextManager.findUpNextEpisode(uuid: uuid, dbQueue: dbQueue)
     }
 
-    public func positionForPlaylistEpisode(bottomOfList: Bool) -> Int32 {
-        upNextManager.positionForPlaylistEpisode(bottomOfList: bottomOfList, dbQueue: dbQueue)
+    public func positionForUpNextEpisode(bottomOfList: Bool) -> Int32 {
+        upNextManager.positionForUpNextEpisode(bottomOfList: bottomOfList, dbQueue: dbQueue)
     }
 
     public func deleteAllUpNextEpisodes() {
@@ -220,38 +222,38 @@ public class DataManager {
         upNextManager.deleteAllUpNextEpisodesIn(uuids: uuids, dbQueue: dbQueue)
     }
 
-    public func save(playlistEpisode: PlaylistEpisode) {
-        upNextManager.save(playlistEpisode: playlistEpisode, dbQueue: dbQueue)
+    public func save(upNextEpisode: UpNextEpisode) {
+        upNextManager.save(upNextEpisode: upNextEpisode, dbQueue: dbQueue)
     }
 
-    public func save(playlistEpisodes: [PlaylistEpisode]) {
-        upNextManager.save(playlistEpisodes: playlistEpisodes, dbQueue: dbQueue)
+    public func save(upNextEpisodes: [UpNextEpisode]) {
+        upNextManager.save(upNextEpisodes: upNextEpisodes, dbQueue: dbQueue)
     }
 
-    public func delete(playlistEpisode: PlaylistEpisode) {
-        upNextManager.delete(playlistEpisode: playlistEpisode, dbQueue: dbQueue)
+    public func delete(upNextEpisode: UpNextEpisode) {
+        upNextManager.delete(upNextEpisode: upNextEpisode, dbQueue: dbQueue)
     }
 
-    public func movePlaylistEpisode(from: Int, to: Int) {
-        upNextManager.movePlaylistEpisode(from: from, to: to, dbQueue: dbQueue)
+    public func moveUpNextEpisode(from: Int, to: Int) {
+        upNextManager.moveUpNextEpisode(from: from, to: to, dbQueue: dbQueue)
     }
 
-    public func playlistEpisodeCount() -> Int {
-        upNextManager.playlistEpisodeCount(dbQueue: dbQueue)
+    public func upNextEpisodeCount() -> Int {
+        upNextManager.upNextEpisodeCount(dbQueue: dbQueue)
     }
 
-    public func playlistEpisodeAt(index: Int) -> PlaylistEpisode? {
-        upNextManager.playlistEpisodeAt(index: index, dbQueue: dbQueue)
+    public func upNextEpisodeAt(index: Int) -> UpNextEpisode? {
+        upNextManager.upNextEpisodeAt(index: index, dbQueue: dbQueue)
     }
 
     public func episodeInUpNextAt(index: Int) -> BaseEpisode? {
-        guard let playlistEpisode = playlistEpisodeAt(index: index) else { return nil }
+        guard let upNextEpisode = upNextEpisodeAt(index: index) else { return nil }
 
-        if let episode = userEpisodeManager.findBy(uuid: playlistEpisode.episodeUuid, dbQueue: dbQueue) {
+        if let episode = userEpisodeManager.findBy(uuid: upNextEpisode.episodeUuid, dbQueue: dbQueue) {
             return episode
         }
 
-        return episodeManager.findBy(uuid: playlistEpisode.episodeUuid, dbQueue: dbQueue)
+        return episodeManager.findBy(uuid: upNextEpisode.episodeUuid, dbQueue: dbQueue)
     }
 
     // MARK: - Up Next Changes

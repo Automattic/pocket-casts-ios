@@ -77,8 +77,8 @@ final class UpNextSyncTaskTests: XCTestCase {
     }
 
     private func saveQueue(_ uuids: [String]) {
-        dataManager.save(playlistEpisodes: uuids.enumerated().map { index, uuid in
-            let item = PlaylistEpisode()
+        dataManager.save(upNextEpisodes: uuids.enumerated().map { index, uuid in
+            let item = UpNextEpisode()
             item.episodeUuid = uuid
             item.podcastUuid = podcast.uuid
             item.episodePosition = Int32(index)
@@ -134,7 +134,7 @@ private final class QueueDelegate: ServerPlaybackDelegate {
 
     var isPlaying: Bool { false }
     var currentEpisode: BaseEpisode? { dataManager.episodeInUpNextAt(index: 0) }
-    var upNextQueueCount: Int { dataManager.playlistEpisodeCount() }
+    var upNextQueueCount: Int { dataManager.upNextEpisodeCount() }
 
     func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { dataManager.allUpNextEpisodes() }
     func isCurrentEpisode(uuid: String) -> Bool { currentEpisode?.uuid == uuid }
