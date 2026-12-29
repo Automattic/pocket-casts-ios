@@ -100,7 +100,7 @@ public class SyncManager {
 
 // MARK: - Sync Reason
 public extension SyncManager {
-    enum SyncingReason: String {
+    enum SyncingReason: String, Sendable {
         case accountCreated
         case login
         case replace
@@ -109,5 +109,10 @@ public extension SyncManager {
     }
 
     /// Defines a reason why a sync is being performed
-    static var syncReason: SyncManager.SyncingReason? = nil
+    static var syncReason: SyncManager.SyncingReason? {
+        get { protectedSyncReason.value }
+        set { protectedSyncReason.value = newValue }
+    }
+
+    private static let protectedSyncReason = Mutex<SyncingReason?>(nil)
 }
