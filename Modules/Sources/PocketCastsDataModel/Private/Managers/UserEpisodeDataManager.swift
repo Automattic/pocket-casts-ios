@@ -99,14 +99,10 @@ class UserEpisodeDataManager {
     private func loadSingle(query: String, values: [Any]?, dbQueue: GRDBQueue) -> UserEpisode? {
         var episode: UserEpisode?
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                if resultSet.next() {
-                    episode = self.createEpisodeFrom(resultSet: resultSet)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.loadSingle error: \(error)")
+            if resultSet.next() {
+                episode = self.createEpisodeFrom(resultSet: resultSet)
             }
         }
 
@@ -117,14 +113,10 @@ class UserEpisodeDataManager {
         var frameCount = 0 as Int64
 
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.userEpisodeTableName) WHERE id = ?", values: [episodeId])
+            let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.userEpisodeTableName) WHERE id = ?", values: [episodeId])
 
-                if resultSet.next() {
-                    frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.findFrameCount error: \(error)")
+            if resultSet.next() {
+                frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
             }
         }
 
@@ -134,15 +126,11 @@ class UserEpisodeDataManager {
     private func loadMultiple(query: String, values: [Any]?, dbQueue: GRDBQueue) -> [UserEpisode] {
         var episodes = [UserEpisode]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                while resultSet.next() {
-                    let episode = self.createEpisodeFrom(resultSet: resultSet)
-                    episodes.append(episode)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.loadMultiple error: \(error)")
+            while resultSet.next() {
+                let episode = self.createEpisodeFrom(resultSet: resultSet)
+                episodes.append(episode)
             }
         }
 
@@ -153,14 +141,10 @@ class UserEpisodeDataManager {
         var count = 0
         let query = "SELECT COUNT(*) as Count from \(DataManager.userEpisodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)"
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.downloadedEpisodeCount error: \(error)")
+            if resultSet.next() {
+                count = Int(resultSet.int(forColumn: "Count"))
             }
         }
         return count

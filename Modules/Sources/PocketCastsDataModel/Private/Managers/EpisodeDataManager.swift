@@ -58,15 +58,11 @@ class EpisodeDataManager {
 
         var episodes = [String]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: [PlayingStatus.completed.rawValue])
+            let resultSet = try db.executeQuery(query, values: [PlayingStatus.completed.rawValue])
 
-                while resultSet.next() {
-                    let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
-                    episodes.append(uuid)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
+            while resultSet.next() {
+                let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
+                episodes.append(uuid)
             }
         }
         return episodes
@@ -83,15 +79,11 @@ class EpisodeDataManager {
 
         var episodes = [String]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                while resultSet.next() {
-                    let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
-                    episodes.append(uuid)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.findMissingEpisodes error: \(error)")
+            while resultSet.next() {
+                let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
+                episodes.append(uuid)
             }
         }
 
@@ -103,32 +95,23 @@ class EpisodeDataManager {
             var count = 0
             let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE podcast_id = ? AND playedUpTo > (duration / 2)"
             dbQueue.read { db in
-                do {
-                    let resultSet = try db.executeQuery(query, values: [podcastId])
+                let resultSet = try db.executeQuery(query, values: [podcastId])
 
-                    if resultSet.next() {
-                        count = Int(resultSet.int(forColumn: "Count"))
-                    }
-                    continuation.resume(returning: count)
-                } catch {
-                    FileLog.shared.addMessage("EpisodeDataManager.findPlayedEpisodesCount error: \(error)")
-                    continuation.resume(returning: 0)
+                if resultSet.next() {
+                    count = Int(resultSet.int(forColumn: "Count"))
                 }
             }
+            continuation.resume(returning: count)
         }
     }
 
     func downloadedEpisodeExists(uuid: String, dbQueue: GRDBQueue) -> Bool {
         var found = false
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT id from \(DataManager.episodeTableName) WHERE episodeStatus = ? AND uuid = ?", values: [DownloadStatus.downloaded.rawValue, uuid])
+            let resultSet = try db.executeQuery("SELECT id from \(DataManager.episodeTableName) WHERE episodeStatus = ? AND uuid = ?", values: [DownloadStatus.downloaded.rawValue, uuid])
 
-                if resultSet.next() {
-                    found = true
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeExists error: \(error)")
+            if resultSet.next() {
+                found = true
             }
         }
 
@@ -203,25 +186,21 @@ class EpisodeDataManager {
         var result: [String: Double] = [:]
 
         dbQueue.read { db in
-            do {
-                let query = """
-                    SELECT date(lastPlaybackInteractionDate, 'unixepoch', 'localtime') as listenDate,
-                           SUM(playedUpTo) as totalTime
-                    FROM \(DataManager.episodeTableName)
-                    WHERE lastPlaybackInteractionDate IS NOT NULL
-                      AND lastPlaybackInteractionDate >= strftime('%s', 'now', '-\(days) days')
-                    GROUP BY listenDate
-                    ORDER BY listenDate ASC
-                    """
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = """
+                SELECT date(lastPlaybackInteractionDate, 'unixepoch', 'localtime') as listenDate,
+                       SUM(playedUpTo) as totalTime
+                FROM \(DataManager.episodeTableName)
+                WHERE lastPlaybackInteractionDate IS NOT NULL
+                  AND lastPlaybackInteractionDate >= strftime('%s', 'now', '-\(days) days')
+                GROUP BY listenDate
+                ORDER BY listenDate ASC
+                """
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                while resultSet.next() {
-                    if let day = resultSet.string(forColumn: "listenDate") {
-                        result[day] = resultSet.double(forColumn: "totalTime")
-                    }
+            while resultSet.next() {
+                if let day = resultSet.string(forColumn: "listenDate") {
+                    result[day] = resultSet.double(forColumn: "totalTime")
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.dailyListeningTime error: \(error)")
             }
         }
 
@@ -310,14 +289,10 @@ class EpisodeDataManager {
     private func loadSingle(query: String, values: [Any]?, dbQueue: GRDBQueue) -> Episode? {
         var episode: Episode?
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                if resultSet.next() {
-                    episode = self.createEpisodeFrom(resultSet: resultSet)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadSingle error: \(error)")
+            if resultSet.next() {
+                episode = self.createEpisodeFrom(resultSet: resultSet)
             }
         }
 
@@ -327,16 +302,12 @@ class EpisodeDataManager {
     private func loadMultiple(query: String, values: [Any]?, dbQueue: GRDBQueue) -> [Episode] {
         var episodes = [Episode]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                while resultSet.next() {
-                    if let episode = self.createEpisodeFrom(resultSet: resultSet) {
-                        episodes.append(episode)
-                    }
+            while resultSet.next() {
+                if let episode = self.createEpisodeFrom(resultSet: resultSet) {
+                    episodes.append(episode)
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
             }
         }
 
@@ -347,14 +318,10 @@ class EpisodeDataManager {
         var count = 0
         let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)"
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeCount error: \(error)")
+            if resultSet.next() {
+                count = Int(resultSet.int(forColumn: "Count"))
             }
         }
 
@@ -365,14 +332,10 @@ class EpisodeDataManager {
         var count = 0
         let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue)"
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeCount error: \(error)")
+            if resultSet.next() {
+                count = Int(resultSet.int(forColumn: "Count"))
             }
         }
 
@@ -384,22 +347,14 @@ class EpisodeDataManager {
         var date: Date?
         let query = "SELECT * from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue) AND lastDownloadAttemptDate IS NOT NULL ORDER BY lastDownloadAttemptDate \(orderDirection) LIMIT 1"
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    date = resultSet.date(forColumn: "lastDownloadAttemptDate")
-                }
-            } catch {
-                logError(error: error)
+            if resultSet.next() {
+                date = resultSet.date(forColumn: "lastDownloadAttemptDate")
             }
         }
 
         return date
-    }
-
-    func logError(error: Error, callingFile: String = #file, callingFunction: String = #function) {
-        FileLog.shared.addMessage("\((callingFile.components(separatedBy: "/").last ?? "").components(separatedBy: ".").first ?? "").\(callingFunction) error: \(error)")
     }
 
     // MARK: - Updates
@@ -619,14 +574,10 @@ class EpisodeDataManager {
         var frameCount = 0 as Int64
 
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.episodeTableName) WHERE id = ?", values: [episodeId])
+            let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.episodeTableName) WHERE id = ?", values: [episodeId])
 
-                if resultSet.next() {
-                    frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.findFrameCount error: \(error)")
+            if resultSet.next() {
+                frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
             }
         }
 
