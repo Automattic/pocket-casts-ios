@@ -36,7 +36,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             contentInseter.isMultiSelectEnabled = isMultiSelectEnabled
             if !isMultiSelectEnabled {
                 multiSelectActionBar.isHidden = true
-                selectedPlayListEpisodes.removeAll()
+                selectedUpNextEpisodes.removeAll()
                 track(.upNextMultiSelectExited)
             } else {
                 track(.upNextMultiSelectEntered)
@@ -53,10 +53,10 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     // Use HitTargetButton so these small header controls meet Apple's recommended 44x44pt minimum tap target without changing their visible size.
     let shuffleButton = HitTargetButton(frame: CGRect(x: 0, y: 0, width: 24, height: 24))
     let sortButton = HitTargetButton(frame: CGRect(x: 0, y: 0, width: 24, height: 24))
-    var selectedPlayListEpisodes = [PlaylistEpisode]() {
+    var selectedUpNextEpisodes = [UpNextEpisode]() {
         didSet {
-            multiSelectActionBar.setSelectedCount(count: selectedPlayListEpisodes.count)
-            if selectedPlayListEpisodes.isEmpty {
+            multiSelectActionBar.setSelectedCount(count: selectedUpNextEpisodes.count)
+            if selectedUpNextEpisodes.isEmpty {
                 contentInseter.isMultiSelectEnabled = false
             } else {
                 contentInseter.isMultiSelectEnabled = true
@@ -252,7 +252,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         super.viewWillDisappear(animated)
 
         guard isViewLoaded else { return } // This method was called as a result of `setSelectedIndex` on UITabBarController. The view is not loaded at this point so we don't need to do anything to reset.
-        selectedPlayListEpisodes.removeAll()
+        selectedUpNextEpisodes.removeAll()
         isMultiSelectEnabled = false
     }
 
@@ -268,7 +268,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         }
         present(alert, animated: true)
 
-        selectedPlayListEpisodes.removeAll()
+        selectedUpNextEpisodes.removeAll()
         isMultiSelectEnabled = false
     }
 
@@ -495,7 +495,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         let rightButtons: [UIBarButtonItem]
 
         if isMultiSelectEnabled {
-            if MultiSelectHelper.shouldSelectAll(onCount: selectedPlayListEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount) {
+            if MultiSelectHelper.shouldSelectAll(onCount: selectedUpNextEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount) {
                 rightButtons = [UIBarButtonItem(title: L10n.selectAll, style: .plain, target: self, action: #selector(selectAllTapped))]
             } else {
                 rightButtons = [UIBarButtonItem(title: L10n.deselectAll, style: .plain, target: self, action: #selector(deselectAllTapped))]

@@ -11,15 +11,11 @@ public class FolderHistoryManager {
     /// restored later
     func snapshot(podcastsAndFolders: [String: String], dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                let date = Date()
-                try podcastsAndFolders.forEach {
-                    try db.executeUpdate("INSERT INTO PodcastFoldersHistory VALUES (?, ?, ?)", values: [$0.key, $0.value, date])
-                }
-                try db.executeUpdate("DELETE FROM PodcastFoldersHistory WHERE date <= ?", values: [Date().addingTimeInterval(-periodOfSnapshot)])
-            } catch {
-                FileLog.shared.addMessage("FolderHistoryManager.snapshot error: \(error)")
+            let date = Date()
+            try podcastsAndFolders.forEach {
+                try db.executeUpdate("INSERT INTO PodcastFoldersHistory VALUES (?, ?, ?)", values: [$0.key, $0.value, date])
             }
+            try db.executeUpdate("DELETE FROM PodcastFoldersHistory WHERE date <= ?", values: [Date().addingTimeInterval(-periodOfSnapshot)])
         }
     }
 

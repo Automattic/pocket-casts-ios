@@ -780,6 +780,8 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
             let found = dataManager.findUserEpisode(uuid: episode.uuid)
             XCTAssertEqual(found?.uploadStatus, UploadStatus.uploading.rawValue, "Upload status should be uploading")
+            XCTAssertEqual(found?.uploadTaskId, "task-456", "Should save the upload task ID")
+            XCTAssertNil(episode.downloadTaskId, "Should not change the download task ID")
         }
     }
 

@@ -4,6 +4,10 @@ import PocketCastsDataModel
 struct PlaylistEpisodePreviewRowView: View {
     @EnvironmentObject var theme: Theme
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledImageSize: CGFloat = 56
+    @ScaledMetric(relativeTo: .largeTitle) private var scaledIconSize: CGFloat = 16
+
     let episode: BaseEpisode
     let hideSeparator: Bool
 
@@ -32,46 +36,70 @@ struct PlaylistEpisodePreviewRowView: View {
     }
 
     var body: some View {
-        ZStack {
-            VStack {
-                Spacer()
-                Rectangle()
-                    .fill(theme.primaryUi05)
-                    .frame(height: 1)
-                    .if(hideSeparator) {
-                        $0.hidden()
-                    }
-            }
-            HStack(spacing: 11.0) {
-                PlaylistEpisodeImageViewWrapper(
-                    episode: episode,
-                    size: .list
-                )
-                .frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 4.0) {
-                    Text(EpisodeDateHelper.formattedDate(for: episode))
-                        .font(size: 11.0, style: .body, weight: .semibold)
-                        .foregroundStyle(theme.primaryText02)
-                    Text(episode.title ?? "")
-                        .font(size: 15.0, style: .body, weight: .medium)
-                        .foregroundStyle(theme.primaryText01)
-                    HStack(spacing: 4) {
-                        if let subtitleImage {
-                            Image(subtitleImage)
-                                .renderingMode(.template)
-                                .resizable()
-                                .frame(width: 12, height: 12)
-                        }
-                        Text(subtitle)
-                        Spacer()
-                    }
-                    .font(size: 12.0, style: .body, weight: .semibold)
-                    .foregroundStyle(theme.primaryText02)
-                }
-                Spacer()
-            }
+        HStack(spacing: 12) {
+            PlaylistEpisodeImageViewWrapper(
+                episode: episode,
+                size: .list
+            )
+            .frame(width: imageSize, height: imageSize)
+            details
         }
         .opacity(episode.played() || episode.archived || episode.wasDeleted ? 0.5 : 1.0)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)
+        .overlay(alignment: .bottom) {
+            if !hideSeparator {
+                HairlineSeparator(color: theme.primaryUi05)
+            }
+        }
+    }
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(EpisodeDateHelper.formattedDate(for: episode))
+                .font(size: 11, style: .caption2, weight: .semibold)
+                .foregroundStyle(theme.primaryText02)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+
+            HStack(spacing: 5) {
+                Text(episode.title ?? "")
+                    .font(size: 15, style: .subheadline, weight: .medium)
+                    .foregroundStyle(theme.primaryText01)
+                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if episode.keepEpisode {
+                    icon(Image("list_starred"))
+                        .foregroundStyle(theme.support10)
+                        .accessibilityLabel(L10n.statusStarred)
+                }
+            }
+
+            HStack(spacing: 8) {
+                if let subtitleImage {
+                    icon(Image(subtitleImage).renderingMode(.template))
+                        .accessibilityHidden(true)
+                } else if episode.downloaded(pathFinder: DownloadManager.shared) {
+                    icon(Image("list_downloaded"))
+                        .accessibilityLabel(L10n.statusDownloaded)
+                }
+                Text(subtitle)
+                    .font(size: 13, style: .footnote)
+                    .lineLimit(1)
+            }
+            .foregroundStyle(theme.primaryText02)
+        }
+    }
+
+    private var imageSize: CGFloat {
+        max(56, scaledImageSize)
+    }
+
+    private func icon(_ image: Image) -> some View {
+        let size = max(16, scaledIconSize)
+        return image
+            .resizable()
+            .frame(width: size, height: size)
     }
 }
 
