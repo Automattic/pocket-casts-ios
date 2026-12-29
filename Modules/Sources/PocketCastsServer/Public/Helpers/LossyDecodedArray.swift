@@ -29,6 +29,8 @@ extension LossyDecodedArray: Equatable where Element: Equatable {}
 
 extension LossyDecodedArray: Hashable where Element: Hashable {}
 
+extension LossyDecodedArray: Sendable where Element: Sendable {}
+
 public extension KeyedDecodingContainer {
     func decode<Element>(_ type: LossyDecodedArray<Element>.Type, forKey key: Key) throws -> LossyDecodedArray<Element> {
         (try? decodeIfPresent(type, forKey: key)) ?? LossyDecodedArray(wrappedValue: [])
