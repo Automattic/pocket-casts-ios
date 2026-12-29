@@ -1,5 +1,6 @@
 import UIKit
 
+@MainActor
 class PlusAccountPromptViewModel: PlusPricingInfoModel {
     weak var parentController: UIViewController? = nil
 
@@ -32,11 +33,12 @@ class PlusAccountPromptViewModel: PlusPricingInfoModel {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            self?.expandViewController()
+            MainActor.assumeIsolated {
+                self?.expandViewController()
+            }
         }
     }
 
-    @MainActor
     func upgradeTapped(with product: PlusProductPricingInfo? = nil) {
         loadPrices {
             switch self.priceAvailability {
@@ -50,7 +52,6 @@ class PlusAccountPromptViewModel: PlusPricingInfoModel {
         }
     }
 
-    @MainActor
     func showModal(for product: PlusProductPricingInfo? = nil) {
         guard let parentController, let product else { return }
 
