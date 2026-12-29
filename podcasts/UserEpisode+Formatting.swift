@@ -7,12 +7,12 @@ extension UserEpisode {
     // MARK: - Helpers
 
     func displayableInfo(includeSize: Bool = true) -> String {
-        if uploading() {
+        if uploadStatus == .uploading {
             let progress = UploadManager.shared.progressManager.progress(forEpisodeUuid: uuid)?.percentageProgressAsString() ?? ""
             return L10n.podcastUploading(progress).trimmingCharacters(in: .whitespaces)
-        } else if uploadWaitingForWifi() {
+        } else if uploadStatus == .waitingForWifi {
             return L10n.podcastWaitingUpload
-        } else if uploadFailed() {
+        } else if uploadStatus == .uploadFailed {
             return L10n.podcastFailedUpload
         } else {
             return commonDisplayableInfo(includeSize: includeSize)
@@ -58,6 +58,6 @@ extension UserEpisode {
     }
 
     public func subTitle() -> String {
-        uploadStatus == UploadStatus.missing.rawValue ? L10n.downloadErrorNotUploaded : L10n.customEpisode
+        uploadStatus == .missing ? L10n.downloadErrorNotUploaded : L10n.customEpisode
     }
 }

@@ -138,7 +138,7 @@ class UserEpisodeDetailViewController: UIViewController {
         greyBackgroundView.isHidden = true
         barView.isHidden = true
 
-        hasError = episode.playbackError() || episode.uploadFailed() || episode.downloadFailed()
+        hasError = episode.playbackError() || episode.uploadStatus == .uploadFailed || episode.downloadFailed()
         errorContainerView.isHidden = !hasError
         errorContainerHeight.constant = hasError ? UserEpisodeDetailViewController.errorBannerHeight : 0
         updateStatus()
@@ -199,7 +199,7 @@ class UserEpisodeDetailViewController: UIViewController {
         }
 
         episode = reloadedEpisode
-        let newHasError = episode.playbackError() || episode.uploadFailed() || episode.downloadFailed()
+        let newHasError = episode.playbackError() || episode.uploadStatus == .uploadFailed || episode.downloadFailed()
         if !hasError, newHasError, !isAnimatingOut, !isAnimatingIn {
             hasError = newHasError
             animateInError()
@@ -240,16 +240,16 @@ class UserEpisodeDetailViewController: UIViewController {
             } else if episode.playbackError() {
                 errorTypeLabel.text = L10n.playerUserEpisodePlaybackError
                 errorMessageLabel.text = episode.playbackErrorDetails
-            } else if episode.uploadFailed() {
+            } else if episode.uploadStatus == .uploadFailed {
                 errorTypeLabel.text = L10n.playerUserEpisodeUploadError
                 errorMessageLabel.text = L10n.pleaseTryAgain
             }
         }
 
         downloadStatusImage.isHidden = !episode.downloaded(pathFinder: DownloadManager.shared)
-        uploadStatusImage.isHidden = !episode.uploaded()
+        uploadStatusImage.isHidden = episode.uploadStatus != .uploaded
 
-        uploadProgressIndicator.isHidden = !episode.uploading()
+        uploadProgressIndicator.isHidden = episode.uploadStatus != .uploading
         downloadingIndicator.isHidden = !episode.downloading()
 
         updateUploadProgress()
@@ -260,12 +260,12 @@ class UserEpisodeDetailViewController: UIViewController {
         DispatchQueue.main.async { [weak self] in
             guard let self, UploadManager.shared.progressManager.hasProgress(forUserEpisodeUuid: self.episode.uuid) else { return }
 
-            if !self.episode.uploading() {
+            if self.episode.uploadStatus != .uploading {
                 self.reloadEpisode()
             }
 
-            self.uploadProgressIndicator.isHidden = !self.episode.uploading()
-            if self.episode.uploading() {
+            self.uploadProgressIndicator.isHidden = self.episode.uploadStatus != .uploading
+            if self.episode.uploadStatus == .uploading {
                 self.infoLabel.text = self.episode.displayableInfo(includeSize: true)
                 if let progress = UploadManager.shared.progressManager.progress(forEpisodeUuid: self.episode.uuid) {
                     self.uploadProgressIndicator.progress = progress.percentageProgress()

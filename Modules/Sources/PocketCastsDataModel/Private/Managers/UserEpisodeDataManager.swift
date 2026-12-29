@@ -239,30 +239,30 @@ class UserEpisodeDataManager {
     }
 
     func saveEpisode(uploadStatus: UploadStatus, episode: UserEpisode, dbQueue: GRDBQueue) {
-        episode.uploadStatus = uploadStatus.rawValue
+        episode.uploadStatus = uploadStatus
 
         let fields = ["uploadStatus"]
-        let values = [episode.uploadStatus, episode.id] as [Any]
+        let values = [episode.uploadStatus.rawValue, episode.id] as [Any]
 
         save(fields: fields, values: values, dbQueue: dbQueue)
     }
 
     func saveEpisode(uploadStatus: UploadStatus, uploadTaskId: String?, episode: UserEpisode, dbQueue: GRDBQueue) {
-        episode.uploadStatus = uploadStatus.rawValue
+        episode.uploadStatus = uploadStatus
         episode.uploadTaskId = uploadTaskId
 
         let fields = ["uploadStatus", "uploadTaskId"]
-        let values = [episode.uploadStatus, DBUtils.replaceNilWithNull(value: episode.uploadTaskId), episode.id] as [Any]
+        let values = [episode.uploadStatus.rawValue, DBUtils.replaceNilWithNull(value: episode.uploadTaskId), episode.id] as [Any]
 
         save(fields: fields, values: values, dbQueue: dbQueue)
     }
 
     func saveEpisode(uploadStatus: UploadStatus, uploadError: String?, uploadTaskId: String?, episode: UserEpisode, dbQueue: GRDBQueue) {
-        episode.uploadStatus = uploadStatus.rawValue
+        episode.uploadStatus = uploadStatus
         episode.uploadTaskId = uploadTaskId
 
         let fields = ["uploadStatus", "uploadTaskId"]
-        let values = [episode.uploadStatus, DBUtils.replaceNilWithNull(value: episode.uploadTaskId), episode.id] as [Any]
+        let values = [episode.uploadStatus.rawValue, DBUtils.replaceNilWithNull(value: episode.uploadTaskId), episode.id] as [Any]
         save(fields: fields, values: values, dbQueue: dbQueue)
     }
 
@@ -512,7 +512,7 @@ class UserEpisodeDataManager {
         episode.uuid = DBUtils.nonNilStringFromColumn(resultSet: rs, columnName: "uuid")
         episode.playbackErrorDetails = rs.string(forColumn: "playbackErrorDetails")
         episode.cachedFrameCount = rs.longLongInt(forColumn: "cachedFrameCount")
-        episode.uploadStatus = rs.int(forColumn: "uploadStatus")
+        episode.uploadStatus = UploadStatus(rawValue: rs.int(forColumn: "uploadStatus")) ?? .notSpecified
         episode.uploadTaskId = rs.string(forColumn: "uploadTaskId")
         episode.imageUrl = rs.string(forColumn: "imageUrl")
         episode.imageModified = rs.longLongInt(forColumn: "imageModified")

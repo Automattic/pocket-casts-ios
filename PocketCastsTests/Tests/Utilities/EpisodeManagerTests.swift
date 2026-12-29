@@ -33,7 +33,7 @@ final class EpisodeManagerTests: DBTestCase {
         // Given: A user episode (uploaded content)
         let userEpisode = UserEpisode()
         userEpisode.uuid = "user-episode-abc"
-        userEpisode.uploadStatus = UploadStatus.uploaded.rawValue
+        userEpisode.uploadStatus = .uploaded
 
         // Mock the server settings token
         let originalToken = ServerSettings.syncingV2Token
@@ -125,7 +125,7 @@ final class EpisodeManagerTests: DBTestCase {
         // Given: A user episode but no sync token available
         let userEpisode = UserEpisode()
         userEpisode.uuid = "user-episode-no-token"
-        userEpisode.uploadStatus = UploadStatus.uploaded.rawValue
+        userEpisode.uploadStatus = .uploaded
 
         // Mock no token available
         let originalToken = ServerSettings.syncingV2Token

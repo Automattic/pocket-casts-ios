@@ -22,7 +22,7 @@ public extension UserEpisode {
         episodeMap["downloadErrorDetails"] = downloadErrorDetails ?? ""
         episodeMap["episodeId"] = "\(id)"
         episodeMap["sizeInBytes"] = "\(sizeInBytes)"
-        episodeMap["uploadStatus"] = "\(uploadStatus)"
+        episodeMap["uploadStatus"] = "\(uploadStatus.rawValue)"
         episodeMap["imageUrl"] = imageUrl
         episodeMap["imageColor"] = "\(imageColor)"
         episodeMap["hasCustomImage"] = "\(hasCustomImage)"
@@ -46,7 +46,7 @@ public extension UserEpisode {
         playbackErrorDetails = decodeOptionalStringFromString(value: episodeMap["playbackErrorDetails"])
         archived = decodeBoolFromString(value: episodeMap["archived"])
         downloadErrorDetails = decodeOptionalStringFromString(value: episodeMap["downloadErrorDetails"])
-        uploadStatus = decodeInt32FromString(value: episodeMap["uploadStatus"])
+        uploadStatus = UploadStatus(rawValue: decodeInt32FromString(value: episodeMap["uploadStatus"])) ?? .notSpecified
         imageUrl = episodeMap["imageUrl"]
         imageColor = decodeInt32FromString(value: episodeMap["imageColor"])
         hasCustomImage = decodeBoolFromString(value: episodeMap["hasCustomImage"])

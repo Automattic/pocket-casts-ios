@@ -27,7 +27,7 @@ public class UserEpisode: NSObject, BaseEpisode {
     @objc public var uuid = ""
     @objc public var playbackErrorDetails: String?
     @objc public var cachedFrameCount = 0 as Int64
-    @objc public var uploadStatus = 0 as Int32
+    public var uploadStatus = UploadStatus.notSpecified
     @objc public var uploadTaskId: String?
     @objc public var imageUrl: String?
     @objc public var imageModified = 0 as Int64
@@ -155,26 +155,6 @@ public class UserEpisode: NSObject, BaseEpisode {
         taggableId()
     }
 
-    public func uploaded() -> Bool {
-        uploadStatus == UploadStatus.uploaded.rawValue
-    }
-
-    public func uploadFailed() -> Bool {
-        uploadStatus == UploadStatus.uploadFailed.rawValue
-    }
-
-    public func uploading() -> Bool {
-        uploadStatus == UploadStatus.uploading.rawValue
-    }
-
-    public func uploadQueued() -> Bool {
-        uploadStatus == UploadStatus.queued.rawValue
-    }
-
-    public func uploadWaitingForWifi() -> Bool {
-        uploadStatus == UploadStatus.waitingForWifi.rawValue
-    }
-
     // MARK: - GRDB
 
     public static let databaseTableName = "SJUserEpisode"
@@ -236,7 +216,7 @@ public class UserEpisode: NSObject, BaseEpisode {
         uuid = try container.decodeIfPresent(String.self, forKey: .uuid) ?? ""
         playbackErrorDetails = try container.decodeIfPresent(String.self, forKey: .playbackErrorDetails)
         cachedFrameCount = try container.decodeIfPresent(Int64.self, forKey: .cachedFrameCount) ?? 0
-        uploadStatus = try container.decodeIfPresent(Int32.self, forKey: .uploadStatus) ?? 0
+        uploadStatus = try UploadStatus(rawValue: container.decodeIfPresent(Int32.self, forKey: .uploadStatus) ?? 0) ?? .notSpecified
         uploadTaskId = try container.decodeIfPresent(String.self, forKey: .uploadTaskId)
         imageUrl = try container.decodeIfPresent(String.self, forKey: .imageUrl)
         imageModified = try container.decodeIfPresent(Int64.self, forKey: .imageModified) ?? 0
@@ -268,7 +248,7 @@ public class UserEpisode: NSObject, BaseEpisode {
         container["uuid"] = uuid
         container["playbackErrorDetails"] = playbackErrorDetails
         container["cachedFrameCount"] = cachedFrameCount
-        container["uploadStatus"] = uploadStatus
+        container["uploadStatus"] = uploadStatus.rawValue
         container["uploadTaskId"] = uploadTaskId
         container["imageUrl"] = imageUrl
         container["imageModified"] = imageModified

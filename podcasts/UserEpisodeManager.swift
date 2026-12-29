@@ -64,7 +64,7 @@ struct UserEpisodeManager {
     // MARK: Delete
 
     static func deleteFromCloud(episode: UserEpisode, removeFromPlaybackQueue: Bool = true) {
-        if !episode.uploaded() { return }
+        if episode.uploadStatus != .uploaded { return }
 
         guard episode.downloaded(pathFinder: DownloadManager.shared) else {
             deleteFromEverywhere(userEpisode: episode, removeFromPlaybackQueue: removeFromPlaybackQueue)
@@ -94,7 +94,7 @@ struct UserEpisodeManager {
         EpisodeManager.deleteDownloadedFiles(episode: userEpisode)
 
         // if this file isn't uploaded, then it can't be redownloaded, so blow it away
-        if !userEpisode.uploaded() {
+        if userEpisode.uploadStatus != .uploaded {
             DataManager.shared.delete(userEpisodeUuid: userEpisode.uuid)
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.userEpisodeDeleted, object: userEpisode.uuid)
         } else {
@@ -207,7 +207,7 @@ struct UserEpisodeManager {
                     }
                     DataManager.shared.save(episode: episode)
                     NotificationCenter.postOnMainThread(notification: Constants.Notifications.userEpisodeUpdated, object: episode.uuid)
-                    if episode.uploaded() {
+                    if episode.uploadStatus == .uploaded {
                         if artwork != nil {
                             UploadManager.shared.uploadImageFor(episode: episode, session: nil)
                         } else {
@@ -231,7 +231,7 @@ struct UserEpisodeManager {
         let cloudEpisodes = DataManager.shared.allUserEpisodesUploaded()
         for episode in cloudEpisodes {
             if episode.downloaded(pathFinder: DownloadManager.shared) {
-                if episode.uploaded() || episode.uploadFailed() {
+                if episode.uploadStatus == .uploaded || episode.uploadStatus == .uploadFailed {
                     DataManager.shared.saveEpisode(uploadStatus: .notUploaded, episode: episode)
                 }
             } else {
@@ -254,8 +254,8 @@ struct UserEpisodeManager {
             actionCallback?(false, true)
         }
 
-        let deleteDeviceLabel = episode.uploaded() && episode.downloaded(pathFinder: DownloadManager.shared) ? L10n.deleteFromDeviceOnly : L10n.deleteFromDevice
-        let deleteDeviceStyle: UIAlertAction.Style = episode.uploaded() && episode.downloaded(pathFinder: DownloadManager.shared) ? .default : .destructive
+        let deleteDeviceLabel = episode.uploadStatus == .uploaded && episode.downloaded(pathFinder: DownloadManager.shared) ? L10n.deleteFromDeviceOnly : L10n.deleteFromDevice
+        let deleteDeviceStyle: UIAlertAction.Style = episode.uploadStatus == .uploaded && episode.downloaded(pathFinder: DownloadManager.shared) ? .default : .destructive
         let deleteDeviceAction = UIAlertAction(title: deleteDeviceLabel, style: deleteDeviceStyle) { _ in
             UserEpisodeManager.deleteFromDevice(userEpisode: episode)
             actionCallback?(true, false)
@@ -266,20 +266,20 @@ struct UserEpisodeManager {
         }
 
         var actions: [UIAlertAction]
-        if episode.downloaded(pathFinder: DownloadManager.shared), episode.uploaded() {
+        if episode.downloaded(pathFinder: DownloadManager.shared), episode.uploadStatus == .uploaded {
             actions = [deleteDeviceAction, deleteEverywhereAction]
-        } else if episode.downloaded(pathFinder: DownloadManager.shared), !episode.uploaded() {
+        } else if episode.downloaded(pathFinder: DownloadManager.shared), episode.uploadStatus != .uploaded {
             actions = [deleteDeviceAction]
-        } else if !episode.downloaded(pathFinder: DownloadManager.shared), episode.uploaded() {
+        } else if !episode.downloaded(pathFinder: DownloadManager.shared), episode.uploadStatus == .uploaded {
             actions = [deleteCloudAction]
         } else {
             actions = [deleteDeviceAction]
         }
 
         let title: String
-        if episode.uploaded(), !episode.downloaded(pathFinder: DownloadManager.shared) {
+        if episode.uploadStatus == .uploaded, !episode.downloaded(pathFinder: DownloadManager.shared) {
             title = L10n.deleteFromCloud
-        } else if !episode.uploaded(), episode.downloaded(pathFinder: DownloadManager.shared) {
+        } else if episode.uploadStatus != .uploaded, episode.downloaded(pathFinder: DownloadManager.shared) {
             title = L10n.deleteFromDevice
         } else {
             title = L10n.deleteFile

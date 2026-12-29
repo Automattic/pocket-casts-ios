@@ -14,7 +14,7 @@ class GoogleCastPlayer: PlaybackProtocol {
     // MARK: - PlaybackProtocol impl
 
     func loadEpisode(_ episode: BaseEpisode) {
-        if let episode = episode as? UserEpisode, !episode.uploaded() {
+        if let episode = episode as? UserEpisode, episode.uploadStatus != .uploaded {
             PlaybackManager.shared.playbackDidFail(error: .chromecastError(logMessage: "Unable to cast local file"))
             return
         }

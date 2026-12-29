@@ -29,7 +29,7 @@ public enum PlayingStatus: Int32 {
 }
 
 public enum UploadStatus: Int32, Sendable {
-    case notUploaded = 1, queued = 2, uploading = 3, uploadFailed = 4, uploaded = 5, waitingForWifi = 6, missing = 7, deleteFromCloudPending = 8, deleteFromCloudAndLocalPending = 9
+    case notSpecified = 0, notUploaded = 1, queued = 2, uploading = 3, uploadFailed = 4, uploaded = 5, waitingForWifi = 6, missing = 7, deleteFromCloudPending = 8, deleteFromCloudAndLocalPending = 9
 }
 
 public enum PodcastGrouping: Int32, CaseIterable, Codable {

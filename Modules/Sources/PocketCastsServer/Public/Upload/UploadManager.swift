@@ -51,7 +51,7 @@ public class UploadManager: NSObject {
     }
 
     public func queueForLaterUpload(episodeUuid: String, fireNotification: Bool) {
-        guard let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), !episode.uploaded() else { return }
+        guard let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), episode.uploadStatus != .uploaded else { return }
 
         DataManager.shared.saveEpisode(uploadStatus: .waitingForWifi, episode: episode)
 
@@ -70,8 +70,8 @@ public class UploadManager: NSObject {
 
         guard let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid) else { return }
 
-        let previousUploadFailed = episode.uploadFailed()
-        episode.uploadStatus = UploadStatus.queued.rawValue
+        let previousUploadFailed = episode.uploadStatus == .uploadFailed
+        episode.uploadStatus = .queued
         episode.uploadTaskId = episode.uuid
         DataManager.shared.save(episode: episode)
 
@@ -112,8 +112,8 @@ public class UploadManager: NSObject {
 
         episode.uploadTaskId = nil
 
-        if episode.uploadQueued() || episode.uploading() || episode.uploadWaitingForWifi() {
-            episode.uploadStatus = UploadStatus.notUploaded.rawValue
+        if episode.uploadStatus == .queued || episode.uploadStatus == .uploading || episode.uploadStatus == .waitingForWifi {
+            episode.uploadStatus = .notUploaded
         }
 
         DataManager.shared.save(episode: episode)
@@ -124,7 +124,7 @@ public class UploadManager: NSObject {
     func shouldAddUpload(_ episodeUuid: String) -> Bool {
         guard let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), let fileProtocol = ServerConfig.shared.syncDelegate?.userEpisodeFileProtocol, FileManager.default.fileExists(atPath: episode.pathToDownloadedFile(pathFinder: fileProtocol())) else { return false }
 
-        if episode.uploadStatus == UploadStatus.notUploaded.rawValue || episode.uploadFailed() || episode.uploadWaitingForWifi() {
+        if episode.uploadStatus == .notUploaded || episode.uploadStatus == .uploadFailed || episode.uploadStatus == .waitingForWifi {
             DataManager.shared.clearUploadTaskId(episode: episode)
         }
 

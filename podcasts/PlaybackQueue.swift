@@ -327,7 +327,7 @@ final class PlaybackQueue {
         let missingEpisode = UserEpisode()
         missingEpisode.title = upNextEpisode.title
         missingEpisode.uuid = upNextEpisode.episodeUuid
-        missingEpisode.uploadStatus = UploadStatus.missing.rawValue
+        missingEpisode.uploadStatus = .missing
         missingEpisode.imageColor = 1
 
         return missingEpisode

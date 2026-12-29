@@ -86,7 +86,7 @@ class RetrieveCustomFilesTask: ApiBaseTask, @unchecked Sendable {
                 episode.id = localEpisode.id
                 episode.addedDate = localEpisode.addedDate
                 episode.publishedDate = localEpisode.publishedDate
-                episode.uploadStatus = UploadStatus.uploaded.rawValue
+                episode.uploadStatus = .uploaded
                 episode.episodeStatus = localEpisode.episodeStatus
                 episode.autoDownloadStatus = localEpisode.autoDownloadStatus
                 if localEpisode.imageModified > 0 { // don't override an image change that hasn't uploaded
@@ -107,7 +107,7 @@ class RetrieveCustomFilesTask: ApiBaseTask, @unchecked Sendable {
                 if episode.publishedDate == nil { episode.publishedDate = Date() }
                 episode.addedDate = episode.publishedDate
                 episode.episodeStatus = DownloadStatus.notDownloaded.rawValue
-                episode.uploadStatus = UploadStatus.uploaded.rawValue
+                episode.uploadStatus = .uploaded
                 if ServerSettings.userEpisodeAutoDownload() {
                     autodownloadEpisodes.append(episode)
                 }

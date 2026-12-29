@@ -283,7 +283,7 @@ class UploadedViewController: PCViewController, UserEpisodeDetailProtocol {
     }
 
     @objc func uploadCompletedRefresh(notification: Notification) {
-        guard let episodeUuid = notification.object as? String, let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), episode.uploaded() else {
+        guard let episodeUuid = notification.object as? String, let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), episode.uploadStatus == .uploaded else {
             return
         }
         UserEpisodeManager.updateUserEpisodes()

@@ -72,7 +72,7 @@ enum MultiSelectHelper {
         guard let selectedEpisodes = actionDelegate.multiSelectedBaseEpisodes() as? [UserEpisode] else { return }
 
         let downloadedEpisodes = selectedEpisodes.filter { $0.downloaded(pathFinder: DownloadManager.shared) }
-        let uploadedEpisodes = selectedEpisodes.filter { $0.uploaded() }
+        let uploadedEpisodes = selectedEpisodes.filter { $0.uploadStatus == .uploaded }
 
         let alert: UIAlertController
         if downloadedEpisodes.isEmpty {

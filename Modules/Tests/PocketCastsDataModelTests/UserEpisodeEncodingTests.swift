@@ -23,4 +23,17 @@ class UserEpisodeEncodingTests: XCTestCase {
 
         XCTAssertTrue(decoded.hasCustomImage, "hasCustomImage should be preserved through encode/decode")
     }
+
+    func testUploadStatusIsEncodedAsRawValue() {
+        let episode = UserEpisode()
+        XCTAssertEqual(episode.encodeToMap()["uploadStatus"], "0")
+
+        episode.uploadStatus = .waitingForWifi
+        let map = episode.encodeToMap()
+        XCTAssertEqual(map["uploadStatus"], "6")
+
+        let decoded = UserEpisode()
+        decoded.populateFromMap(map)
+        XCTAssertEqual(decoded.uploadStatus, .waitingForWifi)
+    }
 }

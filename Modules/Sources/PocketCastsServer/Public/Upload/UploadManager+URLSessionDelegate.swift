@@ -46,7 +46,7 @@ extension UploadManager: URLSessionDelegate, URLSessionDataDelegate {
         } else {
             if let error = error as NSError? {
                 if error.code == NSURLErrorCancelled {
-                    if !episode.uploadFailed() {
+                    if episode.uploadStatus != .uploadFailed {
                         return
                     } else {
                         DataManager.shared.saveEpisode(uploadStatus: .notUploaded, uploadTaskId: nil, episode: episode)

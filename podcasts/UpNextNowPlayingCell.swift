@@ -221,7 +221,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
             downloadedIndicator.isHidden = true
             return
         }
-        if let episode = episode as? UserEpisode, episode.uploadStatus == UploadStatus.missing.rawValue {
+        if let episode = episode as? UserEpisode, episode.uploadStatus == .missing {
             downloadingIndicator.isHidden = true
             downloadedIndicator.isHidden = true
 

@@ -274,8 +274,8 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
             var uploadFailed = false
             if let userEpisode = episode as? UserEpisode {
-                uploadStatusIndicator.isHidden = !userEpisode.uploaded()
-                uploadFailed = userEpisode.uploadFailed()
+                uploadStatusIndicator.isHidden = userEpisode.uploadStatus != .uploaded
+                uploadFailed = userEpisode.uploadStatus == .uploadFailed
             } else {
                 uploadStatusIndicator.isHidden = true
             }
@@ -361,15 +361,15 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         }
 
         if let userEpisode = episode as? UserEpisode {
-            uploadProgressIndicator.isHidden = !(userEpisode.uploading() || userEpisode.uploadWaitingForWifi())
-            if userEpisode.uploading() {
+            uploadProgressIndicator.isHidden = !(userEpisode.uploadStatus == .uploading || userEpisode.uploadStatus == .waitingForWifi)
+            if userEpisode.uploadStatus == .uploading {
                 if let progress = UploadManager.shared.progressManager.progress(forEpisodeUuid: userEpisode.uuid) {
                     uploadProgressIndicator.progress = progress.percentageProgress()
                 } else {
                     uploadProgressIndicator.progress = 0.1
                 }
                 uploadProgressIndicator.alpha = 1
-            } else if userEpisode.uploadWaitingForWifi() {
+            } else if userEpisode.uploadStatus == .waitingForWifi {
                 uploadProgressIndicator.progress = 0
                 uploadProgressIndicator.alpha = 0.5
             }
@@ -419,7 +419,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         if episode.keepEpisode {
             desc.append(L10n.statusStarred)
         }
-        if let userEpisode = episode as? UserEpisode, userEpisode.uploaded() {
+        if let userEpisode = episode as? UserEpisode, userEpisode.uploadStatus == .uploaded {
             desc.append(L10n.statusUploaded)
         }
         if isMultiSelectEnabled {
@@ -542,7 +542,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         guard let ourEpisode = episode as? UserEpisode, let _ = UploadManager.shared.progressManager.progress(forEpisodeUuid: ourEpisode.uuid) else { return }
 
         // if this episode isn't listed as uploading, update it from the DB
-        if !ourEpisode.uploading() {
+        if ourEpisode.uploadStatus != .uploading {
             episode = reloadEpisode()
         }
 

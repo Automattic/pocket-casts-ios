@@ -238,7 +238,7 @@ class PlayerCell: ThemeableListCell {
             return
         }
 
-        if let episode = episode as? UserEpisode, episode.uploadStatus == UploadStatus.missing.rawValue {
+        if let episode = episode as? UserEpisode, episode.uploadStatus == .missing {
             episodeInfo.text = L10n.downloadErrorNotUploaded
             downloadingIndicator.isHidden = true
             downloadedIndicator.isHidden = true

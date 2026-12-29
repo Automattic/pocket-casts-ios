@@ -471,7 +471,7 @@ class EpisodeManager: NSObject {
                 return URL(string: url)
             }
         } else if let episode = episode as? UserEpisode {
-            if let token = ServerSettings.syncingV2Token, episode.uploadStatus != UploadStatus.missing.rawValue {
+            if let token = ServerSettings.syncingV2Token, episode.uploadStatus != .missing {
                 return URL(string: "\(ServerConstants.Urls.api())files/url/\(episode.uuid)?token=\(token)")
             }
         }
@@ -577,7 +577,7 @@ class EpisodeManager: NSObject {
         var episodesToMarkAsNotDownloaded = [BaseEpisode]()
         for episode in episodesToDelete {
             deleteFiles(for: episode)
-            if let userEpisode = episode as? UserEpisode, !userEpisode.uploaded() {
+            if let userEpisode = episode as? UserEpisode, userEpisode.uploadStatus != .uploaded {
                 userEpisodeUuidsToDelete.append(userEpisode.uuid)
             } else {
                 episodesToMarkAsNotDownloaded.append(episode)

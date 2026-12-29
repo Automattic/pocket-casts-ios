@@ -51,7 +51,7 @@ final class UploadManagerTests: XCTestCase {
     }
 
     private func shouldAddUpload(status: UploadStatus) -> Bool {
-        episode.uploadStatus = status.rawValue
+        episode.uploadStatus = status
         episode.uploadTaskId = episode.uuid
         DataManager.shared.save(episode: episode)
 

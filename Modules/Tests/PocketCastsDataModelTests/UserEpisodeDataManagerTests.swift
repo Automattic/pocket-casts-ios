@@ -86,12 +86,12 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
     func testAllUserEpisodesExcludesDeletePending() throws {
         try runWithDataManager { dataManager in
-            _ = self.createTestUserEpisode(title: "Active", uploadStatus: UploadStatus.notUploaded.rawValue, dataManager: dataManager)
-            _ = self.createTestUserEpisode(title: "Delete Pending", uploadStatus: UploadStatus.deleteFromCloudPending.rawValue, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Active", uploadStatus: .notUploaded, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Delete Pending", uploadStatus: .deleteFromCloudPending, dataManager: dataManager)
 
             let episodes = dataManager.allUserEpisodes(sortedBy: .newestToOldest)
 
-            XCTAssertTrue(episodes.allSatisfy { $0.uploadStatus != UploadStatus.deleteFromCloudPending.rawValue }, "Should exclude delete pending episodes")
+            XCTAssertTrue(episodes.allSatisfy { $0.uploadStatus != .deleteFromCloudPending }, "Should exclude delete pending episodes")
         }
     }
 
@@ -216,12 +216,12 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
     func testFindUserEpisodesWithUploadStatusReturnsMatchingStatus() throws {
         try runWithDataManager { dataManager in
-            _ = self.createTestUserEpisode(title: "Uploaded", uploadStatus: UploadStatus.uploaded.rawValue, dataManager: dataManager)
-            _ = self.createTestUserEpisode(title: "Not Uploaded", uploadStatus: UploadStatus.notUploaded.rawValue, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Uploaded", uploadStatus: .uploaded, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Not Uploaded", uploadStatus: .notUploaded, dataManager: dataManager)
 
             let episodes = dataManager.findUserEpisodesWithUploadStatus(.uploaded)
 
-            XCTAssertTrue(episodes.allSatisfy { $0.uploadStatus == UploadStatus.uploaded.rawValue }, "Should only return uploaded episodes")
+            XCTAssertTrue(episodes.allSatisfy { $0.uploadStatus == .uploaded }, "Should only return uploaded episodes")
         }
     }
 
@@ -280,7 +280,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             let orphaned = self.createTestUserEpisode(
                 title: "Orphaned",
                 episodeStatus: DownloadStatus.notDownloaded.rawValue,
-                uploadStatus: UploadStatus.notUploaded.rawValue,
+                uploadStatus: .notUploaded,
                 dataManager: dataManager
             )
 
@@ -296,7 +296,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             let downloaded = self.createTestUserEpisode(
                 title: "Downloaded",
                 episodeStatus: DownloadStatus.downloaded.rawValue,
-                uploadStatus: UploadStatus.notUploaded.rawValue,
+                uploadStatus: .notUploaded,
                 dataManager: dataManager
             )
 
@@ -312,7 +312,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             let uploaded = self.createTestUserEpisode(
                 title: "Uploaded",
                 episodeStatus: DownloadStatus.notDownloaded.rawValue,
-                uploadStatus: UploadStatus.uploaded.rawValue,
+                uploadStatus: .uploaded,
                 dataManager: dataManager
             )
 
@@ -413,7 +413,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             episode.playedUpTo = 300.5
             episode.playingStatus = PlayingStatus.inProgress.rawValue
             episode.episodeStatus = DownloadStatus.downloaded.rawValue
-            episode.uploadStatus = UploadStatus.uploaded.rawValue
+            episode.uploadStatus = .uploaded
             episode.autoDownloadStatus = AutoDownloadStatus.autoDownloaded.rawValue
             episode.sizeInBytes = 1024000
             episode.fileType = "audio/mpeg"
@@ -430,7 +430,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             XCTAssertEqual(found?.playedUpTo, 300.5, "playedUpTo should match")
             XCTAssertEqual(found?.playingStatus, PlayingStatus.inProgress.rawValue, "playingStatus should match")
             XCTAssertEqual(found?.episodeStatus, DownloadStatus.downloaded.rawValue, "episodeStatus should match")
-            XCTAssertEqual(found?.uploadStatus, UploadStatus.uploaded.rawValue, "uploadStatus should match")
+            XCTAssertEqual(found?.uploadStatus, .uploaded, "uploadStatus should match")
             XCTAssertEqual(found?.autoDownloadStatus, AutoDownloadStatus.autoDownloaded.rawValue, "autoDownloadStatus should match")
             XCTAssertEqual(found?.sizeInBytes, 1024000, "sizeInBytes should match")
             XCTAssertEqual(found?.fileType, "audio/mpeg", "fileType should match")
@@ -697,12 +697,12 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
     func testSaveEpisodeUploadStatusUpdatesStatus() throws {
         try runWithDataManager { dataManager in
-            let episode = self.createTestUserEpisode(uuid: "upload-ep", uploadStatus: UploadStatus.notUploaded.rawValue, dataManager: dataManager)
+            let episode = self.createTestUserEpisode(uuid: "upload-ep", uploadStatus: .notUploaded, dataManager: dataManager)
 
             dataManager.saveEpisode(uploadStatus: .uploaded, episode: episode)
 
             let found = dataManager.findUserEpisode(uuid: episode.uuid)
-            XCTAssertEqual(found?.uploadStatus, UploadStatus.uploaded.rawValue, "Upload status should be updated")
+            XCTAssertEqual(found?.uploadStatus, .uploaded, "Upload status should be updated")
         }
     }
 
@@ -780,7 +780,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             dataManager.saveEpisode(uploadStatus: .uploading, uploadTaskId: "task-456", episode: episode)
 
             let found = dataManager.findUserEpisode(uuid: episode.uuid)
-            XCTAssertEqual(found?.uploadStatus, UploadStatus.uploading.rawValue, "Upload status should be uploading")
+            XCTAssertEqual(found?.uploadStatus, .uploading, "Upload status should be uploading")
             XCTAssertEqual(found?.uploadTaskId, "task-456", "Should save the upload task ID")
             XCTAssertNil(episode.downloadTaskId, "Should not change the download task ID")
         }
@@ -795,7 +795,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
             dataManager.saveEpisode(uploadStatus: .uploadFailed, uploadError: "Upload failed", uploadTaskId: nil, episode: episode)
 
             let found = dataManager.findUserEpisode(uuid: episode.uuid)
-            XCTAssertEqual(found?.uploadStatus, UploadStatus.uploadFailed.rawValue, "Upload status should be uploadFailed")
+            XCTAssertEqual(found?.uploadStatus, .uploadFailed, "Upload status should be uploadFailed")
         }
     }
 
@@ -884,9 +884,9 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
 
     func testAllUserEpisodesUploadedReturnsOnlyUploaded() throws {
         try runWithDataManager { dataManager in
-            _ = self.createTestUserEpisode(title: "Uploaded", uploadStatus: UploadStatus.uploaded.rawValue, dataManager: dataManager)
-            _ = self.createTestUserEpisode(title: "Not Uploaded", uploadStatus: UploadStatus.notUploaded.rawValue, dataManager: dataManager)
-            _ = self.createTestUserEpisode(title: "Uploading", uploadStatus: UploadStatus.uploading.rawValue, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Uploaded", uploadStatus: .uploaded, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Not Uploaded", uploadStatus: .notUploaded, dataManager: dataManager)
+            _ = self.createTestUserEpisode(title: "Uploading", uploadStatus: .uploading, dataManager: dataManager)
 
             let episodes = dataManager.allUserEpisodesUploaded()
 
@@ -916,7 +916,7 @@ final class UserEpisodeDataManagerTests: DataManagerTestCase {
         uuid: String = UUID().uuidString,
         title: String = "Test Episode",
         episodeStatus: Int32 = DownloadStatus.notDownloaded.rawValue,
-        uploadStatus: Int32 = UploadStatus.notUploaded.rawValue,
+        uploadStatus: UploadStatus = .notUploaded,
         downloadTaskId: String? = nil,
         uploadTaskId: String? = nil,
         playingStatus: Int32 = PlayingStatus.notPlayed.rawValue,

@@ -167,11 +167,11 @@ extension UserEpisodeDetailViewController: UITableViewDelegate, UITableViewDataS
 
         if episode.queued() || episode.downloading() || episode.waitingForWifi() {
             data.insert(.cancelDownload, at: 3)
-        } else if episode.uploadQueued() || episode.uploading() || episode.uploadWaitingForWifi() {
+        } else if episode.uploadStatus == .queued || episode.uploadStatus == .uploading || episode.uploadStatus == .waitingForWifi {
             data.insert(.cancelUpload, at: 3)
         } else if !episode.downloaded(pathFinder: DownloadManager.shared) {
             data.insert(.download, at: 3)
-        } else if episode.uploaded() {
+        } else if episode.uploadStatus == .uploaded {
             data.insert(.removeFromCloud, at: 3)
         } else {
             data.insert(.upload, at: 3)

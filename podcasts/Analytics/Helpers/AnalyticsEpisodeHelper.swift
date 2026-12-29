@@ -243,14 +243,11 @@ private extension AnalyticsEpisodeHelper {
                 }
 
                 // Verify that the file has finished uploading
-                guard
-                    let episode = DataManager.shared.findUserEpisode(uuid: uuid),
-                    let status = UploadStatus(rawValue: episode.uploadStatus)
-                else {
+                guard let episode = DataManager.shared.findUserEpisode(uuid: uuid) else {
                     return
                 }
 
-                switch status {
+                switch episode.uploadStatus {
                 case .uploaded:
                     self.episodeUploadQueue.remove(uuid)
                     self.episodeUploadFinished(episodeUUID: uuid)
