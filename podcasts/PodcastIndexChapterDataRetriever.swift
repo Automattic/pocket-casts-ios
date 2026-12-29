@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsServer
 import PocketCastsUtils
 
-public struct PodcastIndexEvelope: Decodable {
+public struct PodcastIndexEvelope: Decodable, Sendable {
     let chapters: [PodcastIndexChapter]
 }
 
