@@ -88,11 +88,7 @@ class PlaylistDataManager {
 
     func deleteDeletedPlaylists(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistsTableName) WHERE wasDeleted = 1", values: nil)
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.deleteDeletedPlaylists error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistsTableName) WHERE wasDeleted = 1", values: nil)
         }
     }
 
@@ -150,46 +146,38 @@ class PlaylistDataManager {
         playlist.sortPosition = newPosition
         playlist.syncStatus = SyncStatus.notSynced.rawValue
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET sortPosition = ?, syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.sortPosition, playlist.syncStatus, Date.now, playlist.uuid])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.updatePosition error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET sortPosition = ?, syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.sortPosition, playlist.syncStatus, Date.now, playlist.uuid])
         }
     }
 
     /// Reorder a specific episode within a manual playlist to a new index
     func moveEpisode(_ episodeUuid: String, in playlist: EpisodeFilter, to newIndex: Int, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                // Load existing order (id + episodeUuid) for this playlist
-                let rs = try db.executeQuery("SELECT id, episodeUuid FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? ORDER BY episodePosition ASC", values: [playlist.uuid])
+            // Load existing order (id + episodeUuid) for this playlist
+            let rs = try db.executeQuery("SELECT id, episodeUuid FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? ORDER BY episodePosition ASC", values: [playlist.uuid])
 
-                var items = [(id: Int64, uuid: String)]()
-                while rs.next() {
-                    items.append((id: rs.longLongInt(forColumn: "id"), uuid: DBUtils.nonNilStringFromColumn(resultSet: rs, columnName: "episodeUuid")))
-                }
-
-                guard let currentIndex = items.firstIndex(where: { $0.uuid == episodeUuid }) else { return }
-
-                let clampedTargetIndex = newIndex.clamped(to: 0...max(items.count - 1, 0))
-                if clampedTargetIndex == currentIndex { return }
-
-                var reordered = items
-                let element = reordered.remove(at: currentIndex)
-                let clampedIndex = newIndex.clamped(to: 0...reordered.count)
-                reordered.insert(element, at: clampedIndex)
-
-                // Persist new positions
-                for (index, item) in reordered.enumerated() {
-                    try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, item.id])
-                }
-
-                playlist.syncStatus = SyncStatus.notSynced.rawValue
-                try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.syncStatus, Date.now, playlist.uuid])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.moveEpisode error: \(error)")
+            var items = [(id: Int64, uuid: String)]()
+            while rs.next() {
+                items.append((id: rs.longLongInt(forColumn: "id"), uuid: DBUtils.nonNilStringFromColumn(resultSet: rs, columnName: "episodeUuid")))
             }
+
+            guard let currentIndex = items.firstIndex(where: { $0.uuid == episodeUuid }) else { return }
+
+            let clampedTargetIndex = newIndex.clamped(to: 0...max(items.count - 1, 0))
+            if clampedTargetIndex == currentIndex { return }
+
+            var reordered = items
+            let element = reordered.remove(at: currentIndex)
+            let clampedIndex = newIndex.clamped(to: 0...reordered.count)
+            reordered.insert(element, at: clampedIndex)
+
+            // Persist new positions
+            for (index, item) in reordered.enumerated() {
+                try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, item.id])
+            }
+
+            playlist.syncStatus = SyncStatus.notSynced.rawValue
+            try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.syncStatus, Date.now, playlist.uuid])
         }
     }
 
@@ -219,28 +207,20 @@ class PlaylistDataManager {
     func rawDeleteEpisodes(_ episodeUuids: [String], from playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         guard !episodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            do {
-                let inClause = DataHelper.convertArrayToInString(episodeUuids)
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.rawDeleteEpisodes error: \(error)")
-            }
+            let inClause = DataHelper.convertArrayToInString(episodeUuids)
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
         }
     }
 
     /// Delete all playlist-episode relationships for the given playlist
     func deleteAllEpisodes(in playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? OR playlist_id = ?", values: [playlist.uuid, playlist.id])
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? OR playlist_id = ?", values: [playlist.uuid, playlist.id])
 
-                let removedCount = db.changes
-                if removedCount > 0 {
-                    playlist.syncStatus = SyncStatus.notSynced.rawValue
-                    try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.syncStatus, Date.now, playlist.uuid])
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.deleteAllEpisodes error: \(error)")
+            let removedCount = db.changes
+            if removedCount > 0 {
+                playlist.syncStatus = SyncStatus.notSynced.rawValue
+                try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ?, playlistUpdateDate = ? WHERE uuid = ?", values: [playlist.syncStatus, Date.now, playlist.uuid])
             }
         }
     }
@@ -263,45 +243,29 @@ class PlaylistDataManager {
     /// Update the playlistUpdateDate for a specific playlist to the given date (defaults to now)
     func updatePlaylistUpdateDate(for playlist: EpisodeFilter, to date: Date, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate(
-                    "UPDATE \(DataManager.playlistsTableName) SET playlistUpdateDate = ? WHERE uuid = ?",
-                    values: [date, playlist.uuid]
-                )
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.updatePlaylistUpdateDate error: \(error)")
-            }
+            try db.executeUpdate(
+                "UPDATE \(DataManager.playlistsTableName) SET playlistUpdateDate = ? WHERE uuid = ?",
+                values: [date, playlist.uuid]
+            )
         }
     }
 
     func delete(playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistsTableName) WHERE uuid = ?", values: [playlist.uuid])
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? OR playlist_id = ?", values: [playlist.uuid, playlist.id])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.delete error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistsTableName) WHERE uuid = ?", values: [playlist.uuid])
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? OR playlist_id = ?", values: [playlist.uuid, playlist.id])
         }
     }
 
     func markAllSynced(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ? WHERE syncStatus = ?", values: [SyncStatus.synced.rawValue, SyncStatus.notSynced.rawValue])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.markAllSynced error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ? WHERE syncStatus = ?", values: [SyncStatus.synced.rawValue, SyncStatus.notSynced.rawValue])
         }
     }
 
     func markAllUnsynced(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ? WHERE syncStatus = ?", values: [SyncStatus.notSynced.rawValue, SyncStatus.synced.rawValue])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.markAllUnsynced error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.playlistsTableName) SET syncStatus = ? WHERE syncStatus = ?", values: [SyncStatus.notSynced.rawValue, SyncStatus.synced.rawValue])
         }
     }
 
@@ -360,16 +324,12 @@ class PlaylistDataManager {
 
     func bumpSortPositionForAllPlaylists(adding value: Int, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("""
-                    UPDATE \(DataManager.playlistsTableName)
-                    SET sortPosition = sortPosition + \(value),
-                        syncStatus = ?
-                    WHERE wasDeleted = 0
-                """, values: [SyncStatus.notSynced.rawValue])
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.bumpSortPositionForAllPlaylists error: \(error)")
-            }
+            try db.executeUpdate("""
+                UPDATE \(DataManager.playlistsTableName)
+                SET sortPosition = sortPosition + \(value),
+                    syncStatus = ?
+                WHERE wasDeleted = 0
+            """, values: [SyncStatus.notSynced.rawValue])
         }
     }
 
@@ -393,48 +353,44 @@ class PlaylistDataManager {
         if isFull { return false }
 
         dbQueue.write { db in
+            // Find current max position for this playlist (by playlist_uuid)
+            var startPosition: Int32 = 0
             do {
-                // Find current max position for this playlist (by playlist_uuid)
-                var startPosition: Int32 = 0
-                do {
-                    let rs = try db.executeQuery("SELECT COALESCE(MAX(episodePosition), 0) FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ?", values: [playlist.uuid])
-                    if rs.next() {
-                        startPosition = rs.int(forColumnIndex: 0)
-                    }
+                let rs = try db.executeQuery("SELECT COALESCE(MAX(episodePosition), 0) FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ?", values: [playlist.uuid])
+                if rs.next() {
+                    startPosition = rs.int(forColumnIndex: 0)
                 }
+            }
 
-                var nextPosition = startPosition
+            var nextPosition = startPosition
 
-                // Insert each episode, avoiding duplicates for this playlist
-                for episode in episodes {
-                    // Ensure uniqueness within this playlist
-                    try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid = ?", values: [playlist.uuid, episode.uuid])
+            // Insert each episode, avoiding duplicates for this playlist
+            for episode in episodes {
+                // Ensure uniqueness within this playlist
+                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid = ?", values: [playlist.uuid, episode.uuid])
 
-                    nextPosition += 1
-                    let insertColumns = [
-                        "id",
-                        "episodePosition",
-                        "episodeUuid",
-                        "playlist_id",
-                        "title",
-                        "podcastUuid",
-                        "playlist_uuid"
-                    ].joined(separator: ",")
+                nextPosition += 1
+                let insertColumns = [
+                    "id",
+                    "episodePosition",
+                    "episodeUuid",
+                    "playlist_id",
+                    "title",
+                    "podcastUuid",
+                    "playlist_uuid"
+                ].joined(separator: ",")
 
-                    let values: [Any] = [
-                        DBUtils.generateUniqueId(),
-                        nextPosition,
-                        episode.uuid,
-                        playlist.id,
-                        episode.displayableTitle,
-                        episode.podcastUuid,
-                        playlist.uuid
-                    ]
+                let values: [Any] = [
+                    DBUtils.generateUniqueId(),
+                    nextPosition,
+                    episode.uuid,
+                    playlist.id,
+                    episode.displayableTitle,
+                    episode.podcastUuid,
+                    playlist.uuid
+                ]
 
-                    try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(insertColumns)) VALUES (?,?,?,?,?,?,?)", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeFilterDataManager.addEpisodes error: \(error)")
+                try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(insertColumns)) VALUES (?,?,?,?,?,?,?)", values: values)
             }
         }
 

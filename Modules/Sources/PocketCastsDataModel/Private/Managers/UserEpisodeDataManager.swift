@@ -67,11 +67,7 @@ class UserEpisodeDataManager {
 
     func removeOrphaned(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uploadStatus = ? AND  ( episodeStatus = ? OR episodeStatus = ? ) ", values: [UploadStatus.notUploaded.rawValue, DownloadStatus.notDownloaded.rawValue, DownloadStatus.downloadFailed.rawValue])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.removeOrphaned fieldname error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uploadStatus = ? AND  ( episodeStatus = ? OR episodeStatus = ? ) ", values: [UploadStatus.notUploaded.rawValue, DownloadStatus.notDownloaded.rawValue, DownloadStatus.downloadFailed.rawValue])
         }
     }
 
@@ -323,27 +319,23 @@ class UserEpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.completed.rawValue { continue }
+            for episode in episodes {
+                if episode.playingStatus == PlayingStatus.completed.rawValue { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.completed.rawValue)
+                fields.append("playingStatus")
+                values.append(PlayingStatus.completed.rawValue)
 
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                if updateSyncFlag {
+                    fields.append("playingStatusModified")
+                    values.append(DBUtils.currentUTCTimeInMillis())
                 }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkMarkAsPlayed error: \(error)")
+
+                values.append(episode.uuid)
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -352,28 +344,24 @@ class UserEpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.notPlayed.rawValue { continue }
+            for episode in episodes {
+                if episode.playingStatus == PlayingStatus.notPlayed.rawValue { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.notPlayed.rawValue)
-                    fields.append("playedUpTo")
-                    values.append(0)
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                fields.append("playingStatus")
+                values.append(PlayingStatus.notPlayed.rawValue)
+                fields.append("playedUpTo")
+                values.append(0)
+                if updateSyncFlag {
+                    fields.append("playingStatusModified")
+                    values.append(DBUtils.currentUTCTimeInMillis())
                 }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkMarkAsUnPlayed error: \(error)")
+
+                values.append(episode.uuid)
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -382,24 +370,20 @@ class UserEpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    var fields = [String]()
-                    var values = [Any]()
+            for episode in episodes {
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("episodeStatus")
-                    values.append(DownloadStatus.notDownloaded.rawValue)
-                    fields.append("autoDownloadStatus")
-                    values.append(AutoDownloadStatus.userDeletedFile.rawValue)
-                    fields.append("cachedFrameCount")
-                    values.append(0)
-                    values.append(episode.uuid)
+                fields.append("episodeStatus")
+                values.append(DownloadStatus.notDownloaded.rawValue)
+                fields.append("autoDownloadStatus")
+                values.append(AutoDownloadStatus.userDeletedFile.rawValue)
+                fields.append("cachedFrameCount")
+                values.append(0)
+                values.append(episode.uuid)
 
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkUserFileDelete error: \(error)")
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -415,22 +399,14 @@ class UserEpisodeDataManager {
 
     func delete(userEpisodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid = ?", values: [userEpisodeUuid])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.delete error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid = ?", values: [userEpisodeUuid])
         }
     }
 
     func delete(userEpisodeUuids: [String], dbQueue: GRDBQueue) {
         guard !userEpisodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DataHelper.convertArrayToInString(userEpisodeUuids)))", values: nil)
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.delete many error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DataHelper.convertArrayToInString(userEpisodeUuids)))", values: nil)
         }
     }
 
@@ -465,23 +441,15 @@ class UserEpisodeDataManager {
 
     private func save(fieldName: String, value: Any, episodeId: Int64, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.save fieldname error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
         }
     }
 
     private func save(fields: [String], values: [Any], useId: Bool = true, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                let idColumn = useId ? "id" : "uuid"
-                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE \(idColumn) = ?", values: values)
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.save fieldnames error: \(error)")
-            }
+            let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+            let idColumn = useId ? "id" : "uuid"
+            try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE \(idColumn) = ?", values: values)
         }
     }
 
