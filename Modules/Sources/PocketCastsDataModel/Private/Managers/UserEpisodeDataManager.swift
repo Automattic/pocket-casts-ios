@@ -18,47 +18,25 @@ class UserEpisodeDataManager {
     }
 
     func findAll(sortedBy: UploadedSort, limit: Int? = nil, dbQueue: GRDBQueue) -> [UserEpisode] {
-        let whereClause = "WHERE uploadStatus != \(UploadStatus.deleteFromCloudPending.rawValue) AND uploadStatus != \(UploadStatus.deleteFromCloudAndLocalPending.rawValue)"
-        var limitClause = ""
-        if let limit {
-            limitClause = " LIMIT \(limit)"
-        }
-        switch sortedBy {
-        case .newestToOldest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY addedDate DESC\(limitClause)", values: nil, dbQueue: dbQueue)
-        case .oldestToNewest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY addedDate ASC\(limitClause)", values: nil, dbQueue: dbQueue)
-        case .titleAtoZ:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY LOWER(title) ASC\(limitClause)", values: nil, dbQueue: dbQueue)
-        case .titleZtoA:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY LOWER(title) DESC\(limitClause)", values: nil, dbQueue: dbQueue)
-        case .shortestToLongest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY duration ASC\(limitClause)", values: nil, dbQueue: dbQueue)
-        case .longestToShortest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) \(whereClause) ORDER BY duration DESC\(limitClause)", values: nil, dbQueue: dbQueue)
-        }
+        let condition = "uploadStatus != \(UploadStatus.deleteFromCloudPending.rawValue) AND uploadStatus != \(UploadStatus.deleteFromCloudAndLocalPending.rawValue)"
+        return findAll(where: condition, values: nil, sortedBy: sortedBy, limit: limit, dbQueue: dbQueue)
     }
 
     func findAllDownloaded(sortedBy: UploadedSort, limit: Int? = nil, dbQueue: GRDBQueue) -> [UserEpisode] {
-        var limitClause = ""
-        if let limit {
-            limitClause = " LIMIT \(limit)"
-        }
+        findAll(where: "episodeStatus = ?", values: [DownloadStatus.downloaded.rawValue], sortedBy: sortedBy, limit: limit, dbQueue: dbQueue)
+    }
 
-        switch sortedBy {
-        case .newestToOldest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY addedDate DESC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
-        case .oldestToNewest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY addedDate ASC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
-        case .titleAtoZ:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY LOWER(title) ASC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
-        case .titleZtoA:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY LOWER(title) DESC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
-        case .shortestToLongest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY duration ASC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
-        case .longestToShortest:
-            return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE episodeStatus = ? ORDER BY duration DESC\(limitClause)", values: [DownloadStatus.downloaded.rawValue], dbQueue: dbQueue)
+    private func findAll(where condition: String, values: [Any]?, sortedBy: UploadedSort, limit: Int?, dbQueue: GRDBQueue) -> [UserEpisode] {
+        let order = switch sortedBy {
+        case .newestToOldest: "addedDate DESC"
+        case .oldestToNewest: "addedDate ASC"
+        case .titleAtoZ: "LOWER(title) ASC"
+        case .titleZtoA: "LOWER(title) DESC"
+        case .shortestToLongest: "duration ASC"
+        case .longestToShortest: "duration DESC"
         }
+        let limitClause = limit.map { " LIMIT \($0)" } ?? ""
+        return loadMultiple(query: "SELECT * from \(DataManager.userEpisodeTableName) WHERE \(condition) ORDER BY \(order)\(limitClause)", values: values, dbQueue: dbQueue)
     }
 
     func findAllWithUploadStatus(_ status: UploadStatus, dbQueue: GRDBQueue) -> [UserEpisode] {
@@ -67,11 +45,7 @@ class UserEpisodeDataManager {
 
     func removeOrphaned(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uploadStatus = ? AND  ( episodeStatus = ? OR episodeStatus = ? ) ", values: [UploadStatus.notUploaded.rawValue, DownloadStatus.notDownloaded.rawValue, DownloadStatus.downloadFailed.rawValue])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.removeOrphaned fieldname error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uploadStatus = ? AND  ( episodeStatus = ? OR episodeStatus = ? ) ", values: [UploadStatus.notUploaded.rawValue, DownloadStatus.notDownloaded.rawValue, DownloadStatus.downloadFailed.rawValue])
         }
     }
 
@@ -320,88 +294,15 @@ class UserEpisodeDataManager {
     }
 
     func bulkMarkAsPlayed(episodes: [UserEpisode], updateSyncFlag: Bool, dbQueue: GRDBQueue) {
-        if episodes.isEmpty { return }
-
-        dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.completed.rawValue { continue }
-
-                    var fields = [String]()
-                    var values = [Any]()
-
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.completed.rawValue)
-
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkMarkAsPlayed error: \(error)")
-            }
-        }
+        dbQueue.bulkUpdate(episodes, in: DataManager.userEpisodeTableName) { $0.changesToMarkAsPlayed(updateSyncFlag: updateSyncFlag) }
     }
 
     func bulkMarkAsUnPlayed(episodes: [UserEpisode], updateSyncFlag: Bool, dbQueue: GRDBQueue) {
-        if episodes.isEmpty { return }
-
-        dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.notPlayed.rawValue { continue }
-
-                    var fields = [String]()
-                    var values = [Any]()
-
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.notPlayed.rawValue)
-                    fields.append("playedUpTo")
-                    values.append(0)
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkMarkAsUnPlayed error: \(error)")
-            }
-        }
+        dbQueue.bulkUpdate(episodes, in: DataManager.userEpisodeTableName) { $0.changesToMarkAsUnplayed(updateSyncFlag: updateSyncFlag) }
     }
 
     func bulkUserFileDelete(episodes: [UserEpisode], dbQueue: GRDBQueue) {
-        if episodes.isEmpty { return }
-
-        dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    var fields = [String]()
-                    var values = [Any]()
-
-                    fields.append("episodeStatus")
-                    values.append(DownloadStatus.notDownloaded.rawValue)
-                    fields.append("autoDownloadStatus")
-                    values.append(AutoDownloadStatus.userDeletedFile.rawValue)
-                    fields.append("cachedFrameCount")
-                    values.append(0)
-                    values.append(episode.uuid)
-
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE uuid = ?", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.bulkUserFileDelete error: \(error)")
-            }
-        }
+        dbQueue.bulkUpdate(episodes, in: DataManager.userEpisodeTableName) { $0.changesToDeleteFile() }
     }
 
     func clearDownloadTaskId(episode: UserEpisode, dbQueue: GRDBQueue) {
@@ -414,22 +315,14 @@ class UserEpisodeDataManager {
 
     func delete(userEpisodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid = ?", values: [userEpisodeUuid])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.delete error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid = ?", values: [userEpisodeUuid])
         }
     }
 
     func delete(userEpisodeUuids: [String], dbQueue: GRDBQueue) {
         guard !userEpisodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DataHelper.convertArrayToInString(userEpisodeUuids)))", values: nil)
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.delete many error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.userEpisodeTableName) WHERE uuid IN (\(DataHelper.convertArrayToInString(userEpisodeUuids)))", values: nil)
         }
     }
 
@@ -462,25 +355,16 @@ class UserEpisodeDataManager {
         save(fields: fields, values: values, dbQueue: dbQueue)
     }
 
-    private func save(fieldName: String, value: Any, episodeId: Int64, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.save fieldname error: \(error)")
-            }
+    private func save(fieldName: String, value: Any, episodeId: Int64, dbQueue: GRDBQueue, function: String = #function) {
+        dbQueue.write(function: function) { db in
+            try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
         }
     }
 
-    private func save(fields: [String], values: [Any], useId: Bool = true, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                let idColumn = useId ? "id" : "uuid"
-                try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE \(idColumn) = ?", values: values)
-            } catch {
-                FileLog.shared.addMessage("UserEpisodeDataManager.save fieldnames error: \(error)")
-            }
+    private func save(fields: [String], values: [Any], dbQueue: GRDBQueue, function: String = #function) {
+        dbQueue.write(function: function) { db in
+            let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+            try db.executeUpdate("UPDATE \(DataManager.userEpisodeTableName) \(setStatement) WHERE id = ?", values: values)
         }
     }
 
