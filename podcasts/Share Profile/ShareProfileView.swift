@@ -136,6 +136,7 @@ struct ShareProfileView: View {
                     }
 
                     previewEpisodesSection()
+                        .padding(.horizontal, 20)
                 }
             }
             .padding(.top, 32)
@@ -264,16 +265,38 @@ struct ShareProfileView: View {
                 sectionHeader(L10n.shareProfileRecentEpisodes) {
                     path.append(.allEpisodes)
                 }
-                .padding(.horizontal, 20)
 
-                episodeRows(episodes)
+                ForEach(Array(episodes.enumerated()), id: \.element.uuid) { index, episode in
+                    HStack(spacing: 12) {
+                        PodcastImage(uuid: episode.podcastUuid)
+                            .frame(width: 56, height: 56)
+                            .cornerRadius(4)
+                            .shadow(color: .black.opacity(0.15), radius: 2, x: 0, y: 1)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            if let date = episode.publishedDate {
+                                Text(DateFormatHelper.shared.tinyLocalizedFormat(date).localizedUppercase)
+                                    .font(style: .caption2, weight: .bold)
+                                    .foregroundColor(theme.primaryText02)
+                            }
+
+                            Text(episode.title ?? "")
+                                .font(style: .subheadline, weight: .medium)
+                                .foregroundColor(theme.primaryText01)
+                                .lineLimit(2)
+
+                            Text(TimeFormatter.shared.multipleUnitFormattedShortTime(time: TimeInterval(episode.duration)))
+                                .font(style: .caption, weight: .semibold)
+                                .foregroundColor(theme.primaryText02)
+                        }
+                    }
+                    .padding(.vertical, 12)
+
+                    if index < episodes.count - 1 {
+                        ThemedDivider()
+                    }
+                }
             }
-        }
-    }
-
-    private func episodeRows(_ episodes: [Episode]) -> some View {
-        ForEach(episodes, id: \.uuid) { episode in
-            EpisodeRow(episode: episode, style: .profile, horizontalPadding: 20, showsDivider: episode.uuid != episodes.last?.uuid)
         }
     }
 
@@ -386,7 +409,39 @@ struct ShareProfileView: View {
         let episodes = viewModel.recentEpisodes
         ScrollView {
             LazyVStack(spacing: 0) {
-                episodeRows(episodes)
+                ForEach(Array(episodes.enumerated()), id: \.element.uuid) { index, episode in
+                    HStack(spacing: 12) {
+                        PodcastImage(uuid: episode.podcastUuid)
+                            .frame(width: 56, height: 56)
+                            .cornerRadius(4)
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            if let date = episode.publishedDate {
+                                Text(DateFormatHelper.shared.tinyLocalizedFormat(date).localizedUppercase)
+                                    .font(style: .caption2, weight: .bold)
+                                    .foregroundColor(theme.primaryText02)
+                            }
+
+                            Text(episode.title ?? "")
+                                .font(style: .subheadline, weight: .medium)
+                                .foregroundColor(theme.primaryText01)
+                                .lineLimit(2)
+
+                            Text(TimeFormatter.shared.multipleUnitFormattedShortTime(time: TimeInterval(episode.duration)))
+                                .font(style: .caption, weight: .semibold)
+                                .foregroundColor(theme.primaryText02)
+                        }
+
+                        Spacer()
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+
+                    if index < episodes.count - 1 {
+                        ThemedDivider()
+                            .padding(.horizontal, 20)
+                    }
+                }
             }
         }
         .safeAreaInset(edge: .bottom) {

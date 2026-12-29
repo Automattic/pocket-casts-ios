@@ -3,7 +3,7 @@ import PocketCastsDataModel
 
 struct UpNextHistoryView: View {
     @EnvironmentObject var theme: Theme
-    @StateObject private var model = UpNextHistoryModel()
+    @ObservedObject var model = UpNextHistoryModel()
 
     @State var presentingEntry = false
     @State var selectedEntry: UpNextHistoryManager.UpNextHistoryEntry?

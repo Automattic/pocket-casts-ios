@@ -3,7 +3,7 @@ import PocketCastsUtils
 
 struct UpNextEntryView: View {
     @EnvironmentObject var theme: Theme
-    @StateObject private var model = UpNextHistoryModel()
+    @ObservedObject var model = UpNextHistoryModel()
     @Environment(\.dismiss) var dismiss
 
     @State var showingAlert = false

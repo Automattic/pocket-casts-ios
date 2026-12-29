@@ -1,8 +1,7 @@
 8.28
 -----
 - Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
-- Match the episode rows in smart playlist previews, custom playlist order and Share Profile to the Up Next list [#6044](https://github.com/Automattic/pocket-casts-ios/pull/6044)
-- Fix the episodes in an Up Next History entry disappearing when the theme changes while it's open [#6044](https://github.com/Automattic/pocket-casts-ios/pull/6044)
+- Match the episode rows in smart playlist previews to the Up Next list, with two-line titles and starred and downloaded icons [#6044](https://github.com/Automattic/pocket-casts-ios/pull/6044)
 - Show the number of episodes in Up Next with a thousands separator, like the time left next to it [#6039](https://github.com/Automattic/pocket-casts-ios/pull/6039)
 - Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6038](https://github.com/Automattic/pocket-casts-ios/pull/6038)
 - Fix Trim Silence fading only the left channel on mono episodes [#6033](https://github.com/Automattic/pocket-casts-ios/pull/6033)
