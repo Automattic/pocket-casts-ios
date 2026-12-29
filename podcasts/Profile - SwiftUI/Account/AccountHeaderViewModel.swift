@@ -2,6 +2,7 @@ import SwiftUI
 import PocketCastsServer
 
 /// View model for the header view that appears on the Profile tab view
+@MainActor
 class AccountHeaderViewModel: ProfileDataViewModel {
     @Published var viewState: ViewState = .freeAccount
 

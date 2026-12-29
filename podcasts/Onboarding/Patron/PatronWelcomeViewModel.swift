@@ -1,5 +1,6 @@
 import SwiftUI
 
+@MainActor
 class PatronWelcomeViewModel: ObservableObject, OnboardingModel {
     weak var navigationController: UINavigationController?
 

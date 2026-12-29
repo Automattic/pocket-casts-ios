@@ -127,8 +127,8 @@ struct ImportDetailsView: View {
             }
 
             opmlImportInProgress = true
-            viewModel.importFromURL(url) { success in
-                if !success {
+            Task {
+                if await !viewModel.importFromURL(url) {
                     opmlURLImportResult = .failure
                     opmlImportInProgress = false
                 }
