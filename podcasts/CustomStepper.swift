@@ -91,22 +91,28 @@ class CustomStepper: UIControl {
 
     // MARK: - Hold Support
 
-    private var holdTimer: Timer?
+    private var holdTask: Task<Void, Error>?
+
+    private func startHold(_ action: @escaping @MainActor (CustomStepper) -> Void) {
+        holdTask?.cancel()
+
+        holdTask = Task { [weak self] in
+            try await Task.sleep(for: .seconds(Self.initialHoldTime))
+            while let self {
+                try await Task.sleep(for: .seconds(Self.holdRepetition))
+                try Task.checkCancellation()
+                action(self)
+            }
+        }
+    }
+
     @objc private func lessTouchDown() {
-        holdTimer?.invalidate()
-
-        holdTimer = Timer.scheduledTimer(withTimeInterval: Self.initialHoldTime, repeats: false, block: { [weak self] _ in
-            if self?.currentValue == self?.minimumValue { return }
-
-            self?.holdTimer = Timer.scheduledTimer(withTimeInterval: Self.holdRepetition, repeats: true, block: { _ in
-                self?.performHoldLessDown()
-            })
-        })
+        startHold { $0.performHoldLessDown() }
     }
 
     private func performHoldLessDown() {
         if currentValue == minimumValue {
-            holdTimer?.invalidate()
+            holdTask?.cancel()
 
             return
         }
@@ -116,20 +122,12 @@ class CustomStepper: UIControl {
     }
 
     @objc private func moreTouchDown() {
-        holdTimer?.invalidate()
-
-        holdTimer = Timer.scheduledTimer(withTimeInterval: Self.initialHoldTime, repeats: false, block: { [weak self] _ in
-            if self?.currentValue == self?.maximumValue { return }
-
-            self?.holdTimer = Timer.scheduledTimer(withTimeInterval: Self.holdRepetition, repeats: true, block: { _ in
-                self?.performHoldMoreDown()
-            })
-        })
+        startHold { $0.performHoldMoreDown() }
     }
 
     private func performHoldMoreDown() {
         if currentValue == maximumValue {
-            holdTimer?.invalidate()
+            holdTask?.cancel()
 
             return
         }
@@ -139,7 +137,7 @@ class CustomStepper: UIControl {
     }
 
     @objc private func touchCancelled() {
-        holdTimer?.invalidate()
+        holdTask?.cancel()
     }
 
     // MARK: - Button Taps
@@ -149,7 +147,7 @@ class CustomStepper: UIControl {
     }
 
     private func performDecrementAction() {
-        holdTimer?.invalidate()
+        holdTask?.cancel()
         if currentValue == minimumValue { return }
 
         currentValue = max(minimumValue, currentValue - negativeIncrement())
@@ -161,7 +159,7 @@ class CustomStepper: UIControl {
     }
 
     private func performIncrementAction() {
-        holdTimer?.invalidate()
+        holdTask?.cancel()
         if currentValue == maximumValue { return }
 
         currentValue = min(maximumValue, currentValue + positiveIncrement())
