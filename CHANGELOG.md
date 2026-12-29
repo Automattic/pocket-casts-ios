@@ -35,6 +35,7 @@
 - Read Show Password or Hide Password for the password button on the Change Email screen in VoiceOver [#5894](https://github.com/Automattic/pocket-casts-ios/pull/5894)
 - Fix the Not on Wi-Fi prompt sometimes appearing when streaming on Wi-Fi [#5889](https://github.com/Automattic/pocket-casts-ios/pull/5889)
 - Open Change Email and Change Password as sheets on iPad and other large screens [#6024](https://github.com/Automattic/pocket-casts-ios/pull/6024)
+- Fix episode rows on the Apple Watch sometimes showing out-of-date information after a list reloads [#6059](https://github.com/Automattic/pocket-casts-ios/pull/6059)
 
 8.27
 -----
