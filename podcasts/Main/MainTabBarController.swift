@@ -163,7 +163,7 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
 
         // if this key was never set lets default to Discovery or Podcast depending of podcasts followed
         if UserDefaults.standard.object(forKey: Constants.UserDefaults.lastTabOpened) == nil {
-            selectedIndex = DataManager.shared.podcastCount() > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
+            selectedIndex = DataManager.shared.podcastCount > 0 ? Tab.podcasts.rawValue: Tab.discover.rawValue
         }
 
         optimizeDatabaseIfNeeded()
@@ -189,7 +189,7 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
         Settings.lastAppVersionThatRunVacuum = appVersion
         DispatchQueue.global(qos: .background).async { [weak self] in
             guard let self else { return }
-            if DataManager.shared.podcastCount() > 100 {
+            if DataManager.shared.podcastCount > 100 {
                 presentLoader()
             }
             DataManager.shared.vacuumDatabase()

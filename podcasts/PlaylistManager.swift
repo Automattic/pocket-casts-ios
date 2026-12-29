@@ -155,6 +155,6 @@ class PlaylistManager {
     }
 
     private class func nextSortPosition() -> Int32 {
-        Int32(DataManager.shared.nextSortPositionForPlaylist())
+        Int32(DataManager.shared.nextSortPositionForPlaylist)
     }
 }

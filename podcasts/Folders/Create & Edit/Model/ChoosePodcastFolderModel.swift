@@ -44,7 +44,7 @@ class ChoosePodcastFolderModel: ObservableObject {
 
     func podcastCount(for folder: Folder) -> Int {
         if folder.uuid == rootFolder.uuid {
-            return DataManager.shared.countOfPodcastsInRootFolder()
+            return DataManager.shared.countOfPodcastsInRootFolder
         }
 
         return DataManager.shared.countOfPodcastsInFolder(folder: folder)
