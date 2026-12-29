@@ -249,7 +249,7 @@ class UserEpisodeDataManager {
 
     func saveEpisode(uploadStatus: UploadStatus, uploadTaskId: String?, episode: UserEpisode, dbQueue: GRDBQueue) {
         episode.uploadStatus = uploadStatus.rawValue
-        episode.downloadTaskId = uploadTaskId
+        episode.uploadTaskId = uploadTaskId
 
         let fields = ["uploadStatus", "uploadTaskId"]
         let values = [episode.uploadStatus, DBUtils.replaceNilWithNull(value: episode.uploadTaskId), episode.id] as [Any]
