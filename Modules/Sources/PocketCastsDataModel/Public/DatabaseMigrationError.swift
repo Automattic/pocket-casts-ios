@@ -13,3 +13,7 @@ public struct DatabaseMigrationError: LocalizedError {
         "Schema update \(step) failed, code \(code): \(message)"
     }
 }
+
+extension DatabaseMigrationError: CustomNSError {
+    public var errorCode: Int { Int(code) }
+}

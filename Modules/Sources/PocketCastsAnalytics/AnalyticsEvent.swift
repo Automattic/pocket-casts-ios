@@ -10,6 +10,8 @@ public enum AnalyticsEvent: String, CaseIterable {
 
     case appClipOpened = "app_clip_opened"
 
+    case databaseError = "database_error"
+
     // MARK: - User Lifecycle
 
     case userSignedIn = "user_signed_in"

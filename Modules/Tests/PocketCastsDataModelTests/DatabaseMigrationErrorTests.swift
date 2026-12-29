@@ -27,6 +27,7 @@ final class DatabaseMigrationErrorTests: XCTestCase {
         XCTAssertEqual(logger.entries.count, 1)
         let entry = try XCTUnwrap(logger.entries.first)
         XCTAssertEqual((entry.error as? DatabaseMigrationError)?.step, 77)
+        XCTAssertEqual((entry.error as NSError).code, Int(ResultCode.SQLITE_ERROR.rawValue))
         XCTAssertEqual(entry.context?["step"], "77")
         XCTAssertEqual(entry.context?["code"], "\(ResultCode.SQLITE_ERROR.rawValue)")
     }

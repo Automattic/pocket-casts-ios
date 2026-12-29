@@ -45,7 +45,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         addAnalyticsObservers()
         setupAnalytics()
 
-        DataManager.logger = SentryLogger()
+        DataManager.logger = DatabaseErrorLogger()
         ServerConfig.shared.errorLogger = SentryLogger()
 
         appInstallState = appLifecycleAnalytics.checkApplicationInstalledOrUpgraded()
@@ -431,6 +431,22 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         backgroundSignOutListener = BackgroundSignOutListener(presentingViewController: SceneHelper.rootViewController())
+    }
+}
+
+/// Sends database errors to Sentry and Tracks.
+final class DatabaseErrorLogger: ErrorLogger {
+    private let sentryLogger = SentryLogger()
+    private let trackedErrors = Mutex<Set<String>>([])
+
+    func log(error: Error, context: [String: String]?) {
+        sentryLogger.log(error: error, context: context)
+
+        // Track each error once per launch, so a full disk or a corrupted database doesn't flood Tracks
+        let nsError = error as NSError
+        guard trackedErrors.withLock({ $0.insert("\(nsError.domain) \(nsError.code)").inserted }) else { return }
+
+        Analytics.track(.databaseError, properties: ["error_code": nsError.code, "error_domain": nsError.domain])
     }
 }
 
