@@ -58,10 +58,10 @@ enum NowPlayingHelper {
 
         if let podcastEpisode = episode as? Episode, podcastEpisode.episodeNumber > 0 {
             let suffix = L10n.seasonEpisodeShorthand(seasonNumber: podcastEpisode.seasonNumber, episodeNumber: podcastEpisode.episodeNumber, shortFormat: true)
-            return "\(episode.displayableTitle()) (\(suffix))"
+            return "\(episode.displayableTitle) (\(suffix))"
         }
 
-        return episode.displayableTitle()
+        return episode.displayableTitle
     }
 
     private static func nowPlayingInfo(for episode: BaseEpisode, currentChapters: Chapters) -> [String: AnyObject] {

@@ -385,7 +385,7 @@ class PlaylistDataManager {
                     nextPosition,
                     episode.uuid,
                     playlist.id,
-                    episode.displayableTitle(),
+                    episode.displayableTitle,
                     episode.podcastUuid,
                     playlist.uuid
                 ]

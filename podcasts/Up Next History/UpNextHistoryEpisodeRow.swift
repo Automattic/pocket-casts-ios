@@ -44,7 +44,7 @@ struct UpNextHistoryEpisodeRow: View {
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
 
             HStack(spacing: 5) {
-                Text(episode.displayableTitle())
+                Text(episode.displayableTitle)
                     .font(size: 15, style: .subheadline, weight: .medium)
                     .foregroundStyle(theme.primaryText01)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 3 : 2)

@@ -126,7 +126,7 @@ class OpmlImporter: Operation, @unchecked Sendable {
                 // check to see if we already have this podcast
                 let existingPodcast = DataManager.shared.findPodcast(uuid: uuid, includeUnsubscribed: true)
                 if let podcast = existingPodcast {
-                    if !podcast.isSubscribed() {
+                    if !podcast.isSubscribed {
                         podcast.subscribed = 1
                         podcast.syncStatus = SyncStatus.notSynced.rawValue
                         DataManager.shared.save(podcast: podcast)

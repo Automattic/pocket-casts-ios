@@ -121,7 +121,7 @@ class CastToViewController: PCViewController {
             return
         }
 
-        episodeName.text = playingEpisode.displayableTitle()
+        episodeName.text = playingEpisode.displayableTitle
         podcastName.text = playingEpisode.subTitle()
 
         let imageName = PlaybackManager.shared.isPlaying ? "icon-pause" : "icon-play"

@@ -46,7 +46,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
             cell.cellLabel.text = L10n.settingsAutoDownload
             cell.cellSwitch.onTintColor = podcast.switchTintColor()
             cell.setImage(imageName: "download")
-            cell.cellSwitch.isOn = podcast.autoDownloadOn() && Settings.autoDownloadEnabled()
+            cell.cellSwitch.isOn = podcast.isAutoDownloadOn && Settings.autoDownloadEnabled()
 
             cell.cellSwitch.removeTarget(self, action: #selector(autoDownloadChanged(_:)), for: UIControl.Event.valueChanged)
             cell.cellSwitch.addTarget(self, action: #selector(autoDownloadChanged(_:)), for: UIControl.Event.valueChanged)
@@ -68,7 +68,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
             cell.cellLabel.text = L10n.addToUpNext
             cell.cellSwitch.onTintColor = podcast.switchTintColor()
             cell.setImage(imageName: "upnext")
-            cell.cellSwitch.isOn = podcast.autoAddToUpNextOn()
+            cell.cellSwitch.isOn = podcast.isAutoAddToUpNextOn
 
             cell.cellSwitch.removeTarget(self, action: #selector(addToUpNextChanged(_:)), for: UIControl.Event.valueChanged)
             cell.cellSwitch.addTarget(self, action: #selector(addToUpNextChanged(_:)), for: UIControl.Event.valueChanged)
@@ -79,7 +79,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
             cell.cellLabel.text = L10n.settingsQueuePosition
             cell.setImage(imageName: nil)
             cell.showSecondaryLabel = true
-            let upNextOrder = podcast.autoAddToUpNextSetting()?.rawValue
+            let upNextOrder = podcast.autoAddToUpNextSetting?.rawValue
             cell.cellSecondaryLabel.text = (upNextOrder == AutoAddToUpNextSetting.addLast.rawValue) ? L10n.bottom : L10n.top
 
             return cell
@@ -319,7 +319,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
 
     private func showAutoAddPositionSettings() {
         let positionPicker = OptionsPicker(title: L10n.autoAdd.localizedUppercase)
-        let currentSetting = podcast.autoAddToUpNextSetting()
+        let currentSetting = podcast.autoAddToUpNextSetting
 
         let topAction = OptionAction(label: L10n.top, icon: nil, selected: currentSetting == .addFirst) {
             self.setUpNext(.addFirst)
@@ -393,7 +393,7 @@ extension PodcastSettingsViewController: UITableViewDataSource, UITableViewDeleg
             data.insert([.feedError], at: 0)
         }
 
-        if podcast.autoAddToUpNextOn() {
+        if podcast.isAutoAddToUpNextOn {
             data[1].append(.upNextPosition)
             data[1].append(.globalUpNext)
         }

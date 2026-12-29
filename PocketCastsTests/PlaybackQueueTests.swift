@@ -93,8 +93,8 @@ final class PlaybackQueueTests: XCTestCase {
 
         playbackQueue.bulkAdd([removedDownload, cancelledDownload])
 
-        XCTAssertFalse(removedDownload.exemptFromAutoDownload())
-        XCTAssertFalse(cancelledDownload.exemptFromAutoDownload())
+        XCTAssertFalse(removedDownload.isExemptFromAutoDownload)
+        XCTAssertFalse(cancelledDownload.isExemptFromAutoDownload)
     }
 
     func testMovingAnEpisodeAlreadyInUpNextKeepsItExemptFromAutoDownload() {
@@ -105,7 +105,7 @@ final class PlaybackQueueTests: XCTestCase {
 
         playbackQueue.bulkAdd([removedDownload], toTop: true)
 
-        XCTAssertTrue(removedDownload.exemptFromAutoDownload())
+        XCTAssertTrue(removedDownload.isExemptFromAutoDownload)
     }
 
     func testRecentUserInteractionReturnsFalseWhenNoPreviousInteraction() {

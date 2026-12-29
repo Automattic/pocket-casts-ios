@@ -40,7 +40,7 @@ extension PodcastViewController {
         }
 
         self.podcast = podcast
-        summaryExpanded = !podcast.isSubscribed()
+        summaryExpanded = !podcast.isSubscribed
 
         forceCollapsingHeaderIfNeeded()
 

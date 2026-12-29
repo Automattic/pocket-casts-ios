@@ -102,7 +102,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
             return false
         }
         if streamTookOver {
-            FileLog.shared.addMessage("DownloadManager: Ignoring the end of a download stream-and-cache took over for episode \(episode.displayableTitle()), error code: \(error.code)")
+            FileLog.shared.addMessage("DownloadManager: Ignoring the end of a download stream-and-cache took over for episode \(episode.displayableTitle), error code: \(error.code)")
             return
         }
 
@@ -115,7 +115,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
         switch error.code {
         case NSURLErrorCancelled:
             let reason = error.userInfo[NSURLErrorBackgroundTaskCancelledReasonKey] as? Int
-            FileLog.shared.addMessage("DownloadManager: Download cancelled for episode \(episode.displayableTitle()), session: \(sessionType), network: \(networkDescription), reason: \(reason ?? -1)")
+            FileLog.shared.addMessage("DownloadManager: Download cancelled for episode \(episode.displayableTitle), session: \(sessionType), network: \(networkDescription), reason: \(reason ?? -1)")
 
             if !episode.downloadFailed() {
                 // we already handled this error, since we failed the download ourselves
@@ -132,13 +132,13 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
 
             return
         case NSURLErrorTimedOut:
-            FileLog.shared.addMessage("DownloadManager: Download timed out for episode \(episode.displayableTitle()), session: \(sessionType), network: \(networkDescription)")
+            FileLog.shared.addMessage("DownloadManager: Download timed out for episode \(episode.displayableTitle), session: \(sessionType), network: \(networkDescription)")
         case NSURLErrorCannotConnectToHost:
-            FileLog.shared.addMessage("DownloadManager: Cannot connect to host for episode \(episode.displayableTitle()), session: \(sessionType), network: \(networkDescription)")
+            FileLog.shared.addMessage("DownloadManager: Cannot connect to host for episode \(episode.displayableTitle), session: \(sessionType), network: \(networkDescription)")
         case NSURLErrorNotConnectedToInternet:
-            FileLog.shared.addMessage("DownloadManager: Not connected to internet for episode \(episode.displayableTitle()), session: \(sessionType)")
+            FileLog.shared.addMessage("DownloadManager: Not connected to internet for episode \(episode.displayableTitle), session: \(sessionType)")
         default:
-            FileLog.shared.addMessage("DownloadManager: Download error for episode \(episode.displayableTitle()), session: \(sessionType), network: \(networkDescription), error code: \(error.code), description: \(error.localizedDescription)")
+            FileLog.shared.addMessage("DownloadManager: Download error for episode \(episode.displayableTitle), session: \(sessionType), network: \(networkDescription), error code: \(error.code), description: \(error.localizedDescription)")
         }
 
         dataManager.saveEpisode(downloadStatus: .downloadFailed, downloadError: error.localizedDescription, downloadTaskId: nil, episode: episode)
@@ -256,7 +256,7 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
 
                 dataManager.networkDataUsageManager.add(
                     episodeUuid: episode.uuid,
-                    podcastUuid: episode.parentIdentifier(),
+                    podcastUuid: episode.parentIdentifier,
                     bytesDownloaded: bytesDownloaded,
                     bytesStreamed: bytesStreamed,
                     operationType: operationType,

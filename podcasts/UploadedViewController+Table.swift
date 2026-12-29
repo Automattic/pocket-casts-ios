@@ -43,7 +43,7 @@ extension UploadedViewController: UITableViewDataSource, UITableViewDelegate {
         cell.hidesArtwork = false
         cell.playlist = .files
         let episode: BaseEpisode = uploadedEpisodes[indexPath.row] as BaseEpisode
-        cell.populateFrom(episode: episode, tintColor: ThemeColor.primaryIcon01(), podcastUuid: episode.parentIdentifier())
+        cell.populateFrom(episode: episode, tintColor: ThemeColor.primaryIcon01(), podcastUuid: episode.parentIdentifier)
         cell.shouldShowSelect = isMultiSelectEnabled
         if isMultiSelectEnabled {
             cell.showTick = selectedEpisodesContains(uuid: episode.uuid)

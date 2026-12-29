@@ -17,7 +17,7 @@ extension PlaybackManager: TranscriptPlaybackManaging {
     }
 
     var parentIdentifier: String? {
-        currentEpisode?.parentIdentifier()
+        currentEpisode?.parentIdentifier
     }
 
     var podcastUUID: String? {

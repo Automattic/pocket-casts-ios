@@ -168,7 +168,7 @@ class RefreshOperation: Operation, @unchecked Sendable {
                 }
 
                 // store episodes that we might possibly add to Up Next for processing after a sync
-                if podcast.autoAddToUpNextOn() {
+                if podcast.isAutoAddToUpNextOn {
                     DataManager.shared.autoAddCandidates.add(podcastUUID: podcast.uuid, episodeUUID: episode.uuid)
                 }
 
@@ -226,14 +226,14 @@ class RefreshOperation: Operation, @unchecked Sendable {
 
             let currentCount = ServerConfig.shared.playbackDelegate?.upNextQueueCount ?? 0
             if currentCount < upNextLimit {
-                FileLog.shared.addMessage("Current Up Next count \(currentCount) is less than the limit, adding \(episode.displayableTitle()) to the \(toTop ? "top" : "bottom") of Up Next")
+                FileLog.shared.addMessage("Current Up Next count \(currentCount) is less than the limit, adding \(episode.displayableTitle) to the \(toTop ? "top" : "bottom") of Up Next")
                 ServerConfig.shared.playbackDelegate?.addToUpNext(episode: episode, ignoringQueueLimit: false, toTop: toTop)
             } else if toTop, ServerSettings.onAutoAddLimitReached() == .addToTopOnly {
-                FileLog.shared.addMessage("Current Up Next count \(currentCount) is over the limit but still adding \(episode.displayableTitle()) to the top of the list")
+                FileLog.shared.addMessage("Current Up Next count \(currentCount) is over the limit but still adding \(episode.displayableTitle) to the top of the list")
                 ServerConfig.shared.playbackDelegate?.removeLastEpisodeFromUpNext()
                 ServerConfig.shared.playbackDelegate?.addToUpNext(episode: episode, ignoringQueueLimit: true, toTop: toTop)
             } else {
-                FileLog.shared.addMessage("Current Up Next count \(currentCount) is over the limit not adding episode \(episode.displayableTitle())")
+                FileLog.shared.addMessage("Current Up Next count \(currentCount) is over the limit not adding episode \(episode.displayableTitle)")
             }
 
             // The candidate has been processed, remove it from the database

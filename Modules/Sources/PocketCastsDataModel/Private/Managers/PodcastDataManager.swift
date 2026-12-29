@@ -33,15 +33,15 @@ class PodcastDataManager {
     // MARK: - Queries
 
     func allPodcasts(includeUnsubscribed: Bool, dbQueue: GRDBQueue) -> [Podcast] {
-        cachedPodcasts { includeUnsubscribed || $0.isSubscribed() }
+        cachedPodcasts { includeUnsubscribed || $0.isSubscribed }
     }
 
     func allPodcastsOrderedByAddedDate(dbQueue: GRDBQueue) -> [Podcast] {
-        cachedPodcasts { $0.isSubscribed() }.sorted(by: addedDateSort)
+        cachedPodcasts { $0.isSubscribed }.sorted(by: addedDateSort)
     }
 
     func allPodcastsOrderedByTitle(dbQueue: GRDBQueue) -> [Podcast] {
-        cachedPodcasts { $0.isSubscribed() }.sorted(by: titleSort)
+        cachedPodcasts { $0.isSubscribed }.sorted(by: titleSort)
     }
 
     func allPodcastsOrderedByNewestEpisodes(inFolderUuid: String? = nil, dbQueue: GRDBQueue) -> [Podcast] {
@@ -73,11 +73,11 @@ class PodcastDataManager {
     }
 
     func allUnsubscribedPodcasts(dbQueue: GRDBQueue) -> [Podcast] {
-        cachedPodcasts { !$0.isSubscribed() }
+        cachedPodcasts { !$0.isSubscribed }
     }
 
     func allPodcastsInFolder(folder: Folder, dbQueue: GRDBQueue) -> [Podcast] {
-        let sortOrder = folder.folderSort()
+        let sortOrder = folder.folderSort
 
         // newest episode release date is a special case we handle at the database level
         if sortOrder == .episodeDateNewestToOldest {
@@ -90,7 +90,7 @@ class PodcastDataManager {
         }
 
         // the other 3 cases we do in memory
-        return cachedPodcasts { $0.isSubscribed() && $0.folderUuid == folder.uuid }.sorted { podcast1, podcast2 in
+        return cachedPodcasts { $0.isSubscribed && $0.folderUuid == folder.uuid }.sorted { podcast1, podcast2 in
             if sortOrder == .dateAddedNewestToOldest {
                 return addedDateSort(p1: podcast1, p2: podcast2)
             } else if sortOrder == .titleAtoZ {
@@ -102,7 +102,7 @@ class PodcastDataManager {
     }
 
     func countOfPodcastsInFolder(folder: Folder?, dbQueue: GRDBQueue) -> Int {
-        cachedPodcasts { $0.isSubscribed() && $0.folderUuid == folder?.uuid }.count
+        cachedPodcasts { $0.isSubscribed && $0.folderUuid == folder?.uuid }.count
     }
 
     func allPaidPodcasts(dbQueue: GRDBQueue) -> [Podcast] {
@@ -114,14 +114,14 @@ class PodcastDataManager {
     }
 
     func allOverrideGlobalArchivePodcasts(dbQueue: GRDBQueue) -> [Podcast] {
-        cachedPodcasts { $0.isSubscribed() && $0.overrideGlobalArchive }
+        cachedPodcasts { $0.isSubscribed && $0.overrideGlobalArchive }
     }
 
     func find(uuid: String, includeUnsubscribed: Bool, dbQueue: GRDBQueue) -> Podcast? {
         cache.withLock { cachedPodcasts in
             guard let podcast = cachedPodcasts[uuid] else { return nil }
 
-            if !includeUnsubscribed, !podcast.isSubscribed() { return nil }
+            if !includeUnsubscribed, !podcast.isSubscribed { return nil }
 
             return podcast
         }
@@ -135,7 +135,7 @@ class PodcastDataManager {
         let options: String.CompareOptions = [.caseInsensitive, .diacriticInsensitive]
 
         let matchingPodcasts = cachedPodcasts { podcast in
-            podcast.isSubscribed() && [podcast.title, podcast.author].contains {
+            podcast.isSubscribed && [podcast.title, podcast.author].contains {
                 $0?.range(of: trimmedTerm, options: options, range: nil, locale: locale) != nil
             }
         }
@@ -146,7 +146,7 @@ class PodcastDataManager {
     }
 
     func count(dbQueue: GRDBQueue) -> Int {
-        cachedPodcasts { $0.isSubscribed() }.count
+        cachedPodcasts { $0.isSubscribed }.count
     }
 
     func unfinishedCounts(dbQueue: GRDBQueue) -> [String: Int32] {
