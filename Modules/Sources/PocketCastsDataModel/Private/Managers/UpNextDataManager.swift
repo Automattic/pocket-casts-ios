@@ -83,7 +83,7 @@ class UpNextDataManager {
             values: [upNextEpisodes.count, topPosition, UpNextDataManager.upNextPlaylistId]
         )
 
-        for upNextEpisode in upNextEpisodes {
+        for var upNextEpisode in upNextEpisodes {
             if upNextEpisode.id == 0 {
                 upNextEpisode.id = DBUtils.generateUniqueId()
                 try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(upNextEpisode: upNextEpisode))
@@ -185,7 +185,7 @@ class UpNextDataManager {
     // MARK: - Conversion
 
     private func createEpisodeFrom(resultSet rs: PCDBResultSet) -> UpNextEpisode {
-        let episode = UpNextEpisode()
+        var episode = UpNextEpisode()
 
         episode.id = rs.longLongInt(forColumn: "id")
         episode.episodePosition = rs.int(forColumn: "episodePosition")

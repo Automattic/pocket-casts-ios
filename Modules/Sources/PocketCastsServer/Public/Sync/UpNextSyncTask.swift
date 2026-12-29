@@ -238,7 +238,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
                 // if the episode exists in the queue already
                 // move it to a new position if it's not already there
-                if let existingEpisode = dataManager.findUpNextEpisode(uuid: episodeInfo.uuid) {
+                if var existingEpisode = dataManager.findUpNextEpisode(uuid: episodeInfo.uuid) {
                     FileLog.shared.addMessage("UpNextSyncTask: Found episode \(episodeInfo.uuid) in the queue already at position \(existingEpisode.episodePosition)")
 
                     if existingEpisode.episodePosition != Int32(index) {
@@ -251,7 +251,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                 } else {
                     FileLog.shared.addMessage("UpNextSyncTask: Incoming episode not found \(episodeInfo.uuid) in the devices queue.")
 
-                    let newEpisode = UpNextEpisode()
+                    var newEpisode = UpNextEpisode()
                     newEpisode.episodePosition = Int32(index)
                     newEpisode.episodeUuid = episodeInfo.uuid
 
@@ -425,15 +425,15 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             ordered.append(episode)
         }
 
-        let unsaved = Array(ordered.enumerated()).drop { index, episode in
-            episode.id != 0 && episode.episodePosition == Int32(index)
+        let firstUnsaved = ordered.enumerated().first { index, episode in
+            episode.id == 0 || episode.episodePosition != Int32(index)
         }
-        guard !unsaved.isEmpty else { return }
+        guard let firstUnsavedIndex = firstUnsaved?.offset else { return }
 
-        for (index, episode) in unsaved {
-            episode.episodePosition = Int32(index)
+        for index in firstUnsavedIndex..<ordered.count {
+            ordered[index].episodePosition = Int32(index)
         }
-        dataManager.save(upNextEpisodes: unsaved.map(\.element))
+        dataManager.save(upNextEpisodes: Array(ordered[firstUnsavedIndex...]))
     }
 
     private func addPlayingEpisode(list: [Api_UpNextResponse.EpisodeResponse]) -> [Api_UpNextResponse.EpisodeResponse] {
