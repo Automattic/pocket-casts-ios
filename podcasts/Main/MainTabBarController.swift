@@ -1178,8 +1178,10 @@ extension MainTabBarController {
 private extension MainTabBarController {
     static let profileTabIconSize: CGFloat = 26
 
-    @objc func refreshProfileTabAvatar() {
-        loadProfileTabAvatar(forceRefresh: false)
+    @objc nonisolated func refreshProfileTabAvatar() {
+        MainActor.runOrDispatch { [weak self] in
+            self?.loadProfileTabAvatar(forceRefresh: false)
+        }
     }
 
     @objc func refreshProfileTabAvatarForcingReload() {

@@ -67,7 +67,7 @@ struct SlumberCustomBody: View {
         .buttonStyle(RoundedButtonStyle(theme: theme))
         .padding(.top, 40)
         .padding(.bottom, 15)
-        .onReceive(NotificationCenter.default.publisher(for: ServerNotifications.subscriptionStatusChanged), perform: { _ in
+        .onReceive(NotificationCenter.default.publisher(for: ServerNotifications.subscriptionStatusChanged).receive(on: DispatchQueue.main), perform: { _ in
             viewModel.update()
         })
     }

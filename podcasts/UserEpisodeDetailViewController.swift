@@ -178,7 +178,7 @@ class UserEpisodeDetailViewController: UIViewController {
         updateColors()
     }
 
-    @objc private func updateFromNotification() {
+    @objc nonisolated private func updateFromNotification() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
@@ -256,11 +256,9 @@ class UserEpisodeDetailViewController: UIViewController {
         updateDownloadProgress()
     }
 
-    @objc private func updateUploadProgress() {
-        guard UploadManager.shared.progressManager.hasProgress(forUserEpisodeUuid: episode.uuid) else { return }
-
+    @objc nonisolated private func updateUploadProgress() {
         DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
+            guard let self, UploadManager.shared.progressManager.hasProgress(forUserEpisodeUuid: self.episode.uuid) else { return }
 
             if !self.episode.uploading() {
                 self.reloadEpisode()

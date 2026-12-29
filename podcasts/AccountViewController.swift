@@ -81,7 +81,7 @@ class AccountViewController: UIViewController, ChangeEmailDelegate {
         AppTheme.defaultStatusBarStyle()
     }
 
-    @objc private func subscriptionStatusChanged() {
+    @objc nonisolated private func subscriptionStatusChanged() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
