@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
 - Show the number of episodes in Up Next with a thousands separator, like the time left next to it [#6039](https://github.com/Automattic/pocket-casts-ios/pull/6039)
 - Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6038](https://github.com/Automattic/pocket-casts-ios/pull/6038)
 - Fix Trim Silence fading only the left channel on mono episodes [#6033](https://github.com/Automattic/pocket-casts-ios/pull/6033)
