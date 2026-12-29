@@ -145,7 +145,6 @@ final class PlaybackQueue {
 
             let newEpisode = makePlaylistEpisode(for: episode, position: -1)
             dataManager.save(playlistEpisode: newEpisode)
-            dataManager.movePlaylistEpisode(from: -1, to: 0)
         }
 
         if SyncManager.isUserLoggedIn() {

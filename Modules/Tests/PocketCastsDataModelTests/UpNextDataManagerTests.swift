@@ -282,4 +282,19 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             XCTAssertFalse(dataManager.upNextPlayListContains(episodeUuid: episode.uuid), "Should not contain episode after removal")
         }
     }
+
+    func testDeleteAllUpNextEpisodesNotInLeavesNoGaps() throws {
+        try runWithDataManager { dataManager in
+            for uuid in ["a", "b", "c", "d"] {
+                self.addToUpNextBottom(episodeUuid: uuid, dataManager: dataManager)
+            }
+
+            dataManager.deleteAllUpNextEpisodesNotIn(uuids: ["a", "d"])
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodePosition), [0, 1])
+
+            let episode = try XCTUnwrap(dataManager.findPlaylistEpisode(uuid: "d"))
+            dataManager.movePlaylistEpisode(from: Int(episode.episodePosition), to: 0)
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["d", "a"])
+        }
+    }
 }
