@@ -64,160 +64,94 @@ class UpNextDataManager {
     // MARK: - Updates
 
     func save(playlistEpisode: PlaylistEpisode, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                // move every episode after this one down one, if there are any
-                try db.executeUpdate(
-                    """
-                    UPDATE \(DataManager.playlistEpisodeTableName)
-                    SET episodePosition = episodePosition + 1
-                    WHERE episodePosition >= ?
-                      AND episodeUuid != ?
-                      AND wasDeleted = 0
-                      AND playlist_id = ?
-                    """,
-                    values: [playlistEpisode.episodePosition, playlistEpisode.episodeUuid, UpNextDataManager.upNextPlaylistId]
-                )
-
-                if playlistEpisode.id == 0 {
-                    playlistEpisode.id = DBUtils.generateUniqueId()
-                    try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(playlistEpisode: playlistEpisode))
-                } else {
-                    let setStatement = "\(self.columnNames.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET \(setStatement) WHERE id = ?", values: self.createValuesFrom(playlistEpisode: playlistEpisode, includeIdForWhere: true))
-                }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.save error: \(error)")
-            }
-        }
-        saveOrdering(dbQueue: dbQueue)
+        save(playlistEpisodes: [playlistEpisode], dbQueue: dbQueue)
     }
 
     func save(playlistEpisodes: [PlaylistEpisode], dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                let topPosition = playlistEpisodes[0].episodePosition
-                let uuids = playlistEpisodes.map(\.episodeUuid)
-                // move every episode after this one down , if there are any
-                try db.executeUpdate(
-                    """
-                    UPDATE \(DataManager.playlistEpisodeTableName)
-                    SET episodePosition = episodePosition + ?
-                    WHERE episodePosition >= ?
-                      AND wasDeleted = 0
-                      AND playlist_id = ?
-                      AND episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids)))
-                    """,
-                    values: [playlistEpisodes.count, topPosition, UpNextDataManager.upNextPlaylistId]
-                )
+        update(dbQueue: dbQueue) { db in
+            try save(playlistEpisodes, in: db)
+        }
+    }
 
-                for playlistEpisode in playlistEpisodes {
-                    if playlistEpisode.id == 0 {
-                        playlistEpisode.id = DBUtils.generateUniqueId()
-                        try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(playlistEpisode: playlistEpisode))
-                    } else {
-                        let setStatement = "\(self.columnNames.joined(separator: " = ?, ")) = ?"
-                        try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET \(setStatement) WHERE id = ?", values: self.createValuesFrom(playlistEpisode: playlistEpisode, includeIdForWhere: true))
-                    }
-                }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.save error: \(error)")
+    private func save(_ playlistEpisodes: [PlaylistEpisode], in db: PCDatabase) throws {
+        guard !playlistEpisodes.isEmpty else { return }
+        let topPosition = playlistEpisodes[0].episodePosition
+        let uuids = playlistEpisodes.map(\.episodeUuid)
+        // move every episode after this one down , if there are any
+        try db.executeUpdate(
+            """
+            UPDATE \(DataManager.playlistEpisodeTableName)
+            SET episodePosition = episodePosition + ?
+            WHERE episodePosition >= ?
+              AND wasDeleted = 0
+              AND playlist_id = ?
+              AND episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids)))
+            """,
+            values: [playlistEpisodes.count, topPosition, UpNextDataManager.upNextPlaylistId]
+        )
+
+        for playlistEpisode in playlistEpisodes {
+            if playlistEpisode.id == 0 {
+                playlistEpisode.id = DBUtils.generateUniqueId()
+                try db.executeUpdate("INSERT INTO \(DataManager.playlistEpisodeTableName) (\(self.columnNames.joined(separator: ","))) VALUES \(DBUtils.valuesQuestionMarks(amount: self.columnNames.count))", values: self.createValuesFrom(playlistEpisode: playlistEpisode))
+            } else {
+                let setStatement = "\(self.columnNames.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET \(setStatement) WHERE id = ?", values: self.createValuesFrom(playlistEpisode: playlistEpisode, includeIdForWhere: true))
             }
         }
-        saveOrdering(dbQueue: dbQueue)
     }
 
     func delete(playlistEpisode: PlaylistEpisode, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE id = ? AND playlist_id = ?", values: [playlistEpisode.id, UpNextDataManager.upNextPlaylistId])
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.delete error: \(error)")
-            }
-        }
-
-        saveOrdering(dbQueue: dbQueue)
+        deleteEpisodes(where: "id = ?", values: [playlistEpisode.id], dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodes(dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_id = ?", values: [UpNextDataManager.upNextPlaylistId])
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodes error: \(error)")
-            }
-        }
-
-        cacheEpisodes(dbQueue: dbQueue)
+        deleteEpisodes(where: "1", dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodesExcept(episodeUuid: String, dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid <> ? AND playlist_id = ?", values: [episodeUuid, UpNextDataManager.upNextPlaylistId])
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodesExcept error: \(error)")
-            }
-        }
-
-        cacheEpisodes(dbQueue: dbQueue)
+        deleteEpisodes(where: "episodeUuid <> ?", values: [episodeUuid], dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodesNotIn(uuids: [String], dbQueue: GRDBQueue) {
-        dbQueue.write { db in
-            do {
-                if uuids.isEmpty {
-                    try db.executeUpdate(
-                        "DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_id = ?",
-                        values: [UpNextDataManager.upNextPlaylistId]
-                    )
-                } else {
-                    try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids))) AND playlist_id = ?", values: [UpNextDataManager.upNextPlaylistId])
-                }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodesNotIn error: \(error)")
-            }
+        guard !uuids.isEmpty else {
+            deleteAllUpNextEpisodes(dbQueue: dbQueue)
+            return
         }
-
-        cacheEpisodes(dbQueue: dbQueue)
+        deleteEpisodes(where: "episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids)))", dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodesIn(uuids: [String], dbQueue: GRDBQueue) {
         guard !uuids.isEmpty else { return }
-        dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid IN (\(DataHelper.convertArrayToInString(uuids))) AND playlist_id = ?", values: [UpNextDataManager.upNextPlaylistId])
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.deleteAllUpNextEpisodesNotIn error: \(error)")
-            }
+        deleteEpisodes(where: "episodeUuid IN (\(DataHelper.convertArrayToInString(uuids)))", dbQueue: dbQueue)
+    }
+
+    private func deleteEpisodes(where condition: String, values: [Any] = [], dbQueue: GRDBQueue, function: String = #function) {
+        update(dbQueue: dbQueue, function: function) { db in
+            try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE \(condition) AND playlist_id = ?", values: values + [UpNextDataManager.upNextPlaylistId])
         }
-        saveOrdering(dbQueue: dbQueue)
     }
 
     func movePlaylistEpisode(from: Int, to: Int, dbQueue: GRDBQueue) {
-        var resortedItems = cache.withLock { $0.items }
-
-        if from == -1, to == 0 {
-            // special case where we just added a new episode to the top, nothing needs to be done just redo the ordering below
-        } else if let episodeToMove = resortedItems[safe: from] {
-            resortedItems.remove(at: from)
-
-            if to >= resortedItems.count {
-                resortedItems.append(episodeToMove)
-            } else {
-                resortedItems.insert(episodeToMove, at: to)
-            }
+        var queue = cache.withLock { $0.items }
+        if queue.indices.contains(from) {
+            let episodeToMove = queue.remove(at: from)
+            queue.insert(episodeToMove, at: min(to, queue.count))
         }
+        update(dbQueue: dbQueue) { db in
+            try saveOrdering(of: queue, in: db)
+        }
+    }
 
-        // persist index changes
-        dbQueue.write { db in
-            do {
-                for (index, episode) in resortedItems.enumerated() {
-                    try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, episode.id])
-                }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.movePlaylistEpisode error: \(error)")
-            }
+    /// Runs `change`, then renumbers the queue to leave no gaps in the positions.
+    private func update(dbQueue: GRDBQueue, function: String = #function, _ change: (PCDatabase) throws -> Void) {
+        dbQueue.write(function: function, change)
+        cacheEpisodes(dbQueue: dbQueue)
+
+        let queue = cache.withLock { $0.items }
+        guard queue.enumerated().contains(where: { $1.episodePosition != Int32($0) }) else { return }
+        dbQueue.write(function: function) { db in
+            try saveOrdering(of: queue, in: db)
         }
         cacheEpisodes(dbQueue: dbQueue)
     }
@@ -227,42 +161,31 @@ class UpNextDataManager {
     private func cacheEpisodes(dbQueue: GRDBQueue) {
         dbQueue.read { db in
             do {
-                let resultSet = try db.executeQuery("SELECT * from \(DataManager.playlistEpisodeTableName) WHERE playlist_id = ? ORDER by episodePosition", values: [UpNextDataManager.upNextPlaylistId])
-
-                var newItems = [PlaylistEpisode]()
-                var uuids = Set<String>()
-                while resultSet.next() {
-                    let episode = self.createEpisodeFrom(resultSet: resultSet)
-                    newItems.append(episode)
-                    uuids.insert(episode.episodeUuid)
-                }
-                cache.withLock { $0 = (newItems, uuids) }
+                let newItems = try fetchEpisodes(in: db)
+                cache.withLock { $0 = (newItems, Set(newItems.map(\.episodeUuid))) }
             } catch {
                 FileLog.shared.addMessage("UpNextDataManager.cacheEpisodes error: \(error)")
             }
         }
     }
 
+    private func fetchEpisodes(in db: PCDatabase) throws -> [PlaylistEpisode] {
+        let resultSet = try db.executeQuery("SELECT * from \(DataManager.playlistEpisodeTableName) WHERE playlist_id = ? ORDER by episodePosition", values: [UpNextDataManager.upNextPlaylistId])
+
+        var episodes = [PlaylistEpisode]()
+        while resultSet.next() {
+            episodes.append(createEpisodeFrom(resultSet: resultSet))
+        }
+        return episodes
+    }
+
     // MARK: - Ordering
 
-    private func saveOrdering(dbQueue: GRDBQueue) {
-        cacheEpisodes(dbQueue: dbQueue)
+    private func saveOrdering(of queue: [PlaylistEpisode], in db: PCDatabase) throws {
         let changedOnly = FeatureFlag.efficientUpNextSaves.enabled
-        let outdated = cache.withLock { $0.items }.enumerated().filter { index, episode in
-            !changedOnly || episode.episodePosition != Int32(index)
+        for (index, episode) in queue.enumerated() where !changedOnly || episode.episodePosition != Int32(index) {
+            try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, episode.id])
         }
-        guard !outdated.isEmpty else { return }
-
-        dbQueue.write { db in
-            do {
-                for (index, episode) in outdated {
-                    try db.executeUpdate("UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", values: [index, episode.id])
-                }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.saveOrdering error: \(error)")
-            }
-        }
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     // MARK: - Conversion
