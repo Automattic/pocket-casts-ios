@@ -135,11 +135,11 @@ class WidgetHelper {
             duration = max(0, duration - currentTime)
             isPlaying = PlaybackManager.shared.isPlaying
         }
-        let podcastColor: UIColor = ColorManager.backgroundColor(forPodcastUuid: episode.parentIdentifier())
+        let podcastColor: UIColor = ColorManager.backgroundColor(forPodcastUuid: episode.parentIdentifier)
         var imageUrl = ""
 
         if let episode = episode as? Episode {
-            imageUrl = ServerHelper.image(podcastUuid: episode.parentIdentifier(), size: 340)
+            imageUrl = ServerHelper.image(podcastUuid: episode.parentIdentifier, size: 340)
         } else if let userEpisode = episode as? UserEpisode {
             imageUrl = userEpisodeImageString(userEpisode)
         }

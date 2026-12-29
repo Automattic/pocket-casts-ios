@@ -34,7 +34,7 @@ class PodcastHeaderViewModel: NSObject, ObservableObject {
     init(podcast: Podcast, delegate: PodcastActionsDelegate? = nil) {
         self.podcast = podcast
         self.delegate = delegate
-        self.isSubscribed = podcast.isSubscribed()
+        self.isSubscribed = podcast.isSubscribed
         _isExpanded =  Published(initialValue: delegate?.isSummaryExpanded() ?? false)
         super.init()
         addObservers()
@@ -56,7 +56,7 @@ class PodcastHeaderViewModel: NSObject, ObservableObject {
                 return
             }
             self.podcast = podcast
-            self.isSubscribed = podcast.isSubscribed()
+            self.isSubscribed = podcast.isSubscribed
         }
         .store(in: &cancellables)
     }
@@ -149,7 +149,7 @@ class PodcastHeaderViewModel: NSObject, ObservableObject {
     func subscribeButtonTapped() {
         guard let delegate else { return }
 
-        if podcast.isSubscribed() || isSubscribed {
+        if podcast.isSubscribed || isSubscribed {
             delegate.unsubscribe()
             // do not switch variable here because there is still a confimation screen
         } else {

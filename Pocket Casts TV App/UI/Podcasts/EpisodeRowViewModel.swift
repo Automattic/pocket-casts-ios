@@ -41,7 +41,7 @@ class EpisodeRowViewModel: Identifiable {
     }
 
     var displayTitle: String {
-        return episode.displayableTitle()
+        return episode.displayableTitle
     }
 
     var displayDate: String {

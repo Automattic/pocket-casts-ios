@@ -223,7 +223,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
         self.podcast = podcast
 
         // show the expanded view for unsubscribed podcasts, as well as paid podcasts that have expired and you no longer have access to play/download
-        summaryExpanded = !podcast.isSubscribed()
+        summaryExpanded = !podcast.isSubscribed
 
         AnalyticsHelper.podcastOpened(uuid: podcast.uuid)
         podcastRatingViewModel.update(podcast: podcast)
@@ -234,7 +234,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
     init(podcastInfo: PodcastInfo, existingImage: UIImage?) {
         if let uuid = podcastInfo.uuid, let existingPodcast = DataManager.shared.findPodcast(uuid: uuid, includeUnsubscribed: true) {
             podcast = existingPodcast
-            summaryExpanded = !existingPodcast.isSubscribed()
+            summaryExpanded = !existingPodcast.isSubscribed
         } else {
             self.podcastInfo = podcastInfo
             summaryExpanded = true
@@ -458,7 +458,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
         }
 
         // if it's a local podcast, refresh it when the view appears, eg: when you tab back to it
-        if let podcast, podcast.isSubscribed(), hasAppearedAlready {
+        if let podcast, podcast.isSubscribed, hasAppearedAlready {
             refreshEpisodes()
         }
 
@@ -598,7 +598,7 @@ class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate
 
     private func loadPodcastInfo() {
         if let podcast {
-            if podcast.isSubscribed() {
+            if podcast.isSubscribed {
                 loadLocalEpisodes(podcast: podcast, animated: false)
                 checkIfPodcastNeedsUpdating()
             } else {

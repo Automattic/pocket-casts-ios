@@ -78,7 +78,7 @@ class UpNextDataManager {
             WHERE episodePosition >= ?
               AND wasDeleted = 0
               AND playlist_id = ?
-              AND episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids)))
+              AND episodeUuid NOT IN (\(DBUtils.convertArrayToInString(uuids)))
             """,
             values: [upNextEpisodes.count, topPosition, UpNextDataManager.upNextPlaylistId]
         )
@@ -111,12 +111,12 @@ class UpNextDataManager {
             deleteAllUpNextEpisodes(dbQueue: dbQueue)
             return
         }
-        deleteEpisodes(where: "episodeUuid NOT IN (\(DataHelper.convertArrayToInString(uuids)))", dbQueue: dbQueue)
+        deleteEpisodes(where: "episodeUuid NOT IN (\(DBUtils.convertArrayToInString(uuids)))", dbQueue: dbQueue)
     }
 
     func deleteAllUpNextEpisodesIn(uuids: [String], dbQueue: GRDBQueue) {
         guard !uuids.isEmpty else { return }
-        deleteEpisodes(where: "episodeUuid IN (\(DataHelper.convertArrayToInString(uuids)))", dbQueue: dbQueue)
+        deleteEpisodes(where: "episodeUuid IN (\(DBUtils.convertArrayToInString(uuids)))", dbQueue: dbQueue)
     }
 
     private func deleteEpisodes(where condition: String, values: [Any] = [], dbQueue: GRDBQueue, function: String = #function) {

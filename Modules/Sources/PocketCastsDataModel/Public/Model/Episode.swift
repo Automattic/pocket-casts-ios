@@ -66,7 +66,7 @@ public class Episode: NSObject, BaseEpisode {
 
     override public init() {}
 
-    public func displayableTitle() -> String {
+    public var displayableTitle: String {
         title ?? ""
     }
 
@@ -134,7 +134,7 @@ public class Episode: NSObject, BaseEpisode {
         playingStatus == PlayingStatus.notPlayed.rawValue
     }
 
-    public func exemptFromAutoDownload() -> Bool {
+    public var isExemptFromAutoDownload: Bool {
         autoDownloadStatus == AutoDownloadStatus.userDeletedFile.rawValue || autoDownloadStatus == AutoDownloadStatus.userCancelledDownload.rawValue
     }
 
@@ -142,21 +142,21 @@ public class Episode: NSObject, BaseEpisode {
         playbackErrorDetails != nil
     }
 
-    public func isBonus() -> Bool {
+    public var isBonus: Bool {
         episodeType?.lowercased() == Episode.bonusType
     }
 
-    public func isTrailer() -> Bool {
+    public var isTrailer: Bool {
         episodeType?.lowercased() == Episode.trailerType
     }
 
-    public func parentIdentifier() -> String {
+    public var parentIdentifier: String {
         podcastUuid
     }
 
     // MARK: - Meta
 
-    @objc public func videoPodcast() -> Bool {
+    @objc public var videoPodcast: Bool {
         if let fileType, fileType.startsWith(string: "video/") {
             return true
         }
@@ -166,7 +166,7 @@ public class Episode: NSObject, BaseEpisode {
 
     // MARK: - Helpers
 
-    public func mayContainChapters() -> Bool {
+    public var mayContainChapters: Bool {
         guard let fileType else { return false }
 
         return (fileType.caseInsensitiveCompare("audio/x-m4a") == .orderedSame ||
@@ -180,7 +180,7 @@ public class Episode: NSObject, BaseEpisode {
         dataManager.findPodcast(uuid: podcastUuid, includeUnsubscribed: true)
     }
 
-    public func taggableId() -> Int {
+    public var taggableId: Int {
         Int(truncatingIfNeeded: id)
     }
 
@@ -191,7 +191,7 @@ public class Episode: NSObject, BaseEpisode {
     }
 
     override public var hash: Int {
-        taggableId()
+        taggableId
     }
 
     // MARK: - Metadata

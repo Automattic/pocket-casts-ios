@@ -158,7 +158,7 @@ class EpisodeManager: NSObject {
     }
 
     class func archiveEpisode(episode: Episode, fireNotification: Bool, removeFromPlayer: Bool = true, userInitiated: Bool = true) {
-        FileLog.shared.addMessage("Archive episode \(episode.displayableTitle()), fireNotification? \(fireNotification), removeFromPlayer? \(removeFromPlayer) userInitiated? \(userInitiated)")
+        FileLog.shared.addMessage("Archive episode \(episode.displayableTitle), fireNotification? \(fireNotification), removeFromPlayer? \(removeFromPlayer) userInitiated? \(userInitiated)")
         // request to remove it from the download queue, just in case it's in there
         DownloadManager.shared.removeFromQueue(episodeUuid: episode.uuid, fireNotification: fireNotification, userInitiated: true)
 
@@ -432,7 +432,7 @@ class EpisodeManager: NSObject {
     /// file, so advertising a video icon for them would promise video the user won't get — hence
     /// `willPlayViaHLS` rather than `hasHLSStream`.
     class func isVideo(_ episode: BaseEpisode) -> Bool {
-        episode.videoPodcast() || willPlayViaHLS(episode)
+        episode.videoPodcast || willPlayViaHLS(episode)
     }
 
     /// Whether the episode will actually play via HLS right now. Downloaded copies take precedence over

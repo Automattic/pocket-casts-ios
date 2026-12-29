@@ -93,7 +93,7 @@ public class CacheServerHandler {
     public func loadPodcastIfModified(podcast: Podcast, completion: @escaping (([String: Any]?, String?) -> Void)) {
         let url = url(forPodcastUuid: podcast.uuid)
         var request = URLRequest(url: url, cachePolicy: .reloadIgnoringCacheData, timeoutInterval: CacheServerHandler.defaultTimeout)
-        if let lastUpdated = podcast.lastUpdatedAt, podcast.isSubscribed() {
+        if let lastUpdated = podcast.lastUpdatedAt, podcast.isSubscribed {
             request.setValue(lastUpdated, forHTTPHeaderField: ServerConstants.HttpHeaders.ifModifiedSince)
         }
         request.addLocalizationHeaders()

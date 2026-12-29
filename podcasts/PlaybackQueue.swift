@@ -311,7 +311,7 @@ final class PlaybackQueue {
 
     var upNextCount: Int {
         // the data manager counts the current episode, so we remove it here, since we don't expose that info to the rest of the app
-        max(0, dataManager.upNextEpisodeCount() - 1)
+        max(0, dataManager.upNextEpisodeCount - 1)
     }
 
     func episodeAt(index: Int) -> BaseEpisode? {
@@ -350,14 +350,14 @@ final class PlaybackQueue {
         var upNextEpisode = UpNextEpisode()
         upNextEpisode.episodeUuid = episode.uuid
         upNextEpisode.episodePosition = position
-        upNextEpisode.title = episode.displayableTitle()
-        upNextEpisode.podcastUuid = episode.parentIdentifier()
+        upNextEpisode.title = episode.displayableTitle
+        upNextEpisode.podcastUuid = episode.parentIdentifier
         return upNextEpisode
     }
 
     /// An episode that joins Up Next can be auto downloaded again, even if the user removed its download before
     private func resetAutoDownloadExemption(for episode: BaseEpisode) {
-        guard episode.exemptFromAutoDownload() else { return }
+        guard episode.isExemptFromAutoDownload else { return }
 
         dataManager.saveEpisode(autoDownloadStatus: .notSpecified, episode: episode)
     }
@@ -376,7 +376,7 @@ final class PlaybackQueue {
 
     private func autoDownloadIfRequired(episode: BaseEpisode) {
         // Don't bring back a download the user removed or cancelled while the episode was in Up Next
-        if episode.exemptFromAutoDownload() { return }
+        if episode.isExemptFromAutoDownload { return }
 
         // HLS is streamed directly and never cached, so downloading it in parallel would just
         // interrupt the stream once the download completes. Skip it. See DownloadManager.downloadParallelToStream.

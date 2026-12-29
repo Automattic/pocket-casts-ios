@@ -154,7 +154,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
         // everything below here is expensive to do every single update, so limit it to when the episode changes
         if lastEpisodeUuidRendered == episode.uuid { return }
         updateColors()
-        episodeTitle.text = episode.displayableTitle()
+        episodeTitle.text = episode.displayableTitle
 
         loadShowNotes()
 
@@ -206,7 +206,7 @@ class ShowNotesPlayerItemViewController: PlayerItemViewController, @preconcurren
         loadingIndicator.startAnimating()
 
         Task { [lastEpisodeUuidRendered, weak self] in
-            if let showNotes = try? await ShowInfoCoordinator.shared.loadShowNotes(podcastUuid: episode.parentIdentifier(), episodeUuid: episode.uuid) {
+            if let showNotes = try? await ShowInfoCoordinator.shared.loadShowNotes(podcastUuid: episode.parentIdentifier, episodeUuid: episode.uuid) {
                 self?.downloadingShowNotes = false
 
                 let shouldResetScrollOffset = lastEpisodeUuidRendered != episode.uuid && !lastEpisodeUuidRendered.isEmpty

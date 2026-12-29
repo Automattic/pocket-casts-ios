@@ -6,15 +6,11 @@ class PlaylistDataManager {
     func count(includeDeleted: Bool, dbQueue: GRDBQueue) -> Int {
         var count = 0
         dbQueue.read { db in
-            do {
-                let query = includeDeleted ? "SELECT COUNT(*) from \(DataManager.playlistsTableName)" : "SELECT COUNT(*) from \(DataManager.playlistsTableName) WHERE wasDeleted = 0"
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = includeDeleted ? "SELECT COUNT(*) from \(DataManager.playlistsTableName)" : "SELECT COUNT(*) from \(DataManager.playlistsTableName) WHERE wasDeleted = 0"
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    count = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.count error: \(error)")
+            if resultSet.next() {
+                count = resultSet.long(forColumnIndex: 0)
             }
         }
         return count
@@ -23,15 +19,11 @@ class PlaylistDataManager {
     func playlistEpisodeCount(clause: PlaylistQueryBuilder.SelectClause, playlist: EpisodeFilter, episodeUuidToAdd: String?, shouldShowArchived: Bool, dataManager: DataManager, dbQueue: GRDBQueue) -> Int {
         var count = 0
         dbQueue.read { db in
-            do {
-                let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = PlaylistQueryBuilder.query(clause: clause, for: playlist, episodeUuidToAdd: episodeUuidToAdd, shouldShowArchived: shouldShowArchived, dataManager: dataManager)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    count = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.smartPlaylistEpisodeCount error: \(error)")
+            if resultSet.next() {
+                count = resultSet.long(forColumnIndex: 0)
             }
         }
 
@@ -41,14 +33,10 @@ class PlaylistDataManager {
     func playlistContainsPodcast(podcastUuid: String, includeDeleted: Bool = false, dbQueue: GRDBQueue) -> Bool {
         var exists = false
         dbQueue.read { db in
-            do {
-                let query = PlaylistQueryBuilder.podcastExistsInPlaylistEpisodesQuery(includeDeleted: includeDeleted)
-                let resultSet = try db.executeQuery(query, values: [podcastUuid])
+            let query = PlaylistQueryBuilder.podcastExistsInPlaylistEpisodesQuery(includeDeleted: includeDeleted)
+            let resultSet = try db.executeQuery(query, values: [podcastUuid])
 
-                exists = resultSet.next()
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.playlistContainsPodcast error: \(error)")
-            }
+            exists = resultSet.next()
         }
 
         return exists
@@ -72,14 +60,10 @@ class PlaylistDataManager {
     func findBy(uuid: String, dbQueue: GRDBQueue) -> EpisodeFilter? {
         var playlist: EpisodeFilter?
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT * from \(DataManager.playlistsTableName) WHERE uuid = ?", values: [uuid])
+            let resultSet = try db.executeQuery("SELECT * from \(DataManager.playlistsTableName) WHERE uuid = ?", values: [uuid])
 
-                if resultSet.next() {
-                    playlist = self.createPlaylistFrom(resultSet: resultSet)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.findBy error: \(error)")
+            if resultSet.next() {
+                playlist = self.createPlaylistFrom(resultSet: resultSet)
             }
         }
 
@@ -99,20 +83,16 @@ class PlaylistDataManager {
     func playlistContainsEpisode(episodeUuid: String, includeDeleted: Bool, dbQueue: GRDBQueue) -> Bool {
         var exists = false
         dbQueue.read { db in
-            do {
-                let query: String
-                if includeDeleted {
-                    query = "SELECT 1 FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid = ? AND playlist_uuid IS NOT NULL LIMIT 1"
-                } else {
-                    query = "SELECT 1 FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid = ? AND wasDeleted = 0 AND playlist_uuid IS NOT NULL LIMIT 1"
-                }
-
-                let resultSet = try db.executeQuery(query, values: [episodeUuid])
-
-                exists = resultSet.next()
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.playlistContainsEpisode error: \(error)")
+            let query: String
+            if includeDeleted {
+                query = "SELECT 1 FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid = ? AND playlist_uuid IS NOT NULL LIMIT 1"
+            } else {
+                query = "SELECT 1 FROM \(DataManager.playlistEpisodeTableName) WHERE episodeUuid = ? AND wasDeleted = 0 AND playlist_uuid IS NOT NULL LIMIT 1"
             }
+
+            let resultSet = try db.executeQuery(query, values: [episodeUuid])
+
+            exists = resultSet.next()
         }
 
         return exists
@@ -121,22 +101,18 @@ class PlaylistDataManager {
     func manualPlaylistUUIDs(for episodeUUID: String, dbQueue: GRDBQueue) -> [String] {
         var uuids: [String] = []
         dbQueue.read { db in
-            do {
-                let query = """
-                        SELECT playlist_uuid
-                        FROM \(DataManager.playlistEpisodeTableName)
-                        WHERE episodeUuid = ?
-                        GROUP BY playlist_uuid
-                    """
-                let resultSet = try db.executeQuery(query, values: [episodeUUID])
+            let query = """
+                    SELECT playlist_uuid
+                    FROM \(DataManager.playlistEpisodeTableName)
+                    WHERE episodeUuid = ?
+                    GROUP BY playlist_uuid
+                """
+            let resultSet = try db.executeQuery(query, values: [episodeUUID])
 
-                while resultSet.next() {
-                    if let uuid = resultSet.string(forColumn: "playlist_uuid") {
-                        uuids.append(uuid)
-                    }
+            while resultSet.next() {
+                if let uuid = resultSet.string(forColumn: "playlist_uuid") {
+                    uuids.append(uuid)
                 }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.manualPlaylistUUIDs error: \(error)")
             }
         }
         return uuids
@@ -185,7 +161,7 @@ class PlaylistDataManager {
     func deleteEpisodes(_ episodeUuids: [String], from playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         guard !episodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            let inClause = DataHelper.convertArrayToInString(episodeUuids)
+            let inClause = DBUtils.convertArrayToInString(episodeUuids)
             try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
             let removedCount = db.changes
             if removedCount == 0 { return }
@@ -207,7 +183,7 @@ class PlaylistDataManager {
     func rawDeleteEpisodes(_ episodeUuids: [String], from playlist: EpisodeFilter, dbQueue: GRDBQueue) {
         guard !episodeUuids.isEmpty else { return }
         dbQueue.write { db in
-            let inClause = DataHelper.convertArrayToInString(episodeUuids)
+            let inClause = DBUtils.convertArrayToInString(episodeUuids)
             try db.executeUpdate("DELETE FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_uuid = ? AND episodeUuid IN (\(inClause))", values: [playlist.uuid])
         }
     }
@@ -272,15 +248,11 @@ class PlaylistDataManager {
     private func allPlaylists(query: String, values: [Any]?, dbQueue: GRDBQueue) -> [EpisodeFilter] {
         var allPlaylists = [EpisodeFilter]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                while resultSet.next() {
-                    let filter = self.createPlaylistFrom(resultSet: resultSet)
-                    allPlaylists.append(filter)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.allPlaylists error: \(error)")
+            while resultSet.next() {
+                let filter = self.createPlaylistFrom(resultSet: resultSet)
+                allPlaylists.append(filter)
             }
         }
         return allPlaylists
@@ -289,15 +261,11 @@ class PlaylistDataManager {
     func nextSortPositionForPlaylist(dbQueue: GRDBQueue) -> Int {
         var highestPosition = 0
         dbQueue.read { db in
-            do {
-                let query = "SELECT MAX(sortPosition) from \(DataManager.playlistsTableName)"
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = "SELECT MAX(sortPosition) from \(DataManager.playlistsTableName)"
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    highestPosition = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.nextSortPositionForPlaylist error: \(error)")
+            if resultSet.next() {
+                highestPosition = resultSet.long(forColumnIndex: 0)
             }
         }
 
@@ -307,15 +275,11 @@ class PlaylistDataManager {
     func firstSortPositionForPlaylist(dbQueue: GRDBQueue) -> Int {
         var lowestPosition = 0
         dbQueue.read { db in
-            do {
-                let query = "SELECT MIN(sortPosition) from \(DataManager.playlistsTableName)"
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = "SELECT MIN(sortPosition) from \(DataManager.playlistsTableName)"
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    lowestPosition = resultSet.long(forColumnIndex: 0)
-                }
-            } catch {
-                FileLog.shared.addMessage("PlaylistDataManager.firstSortPositionForPlaylist error: \(error)")
+            if resultSet.next() {
+                lowestPosition = resultSet.long(forColumnIndex: 0)
             }
         }
 
@@ -385,7 +349,7 @@ class PlaylistDataManager {
                     nextPosition,
                     episode.uuid,
                     playlist.id,
-                    episode.displayableTitle(),
+                    episode.displayableTitle,
                     episode.podcastUuid,
                     playlist.uuid
                 ]

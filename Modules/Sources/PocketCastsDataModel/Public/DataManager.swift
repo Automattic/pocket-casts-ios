@@ -50,7 +50,7 @@ public class DataManager {
 
     /// Creates a DataManager using a queue that is persisted to a local SQLIte file
     public convenience init() {
-        let dbPath = DataManager.pathToDb()
+        let dbPath = DataManager.pathToDb
         DataManager.ensureFolderExists(forDatabaseAt: dbPath)
 
         let errorLogger = Self.logger
@@ -101,7 +101,7 @@ public class DataManager {
     }
 
     private var databaseSize: String? {
-        let pathToDB = DataManager.pathToDb()
+        let pathToDB = DataManager.pathToDb
         guard let fileAttributes = try? FileManager.default.attributesOfItem(atPath: pathToDB),
               let size = fileAttributes[.size] as? NSNumber else {
             return nil
@@ -238,7 +238,7 @@ public class DataManager {
         upNextManager.moveUpNextEpisode(from: from, to: to, dbQueue: dbQueue)
     }
 
-    public func upNextEpisodeCount() -> Int {
+    public var upNextEpisodeCount: Int {
         upNextManager.upNextEpisodeCount(dbQueue: dbQueue)
     }
 
@@ -336,7 +336,7 @@ public class DataManager {
         podcastManager.allOverrideGlobalArchivePodcasts(dbQueue: dbQueue)
     }
 
-    public func podcastCount() -> Int {
+    public var podcastCount: Int {
         podcastManager.count(dbQueue: dbQueue)
     }
 
@@ -553,15 +553,15 @@ public class DataManager {
         episodeManager.dailyListeningTime(forLast: days, dbQueue: dbQueue)
     }
 
-    public func failedDownloadedEpisodesCount() -> Int {
+    public var failedDownloadedEpisodesCount: Int {
         episodeManager.failedDownloadEpisodeCount(dbQueue: dbQueue)
     }
 
-    public func oldestFailedEpisodeDownload() -> Date? {
+    public var oldestFailedEpisodeDownload: Date? {
         episodeManager.failedDownloadFirstDate(dbQueue: dbQueue, sortOrder: .reverse)
     }
 
-    public func newestFailedEpisodeDownload() -> Date? {
+    public var newestFailedEpisodeDownload: Date? {
         episodeManager.failedDownloadFirstDate(dbQueue: dbQueue, sortOrder: .forward)
     }
 
@@ -576,7 +576,7 @@ public class DataManager {
         return allEpisodes
     }
 
-    public func downloadedEpisodeCount() -> Int {
+    public var downloadedEpisodeCount: Int {
         let episodeCount = episodeManager.downloadedEpisodeCount(dbQueue: dbQueue)
         let userEpisodeCount = userEpisodeManager.downloadedEpisodeCount(dbQueue: dbQueue)
         return episodeCount + userEpisodeCount
@@ -1012,11 +1012,11 @@ public class DataManager {
         playlistManager.markAllUnsynced(dbQueue: dbQueue)
     }
 
-    public func nextSortPositionForPlaylist() -> Int {
+    public var nextSortPositionForPlaylist: Int {
         playlistManager.nextSortPositionForPlaylist(dbQueue: dbQueue)
     }
 
-    public func firstSortPositionForPlaylist() -> Int {
+    public var firstSortPositionForPlaylist: Int {
         playlistManager.firstSortPositionForPlaylist(dbQueue: dbQueue)
     }
 
@@ -1072,7 +1072,7 @@ public class DataManager {
         podcastManager.countOfPodcastsInFolder(folder: folder, dbQueue: dbQueue)
     }
 
-    public func countOfPodcastsInRootFolder() -> Int {
+    public var countOfPodcastsInRootFolder: Int {
         podcastManager.countOfPodcastsInFolder(folder: nil, dbQueue: dbQueue)
     }
 
@@ -1139,25 +1139,25 @@ public class DataManager {
 
     // MARK: - Path Related
 
-    public static func pathToDb() -> String {
-        let folderPath = pathToDbFolder() as NSString
+    public static var pathToDb: String {
+        let folderPath = pathToDbFolder as NSString
 
         return folderPath.appendingPathComponent("podcast_newDB.sqlite3")
     }
 
-    public static func pathToDbBackup() -> String {
-        let folderPath = pathToDbFolder() as NSString
+    public static var pathToDbBackup: String {
+        let folderPath = pathToDbFolder as NSString
 
         return folderPath.appendingPathComponent("podcast_newDB_backup.sqlite3")
     }
 
     /// The database file plus its WAL/SHM sidecars — the full on-disk file set.
-    public static func databaseFilePaths() -> [String] {
-        let dbPath = pathToDb()
+    public static var databaseFilePaths: [String] {
+        let dbPath = pathToDb
         return [dbPath, "\(dbPath)-wal", "\(dbPath)-shm"]
     }
 
-    private static func pathToDbFolder() -> String {
+    private static var pathToDbFolder: String {
         #if os(tvOS)
         //tvOS does not allow the use of the application support or documents directory on a real device so we need to use the caches directory.
         let typeOfDirectory: FileManager.SearchPathDirectory = .cachesDirectory
@@ -1197,7 +1197,7 @@ public class DataManager {
         save(podcast: podcast)
     }
 
-    public func pushEnabledPodcastsCount() -> Int {
+    public var pushEnabledPodcastsCount: Int {
         count(query: "SELECT COUNT(*) FROM \(DataManager.podcastTableName) WHERE pushEnabled = 1 AND subscribed = 1", values: nil)
     }
 
@@ -1336,7 +1336,7 @@ public extension DataManager {
 extension DataManager {
     /// Opens the database at `path` and creates a DataManager for it.
     /// - Throws: The error GRDB returns when the database can't be opened.
-    public static func open(path: String = pathToDb(), logger: ErrorLogger?) throws -> DataManager {
+    public static func open(path: String = pathToDb, logger: ErrorLogger?) throws -> DataManager {
         ensureFolderExists(forDatabaseAt: path)
         let pool = try DatabasePool(path: path, configuration: .pocketCasts)
         setDatabaseFileProtectionToNone(at: path)
@@ -1389,7 +1389,7 @@ extension DataManager {
 
 extension DataManager {
     public func copyAllData() {
-        guard let sourceDbQueue = try? DatabaseQueue(path: DataManager.pathToDbBackup()) else {
+        guard let sourceDbQueue = try? DatabaseQueue(path: DataManager.pathToDbBackup) else {
             return
         }
 

@@ -103,7 +103,7 @@ class BookmarkManager {
                                passageModified: passage != nil ? now : nil,
                                referenceTime: referenceTime,
                                referenceTimeModified: referenceTime != nil ? now : nil).flatMap {
-            FileLog.shared.addMessage("[Bookmarks] Added bookmark for \(episode.displayableTitle()) at \(time)")
+            FileLog.shared.addMessage("[Bookmarks] Added bookmark for \(episode.displayableTitle) at \(time)")
 
             // Inform the subscribers a bookmark was added
             onBookmarkCreated.send(.init(uuid: $0, episode: episode.uuid, podcast: podcastUuid, source: source))

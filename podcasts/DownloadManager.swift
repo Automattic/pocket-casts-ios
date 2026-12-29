@@ -209,7 +209,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         dataManager.saveEpisode(downloadStatus: .waitingForWifi, lastDownloadAttemptDate: Date(), autoDownloadStatus: autoDownloadStatus, episode: episode)
 
         let networkState = NetworkUtils.shared.isConnectedToUnexpensiveConnection() ? "on unexpensive connection" : "on expensive connection"
-        FileLog.shared.addMessage("DownloadManager: Queued episode \(episode.displayableTitle()) for later download (waitingForWifi), autoDownloadStatus: \(autoDownloadStatus), currently \(networkState)")
+        FileLog.shared.addMessage("DownloadManager: Queued episode \(episode.displayableTitle) for later download (waitingForWifi), autoDownloadStatus: \(autoDownloadStatus), currently \(networkState)")
 
         if fireNotification {
             NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid)
@@ -235,11 +235,11 @@ class DownloadManager: NSObject, FilePathProtocol {
         if downloadingToStream, episode.bufferedForStreaming() { return }
 
         // try and cache the show notes for this episode
-        ShowNotesUpdater.updateShowNotesInBackground(podcastUuid: episode.parentIdentifier(), episodeUuid: episode.uuid)
+        ShowNotesUpdater.updateShowNotesInBackground(podcastUuid: episode.parentIdentifier, episodeUuid: episode.uuid)
 
         // try and cache the episode embedded artwork
         #if !os(watchOS)
-        let artworkPodcastUuid = episode.parentIdentifier()
+        let artworkPodcastUuid = episode.parentIdentifier
         let artworkEpisodeUuid = episode.uuid
         Task { @MainActor in
             episodeArtwork.loadEmbeddedImage(asset: nil, podcastUuid: artworkPodcastUuid, episodeUuid: artworkEpisodeUuid)
@@ -334,7 +334,7 @@ class DownloadManager: NSObject, FilePathProtocol {
 
         guard FeatureFlag.streamAndCachePlayingEpisode.enabled,
               !EpisodeManager.hasHLSStream(episode), // HLS is streamed directly, never cached
-              !episode.videoPodcast(),
+              !episode.videoPodcast,
               !episode.isUserEpisode,
               let urlAsset = playbackItem.asset as? AVURLAsset,
               !urlAsset.url.isFileURL, // only  start download if it's a remote file that we are playing
@@ -383,7 +383,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         let exportPath = outputURL.pathComponents.joined(separator: "/")
         let exportStatus =  ExportStatus()
         let originalSizeInBytes = episode.sizeInBytes
-        let customLoaderDelegate = MediaExporterResourceLoaderDelegate(saveFilePath: exportPath, episodeUuid: episode.uuid, podcastUuid: episode.parentIdentifier()) { [weak self, exportStatus] status, contentType, bytesDownloaded, bytesExpected in
+        let customLoaderDelegate = MediaExporterResourceLoaderDelegate(saveFilePath: exportPath, episodeUuid: episode.uuid, podcastUuid: episode.parentIdentifier) { [weak self, exportStatus] status, contentType, bytesDownloaded, bytesExpected in
             guard let self else {
                 return
             }
@@ -458,7 +458,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         var episodeModified = false
 
         if episode.played() {
-            FileLog.shared.addMessage("Marking episode as unplayed because it's getting added to the download queue: \(episode.displayableTitle())")
+            FileLog.shared.addMessage("Marking episode as unplayed because it's getting added to the download queue: \(episode.displayableTitle)")
             episode.playingStatus = PlayingStatus.notPlayed.rawValue
             episode.playingStatusModified = TimeFormatter.currentUTCTimeInMillis()
             episode.playedUpTo = 0
@@ -467,7 +467,7 @@ class DownloadManager: NSObject, FilePathProtocol {
             episodeModified = true
         }
         if episode.archived, let episode = episode as? Episode {
-            FileLog.shared.addMessage("Un-archiving episode because it's getting added to the download queue: \(episode.displayableTitle())")
+            FileLog.shared.addMessage("Un-archiving episode because it's getting added to the download queue: \(episode.displayableTitle)")
             episode.archived = false
             episode.archivedModified = TimeFormatter.currentUTCTimeInMillis()
             episode.lastArchiveInteractionDate = Date()
@@ -538,7 +538,7 @@ class DownloadManager: NSObject, FilePathProtocol {
         let sessionDescription = useCellularSession ? "cellular (allowsExpensiveNetworkAccess=true)" : "wifi-only (allowsExpensiveNetworkAccess=false)"
         let isOnUnexpensiveConnection = NetworkUtils.shared.isConnectedToUnexpensiveConnection()
         let networkDescription = isOnUnexpensiveConnection ? "unexpensive connection" : "expensive connection"
-        FileLog.shared.addMessage("DownloadManager: Downloading episode \(episode.displayableTitle()), autoDownloadStatus: \(autoDownloadStatus), previousDownloadFailed: \(previousDownloadFailed), \(userAgentDescription), session: \(sessionDescription), network: \(networkDescription)")
+        FileLog.shared.addMessage("DownloadManager: Downloading episode \(episode.displayableTitle), autoDownloadStatus: \(autoDownloadStatus), previousDownloadFailed: \(previousDownloadFailed), \(userAgentDescription), session: \(sessionDescription), network: \(networkDescription)")
         startDownload(session: sessionToUse, request: request, taskId: episode.uuid, estimatedBytes: episode.sizeInBytes, retryWithoutUserAgent: retryWithoutUserAgent)
 
         if fireNotification { NotificationCenter.postOnMainThread(notification: Constants.Notifications.episodeDownloadStatusChanged, object: episode.uuid) }

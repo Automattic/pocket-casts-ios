@@ -105,7 +105,7 @@ class UpNextNowPlayingCell: ThemeableListCell {
     func populateFrom(episode: BaseEpisode) {
         self.episode = DataManager.shared.findBaseEpisode(uuid: episode.uuid) // this is a bit hacky, but we're likely to be passed the cached version here from the player, so reload it from the database to get the latest version with the correct download stats
 
-        episodeTitle.text = episode.displayableTitle()
+        episodeTitle.text = episode.displayableTitle
 
         if let episode = episode as? Episode {
             podcastImage.setPodcast(uuid: episode.podcastUuid, size: .list)

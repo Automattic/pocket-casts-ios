@@ -33,7 +33,7 @@ struct PCBundleDoc: FileDocument {
             try database.value.write(to: databaseDestination, originalContentsURL: nil)
         }
 
-        let databaseWALDestination = URL(fileURLWithPath: DataManager.pathToDb().appending("-wal"))
+        let databaseWALDestination = URL(fileURLWithPath: DataManager.pathToDb.appending("-wal"))
         if let database = wrapper.fileWrappers?.first(where: { $0.key == Constants.databaseFilename.appending("-wal") }) {
             try database.value.write(to: databaseWALDestination, originalContentsURL: nil)
         }
@@ -69,7 +69,7 @@ struct PCBundleDoc: FileDocument {
         databaseFileWrapper.preferredFilename = Constants.databaseFilename
         wrapper.addFileWrapper(databaseFileWrapper)
 
-        let walURL = DataManager.pathToDb().appending(Constants.databaseWalSuffix)
+        let walURL = DataManager.pathToDb.appending(Constants.databaseWalSuffix)
         let databaseWALFileWrapper = try FileWrapper(url: URL(fileURLWithPath: walURL))
         databaseWALFileWrapper.preferredFilename = Constants.databaseFilename.appending(Constants.databaseWalSuffix)
         wrapper.addFileWrapper(databaseWALFileWrapper)
@@ -100,6 +100,6 @@ extension FileManager {
     }
 
     fileprivate static var databaseURL: URL {
-        URL(fileURLWithPath: DataManager.pathToDb())
+        URL(fileURLWithPath: DataManager.pathToDb)
     }
 }

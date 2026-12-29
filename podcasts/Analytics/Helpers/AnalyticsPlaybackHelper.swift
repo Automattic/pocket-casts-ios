@@ -82,7 +82,7 @@ class AnalyticsPlaybackHelper: AnalyticsCoordinator {
 
     func playbackFailed(episode: BaseEpisode?, error: String, hlsErrorDetail: String?, player: PlaybackProtocol?) {
         var properties: [String: Any] = ["episode_uuid": episode?.uuid ?? "unknown",
-                                         "podcast_uuid": episode?.parentIdentifier() ?? "unknown",
+                                         "podcast_uuid": episode?.parentIdentifier ?? "unknown",
                                          "error": error,
                                          "player": playerString(player: player)]
 
@@ -105,7 +105,7 @@ class AnalyticsPlaybackHelper: AnalyticsCoordinator {
         guard FeatureFlag.hls.enabled, let episode else { return }
 
         var properties: [String: Any] = ["episode_uuid": episode.uuid,
-                                         "podcast_uuid": episode.parentIdentifier(),
+                                         "podcast_uuid": episode.parentIdentifier,
                                          // iOS selects one protocol up front (no runtime HLS->progressive
                                          // retry), so this is always false; kept for parity with Android.
                                          "is_fallback": false]
@@ -121,7 +121,7 @@ class AnalyticsPlaybackHelper: AnalyticsCoordinator {
 
         track(.playbackHlsToggled, properties: ["switched_to": switchedToVideo ? "video" : "audio",
                                                 "episode_uuid": episode.uuid,
-                                                "podcast_uuid": episode.parentIdentifier()])
+                                                "podcast_uuid": episode.parentIdentifier])
     }
 
     enum PlayerSource: String {
