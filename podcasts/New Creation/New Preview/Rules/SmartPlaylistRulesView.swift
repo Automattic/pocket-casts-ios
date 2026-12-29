@@ -195,10 +195,8 @@ struct SmartPlaylistRulesEpisodesSection: View {
                     PlaylistEpisodePreviewRowView(
                         episode: episode.episode
                     )
-                        .frame(minHeight: 80)
                         .listRowClearStyle()
                 }
-                .padding(.leading, 16.0)
             }
         }
     }

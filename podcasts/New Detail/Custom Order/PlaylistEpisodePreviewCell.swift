@@ -60,9 +60,6 @@ class PlaylistEpisodePreviewCell: ThemeableCell {
                 hideSeparator: true
             )
             .environmentObject(Theme.shared)
-            .frame(maxWidth: .infinity, minHeight: 80.0, alignment: .leading)
-            .padding(.leading, 16.0)
-            .padding(.vertical, 5.0)
         }
         .margins(.horizontal, 0)
         .margins(.vertical, 0)
