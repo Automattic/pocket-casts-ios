@@ -233,7 +233,7 @@ class PodcastDataManager {
     }
 
     private func cachedPodcasts(where isIncluded: (Podcast) -> Bool) -> [Podcast] {
-        cache.withLock { $0.values.filter(isIncluded) }
+        cache.withLock { $0 }.values.filter(isIncluded)
     }
 
     // MARK: - Updates
