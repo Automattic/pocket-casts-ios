@@ -26,7 +26,7 @@ extension EpisodeFilter {
             .snapshot()
     }
 
-    private func carPlayPreviewTheme() -> Theme.ThemeType {
+    @MainActor private func carPlayPreviewTheme() -> Theme.ThemeType {
         guard let interfaceStyle = CarPlayImageHelper.carTraitCollection?.userInterfaceStyle else {
             return Theme.shared.activeTheme
         }
