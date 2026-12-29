@@ -16,7 +16,9 @@ class UpNextDataManager {
     private let cache = Mutex((items: [UpNextEpisode](), uuids: Set<String>()))
 
     func setup(dbQueue: GRDBQueue) {
-        cacheEpisodes(dbQueue: dbQueue)
+        dbQueue.read { db in
+            try cacheEpisodes(in: db)
+        }
     }
 
     // MARK: - Queries
@@ -126,41 +128,31 @@ class UpNextDataManager {
     }
 
     func moveUpNextEpisode(from: Int, to: Int, dbQueue: GRDBQueue) {
-        var queue = cache.withLock { $0.items }
-        if queue.indices.contains(from) {
+        update(dbQueue: dbQueue) { db in
+            var queue = try fetchEpisodes(in: db)
+            guard queue.indices.contains(from) else { return }
+
             let episodeToMove = queue.remove(at: from)
             queue.insert(episodeToMove, at: min(to, queue.count))
-        }
-        update(dbQueue: dbQueue) { db in
             try saveOrdering(of: queue, in: db)
         }
     }
 
-    /// Runs `change`, then renumbers the queue to leave no gaps in the positions.
+    /// Runs `change`, renumbers the queue to leave no gaps in the positions, and refreshes the cache in a single transaction.
     private func update(dbQueue: GRDBQueue, function: String = #function, _ change: (PCDatabase) throws -> Void) {
-        dbQueue.write(function: function, change)
-        cacheEpisodes(dbQueue: dbQueue)
-
-        let queue = cache.withLock { $0.items }
-        guard queue.enumerated().contains(where: { $1.episodePosition != Int32($0) }) else { return }
         dbQueue.write(function: function) { db in
-            try saveOrdering(of: queue, in: db)
+            try change(db)
+            try saveOrdering(of: fetchEpisodes(in: db), in: db)
+            try cacheEpisodes(in: db)
         }
-        cacheEpisodes(dbQueue: dbQueue)
     }
 
     // MARK: - Caching
 
-    private func cacheEpisodes(dbQueue: GRDBQueue) {
-        dbQueue.read { db in
-            do {
-                let newItems = try fetchEpisodes(in: db)
-                let newUuids = Set(newItems.map(\.episodeUuid))
-                cache.withLock { $0 = (newItems, newUuids) }
-            } catch {
-                FileLog.shared.addMessage("UpNextDataManager.cacheEpisodes error: \(error)")
-            }
-        }
+    private func cacheEpisodes(in db: PCDatabase) throws {
+        let newItems = try fetchEpisodes(in: db)
+        let newUuids = Set(newItems.map(\.episodeUuid))
+        cache.withLock { $0 = (newItems, newUuids) }
     }
 
     private func fetchEpisodes(in db: PCDatabase) throws -> [UpNextEpisode] {

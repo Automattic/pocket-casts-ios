@@ -297,4 +297,42 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["d", "a"])
         }
     }
+
+    // MARK: - Transactions
+
+    func testEveryCommitLeavesTheQueueInOrder() throws {
+        try runWithDataManager { dataManager in
+            for uuid in ["a", "b", "c"] {
+                self.addToUpNextBottom(episodeUuid: uuid, dataManager: dataManager)
+            }
+            let observer = PositionsObserver()
+            dataManager.dbQueue.dbPool.add(transactionObserver: observer, extent: .observerLifetime)
+
+            self.addToUpNextTop(episodeUuid: "d", dataManager: dataManager)
+            dataManager.delete(upNextEpisode: try XCTUnwrap(dataManager.findUpNextEpisode(uuid: "b")))
+            dataManager.moveUpNextEpisode(from: 0, to: 2)
+            dataManager.deleteAllUpNextEpisodesIn(uuids: ["d"])
+
+            XCTAssertEqual(observer.history, [[0, 1, 2, 3], [0, 1, 2], [0, 1, 2], [0, 1]])
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["c", "a"])
+        }
+    }
+}
+
+/// Records the Up Next positions after every commit.
+private final class PositionsObserver: TransactionObserver {
+    private(set) var history = [[Int]]()
+
+    func observes(eventsOfKind eventKind: DatabaseEventKind) -> Bool {
+        eventKind.tableName == DataManager.playlistEpisodeTableName
+    }
+
+    func databaseDidChange(with event: DatabaseEvent) {}
+
+    func databaseDidRollback(_ db: Database) {}
+
+    func databaseDidCommit(_ db: Database) {
+        let positions = try? Int.fetchAll(db, sql: "SELECT episodePosition FROM \(DataManager.playlistEpisodeTableName) ORDER BY episodePosition")
+        history.append(positions ?? [])
+    }
 }
