@@ -259,13 +259,15 @@ class PodcastDataManager {
 
             // then set all the ones that should
             if !podcastUuids.isEmpty {
-                try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET folderUuid = ?, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE uuid IN (\(DataHelper.convertArrayToInString(podcastUuids)))", values: [folderUuid])
+                try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET folderUuid = ?, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE uuid IN (\(DBUtils.convertArrayToInString(podcastUuids)))", values: [folderUuid])
             }
         }
     }
 
     func updatePodcastFolder(podcastUuid: String, sortOrder: Int32, folderUuid: String?, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET folderUuid = ?, sortOrder = ?, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE uuid = ?", values: [folderUuid ?? NSNull(), sortOrder, podcastUuid], onQueue: dbQueue)
+        dbQueue.write { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET folderUuid = ?, sortOrder = ?, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE uuid = ?", values: [folderUuid ?? NSNull(), sortOrder, podcastUuid])
+        }
     }
 
     func savePushSetting(podcast: Podcast, pushEnabled: Bool, dbQueue: GRDBQueue) {
@@ -297,7 +299,9 @@ class PodcastDataManager {
     }
 
     func delete(podcast: Podcast, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "DELETE FROM \(DataManager.podcastTableName) WHERE uuid = ?", values: [podcast.uuid], onQueue: dbQueue)
+        dbQueue.write { db in
+            try db.executeUpdate("DELETE FROM \(DataManager.podcastTableName) WHERE uuid = ?", values: [podcast.uuid])
+        }
     }
 
     func markAllSynced(dbQueue: GRDBQueue) {
@@ -310,7 +314,9 @@ class PodcastDataManager {
 
     func markAllUnsyncedWhereLastSyncAtNot(_ lastSyncAt: String, dbQueue: GRDBQueue) {
         let query = "UPDATE \(DataManager.podcastTableName) SET syncStatus = \(SyncStatus.notSynced.rawValue) WHERE subscribed = 1 AND fullSyncLastSyncAt <> ?"
-        DataHelper.run(query: query, values: [lastSyncAt], onQueue: dbQueue)
+        dbQueue.write { db in
+            try db.executeUpdate(query, values: [lastSyncAt])
+        }
     }
 
     func setPushForAllPodcasts(pushEnabled: Bool, dbQueue: GRDBQueue) {
@@ -322,8 +328,10 @@ class PodcastDataManager {
     }
 
     func updateAutoAddToUpNext(to value: AutoAddToUpNextSetting, for podcasts: [Podcast], in dbQueue: GRDBQueue) {
-        let uuids = DataHelper.convertArrayToInString(podcasts.map(\.uuid))
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET autoAddToUpNext = ? WHERE uuid IN (\(uuids))", values: [value.rawValue], onQueue: dbQueue)
+        let uuids = DBUtils.convertArrayToInString(podcasts.map(\.uuid))
+        dbQueue.write { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET autoAddToUpNext = ? WHERE uuid IN (\(uuids))", values: [value.rawValue])
+        }
     }
 
     func setDownloadSettingForAllPodcasts(setting: AutoDownloadSetting, dbQueue: GRDBQueue) {
@@ -332,7 +340,9 @@ class PodcastDataManager {
 
     func setOnAllPodcasts(value: Any, propertyName: String, subscribedOnly: Bool, dbQueue: GRDBQueue, function: String = #function) {
         let condition = subscribedOnly ? " WHERE subscribed = 1" : ""
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET \(propertyName) = ?\(condition)", values: [value], onQueue: dbQueue, function: function)
+        dbQueue.write(function: function) { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET \(propertyName) = ?\(condition)", values: [value])
+        }
     }
 
     func saveSortOrders(podcasts: [Podcast], dbQueue: GRDBQueue) {
@@ -344,11 +354,15 @@ class PodcastDataManager {
     }
 
     func removeAllPodcastsFromFolder(folderUuid: String, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET folderUuid = NULL, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE folderUuid = ?", values: [folderUuid], onQueue: dbQueue)
+        dbQueue.write { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET folderUuid = NULL, syncStatus = \(SyncStatus.notSynced.rawValue) WHERE folderUuid = ?", values: [folderUuid])
+        }
     }
 
     func removeAllPodcastsFromAllFolders(dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET folderUuid = NULL", values: nil, onQueue: dbQueue)
+        dbQueue.write { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET folderUuid = NULL", values: nil)
+        }
     }
 
     func updateAllPodcastGrouping(to grouping: PodcastGrouping, dbQueue: GRDBQueue) {
@@ -369,7 +383,9 @@ class PodcastDataManager {
     }
 
     private func saveSingleValue(name: String, value: Any?, podcastUuid: String, dbQueue: GRDBQueue, function: String = #function) {
-        DataHelper.run(query: "UPDATE \(DataManager.podcastTableName) SET \(name) = ? WHERE uuid = ?", values: [value ?? NSNull(), podcastUuid], onQueue: dbQueue, function: function)
+        dbQueue.write(function: function) { db in
+            try db.executeUpdate("UPDATE \(DataManager.podcastTableName) SET \(name) = ? WHERE uuid = ?", values: [value ?? NSNull(), podcastUuid])
+        }
     }
 
     // MARK: - Caching
