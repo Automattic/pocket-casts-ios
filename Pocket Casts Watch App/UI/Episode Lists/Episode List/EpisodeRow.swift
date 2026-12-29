@@ -2,7 +2,7 @@ import PocketCastsDataModel
 import SwiftUI
 
 struct EpisodeRow: View {
-    @ObservedObject var viewModel: EpisodeRowViewModel
+    let viewModel: EpisodeRowViewModel
     let showArtwork: Bool
     private let progressScale: CGFloat = 0.3
     private let iconSize: CGFloat = 12

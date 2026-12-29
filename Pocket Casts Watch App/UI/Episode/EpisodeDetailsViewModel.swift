@@ -1,125 +1,107 @@
 import Combine
 import Foundation
+import Observation
 import PocketCastsDataModel
 
-class EpisodeDetailsViewModel: EpisodeViewModel {
-    @Published var shouldDismiss = false
-    @Published var isPlaying = false
-    @Published var isCurrentlyPlaying = false
-    @Published var actionRequiresConfirmation: EpisodeAction?
-    @Published var actions: [EpisodeAction] = []
-    @Published var supportsPodcastNavigation = false
+@Observable
+final class EpisodeDetailsViewModel: EpisodeViewModel {
+    var shouldDismiss = false
+    var isPlaying = false
+    var isCurrentlyPlaying = false
+    var actionRequiresConfirmation: EpisodeAction?
+    var actions: [EpisodeAction] = []
+    var supportsPodcastNavigation = false
+    private(set) var displayInfo = ""
 
-    var playlist: AutoplayHelper.Playlist?
+    let playlist: AutoplayHelper.Playlist?
 
     var parentPodcast: Podcast? {
         (episode as? Episode)?.parentPodcast()
     }
 
-    private var playbackChanged: AnyPublisher<BaseEpisode, Never> {
-        Publishers.Merge(
-            $episode,
-            Publishers.Notification.playbackChanged.map { [unowned self] _ in self.episode }.eraseToAnyPublisher()
-        )
-        .eraseToAnyPublisher()
+    init(episode: BaseEpisode, playlist: AutoplayHelper.Playlist?) {
+        self.playlist = playlist
+        super.init(episode: episode)
     }
 
-    private var updateEpisode: AnyPublisher<Notification, Never> {
+    override func updateDerivedState() {
+        isPlaying = playSourceViewModel.isPlaying(forEpisode: episode)
+        isCurrentlyPlaying = playSourceViewModel.isCurrentlyPlaying(episode: episode)
+        actions = availableActions()
+        displayInfo = episode.displayableInfo()
+        supportsPodcastNavigation = playSourceViewModel.supportsPodcastNavigation(forEpisode: episode)
+    }
+
+    override func observeChanges() {
+        super.observeChanges()
+
+        Publishers.Notification.playbackChanged
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in
+                self?.updateDerivedState()
+            }
+            .store(in: &cancellables)
+
         Publishers.Merge3(
             Publishers.Notification.episodeArchiveStatusChanged,
             Publishers.Notification.episodeStarredChanged,
             Publishers.Notification.dataUpdated
         )
-        .eraseToAnyPublisher()
-    }
-
-    init(episode: BaseEpisode, playlist: AutoplayHelper.Playlist?) {
-        self.playlist = playlist
-        super.init(episode: episode)
-
-        playbackChanged
-            .map { [unowned self] episode in
-                self.playSourceViewModel.isPlaying(forEpisode: episode)
-            }
-            .receive(on: RunLoop.main)
-            .assign(to: &$isPlaying)
-
-        playbackChanged
-            .map { [unowned self] episode in
-                self.playSourceViewModel.isCurrentlyPlaying(episode: episode)
-            }
-            .receive(on: RunLoop.main)
-            .assign(to: &$isCurrentlyPlaying)
-
-        Publishers.CombineLatest3(playbackChanged, $isCurrentlyPlaying, $inUpNext)
-            .map { [unowned self] episode, isCurrentlyPlayingEpisode, inUpNext in
-                var actions = [EpisodeAction]()
-
-                // Download actions
-                if self.playSourceViewModel.downloaded(episode: episode) {
-                    actions.append(.deleteDownload)
-                } else if episode.downloading() || episode.queued() {
-                    actions.append(.pauseDownload)
-                } else {
-                    actions.append(.download)
-                }
-
-                // Up Next actions
-                if inUpNext {
-                    actions.append(.removeFromQueue)
-                }
-
-                if !isCurrentlyPlayingEpisode {
-                    actions.append(contentsOf: [.playNext, .playLast])
-                }
-
-                if let episode = episode as? Episode {
-                    // Archive actions
-                    actions.append(episode.archived ? .unarchive : .archive)
-
-                    // Star actions
-                    actions.append(episode.keepEpisode ? .unstar : .star)
-                }
-
-                // Mark played actions
-                actions.append(episode.played() ? .markUnplayed : .markPlayed)
-
-                return actions
-            }
-            .removeDuplicates()
-            .receive(on: RunLoop.main)
-            .assign(to: &$actions)
-
-        $episode
-            .map { [unowned self] episode in
-                self.playSourceViewModel.supportsPodcastNavigation(forEpisode: episode)
-            }
-            .receive(on: RunLoop.main)
-            .assign(to: &$supportsPodcastNavigation)
-
-        updateEpisode
-            .compactMap { [unowned self] _ in
-                let currentEpisode = self.episode
-                return self.playSourceViewModel.fetchEpisode(uuid: currentEpisode.uuid)
-            }
-            .receive(on: RunLoop.main)
-            .assign(to: &$episode)
+        .receive(on: RunLoop.main)
+        .sink { [weak self] _ in
+            guard let self, let fetchedEpisode = playSourceViewModel.fetchEpisode(uuid: episode.uuid) else { return }
+            episode = fetchedEpisode
+            updateDerivedState()
+        }
+        .store(in: &cancellables)
 
         Publishers.Notification.userEpisodeDeleted
-            .map { [unowned self] notification -> BaseEpisode? in
-                let currentEpisode = self.episode
-                guard let uuid = notification.object as? String, currentEpisode.uuid == uuid else { return currentEpisode }
-                return self.playSourceViewModel.fetchEpisode(uuid: currentEpisode.uuid)
-            }
             .receive(on: RunLoop.main)
-            .sink(receiveValue: { [unowned self] fetchedEpisode in
-                if let fetchedEpisode {
-                    self.episode = fetchedEpisode
+            .sink { [weak self] notification in
+                guard let self, isForThisEpisode(notification) else { return }
+                if let fetchedEpisode = playSourceViewModel.fetchEpisode(uuid: episode.uuid) {
+                    episode = fetchedEpisode
+                    updateDerivedState()
                 } else {
-                    self.shouldDismiss = true
+                    shouldDismiss = true
                 }
-            })
+            }
             .store(in: &cancellables)
+    }
+
+    private func availableActions() -> [EpisodeAction] {
+        var actions = [EpisodeAction]()
+
+        // Download actions
+        if playSourceViewModel.downloaded(episode: episode) {
+            actions.append(.deleteDownload)
+        } else if episode.downloading() || episode.queued() {
+            actions.append(.pauseDownload)
+        } else {
+            actions.append(.download)
+        }
+
+        // Up Next actions
+        if inUpNext {
+            actions.append(.removeFromQueue)
+        }
+
+        if !isCurrentlyPlaying {
+            actions.append(contentsOf: [.playNext, .playLast])
+        }
+
+        if let episode = episode as? Episode {
+            // Archive actions
+            actions.append(episode.archived ? .unarchive : .archive)
+
+            // Star actions
+            actions.append(episode.keepEpisode ? .unstar : .star)
+        }
+
+        // Mark played actions
+        actions.append(episode.played() ? .markUnplayed : .markPlayed)
+
+        return actions
     }
 
     func playPauseTapped() {

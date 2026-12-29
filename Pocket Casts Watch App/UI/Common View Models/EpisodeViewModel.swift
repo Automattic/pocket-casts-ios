@@ -1,76 +1,103 @@
 import Combine
 import Foundation
+import Observation
 import PocketCastsDataModel
 
-@MainActor
-class EpisodeViewModel: ObservableObject {
-    @Published var episode: BaseEpisode
-    @Published var inUpNext = false
-    @Published var downloadProgress: DownloadProgress?
+/// Subclasses must also be annotated with `@Observable`, otherwise the properties they add aren't tracked.
+@MainActor @Observable
+class EpisodeViewModel {
+    var episode: BaseEpisode
+    var inUpNext = false
+    var downloadProgress: DownloadProgress?
 
     let playSourceViewModel = PlaySourceHelper.playSourceViewModel
-    var cancellables = Set<AnyCancellable>()
-    var alreadyHydrated = false
+    @ObservationIgnored var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored private var alreadyHydrated = false
 
-    init(episode: BaseEpisode, skipHydration: Bool = false) {
+    init(episode: BaseEpisode) {
         self.episode = episode
-        if !skipHydration {
-            hydrate()
-        }
     }
 
-    func hydrate() {
+    /// Loads the episode's details and starts observing changes.
+    /// Call this when the view is shown. Views create these models eagerly, so `init` has to stay cheap.
+    final func hydrate() {
         if alreadyHydrated {
             return
         }
         alreadyHydrated = true
+
         if episode.hasOnlyUuid {
-            episode = DataManager.shared.findBaseEpisode(uuid: episode.uuid) ?? episode
+            reloadEpisode()
         }
         inUpNext = playSourceViewModel.inUpNext(forEpisode: episode)
-
         if episode.downloading() {
-            downloadProgress = DownloadManager.shared.progressManager.progress(forEpisodeUuid: self.episode.uuid)
+            downloadProgress = currentDownloadProgress
         }
+        updateDerivedState()
 
+        observeChanges()
+    }
+
+    /// Called when `episode`, `inUpNext` or `downloadProgress` is updated. Override to refresh the properties that depend on them.
+    func updateDerivedState() {}
+
+    /// Subscribes to the notifications that affect the episode. Overrides must call `super`.
+    func observeChanges() {
         Publishers.Notification.downloadStatusChanged
-            .compactMap { [unowned self] notification in
-                guard let episodeUuid = notification.object as? String, episodeUuid == self.episode.uuid else { return nil }
-                self.downloadProgress = nil
-                return DataManager.shared.findBaseEpisode(uuid: episodeUuid)
-            }
             .receive(on: RunLoop.main)
-            .assign(to: &$episode)
+            .sink { [weak self] notification in
+                guard let self, isForThisEpisode(notification) else { return }
+                downloadProgress = nil
+                reloadEpisode()
+                updateDerivedState()
+            }
+            .store(in: &cancellables)
 
         Publishers.Notification.downloadProgress
             .receive(on: RunLoop.main)
-            .sink(receiveValue: { [unowned self] notification in
-                guard let episodeUuid = notification.object as? String, episodeUuid == self.episode.uuid else { return }
-
-                if !self.episode.downloading(), let fetchedEpisode = DataManager.shared.findBaseEpisode(uuid: self.episode.uuid) {
-                    self.episode = fetchedEpisode
+            .sink { [weak self] notification in
+                guard let self, isForThisEpisode(notification) else { return }
+                if !episode.downloading() {
+                    reloadEpisode()
                 }
-
-                self.downloadProgress = DownloadManager.shared.progressManager.progress(forEpisodeUuid: self.episode.uuid)
-            })
+                downloadProgress = currentDownloadProgress
+                updateDerivedState()
+            }
             .store(in: &cancellables)
 
         Publishers.Notification.upNextEpisodeChanged
-            .compactMap { [unowned self] notification in
-                guard let episodeUuid = notification.object as? String, episodeUuid == self.episode.uuid else { return nil }
-                return self.episode
-            }
-            .map { [unowned self] episode in
-                self.playSourceViewModel.inUpNext(forEpisode: episode)
-            }
             .receive(on: RunLoop.main)
-            .assign(to: &$inUpNext)
+            .sink { [weak self] notification in
+                guard let self, isForThisEpisode(notification) else { return }
+                updateInUpNext()
+            }
+            .store(in: &cancellables)
 
         Publishers.Notification.upNextQueueChanged
-            .map { [unowned self] _ in
-                self.playSourceViewModel.inUpNext(forEpisode: self.episode)
-            }
             .receive(on: RunLoop.main)
-            .assign(to: &$inUpNext)
+            .sink { [weak self] _ in
+                self?.updateInUpNext()
+            }
+            .store(in: &cancellables)
+    }
+
+    private var currentDownloadProgress: DownloadProgress? {
+        DownloadManager.shared.progressManager.progress(forEpisodeUuid: episode.uuid)
+    }
+
+    func isForThisEpisode(_ notification: Notification) -> Bool {
+        notification.object as? String == episode.uuid
+    }
+
+    private func reloadEpisode() {
+        episode = DataManager.shared.findBaseEpisode(uuid: episode.uuid) ?? episode
+    }
+
+    private func updateInUpNext() {
+        let isInUpNext = playSourceViewModel.inUpNext(forEpisode: episode)
+        // Queue changes reach every model, so skip the ones they don't affect
+        guard isInUpNext != inUpNext else { return }
+        inUpNext = isInUpNext
+        updateDerivedState()
     }
 }

@@ -4,8 +4,13 @@ import SwiftUI
 
 struct EpisodeView: View {
     @Environment(\.presentationMode) var presentationMode
-    @StateObject var viewModel: EpisodeDetailsViewModel
+    @State private var viewModel: EpisodeDetailsViewModel
     let listTitle: String
+
+    init(viewModel: EpisodeDetailsViewModel, listTitle: String) {
+        _viewModel = State(initialValue: viewModel)
+        self.listTitle = listTitle
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -23,6 +28,9 @@ struct EpisodeView: View {
                 }
             }
             .navigationTitle(listTitle)
+        }
+        .onAppear {
+            viewModel.hydrate()
         }
         .actionSheet(item: $viewModel.actionRequiresConfirmation) { action in
             ActionSheet(title: Text(action.confirmationTitle),
@@ -57,7 +65,7 @@ struct EpisodeView: View {
             Text(viewModel.episode.displayDate)
                 .foregroundColor(.subheadlineText)
                 .font(.dynamic(size: 12))
-            Text(viewModel.episode.displayableInfo())
+            Text(viewModel.displayInfo)
                 .foregroundColor(.subheadlineText)
                 .font(.dynamic(size: 12, weight: .medium))
 
