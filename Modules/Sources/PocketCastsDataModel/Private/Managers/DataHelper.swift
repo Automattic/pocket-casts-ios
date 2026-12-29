@@ -1,5 +1,4 @@
 import Foundation
-import PocketCastsUtils
 
 enum DataHelper {
     static func convertArrayToInString(_ strArray: [String]) -> String {
@@ -10,13 +9,9 @@ enum DataHelper {
         return inString
     }
 
-    static func run(query: String, values: [Any]?, methodName: String, onQueue: GRDBQueue) {
-        onQueue.write { db in
-            do {
-                try db.executeUpdate(query, values: values)
-            } catch {
-                FileLog.shared.addMessage("\(methodName) error: \(error)")
-            }
+    static func run(query: String, values: [Any]?, onQueue: GRDBQueue, fileID: String = #fileID, function: String = #function) {
+        onQueue.write(fileID: fileID, function: function) { db in
+            try db.executeUpdate(query, values: values)
         }
     }
 }
