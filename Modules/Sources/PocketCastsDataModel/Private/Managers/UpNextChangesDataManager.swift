@@ -46,6 +46,20 @@ class UpNextChangesDataManager {
         return allUpdateActions
     }
 
+    func hasChangesNewerThan(utcTime: Int64, dbQueue: GRDBQueue) -> Bool {
+        var hasChanges = false
+        dbQueue.read { db in
+            do {
+                let resultSet = try db.executeQuery("SELECT 1 from \(DataManager.upNextChangesTableName) WHERE utcTime > ? LIMIT 1", values: [utcTime])
+                hasChanges = resultSet.next()
+            } catch {
+                FileLog.shared.addMessage("UpNextChangesDataManager.hasChangesNewerThan error: \(error)")
+            }
+        }
+
+        return hasChanges
+    }
+
     // MARK: - Update
 
     func saveUpNextRemove(episodeUuid: String, dbQueue: GRDBQueue) {

@@ -266,6 +266,10 @@ public class DataManager {
         upNextChangesManager.findUpdateActions(dbQueue: dbQueue)
     }
 
+    public func hasUpNextChangesNewerThan(utcTime: Int64) -> Bool {
+        upNextChangesManager.hasChangesNewerThan(utcTime: utcTime, dbQueue: dbQueue)
+    }
+
     public func saveUpNextRemove(episodeUuid: String) {
         upNextChangesManager.saveUpNextRemove(episodeUuid: episodeUuid, dbQueue: dbQueue)
     }

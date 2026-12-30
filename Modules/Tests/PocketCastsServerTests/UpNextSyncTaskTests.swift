@@ -9,6 +9,7 @@ final class UpNextSyncTaskTests: XCTestCase {
     private var dataManager: DataManager!
     private var podcast: Podcast!
     private var delegate: QueueDelegate!
+    private var savedServerModified: String?
 
     override func setUpWithError() throws {
         dbPool = try DatabasePool(path: NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite"))
@@ -16,6 +17,8 @@ final class UpNextSyncTaskTests: XCTestCase {
         delegate = QueueDelegate(dataManager: dataManager)
         ServerConfig.shared.playbackDelegate = delegate
         SyncManager.syncReason = nil
+        savedServerModified = serverModified
+        serverModified = "1"
         setEfficientSaves(FeatureFlag.efficientUpNextSaves.default)
 
         podcast = Podcast()
@@ -27,6 +30,8 @@ final class UpNextSyncTaskTests: XCTestCase {
     override func tearDown() {
         setEfficientSaves(FeatureFlag.efficientUpNextSaves.default)
         ServerConfig.shared.playbackDelegate = nil
+        UserDefaults.standard.set(savedServerModified, forKey: ServerConstants.UserDefaults.upNextServerLastModified)
+        SyncManager.syncReason = nil
     }
 
     func testFetchedEpisodeDoesNotJumpToTopOfEmptyQueue() throws {
@@ -62,6 +67,77 @@ final class UpNextSyncTaskTests: XCTestCase {
         }
     }
 
+    func testServerCopyIsIgnoredWhenTheQueueChangedDuringTheSync() throws {
+        for isEnabled in [true, false] {
+            setEfficientSaves(isEnabled)
+            serverModified = "1"
+            dataManager.deleteAllUpNextEpisodes()
+            saveQueue(["a", "b", "c"].map(saveEpisode))
+            dataManager.saveUpNextAddToTop(episodeUuid: "b")
+            let latestActionTime = try XCTUnwrap(dataManager.findUpdateActions().first?.utcTime)
+            Thread.sleep(forTimeInterval: 0.01)
+            saveQueue(["c", "a", "b"])
+            dataManager.saveUpNextAddToTop(episodeUuid: "c")
+
+            try process(["b", "a"], latestActionTime: latestActionTime)
+
+            XCTAssertEqual(queue(), ["c", "a", "b"], "flag \(isEnabled)")
+            XCTAssertEqual(serverModified, "1", "flag \(isEnabled)")
+            XCTAssertEqual(dataManager.findUpdateActions().map(\.uuid), ["c"], "flag \(isEnabled)")
+
+            let nextActionTime = try XCTUnwrap(dataManager.findUpdateActions().first?.utcTime)
+            try process(["c", "b", "a"], latestActionTime: nextActionTime)
+
+            XCTAssertEqual(queue(), ["c", "b", "a"], "flag \(isEnabled)")
+            XCTAssertEqual(serverModified, "2", "flag \(isEnabled)")
+            XCTAssertTrue(dataManager.findUpdateActions().isEmpty, "flag \(isEnabled)")
+        }
+    }
+
+    func testChangeMadeWhileTheServerCopyIsAppliedIsKept() throws {
+        for isEnabled in [true, false] {
+            setEfficientSaves(isEnabled)
+            serverModified = "1"
+            dataManager.deleteAllUpNextEpisodes()
+            dataManager.deleteChangesOlderThan(utcTime: .max)
+            let uuids = ["a", "b", "c"].map { saveEpisode("\($0)-\(isEnabled)") }
+            let edited = [uuids[2], uuids[0], uuids[1]]
+            saveQueue(uuids)
+
+            // The delegate is asked for the current episode after the first check for local changes
+            delegate.onNextCurrentEpisode = { [self] in
+                saveQueue(edited)
+                dataManager.saveReplace(episodeList: edited)
+            }
+            try process([uuids[1], uuids[0]])
+
+            XCTAssertNil(delegate.onNextCurrentEpisode, "flag \(isEnabled)")
+            XCTAssertEqual(queue(), edited, "flag \(isEnabled)")
+            XCTAssertEqual(serverModified, "1", "flag \(isEnabled)")
+            XCTAssertNotNil(dataManager.findReplaceAction(), "flag \(isEnabled)")
+        }
+    }
+
+    func testFirstSyncAppliesTheServerCopyDespiteLocalChanges() throws {
+        for reason in [SyncManager.SyncingReason.login, nil] {
+            serverModified = reason == nil ? nil : "1"
+            SyncManager.syncReason = reason
+            dataManager.deleteAllUpNextEpisodes()
+            saveQueue(["a", "b"].map(saveEpisode))
+            dataManager.saveReplace(episodeList: ["a", "b"])
+
+            try process(["b", "a"])
+
+            XCTAssertEqual(queue(), ["b", "a"])
+            XCTAssertEqual(serverModified, "2")
+        }
+    }
+
+    private var serverModified: String? {
+        get { UserDefaults.standard.string(forKey: ServerConstants.UserDefaults.upNextServerLastModified) }
+        set { UserDefaults.standard.set(newValue, forKey: ServerConstants.UserDefaults.upNextServerLastModified) }
+    }
+
     private func setEfficientSaves(_ value: Bool) {
         try? FeatureFlagOverrideStore().override(FeatureFlag.efficientUpNextSaves, withValue: value)
     }
@@ -77,8 +153,9 @@ final class UpNextSyncTaskTests: XCTestCase {
     }
 
     private func saveQueue(_ uuids: [String]) {
+        let queued = Dictionary(uniqueKeysWithValues: dataManager.allUpNextPlaylistEpisodes().map { ($0.episodeUuid, $0) })
         dataManager.save(upNextEpisodes: uuids.enumerated().map { index, uuid in
-            var item = UpNextEpisode()
+            var item = queued[uuid] ?? UpNextEpisode()
             item.episodeUuid = uuid
             item.podcastUuid = podcast.uuid
             item.episodePosition = Int32(index)
@@ -92,15 +169,16 @@ final class UpNextSyncTaskTests: XCTestCase {
         return observer
     }
 
-    private func process(_ uuids: [String]) throws {
+    private func process(_ uuids: [String], latestActionTime: Int64 = 0) throws {
         var response = Api_UpNextResponse()
+        response.serverModified = 2
         response.episodes = uuids.map { uuid in
             var episode = Api_UpNextResponse.EpisodeResponse()
             episode.uuid = uuid
             episode.podcast = podcast.uuid
             return episode
         }
-        try UpNextSyncTask(dataManager: dataManager, serverPodcastManager: ServerPodcastManager(dataManager: dataManager)).process(serverData: response.serializedData(), latestActionTime: 0)
+        try UpNextSyncTask(dataManager: dataManager, serverPodcastManager: ServerPodcastManager(dataManager: dataManager)).process(serverData: response.serializedData(), latestActionTime: latestActionTime)
     }
 
     private func queue() -> [String] {
@@ -133,7 +211,13 @@ private final class QueueDelegate: ServerPlaybackDelegate {
     }
 
     var isPlaying: Bool { false }
-    var currentEpisode: BaseEpisode? { dataManager.episodeInUpNextAt(index: 0) }
+    var onNextCurrentEpisode: (() -> Void)?
+    var currentEpisode: BaseEpisode? {
+        let onNextCurrentEpisode = onNextCurrentEpisode
+        self.onNextCurrentEpisode = nil
+        onNextCurrentEpisode?()
+        return dataManager.episodeInUpNextAt(index: 0)
+    }
     var upNextQueueCount: Int { dataManager.upNextEpisodeCount }
 
     func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { dataManager.allUpNextEpisodes() }
