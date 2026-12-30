@@ -2,6 +2,7 @@ import SwiftUI
 import PocketCastsDataModel
 import PocketCastsServer
 
+@MainActor
 class RatePodcastViewModel: ObservableObject {
     @Binding var presented: Bool
 
@@ -24,8 +25,6 @@ class RatePodcastViewModel: ObservableObject {
     }
 
     let podcast: Podcast
-
-    let dataManager: DataManager
 
     var buttonLabel: String {
         userCanRate == .allowed ? L10n.supportSubmit : L10n.done
@@ -51,11 +50,10 @@ class RatePodcastViewModel: ObservableObject {
 
     private var onRate: () -> Void
 
-    init(presented: Binding<Bool>, dismissAction: Binding<DismissAction>, podcast: Podcast, dataManager: DataManager = .shared, onRate: @escaping () -> Void) {
+    init(presented: Binding<Bool>, dismissAction: Binding<DismissAction>, podcast: Podcast, onRate: @escaping () -> Void) {
         self._presented = presented
         self._dismissAction = dismissAction
         self.podcast = podcast
-        self.dataManager = dataManager
         self.onRate = onRate
         checkIfUserCanRatePodcast(id: podcast.id, uuid: podcast.uuid)
     }
@@ -70,7 +68,7 @@ class RatePodcastViewModel: ObservableObject {
             "uuid": podcast.uuid,
             "stars": stars
         ])
-        Task { @MainActor [weak self] in
+        Task { [weak self] in
             guard let self else { return }
             let success = await ApiServerHandler.shared.addRating(uuid: self.podcast.uuid, rating: Int(self.stars))
             self.isSubmitting = false
@@ -92,32 +90,33 @@ class RatePodcastViewModel: ObservableObject {
     private func checkIfUserCanRatePodcast(id: Int64, uuid: String) {
         Task { [weak self] in
             guard let self else { return }
-            // Some podcasts can have just one episode.
-            // Let's use the episode count to compute the requirement to rate
-            let episodeCount = self.dataManager.findEpisodeCount(podcastId: id)
-
-            // This shouldn't be necessary, but just in case it's empty we return
-            guard episodeCount > 0 else { return }
-            let playedEpisodesCount = await self.dataManager.findPlayedEpisodesCount(podcastId: id)
-
-            // If the episode count is 1 -> requirement to rate is 1
-            // If the episode count is > 1 -> requirement to rate is 2
-            let requirementToRate = min(episodeCount, Constants.Values.numberOfEpisodesListenedRequiredToRate)
-            let userCanRate: UserCanRate = playedEpisodesCount < requirementToRate ? .disallowed : .allowed
+            guard let userCanRate = await Self.userCanRate(podcastId: id) else { return }
             if userCanRate == .allowed,
                let userPodcastRating = await ApiServerHandler.shared.getRating(uuid: uuid) {
-                await MainActor.run {
-                    self.stars = Double(userPodcastRating.podcastRating)
-                    self.userPodcastRating = userPodcastRating
-                }
+                self.stars = Double(userPodcastRating.podcastRating)
+                self.userPodcastRating = userPodcastRating
             }
             let event: AnalyticsEvent = userCanRate == .allowed ? .ratingScreenShown : .notAllowedToRateScreenShown
             Analytics.track(event, properties: ["uuid": uuid])
-            await MainActor.run {
-                self.userCanRate = userCanRate
-                self.setDismissAction()
-            }
+            self.userCanRate = userCanRate
+            self.setDismissAction()
         }
+    }
+
+    @concurrent
+    nonisolated private static func userCanRate(podcastId: Int64) async -> UserCanRate? {
+        // Some podcasts can have just one episode.
+        // Let's use the episode count to compute the requirement to rate
+        let episodeCount = DataManager.shared.findEpisodeCount(podcastId: podcastId)
+
+        // This shouldn't be necessary, but just in case it's empty we return
+        guard episodeCount > 0 else { return nil }
+        let playedEpisodesCount = await DataManager.shared.findPlayedEpisodesCount(podcastId: podcastId)
+
+        // If the episode count is 1 -> requirement to rate is 1
+        // If the episode count is > 1 -> requirement to rate is 2
+        let requirementToRate = min(episodeCount, Constants.Values.numberOfEpisodesListenedRequiredToRate)
+        return playedEpisodesCount < requirementToRate ? .disallowed : .allowed
     }
 
     private func setDismissAction() {
