@@ -4,11 +4,11 @@ import PocketCastsServer
 import PocketCastsUtils
 
 class AnalyticsEpisodeHelper: AnalyticsCoordinator {
-    static var shared = AnalyticsEpisodeHelper()
+    static let shared = AnalyticsEpisodeHelper()
 
     // Internally track the episode UUIDs that the user is downloading or uploadiung
-    private var episodeDownloadQueue: Set<String> = []
-    private var episodeUploadQueue: Set<String> = []
+    private let episodeDownloadQueue = Mutex<Set<String>>([])
+    private let episodeUploadQueue = Mutex<Set<String>>([])
     // Keep track of where a download was initiated so completion/failure logs use the same source
     private let episodeDownloadSources = Mutex<[String: AnalyticsSource]>([:])
 
@@ -43,14 +43,14 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
     // MARK: - Download
 
     func downloadCancelled(episodeUUID: String) {
-        episodeDownloadQueue.remove(episodeUUID)
+        episodeDownloadQueue.withLock { _ = $0.remove(episodeUUID) }
         clearDownloadSource(for: episodeUUID)
         episodeEvent(.episodeDownloadCancelled, uuid: episodeUUID)
     }
 
     func downloaded(episodeUUID: String) {
         let source = cacheDownloadSource(for: episodeUUID)
-        episodeDownloadQueue.insert(episodeUUID)
+        episodeDownloadQueue.withLock { _ = $0.insert(episodeUUID) }
         currentSource = source
         episodeEvent(.episodeDownloadQueued, uuid: episodeUUID)
     }
@@ -66,9 +66,7 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
     func downloadFailed(episodeUUID: String,
                         podcastUUID: String,
                         extraProperties: [String: Any]) {
-        DispatchQueue.main.async {
-            self.episodeDownloadQueue.remove(episodeUUID)
-        }
+        episodeDownloadQueue.withLock { _ = $0.remove(episodeUUID) }
         let source = consumeDownloadSource(for: episodeUUID)
         if let source {
             currentSource = source
@@ -81,7 +79,7 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
     func bulkDownloadEpisodes(episodes: [BaseEpisode]) {
         let uuids = episodes.map { $0.uuid }
         let source = cacheDownloadSource(for: uuids)
-        episodeDownloadQueue.formUnion(uuids)
+        episodeDownloadQueue.withLock { $0.formUnion(uuids) }
         currentSource = source
         bulkEvent(.episodeBulkDownloadQueued, count: episodes.count)
     }
@@ -137,12 +135,12 @@ class AnalyticsEpisodeHelper: AnalyticsCoordinator {
     // MARK: - Uploads
 
     func episodeUploaded(episodeUUID: String) {
-        episodeUploadQueue.insert(episodeUUID)
+        episodeUploadQueue.withLock { _ = $0.insert(episodeUUID) }
         episodeEvent(.episodeUploadQueued, uuid: episodeUUID)
     }
 
     func episodeUploadCancelled(episodeUUID: String) {
-        episodeUploadQueue.remove(episodeUUID)
+        episodeUploadQueue.withLock { _ = $0.remove(episodeUUID) }
         episodeEvent(.episodeUploadCancelled, uuid: episodeUUID)
     }
 
@@ -219,7 +217,7 @@ private extension AnalyticsEpisodeHelper {
         #if !os(watchOS)
             NotificationCenter.default.addObserver(forName: Constants.Notifications.episodeDownloaded, object: nil, queue: .main) { notification in
                 // Verify the UUID is one that we're tracking
-                guard let uuid = notification.object as? String, self.episodeDownloadQueue.contains(uuid) else {
+                guard let uuid = notification.object as? String, self.episodeDownloadQueue.withLock({ $0.contains(uuid) }) else {
                     return
                 }
 
@@ -232,13 +230,13 @@ private extension AnalyticsEpisodeHelper {
                     return
                 }
 
-                self.episodeDownloadQueue.remove(uuid)
+                guard self.episodeDownloadQueue.withLock({ $0.remove(uuid) }) != nil else { return }
                 self.downloadFinished(episodeUUID: uuid)
             }
 
             NotificationCenter.default.addObserver(forName: ServerNotifications.userEpisodeUploadStatusChanged, object: nil, queue: .main) { notification in
                 // Verify the UUID is one that we're tracking
-                guard let uuid = notification.object as? String, self.episodeUploadQueue.contains(uuid) else {
+                guard let uuid = notification.object as? String, self.episodeUploadQueue.withLock({ $0.contains(uuid) }) else {
                     return
                 }
 
@@ -252,10 +250,10 @@ private extension AnalyticsEpisodeHelper {
 
                 switch status {
                 case .uploaded:
-                    self.episodeUploadQueue.remove(uuid)
+                    guard self.episodeUploadQueue.withLock({ $0.remove(uuid) }) != nil else { return }
                     self.episodeUploadFinished(episodeUUID: uuid)
                 case .uploadFailed:
-                    self.episodeUploadQueue.remove(uuid)
+                    guard self.episodeUploadQueue.withLock({ $0.remove(uuid) }) != nil else { return }
                     self.episodeUploadFailed(episodeUUID: uuid)
                 default:
                     break
