@@ -238,6 +238,25 @@ public class DataManager {
         upNextManager.moveUpNextEpisode(from: from, to: to, dbQueue: dbQueue)
     }
 
+    public func moveUpNextEpisode(uuid: String, to: Int) {
+        upNextManager.moveUpNextEpisode(uuid: uuid, to: to, dbQueue: dbQueue)
+    }
+
+    /// Adds the episodes to the top or bottom of Up Next, moving the ones that are already in it.
+    public func add(upNextEpisodes: [UpNextEpisode], toTop: Bool) {
+        upNextManager.add(upNextEpisodes: upNextEpisodes, toTop: toTop, dbQueue: dbQueue)
+    }
+
+    /// Moves the episodes to the top or bottom of Up Next, skipping the ones that are no longer in it.
+    public func moveUpNextEpisodes(uuids: [String], toTop: Bool) {
+        upNextManager.moveUpNextEpisodes(uuids: uuids, toTop: toTop, dbQueue: dbQueue)
+    }
+
+    /// Reorders Up Next to match `uuids`. The now playing episode stays at the top, and the ones missing from `uuids` go to the bottom.
+    public func reorderUpNextEpisodes(uuids: [String]) {
+        upNextManager.reorderUpNextEpisodes(uuids: uuids, dbQueue: dbQueue)
+    }
+
     public var upNextEpisodeCount: Int {
         upNextManager.upNextEpisodeCount(dbQueue: dbQueue)
     }
