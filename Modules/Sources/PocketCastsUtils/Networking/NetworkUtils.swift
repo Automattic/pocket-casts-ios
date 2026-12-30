@@ -1,9 +1,9 @@
 import Foundation
 import Network
 
-public class NetworkUtils {
+public final class NetworkUtils: Sendable {
 
-    private lazy var monitor = NWPathMonitor()
+    private let monitor = NWPathMonitor()
     private let nonCellularMonitor = NWPathMonitor(prohibitedInterfaceTypes: [.cellular])
     private let monitorQueue = DispatchQueue(label: "com.pocketcasts.NetworkUtils")
     private let paths = Mutex(Paths())
