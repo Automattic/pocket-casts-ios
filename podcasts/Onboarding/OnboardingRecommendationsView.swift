@@ -109,9 +109,9 @@ struct OnboardingRecommendationsView: View {
     @State var searchTask: Task<Void, Never>?
     @State private var didTapContinue = false
 
-    init(coordinator: LoginCoordinator, viewModel: RecommendationsViewModel = RecommendationsViewModel(configuration: .all)) {
+    init(coordinator: LoginCoordinator, viewModel: RecommendationsViewModel? = nil) {
         self.coordinator = coordinator
-        self.viewModel = viewModel
+        self.viewModel = viewModel ?? RecommendationsViewModel()
     }
 
     var body: some View {
