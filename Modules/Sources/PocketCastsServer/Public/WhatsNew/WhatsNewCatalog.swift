@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsUtils
 
 /// The What's New feed published to the CDN for a single platform and locale.
-public struct WhatsNewCatalog: Decodable, Hashable {
+public struct WhatsNewCatalog: Decodable, Hashable, Sendable {
     public let schemaVersion: Int
     public let generatedAt: Date?
     public let platform: String?
@@ -39,7 +39,7 @@ public struct WhatsNewCatalog: Decodable, Hashable {
 /// the messages around it rather than a half-drawn one, and the schema can gain new types without an
 /// iOS release. The one exception is an action this version can't perform, which only its page
 /// goes without.
-public struct WhatsNewMessage: Decodable, Hashable, Identifiable {
+public struct WhatsNewMessage: Decodable, Hashable, Identifiable, Sendable {
     public let id: String
     public let type: WhatsNewMessageType
     public let publishedAt: Date
@@ -79,7 +79,7 @@ public struct WhatsNewMessage: Decodable, Hashable, Identifiable {
 }
 
 /// The kinds of message the feed publishes, each of which picks the layout it's drawn in.
-public enum WhatsNewMessageType: String, Decodable, Hashable, CaseIterable {
+public enum WhatsNewMessageType: String, Decodable, Hashable, CaseIterable, Sendable {
     case newFeature = "new_feature"
     case tip
     case announcement
@@ -88,7 +88,7 @@ public enum WhatsNewMessageType: String, Decodable, Hashable, CaseIterable {
 }
 
 /// The rules a client applies before a message can be shown.
-public struct WhatsNewTargeting: Decodable, Hashable {
+public struct WhatsNewTargeting: Decodable, Hashable, Sendable {
     /// The audiences as published, including any this version of the app doesn't understand.
     @LossyDecodedArray public var rawAudiences: [String]
     public let minimumAppVersion: String?
@@ -116,7 +116,7 @@ public struct WhatsNewTargeting: Decodable, Hashable {
     }
 }
 
-public enum WhatsNewAudience: String, Decodable, Hashable {
+public enum WhatsNewAudience: String, Decodable, Hashable, Sendable {
     case free
     case plus
     case patron

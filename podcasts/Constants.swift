@@ -368,15 +368,14 @@ struct Constants {
     ///
     ///     SettingValue("nullable", defaultValue: String?.none)
     ///
-    struct SettingValue<Value> {
+    struct SettingValue<Value: Sendable>: Sendable {
         let key: String
         let defaultValue: Value
-        let defaults: Foundation.UserDefaults
+        private var defaults: Foundation.UserDefaults { .standard }
 
-        init(_ key: String, defaultValue: Value, defaults: Foundation.UserDefaults = .standard) {
+        init(_ key: String, defaultValue: Value) {
             self.key = key
             self.defaultValue = defaultValue
-            self.defaults = defaults
         }
 
         /// Retrieve the stored value from the UserDefaults or the `defaultValue` if there isn't a stored value

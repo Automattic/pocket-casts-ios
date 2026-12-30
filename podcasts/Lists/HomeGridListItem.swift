@@ -26,7 +26,7 @@ class HomeGridListItem: ListItem {
         super.init()
     }
 
-    static let empty = HomeGridListItem(gridItem: nil, badgeType: .off, theme: Theme.shared.activeTheme)
+    static var empty: HomeGridListItem { HomeGridListItem(gridItem: nil, badgeType: .off, theme: Theme.shared.activeTheme) }
 
     override var differenceIdentifier: String {
         if let podcast {
