@@ -2527,8 +2527,8 @@
 /* Subtitle explaining the toggle to auto download the top episodes of a playlist. */
 "settings_auto_downloads_subtitle_playlists" = "Download the top episodes in a playlist.";
 
-/* Subtitle explaining the toggle to auto download New Episodes. */
-"settings_auto_downloads_subtitle_new_episodes" = "Automatically download new episodes, save episodes from newly followed shows, and manage your storage by setting a limit on how many episodes are saved.";
+/* Subtitle explaining the New Episodes, On Follow and Limit Downloads settings on the Auto Download screen. 'Limit Downloads' is the title of a row above, the same text as auto_download_limit_downloads. The limit applies to each show separately. */
+"settings_auto_downloads_subtitle_new_episodes_per_show" = "Automatically download new episodes and save episodes from newly followed shows. Limit Downloads sets how many of each show's newest episodes are auto downloaded. It doesn't remove episodes you've already downloaded.";
 
 /* Subtitle explaining the toggle to auto download items in the Up Next Queue. */
 "settings_auto_downloads_subtitle_up_next" = "Download episodes added to Up Next.";
@@ -5051,11 +5051,11 @@
 /* Auto Downloads Setting - Limits downloads picker title*/
 "auto_download_limit_auto_downloads" = "Limit auto downloads";
 
-/* Auto Downloads Setting - Limits downloads to a number of episodes. `%1$@' is a placeholder for the number of episodes*/
-"auto_download_limit_number_of_episodes" = "%1$@ Episodes";
+/* Auto Downloads Setting - Value of the Limit Downloads row, kept short to fit next to its title: the number of latest episodes auto downloaded for each show. '%1$@' is a placeholder for the number of episodes, this will be more than one. */
+"auto_download_limit_latest_per_show_plural" = "%1$@ Latest per Show";
 
-/* Auto Downloads Setting - Limits downloads to one episodes. */
-"auto_download_limit_one_episode" = "Latest Episode";
+/* Auto Downloads Setting - Value of the Limit Downloads row, kept short to fit next to its title: only the latest episode is auto downloaded for each show. This is the singular form for an accompanying plural option. */
+"auto_download_limit_latest_per_show_singular" = "Latest per Show";
 
 /* Auto Downloads Setting - Limits downloads to the latest episode*/
 "auto_download_limit_one_episode_show" = "Latest Episode per Show";
