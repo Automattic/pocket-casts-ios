@@ -2,7 +2,7 @@ import Foundation
 
 /// Describes the type of build environment the app is running in.
 /// Use `BuildEnvironment.current` to get the environment for the current running build.
-public enum BuildEnvironment {
+public enum BuildEnvironment: Sendable {
     /// From Xcode, or another DEBUG build
     case debug
 

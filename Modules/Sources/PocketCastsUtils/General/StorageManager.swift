@@ -3,7 +3,7 @@ import Foundation
 public struct StorageManager {
     public typealias Attributes = [FileAttributeKey: Any]
 
-    private static let fileManager: FileManager = .default
+    private static var fileManager: FileManager { .default }
 
     @discardableResult
     public static func moveItem(at fromURL: URL, to toURL: URL, attributes: Attributes? = nil, options: Options? = nil) throws -> Bool {
@@ -68,7 +68,7 @@ public struct StorageManager {
 
     // MARK: - Config
 
-    public struct Options: OptionSet {
+    public struct Options: OptionSet, Sendable {
         public static let overwriteExisting = Options(rawValue: 1 << 0)
 
         public let rawValue: Int
@@ -79,9 +79,9 @@ public struct StorageManager {
     }
 
     private enum Constants {
-        static let defaultAttributes: Attributes = [
-            .protectionKey: FileProtectionType.none
-        ]
+        static var defaultAttributes: Attributes {
+            [.protectionKey: FileProtectionType.none]
+        }
     }
 }
 
