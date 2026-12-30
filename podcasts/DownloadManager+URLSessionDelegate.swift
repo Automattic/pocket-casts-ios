@@ -121,7 +121,8 @@ extension DownloadManager: URLSessionDelegate, URLSessionDownloadDelegate {
                 // we already handled this error, since we failed the download ourselves
                 switch reason {
                 case NSURLErrorCancelledReasonUserForceQuitApplication, NSURLErrorCancelledReasonInsufficientSystemResources:
-                    dataManager.saveEpisode(downloadStatus: .queued, downloadTaskId: nil, episode: episode)
+                    let downloadStatus: DownloadStatus = session === wifiOnlyBackgroundSession ? .waitingForWifi : .queued
+                    dataManager.saveEpisode(downloadStatus: downloadStatus, downloadTaskId: nil, episode: episode)
                 default:
                     ()
                 }
