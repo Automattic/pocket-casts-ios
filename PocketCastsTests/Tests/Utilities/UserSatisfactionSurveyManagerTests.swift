@@ -47,9 +47,31 @@ final class UserSatisfactionSurveyManagerTests: XCTestCase {
         XCTAssertNil(UserDefaults.standard.object(forKey: "surveyPlusUpgradeDate"))
     }
 
-    func testPurchaseTriggersTheUpgradeSurveyAfterTwoDays() {
+    func testRenewalByAMemberIsNotAnUpgrade() {
         let manager = makeManager()
 
+        XCTAssertNil(trigger(.purchaseSuccessful, in: manager))
+        XCTAssertNil(manager.plusPurchaseDate)
+
+        XCTAssertNil(trigger(.applicationOpened, in: manager))
+        XCTAssertNil(trigger(.purchaseSuccessful, in: manager))
+        XCTAssertNil(manager.plusPurchaseDate)
+    }
+
+    func testRenewalWhileSignedOutIsNotAnUpgrade() {
+        SubscriptionHelper.setSubscriptionPaid(0)
+        let manager = makeManager(isLoggedIn: false)
+
+        XCTAssertNil(trigger(.purchaseSuccessful, in: manager))
+        XCTAssertNil(manager.plusPurchaseDate)
+    }
+
+    func testPurchaseTriggersTheUpgradeSurveyAfterTwoDays() {
+        SubscriptionHelper.setSubscriptionPaid(0)
+        let manager = makeManager()
+        XCTAssertNil(trigger(.applicationOpened, in: manager))
+
+        SubscriptionHelper.setSubscriptionPaid(1)
         XCTAssertNil(trigger(.purchaseSuccessful, in: manager))
         XCTAssertNotNil(manager.plusPurchaseDate)
         XCTAssertNil(trigger(.applicationOpened, in: manager))
@@ -88,8 +110,8 @@ final class UserSatisfactionSurveyManagerTests: XCTestCase {
         XCTAssertTrue(Settings.surveyPresentationDates().isEmpty)
     }
 
-    private func makeManager(buildEnvironment: BuildEnvironment = .appStore, isInForeground: Bool = true) -> UserSatisfactionSurveyManager {
-        UserSatisfactionSurveyManager(buildEnvironment: buildEnvironment, isInForeground: { isInForeground })
+    private func makeManager(buildEnvironment: BuildEnvironment = .appStore, isInForeground: Bool = true, isLoggedIn: Bool = true) -> UserSatisfactionSurveyManager {
+        UserSatisfactionSurveyManager(buildEnvironment: buildEnvironment, isInForeground: { isInForeground }, isLoggedIn: { isLoggedIn })
     }
 
     private func trigger(_ event: AnalyticsEvent, in manager: UserSatisfactionSurveyManager) -> SurveyTriggerEvent? {

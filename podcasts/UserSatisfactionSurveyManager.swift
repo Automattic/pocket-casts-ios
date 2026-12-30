@@ -25,13 +25,17 @@ public class UserSatisfactionSurveyManager: NSObject {
 
     private let buildEnvironment: BuildEnvironment
     private let isInForeground: @MainActor () -> Bool
+    private let isLoggedIn: @MainActor () -> Bool
+    private var hadSubscriptionWhenOpened = SubscriptionHelper.hasActiveSubscription()
 
     init(
         buildEnvironment: BuildEnvironment = .current,
-        isInForeground: @escaping @MainActor () -> Bool = { !UserSatisfactionSurveyManager.foregroundWindowScenes.isEmpty }
+        isInForeground: @escaping @MainActor () -> Bool = { !UserSatisfactionSurveyManager.foregroundWindowScenes.isEmpty },
+        isLoggedIn: @escaping @MainActor () -> Bool = { SyncManager.isUserLoggedIn() }
     ) {
         self.buildEnvironment = buildEnvironment
         self.isInForeground = isInForeground
+        self.isLoggedIn = isLoggedIn
         super.init()
     }
 
@@ -291,6 +295,8 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
     }
 
     private func handlePlusUpgrade() -> SurveyTriggerEvent? {
+        guard isLoggedIn(), !hadSubscriptionWhenOpened else { return nil }
+
         let date = Date()
         FileLog.shared.addMessage("UserSatisfactionSurveyManager: Saved plus purchase date at \(date)")
         plusPurchaseDate = date
@@ -299,6 +305,7 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
     }
 
     private func handleAppOpened() -> SurveyTriggerEvent? {
+        hadSubscriptionWhenOpened = SubscriptionHelper.hasActiveSubscription()
         UserDefaults.standard.removeObject(forKey: "surveyPlusUpgradeDate")
 
         if let event = eventAwaitingForeground {
