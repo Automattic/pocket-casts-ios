@@ -1,7 +1,7 @@
 import Foundation
-import AutomatticRemoteLogging
+@preconcurrency import AutomatticRemoteLogging
 
-class CrashLoggingAdapter: AnalyticsAdapter {
+final class CrashLoggingAdapter: AnalyticsAdapter {
     let crashLogging: CrashLogging?
 
     static var shared: CrashLoggingAdapter?

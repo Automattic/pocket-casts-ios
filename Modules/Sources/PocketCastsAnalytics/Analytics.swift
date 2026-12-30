@@ -2,23 +2,42 @@ import Foundation
 import PocketCastsUtils
 import EventHorizonSDK
 
-public class Analytics {
+public class Analytics: @unchecked Sendable {
     public static let shared = Analytics()
-    private var adapters: [AnalyticsAdapter]?
-    var analyticsAppThemeProvider: AnalyticsAppThemeProviding?
+
+    private struct State: Sendable {
+        var adapters: [AnalyticsAdapter]?
+        var adaptersRegistered = false
+        var appThemeProvider: AnalyticsAppThemeProviding?
+    }
+
+    private let state = Mutex(State())
+
+    var analyticsAppThemeProvider: AnalyticsAppThemeProviding? {
+        get { state.withLock { $0.appThemeProvider } }
+        set { state.withLock { $0.appThemeProvider = newValue } }
+    }
 
     // Whether we have adapters registered or not
-    public private(set) var adaptersRegistered: Bool = false
+    public var adaptersRegistered: Bool {
+        state.withLock { $0.adaptersRegistered }
+    }
 
     public static func register(adapters: [AnalyticsAdapter]) {
-        Self.shared.adapters = adapters
-        Self.shared.setAdaptersRegisteredStatus(true)
+        Self.shared.state.withLock {
+            $0.adapters = adapters
+            $0.adaptersRegistered = true
+        }
+        logCurrentAdapters()
     }
 
     /// Unregisters all the registered adapters, disabling analytics
     public static func unregister() {
-        Self.shared.adapters = nil
-        Self.shared.setAdaptersRegisteredStatus(false)
+        Self.shared.state.withLock {
+            $0.adapters = nil
+            $0.adaptersRegistered = false
+        }
+        logCurrentAdapters()
     }
 
     public static func add(analyticsAppThemeProvider: AnalyticsAppThemeProviding) {
@@ -46,8 +65,9 @@ public class Analytics {
                 properties[key] = value
             }
         }
-        Task { [adapters] in
-            for adapter in adapters ?? [] {
+        let adapters = state.withLock { $0.adapters } ?? []
+        Task {
+            for adapter in adapters {
                 await adapter.track(name: eventName, properties: properties)
             }
         }
@@ -55,12 +75,12 @@ public class Analytics {
 
     public static func logCurrentAdapters() {
 #if DEBUG
-        FileLog.shared.console("Analytics adapters: \(Self.shared.adapters ?? [])")
+        FileLog.shared.console("Analytics adapters: \(Self.shared.state.withLock { $0.adapters } ?? [])")
 #endif
     }
 
     public func setAdaptersRegisteredStatus(_ value: Bool) {
-        adaptersRegistered = value
+        state.withLock { $0.adaptersRegistered = value }
         Self.logCurrentAdapters()
     }
 }
@@ -93,11 +113,11 @@ public protocol AnalyticsDescribable {
 }
 
 /// Classes can implement this to determine their own logic on how to handle each event
-public protocol AnalyticsAdapter {
+public protocol AnalyticsAdapter: Sendable {
     func track(name: String, properties: [String: Sendable]) async
 }
 
-public protocol AnalyticsAppThemeProviding {
+public protocol AnalyticsAppThemeProviding: Sendable {
     var appThemeProperties: [String: Sendable] { get }
 }
 

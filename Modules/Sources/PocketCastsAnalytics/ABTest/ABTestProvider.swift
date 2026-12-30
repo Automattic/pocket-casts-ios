@@ -1,4 +1,4 @@
-import AutomatticTracks
+@preconcurrency import AutomatticTracks
 
 public struct ABTestProvider: ABTestProviding {
 
