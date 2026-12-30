@@ -114,4 +114,31 @@ class TokenHelperTests: XCTestCase {
         }
         wait(for: [expectation])
     }
+
+    func testAcquireTokenOnMainThreadReturnsNilWhenLoginFails() {
+        ServerSettings.setSyncingEmail(email: "test@test.com")
+        ServerSettings.saveSyncingPassword("1234")
+
+        let tokenHelper = TokenHelper(urlConnection: URLConnection { _ in
+            throw URLError(.notConnectedToInternet)
+        })
+
+        XCTAssertNil(tokenHelper.acquireToken())
+        XCTAssertTrue(SyncManager.isUserLoggedIn())
+    }
+
+    func testIsApplicationBackgroundedOnMainThread() {
+        XCTAssertTrue(Thread.isMainThread)
+        XCTAssertFalse(TokenHelper.shared.isApplicationBackgrounded())
+    }
+
+    func testIsApplicationBackgroundedOnBackgroundThread() {
+        let expectation = expectation(description: "The application state is read")
+        DispatchQueue.global().async {
+            XCTAssertFalse(Thread.isMainThread)
+            XCTAssertFalse(TokenHelper.shared.isApplicationBackgrounded())
+            expectation.fulfill()
+        }
+        wait(for: [expectation], timeout: 10)
+    }
 }
