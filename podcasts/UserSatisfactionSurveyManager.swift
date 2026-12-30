@@ -15,12 +15,25 @@ public class UserSatisfactionSurveyManager: NSObject {
         set { UserDefaults.standard.set(newValue, forKey: "surveyEpisodeCompletionCount") }
     }
 
-    private var plusUpgradeDate: Date? {
-        get { UserDefaults.standard.object(forKey: "surveyPlusUpgradeDate") as? Date }
-        set { UserDefaults.standard.set(newValue, forKey: "surveyPlusUpgradeDate") }
+    var plusPurchaseDate: Date? {
+        get { UserDefaults.standard.object(forKey: "surveyPlusPurchaseDate") as? Date }
+        set { UserDefaults.standard.set(newValue, forKey: "surveyPlusPurchaseDate") }
     }
 
     private var deferredSurveyEvents: [SurveyTriggerEvent: [Date]] = [:]
+    private var eventAwaitingForeground: SurveyTriggerEvent?
+
+    private let buildEnvironment: BuildEnvironment
+    private let isInForeground: @MainActor () -> Bool
+
+    init(
+        buildEnvironment: BuildEnvironment = .current,
+        isInForeground: @escaping @MainActor () -> Bool = { !UserSatisfactionSurveyManager.foregroundWindowScenes.isEmpty }
+    ) {
+        self.buildEnvironment = buildEnvironment
+        self.isInForeground = isInForeground
+        super.init()
+    }
 
     // MARK: - Survey Entry Points
 
@@ -33,9 +46,8 @@ public class UserSatisfactionSurveyManager: NSObject {
 
     /// Checks survey eligibility and returns the specific reason
     func checkSurveyEligibility(for event: SurveyTriggerEvent) -> SurveyCheckResult {
-        // Check if user has already left a review
-        if hasUserLeftReview() {
-            return .userLeftReview
+        if let blockedResult = checkReviewPromptAvailability() {
+            return blockedResult
         }
 
         // Check frequency limits (once per 30 days)
@@ -79,8 +91,7 @@ public class UserSatisfactionSurveyManager: NSObject {
                     "user_type": SubscriptionHelper.hasActiveSubscription() ? "plus" : "free"
                 ])
                 DispatchQueue.main.async {
-                    if let windowScene = UIApplication.shared.connectedScenes
-                        .first(where: { $0.activationState == .foregroundActive }) as? UIWindowScene {
+                    if let windowScene = Self.foregroundWindowScenes.first(where: { $0.activationState == .foregroundActive }) {
                         AppStore.requestReview(in: windowScene)
                         Settings.addReviewRequested()
                         Analytics.track(.appStoreReviewRequested, properties: ["source": AnalyticsSource.userSatisfactionSurvey])
@@ -115,7 +126,11 @@ public class UserSatisfactionSurveyManager: NSObject {
             sheet.preferredCornerRadius = 24
         }
 
-        source.present(hostingController, animated: true)
+        source.present(hostingController, animated: true) { [weak self] in
+            if event == .plusUpgraded {
+                self?.plusPurchaseDate = nil
+            }
+        }
         currentEvent = event
         Settings.addSurveyPresented()
         Analytics.track(.userSatisfactionSurveyShown, properties: [
@@ -125,6 +140,26 @@ public class UserSatisfactionSurveyManager: NSObject {
     }
 
     // MARK: - Helper Methods
+
+    private static var foregroundWindowScenes: [UIWindowScene] {
+        UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .filter { [.foregroundActive, .foregroundInactive].contains($0.activationState) }
+    }
+
+    /// Returns the reason the App Store review prompt can't appear, or `nil` if nothing the app can detect prevents it
+    private func checkReviewPromptAvailability() -> SurveyCheckResult? {
+        if hasUserLeftReview() {
+            return .userLeftReview
+        }
+        if buildEnvironment == .testFlight {
+            return .reviewPromptUnavailable
+        }
+        if !isInForeground() {
+            return .appInBackground
+        }
+        return nil
+    }
 
     private func hasUserLeftReview() -> Bool {
         return !Settings.reviewRequestDates().isEmpty
@@ -174,7 +209,7 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
         }
     }
 
-    private func mapAnalyticsEventToSurveyTrigger(name: String, properties: [String: Sendable]) -> SurveyTriggerEvent? {
+    func mapAnalyticsEventToSurveyTrigger(name: String, properties: [String: Sendable]) -> SurveyTriggerEvent? {
         switch name {
         case AnalyticsEvent.episodeStarred.eventName:
             return .episodeStarred
@@ -208,8 +243,8 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
         }
     }
 
-    private func presentSurveyIfEligible(for event: SurveyTriggerEvent, allowDeferral: Bool = true) {
-        let result = allowDeferral ? checkSurveyEligibility(for: event) : .canShow
+    func presentSurveyIfEligible(for event: SurveyTriggerEvent, allowDeferral: Bool = true) {
+        let result = allowDeferral ? checkSurveyEligibility(for: event) : checkReviewPromptAvailability() ?? .canShow
 
         switch result {
         case .canShow:
@@ -217,6 +252,8 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
             presentSurvey(from: topViewController, event: event, skipEligibility: !allowDeferral)
         case .deferredEvent:
             deferSurveyTrigger(event)
+        case .appInBackground:
+            eventAwaitingForeground = event
         default:
             break
         }
@@ -255,27 +292,25 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
 
     private func handlePlusUpgrade() -> SurveyTriggerEvent? {
         let date = Date()
-        FileLog.shared.addMessage("UserSatisfactionSurveyManager: Saved plus upgrade date at \(date)")
-        plusUpgradeDate = date
+        FileLog.shared.addMessage("UserSatisfactionSurveyManager: Saved plus purchase date at \(date)")
+        plusPurchaseDate = date
 
         return nil
     }
 
     private func handleAppOpened() -> SurveyTriggerEvent? {
-        // Check plus upgrade survey eligibility when app opens
-        guard let upgradeDate = plusUpgradeDate else {
-            // Track upgrade date if user has active subscription but no stored date
-            if SubscriptionHelper.hasActiveSubscription() {
-                let date = Date()
-                FileLog.shared.addMessage("UserSatisfactionSurveyManager: Saved plus upgrade date at \(date)")
-                plusUpgradeDate = date
-            }
-            return nil
+        UserDefaults.standard.removeObject(forKey: "surveyPlusUpgradeDate")
+
+        if let event = eventAwaitingForeground {
+            eventAwaitingForeground = nil
+            return event
         }
+
+        guard let plusPurchaseDate else { return nil }
 
         let daysAgo: Double = 2
         let timeAgo = Date().addingTimeInterval(-daysAgo * 24 * 60 * 60)
-        if upgradeDate <= timeAgo {
+        if plusPurchaseDate <= timeAgo {
             return .plusUpgraded
         }
 
@@ -288,6 +323,8 @@ extension UserSatisfactionSurveyManager: AnalyticsAdapter {
 enum SurveyCheckResult {
     case canShow
     case userLeftReview
+    case reviewPromptUnavailable
+    case appInBackground
     case shownRecently
     case userDeclinedRecently
     case wrongUserType
@@ -299,6 +336,10 @@ enum SurveyCheckResult {
             return "Can show survey"
         case .userLeftReview:
             return "User has already left a review"
+        case .reviewPromptUnavailable:
+            return "App Store review prompt can't appear in TestFlight builds"
+        case .appInBackground:
+            return "App is in the background"
         case .shownRecently:
             return "Survey shown recently (within 30 days)"
         case .userDeclinedRecently:
