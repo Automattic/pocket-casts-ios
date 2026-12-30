@@ -5,7 +5,8 @@ import PocketCastsUtils
 import WrappingHStack
 import EndOfYear
 
-class InterestsViewModel: ObservableObject, @unchecked Sendable {
+@MainActor
+class InterestsViewModel: ObservableObject {
 
     enum CategoryType: Int {
         case arts = 1
@@ -65,12 +66,9 @@ class InterestsViewModel: ObservableObject, @unchecked Sendable {
             return
         }
         let result = (await DiscoverServerHandler.shared.discoverCategories(source: categoriesItem.source ?? "", authenticated: categoriesItem.isAuthenticated)).filter({$0.id != CategoryType.religionSpirituality.rawValue}).sorted { $0.popularity ?? -1 < $1.popularity ?? -1 }
-        DispatchQueue.main.async { [weak self] in
-            guard let self else { return }
-            allCategories = result
-            categories = Array(allCategories.prefix(maxInitialCategories))
-            isLoaded = true
-        }
+        allCategories = result
+        categories = Array(allCategories.prefix(maxInitialCategories))
+        isLoaded = true
     }
 
     func isSelectedCategory(_ category: DiscoverCategory) -> Bool {
