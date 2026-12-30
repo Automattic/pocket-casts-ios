@@ -1,5 +1,6 @@
 8.28
 -----
+- Fix the iPad app not reopening on the last tab you used when the tabs are at the top of the screen [#6083](https://github.com/Automattic/pocket-casts-ios/pull/6083)
 - Fix listening stats sometimes not syncing until the next time you listen [#6058](https://github.com/Automattic/pocket-casts-ios/pull/6058)
 - Fix file uploads sometimes being ignored on the first try, or getting stuck waiting for Wi-Fi [#6055](https://github.com/Automattic/pocket-casts-ios/pull/6055)
 - Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
