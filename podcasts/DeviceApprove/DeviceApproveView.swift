@@ -123,29 +123,29 @@ struct DeviceApproveView: View {
         } message: {
             Text(model.errorMessage)
         }
-        .alert(L10n.deviceApproveSuccessAlertTitle, isPresented: $model.showSuccessAlert) {
+        .alert(L10n.deviceApproveTvSuccessAlertTitle, isPresented: $model.showSuccessAlert) {
             Button(L10n.ok, role: .cancel) {
                 dismiss()
             }
         } message: {
-            Text(L10n.deviceApproveSuccessAlertMessage)
+            Text(L10n.deviceApproveTvSuccessAlertMessage)
         }
     }
 
     private var logos: some View {
         HStack {
             Spacer()
-            CircleLogo(name: "smallPCLogo", size: CGSize(width: 24, height: 24))
+            CircleLogo(image: Image("smallPCLogo"), size: CGSize(width: 24, height: 24))
             Image("connectDots")
                 .renderingMode(.template)
                 .foregroundStyle(theme.primaryUi05)
-            CircleLogo(name: "appleTVLogo", size: CGSize(width: 40, height: 20))
+            CircleLogo(image: Image(systemName: "tv"), size: CGSize(width: 32, height: 26))
             Spacer()
         }
     }
 
     private var title: some View {
-        Text(L10n.deviceApproveTitle)
+        Text(L10n.deviceApproveTvTitle)
             .font(size: 22, style: .headline, weight: .bold)
             .multilineTextAlignment(.center)
             .foregroundStyle(theme.primaryText01)
@@ -275,13 +275,15 @@ extension View {
 
 private struct CircleLogo: View {
 
-    let name: String
+    let image: Image
     let size: CGSize
 
     var body: some View {
         ZStack(alignment: .center) {
-            Image(name)
+            image
                 .resizable()
+                .scaledToFit()
+                .foregroundStyle(.white)
                 .frame(width: size.width, height: size.height)
         }
         .frame(width: 86, height: 86)
