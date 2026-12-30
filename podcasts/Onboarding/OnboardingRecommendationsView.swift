@@ -4,6 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import EndOfYear
 
+@MainActor
 class RecommendationsViewModel: ObservableObject {
 
     enum Configuration {
@@ -44,16 +45,12 @@ class RecommendationsViewModel: ObservableObject {
                 }
                 let categories = await DiscoverServerHandler.shared.discoverCategories(source: categoriesItem.source ?? "", authenticated: categoriesItem.isAuthenticated)
                 self.layout = layout
-                await MainActor.run {
-                    self.categories = categories
-                    self.isLoaded = true
-                }
+                self.categories = categories
+                isLoaded = true
                 await loadCategoryPodcasts(layout: layout)
             case .preselected(let categories):
-                await MainActor.run {
-                    self.categories = categories
-                    self.isLoaded = true
-                }
+                self.categories = categories
+                isLoaded = true
                 await loadOnboardingPodcasts()
         }
     }
@@ -112,9 +109,9 @@ struct OnboardingRecommendationsView: View {
     @State var searchTask: Task<Void, Never>?
     @State private var didTapContinue = false
 
-    init(coordinator: LoginCoordinator, viewModel: RecommendationsViewModel = RecommendationsViewModel(configuration: .all)) {
+    init(coordinator: LoginCoordinator, viewModel: RecommendationsViewModel? = nil) {
         self.coordinator = coordinator
-        self.viewModel = viewModel
+        self.viewModel = viewModel ?? RecommendationsViewModel()
     }
 
     var body: some View {
