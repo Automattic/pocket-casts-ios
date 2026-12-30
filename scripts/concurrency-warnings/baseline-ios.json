@@ -1,25 +1,9 @@
 {
-  "Pocket Casts App Clip": {
-    "AddPreconcurrencyImport": 1,
-    "NonSendableEnteringActor": 6,
-    "NonSendableExitingActor": 6,
-    "NonSendableInAsyncConformanceOrOverride": 2,
-    "SendableConformance": 18
-  },
-  "Pocket Casts Watch App": {
-    "AddPreconcurrencyImport": 1,
-    "NonSendableEnteringActor": 6,
-    "NonSendableExitingActor": 6,
-    "NonSendableInAsyncConformanceOrOverride": 2,
-    "SendableConformance": 18
-  },
   "podcasts": {
     "ActorIsolatedReference": 2,
-    "AddPreconcurrencyImport": 5,
-    "NonSendableEnteringActor": 7,
-    "NonSendableExitingActor": 10,
-    "NonSendableInAsyncConformanceOrOverride": 2,
-    "SendableClosureCaptures": 34,
-    "SendableConformance": 23
+    "NonSendableEnteringActor": 1,
+    "NonSendableExitingActor": 4,
+    "SendableClosureCaptures": 18,
+    "SendableConformance": 5
   }
 }

@@ -1,11 +1,9 @@
 {
   "Pocket Casts TV App": {
-    "AddPreconcurrencyImport": 7,
-    "NonSendableEnteringActor": 8,
-    "NonSendableExitingActor": 9,
-    "NonSendableInAsyncConformanceOrOverride": 2,
+    "NonSendableEnteringActor": 1,
+    "NonSendableExitingActor": 3,
     "Other": 1,
-    "SendableClosureCaptures": 36,
-    "SendableConformance": 20
+    "SendableClosureCaptures": 9,
+    "SendableConformance": 2
   }
 }
