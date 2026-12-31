@@ -4,6 +4,7 @@
 
 8.27
 -----
+- [tvOS] Fix the app freezing when moving to a search suggestion [#6096](https://github.com/Automattic/pocket-casts-ios/pull/6096)
 - Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6073](https://github.com/Automattic/pocket-casts-ios/pull/6073)
 - Fix a crash that could happen when opening the rating sheet from the podcast page [#6030](https://github.com/Automattic/pocket-casts-ios/pull/6030)
 - Fix the hard-to-read podcast name and progress bar on the episode details sheet on podcasts with dark, saturated colors [#5956](https://github.com/Automattic/pocket-casts-ios/pull/5956)
