@@ -253,8 +253,11 @@ actor DiscoverManager {
                let collection = await discoverServerHandler.discoverPodcastCollection(source: source, authenticated: item.authenticated == true),
                let podcasts = collection.podcasts {
                 listId = item.listId(collection: collection)
+                let uuids = Set(podcasts.compactMap({$0.uuid}))
+                // A sponsored podcast can also rank in the category. Keep only the sponsored copy, as the grid needs unique uuids.
+                details.podcasts?.removeAll(where: { uuids.contains($0.uuid ?? "") })
                 details.podcasts?.append(contentsOf: podcasts)
-                sponsoredUuids = sponsoredUuids.union(Set(podcasts.compactMap({$0.uuid})))
+                sponsoredUuids.formUnion(uuids)
             }
         }
         if let podcasts = details.podcasts {
