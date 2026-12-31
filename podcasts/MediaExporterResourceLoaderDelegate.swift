@@ -1,6 +1,7 @@
 import Foundation
 import AVFoundation
 import UIKit
+import UniformTypeIdentifiers
 import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
@@ -286,6 +287,29 @@ class MediaExporterResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelega
         pendingRequests = updatedPendingRequests
     }
 
+    /// The value for `AVAssetResourceLoadingContentInformationRequest.contentType`, which AVFoundation reads as a
+    /// uniform type identifier ("public.mp3"). Given a MIME type ("audio/mpeg") it ignores the value and falls back
+    /// to the file extension of the asset's URL, so an episode whose URL has no extension failed to open with
+    /// "This media format is not supported".
+    /// A type that isn't audio or video (a server that answers "application/octet-stream") is passed through
+    /// unchanged, which leaves AVFoundation on its extension fallback as before.
+    static func contentType(for response: URLResponse) -> String? {
+        if let mimeType = response.mimeType,
+           let type = UTType(mimeType: mimeType),
+           type.conforms(to: .audiovisualContent) {
+            return type.identifier
+        }
+
+        // The response URL is the one after redirects, which can name the file when the feed's URL doesn't.
+        if let pathExtension = response.url?.pathExtension, !pathExtension.isEmpty,
+           let type = UTType(filenameExtension: pathExtension),
+           type.conforms(to: .audiovisualContent) {
+            return type.identifier
+        }
+
+        return response.mimeType
+    }
+
     private func fillInContentInformationRequest(_ contentInformationRequest: AVAssetResourceLoadingContentInformationRequest?) {
         // Do we have response from the server?
         guard let response,
@@ -293,7 +317,7 @@ class MediaExporterResourceLoaderDelegate: NSObject, AVAssetResourceLoaderDelega
         else {
             return
         }
-        contentInformationRequest.contentType = response.mimeType
+        contentInformationRequest.contentType = Self.contentType(for: response)
         contentInformationRequest.contentLength = response.expectedContentLength
         contentInformationRequest.isByteRangeAccessSupported = true
 
