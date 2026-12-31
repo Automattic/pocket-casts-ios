@@ -267,14 +267,17 @@ extension AppDelegate {
         JLRoutes.global().addRoute("/applink/sonos/*") { [weak self] parameters -> Bool in
             guard let strongSelf = self, let originalUrl = parameters[JLRouteURLKey] as? URL else { return false }
 
-            let redirectUri = originalUrl.absoluteString.replacingOccurrences(of: "pktc://applink/sonos/", with: "")
+            guard let callback = SonosCallback(linkURL: originalUrl) else {
+                FileLog.shared.addMessage("Rejected a Sonos link because its callback doesn't belong to a Sonos app")
+                SJUIUtils.showAlert(title: L10n.sonosConnectionFailedTitle, message: L10n.sonosConnectionFailedAccountLink, from: SceneHelper.rootViewController())
+                return true
+            }
 
             if let modalController = strongSelf.modalController {
                 modalController.dismiss(animated: false, completion: nil)
             }
 
-            let sonosController = SonosLinkController()
-            sonosController.callbackUri = redirectUri
+            let sonosController = SonosLinkController(callback: callback)
             let navController = SJUIUtils.navController(for: sonosController)
             strongSelf.modalController = navController
             SceneHelper.rootViewController()?.present(navController, animated: true, completion: nil)

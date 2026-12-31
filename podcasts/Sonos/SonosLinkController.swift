@@ -13,7 +13,17 @@ class SonosLinkController: PCViewController {
     @IBOutlet var connectBtn: ThemeableRoundedButton!
     @IBOutlet var mainMessage: ThemeableLabel!
 
-    var callbackUri = ""
+    private let callback: SonosCallback
+
+    init(callback: SonosCallback) {
+        self.callback = callback
+        super.init(nibName: "SonosLinkController", bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -21,6 +31,7 @@ class SonosLinkController: PCViewController {
         title = L10n.sonosConnectPrompt
         navigationItem.leftBarButtonItem = UIBarButtonItem(barButtonSystemItem: .cancel, target: self, action: #selector(cancelTapped))
 
+        titleLabel.text = "Pocket Casts <-> \(callback.appName)"
         titleLabel.style = .primaryText01
         titleLabel.font = .systemFont(ofSize: 22, weight: .semibold)
 
@@ -93,8 +104,7 @@ private extension SonosLinkController {
                 FileLog.shared.addMessage("Sync Token refreshed source: Sonos")
                 guard let strongSelf = self else { return }
 
-                let fullUrl = strongSelf.callbackUri + "&code=" + token.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)!
-                if let url = URL(string: fullUrl) {
+                if let url = strongSelf.callback.url(withToken: token) {
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
                     strongSelf.dismiss(animated: true)
                 } else {
