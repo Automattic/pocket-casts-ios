@@ -1,5 +1,6 @@
 8.28
 -----
+- Stop asking Plus members who didn't just upgrade whether they're enjoying the app when they open it [#6081](https://github.com/Automattic/pocket-casts-ios/pull/6081)
 - Fix listening stats sometimes not syncing until the next time you listen [#6058](https://github.com/Automattic/pocket-casts-ios/pull/6058)
 - Fix file uploads sometimes being ignored on the first try, or getting stuck waiting for Wi-Fi [#6055](https://github.com/Automattic/pocket-casts-ios/pull/6055)
 - Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
