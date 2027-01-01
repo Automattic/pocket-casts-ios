@@ -35,6 +35,31 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
         }
     }
 
+    @IBOutlet var downloadStatusView: UIStackView!
+
+    @IBOutlet var downloadStatusLabel: ThemeableLabel! {
+        didSet {
+            downloadStatusLabel.style = .primaryText02
+            downloadStatusLabel.themeOverride = themeOverride
+            downloadStatusLabel.font = UIFontMetrics(forTextStyle: .largeTitle).scaledFont(for: .monospacedDigitSystemFont(ofSize: 13, weight: .regular))
+            downloadStatusLabel.adjustsFontForContentSizeCategory = true
+        }
+    }
+
+    @IBOutlet var stopDownloadsButton: UIButton! {
+        didSet {
+            stopDownloadsButton.setTitle(L10n.multiSelectStop, for: .normal)
+            stopDownloadsButton.titleLabel?.font = UIFont.font(ofSize: 13, weight: .semibold, scalingWith: .largeTitle)
+            stopDownloadsButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        }
+    }
+
+    @IBOutlet var downloadProgressView: UIProgressView! {
+        didSet {
+            downloadProgressView.isAccessibilityElement = false
+        }
+    }
+
     @IBOutlet var editButton: UIButton! {
         didSet {
             editButton.setTitle(L10n.edit, for: .normal)
@@ -78,6 +103,8 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
     static let rowHeight: CGFloat = 72
     var setActionsFunc: ([MultiSelectAction]) -> Void
     private var themeOverride: Theme.ThemeType?
+    private var selectedEpisodeUuids = Set<String>()
+    private var activeDownloads = [String: BaseEpisode]()
 
     init(actions: [MultiSelectAction], delegate: MultiSelectActionOrderDelegate, actionDelegate: MultiSelectActionDelegate, numSelectedEpisodes: Int, setActionsFunc: @escaping (([MultiSelectAction]) -> Void), themeOverride: Theme.ThemeType?) {
         orderedActions = actions
@@ -103,6 +130,7 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
         rearrangeLabel.isHidden = true
         doneButton.isHidden = true
         updateColors()
+        observeDownloads()
 
         Analytics.track(.multiSelectViewOverflowMenuShown, properties: ["source": actionDelegate.multiSelectViewSource])
     }
@@ -245,6 +273,8 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
 
         editButton.isHidden = true
         selectedCountLabel.isHidden = true
+        downloadStatusView.isHidden = true
+        downloadProgressView.isHidden = true
         doneButton.isHidden = false
         rearrangeLabel.isHidden = false
         dragHandle.isHidden = true
@@ -267,6 +297,9 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
     func updateColors() {
         doneButton.setTitleColor(AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride), for: .normal)
         editButton.setTitleColor(AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride), for: .normal)
+        stopDownloadsButton.setTitleColor(AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride), for: .normal)
+        downloadProgressView.progressTintColor = AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride)
+        downloadProgressView.trackTintColor = .clear
     }
 
     private func filterUnavailableActions() {
@@ -294,11 +327,82 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
         }
     }
 
+    // MARK: - Downloads
+
+    private func observeDownloads() {
+        let selectedEpisodes = actionDelegate.multiSelectedBaseEpisodes()
+        selectedEpisodeUuids = Set(selectedEpisodes.map(\.uuid))
+        for episode in selectedEpisodes where episode.downloading() || episode.queued() {
+            reloadDownload(episodeUuid: episode.uuid)
+        }
+        updateDownloadStatus()
+
+        for name in [Constants.Notifications.downloadProgress, Constants.Notifications.episodeDownloadStatusChanged, Constants.Notifications.episodeDownloaded] {
+            NotificationCenter.default.addObserver(self, selector: #selector(downloadDidChange(_:)), name: name, object: nil)
+        }
+    }
+
+    @objc private func downloadDidChange(_ notification: Notification) {
+        guard let uuid = notification.object as? String, selectedEpisodeUuids.contains(uuid) else { return }
+
+        if notification.name != Constants.Notifications.downloadProgress || activeDownloads[uuid]?.downloading() != true {
+            reloadDownload(episodeUuid: uuid)
+        }
+        updateDownloadStatus()
+    }
+
+    private func reloadDownload(episodeUuid uuid: String) {
+        if let episode = DataManager.shared.findBaseEpisode(uuid: uuid), episode.downloading() || episode.queued() {
+            activeDownloads[uuid] = episode
+        } else {
+            activeDownloads[uuid] = nil
+        }
+    }
+
+    private func updateDownloadStatus() {
+        let episodes = Array(activeDownloads.values)
+        let progress = episodes.isEmpty ? 0 : episodes.reduce(0) { total, episode in
+            guard episode.downloading(), let progress = DownloadManager.shared.progressManager.progress(forEpisodeUuid: episode.uuid) else { return total }
+            return total + min(progress.percentageProgress() / 100, 1)
+        } / Double(episodes.count)
+
+        let isHidden = episodes.isEmpty || actionsTable.isEditing
+        if episodes.count == 1 {
+            downloadStatusLabel.text = episodes[0].commonDisplayableInfo(includeSize: true)
+            stopDownloadsButton.accessibilityLabel = L10n.stopDownload
+        } else if episodes.count > 1 {
+            downloadStatusLabel.text = L10n.multiSelectDownloadingStatusPluralFormat(episodes.count.localized(), progress.formatted(.percent.precision(.fractionLength(0))))
+            stopDownloadsButton.accessibilityLabel = L10n.multiSelectStopDownloads
+        }
+        downloadProgressView.setProgress(Float(progress), animated: !downloadProgressView.isHidden)
+
+        guard downloadStatusView.isHidden != isHidden else { return }
+        let updateVisibility = {
+            self.downloadStatusView.isHidden = isHidden
+            self.downloadProgressView.isHidden = isHidden
+        }
+        if viewIfLoaded?.window != nil, let sheetController = sheetPresentationController {
+            sheetController.animateChanges {
+                updateVisibility()
+                sheetController.invalidateDetents()
+            }
+        } else {
+            updateVisibility()
+        }
+    }
+
+    @IBAction func stopDownloadsTapped(_ sender: UIButton) {
+        AnalyticsEpisodeHelper.shared.currentSource = actionDelegate.multiSelectViewSource
+        for uuid in activeDownloads.keys {
+            PlaybackActionHelper.stopDownload(episodeUuid: uuid)
+        }
+    }
+
     var fittingHeight: CGFloat {
         guard isViewLoaded else {
             return 0
         }
-        actionsTable.layoutIfNeeded()
+        view.layoutIfNeeded()
         return actionsTable.contentSize.height + headerView.bounds.height
     }
 }
