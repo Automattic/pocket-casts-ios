@@ -65,12 +65,12 @@ final class UpNextSyncTaskTests: XCTestCase {
     func testReplaceKeepsFilesThatAreOnlyAvailableOnAnotherDevice() throws {
         let local = saveEpisode("local")
         saveQueue([local])
-        let file = PlaylistEpisode()
+        var file = UpNextEpisode()
         file.episodeUuid = "remote-file"
         file.title = "Interview"
         file.podcastUuid = DataConstants.userEpisodeFakePodcastId
         file.episodePosition = 1
-        dataManager.save(playlistEpisode: file)
+        dataManager.save(upNextEpisode: file)
 
         dataManager.saveReplace(episodeList: [file.episodeUuid, local])
 
@@ -98,8 +98,8 @@ final class UpNextSyncTaskTests: XCTestCase {
     }
 
     private func saveQueue(_ uuids: [String]) {
-        dataManager.save(playlistEpisodes: uuids.enumerated().map { index, uuid in
-            let item = PlaylistEpisode()
+        dataManager.save(upNextEpisodes: uuids.enumerated().map { index, uuid in
+            var item = UpNextEpisode()
             item.episodeUuid = uuid
             item.podcastUuid = podcast.uuid
             item.episodePosition = Int32(index)
@@ -155,7 +155,7 @@ private final class QueueDelegate: ServerPlaybackDelegate {
 
     var isPlaying: Bool { false }
     var currentEpisode: BaseEpisode? { dataManager.episodeInUpNextAt(index: 0) }
-    var upNextQueueCount: Int { dataManager.playlistEpisodeCount() }
+    var upNextQueueCount: Int { dataManager.upNextEpisodeCount }
 
     func allEpisodesInQueue(includeNowPlaying: Bool) -> [BaseEpisode] { dataManager.allUpNextEpisodes() }
     func isCurrentEpisode(uuid: String) -> Bool { currentEpisode?.uuid == uuid }

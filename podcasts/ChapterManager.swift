@@ -156,7 +156,7 @@ class ChapterManager {
         async let fileChaptersAsync = loadChapters(for: episode, duration: duration)
 
         async let (podloveChaptersAsync, podcastIndexChaptersAsync, generatedChaptersAsync) = await
-        showInfoCoordinator.loadChapters(podcastUuid: episode.parentIdentifier(), episodeUuid: episode.uuid)
+        showInfoCoordinator.loadChapters(podcastUuid: episode.parentIdentifier, episodeUuid: episode.uuid)
 
         do {
             let (fileChapters, podloveChapters, podcastIndexChapters, generatedChapters) = try await (fileChaptersAsync, podloveChaptersAsync, podcastIndexChaptersAsync, generatedChaptersAsync)

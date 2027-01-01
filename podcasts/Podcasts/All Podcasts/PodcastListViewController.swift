@@ -472,7 +472,7 @@ class PodcastListViewController: PCViewController, ShareListDelegate {
 
         // Share Podcasts lists every followed podcast, including the ones Played Podcasts hides,
         // so it depends on the library and not on what the grid shows.
-        if DataManager.shared.podcastCount() > 0 {
+        if DataManager.shared.podcastCount > 0 {
             let shareAction = OptionAction(label: L10n.podcastsShare, icon: "podcast-share") {
                 let shareController = SharePodcastsViewController()
                 shareController.delegate = self

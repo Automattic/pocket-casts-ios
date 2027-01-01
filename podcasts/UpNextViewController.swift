@@ -36,7 +36,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
             contentInseter.isMultiSelectEnabled = isMultiSelectEnabled
             if !isMultiSelectEnabled {
                 multiSelectActionBar.isHidden = true
-                selectedPlayListEpisodes.removeAll()
+                selectedUpNextEpisodes.removeAll()
                 track(.upNextMultiSelectExited)
             } else {
                 track(.upNextMultiSelectEntered)
@@ -53,10 +53,10 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
     // Use HitTargetButton so these small header controls meet Apple's recommended 44x44pt minimum tap target without changing their visible size.
     let shuffleButton = HitTargetButton(frame: CGRect(x: 0, y: 0, width: 24, height: 24))
     let sortButton = HitTargetButton(frame: CGRect(x: 0, y: 0, width: 24, height: 24))
-    var selectedPlayListEpisodes = [PlaylistEpisode]() {
+    var selectedUpNextEpisodes = [UpNextEpisode]() {
         didSet {
-            multiSelectActionBar.setSelectedCount(count: selectedPlayListEpisodes.count)
-            if selectedPlayListEpisodes.isEmpty {
+            multiSelectActionBar.setSelectedCount(count: selectedUpNextEpisodes.count)
+            if selectedUpNextEpisodes.isEmpty {
                 contentInseter.isMultiSelectEnabled = false
             } else {
                 contentInseter.isMultiSelectEnabled = true
@@ -192,7 +192,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         NotificationCenter.default.addObserver(self, selector: #selector(upNextChanged), name: Constants.Notifications.upNextEpisodeAdded, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(upNextChanged), name: Constants.Notifications.upNextEpisodeRemoved, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateTimeRemainingLabel), name: Constants.Notifications.playbackProgress, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateTimeRemainingLabel), name: Constants.Notifications.chapterSelectionChanged, object: nil)
+        Constants.Notifications.chapterSelectionChanged.addObserver(self, selector: #selector(updateTimeRemainingLabel))
         NotificationCenter.default.addObserver(self, selector: #selector(appDidBecomeActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidBegin), name: .upNextReorderWillBegin, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(reorderingDidEnd), name: .upNextReorderDidEnd, object: nil)
@@ -252,7 +252,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         super.viewWillDisappear(animated)
 
         guard isViewLoaded else { return } // This method was called as a result of `setSelectedIndex` on UITabBarController. The view is not loaded at this point so we don't need to do anything to reset.
-        selectedPlayListEpisodes.removeAll()
+        selectedUpNextEpisodes.removeAll()
         isMultiSelectEnabled = false
     }
 
@@ -268,7 +268,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         }
         present(alert, animated: true)
 
-        selectedPlayListEpisodes.removeAll()
+        selectedUpNextEpisodes.removeAll()
         isMultiSelectEnabled = false
     }
 
@@ -320,7 +320,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         shuffleButton.imageView?.translatesAutoresizingMaskIntoConstraints = false
     }
 
-    @objc private func subscriptionStatusDidChange() {
+    @objc nonisolated private func subscriptionStatusDidChange() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             FileLog.shared.addMessage("UpNext subscriptionStatusDidChange: user has active subscription: \(SubscriptionHelper.hasActiveSubscription()) and is logged in: \(SyncManager.isUserLoggedIn())")
@@ -438,7 +438,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         } else if count == 1 {
             remainingLabel.text = L10n.queueUpNextHeaderOneEpisode(time)
         } else {
-            remainingLabel.text = L10n.queueUpNextHeaderPlural(count.localized(), time)
+            remainingLabel.text = L10n.queueUpNextHeaderPlural(count.localized(.decimal), time)
         }
     }
 
@@ -495,7 +495,7 @@ class UpNextViewController: UIViewController, UIGestureRecognizerDelegate {
         let rightButtons: [UIBarButtonItem]
 
         if isMultiSelectEnabled {
-            if MultiSelectHelper.shouldSelectAll(onCount: selectedPlayListEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount) {
+            if MultiSelectHelper.shouldSelectAll(onCount: selectedUpNextEpisodes.count, totalCount: PlaybackManager.shared.queue.upNextCount) {
                 rightButtons = [UIBarButtonItem(title: L10n.selectAll, style: .plain, target: self, action: #selector(selectAllTapped))]
             } else {
                 rightButtons = [UIBarButtonItem(title: L10n.deselectAll, style: .plain, target: self, action: #selector(deselectAllTapped))]

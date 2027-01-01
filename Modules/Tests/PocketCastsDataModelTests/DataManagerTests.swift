@@ -155,7 +155,7 @@ final class DataManagerTests: DataManagerTestCase {
             createTestEpisode(uuid: "ep-3", podcast: podcast, episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
             _ = createTestUserEpisode(uuid: "user-ep-2", episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
             XCTAssertEqual(count, 3, "should return combined count of 3 (2 regular + 1 user)")
         }
     }
@@ -334,16 +334,16 @@ final class DataManagerTests: DataManagerTestCase {
         }
     }
 
-    // MARK: - playlistEpisodeCount (Up Next count)
+    // MARK: - upNextEpisodeCount (Up Next count)
 
-    func testPlaylistEpisodeCountReturnsZeroForEmpty() throws {
+    func testUpNextEpisodeCountReturnsZeroForEmpty() throws {
         try runWithDataManager { dataManager in
-            let count = dataManager.playlistEpisodeCount()
+            let count = dataManager.upNextEpisodeCount
             XCTAssertEqual(count, 0, "should return 0 for empty playlist")
         }
     }
 
-    func testPlaylistEpisodeCountReturnsCorrectCount() throws {
+    func testUpNextEpisodeCountReturnsCorrectCount() throws {
         try runWithDataManager { dataManager in
             let podcast = createTestPodcast(dataManager: dataManager)
             let episode1 = createTestEpisode(uuid: "ep-1", podcast: podcast, dataManager: dataManager)
@@ -352,31 +352,31 @@ final class DataManagerTests: DataManagerTestCase {
             addToUpNextBottom(episodeUuid: episode1.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
             addToUpNextBottom(episodeUuid: episode2.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            let count = dataManager.playlistEpisodeCount()
+            let count = dataManager.upNextEpisodeCount
             XCTAssertEqual(count, 2, "should return 2 for playlist with 2 episodes")
         }
     }
 
-    // MARK: - positionForPlaylistEpisode (Up Next position calculation)
+    // MARK: - positionForUpNextEpisode (Up Next position calculation)
 
-    func testPositionForPlaylistEpisodeBottomOfList() throws {
+    func testPositionForUpNextEpisodeBottomOfList() throws {
         try runWithDataManager { dataManager in
             let podcast = createTestPodcast(dataManager: dataManager)
             let episode = createTestEpisode(uuid: "ep-1", podcast: podcast, dataManager: dataManager)
             addToUpNextBottom(episodeUuid: episode.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            let position = dataManager.positionForPlaylistEpisode(bottomOfList: true)
+            let position = dataManager.positionForUpNextEpisode(bottomOfList: true)
             XCTAssertEqual(position, 1, "should return position 1 for bottom of list when 1 episode exists")
         }
     }
 
-    func testPositionForPlaylistEpisodeTopOfList() throws {
+    func testPositionForUpNextEpisodeTopOfList() throws {
         try runWithDataManager { dataManager in
             let podcast = createTestPodcast(dataManager: dataManager)
             let episode = createTestEpisode(uuid: "ep-1", podcast: podcast, dataManager: dataManager)
             addToUpNextBottom(episodeUuid: episode.uuid, podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            let position = dataManager.positionForPlaylistEpisode(bottomOfList: false)
+            let position = dataManager.positionForUpNextEpisode(bottomOfList: false)
             XCTAssertEqual(position, 1, "should return position 1 for top of list. Currently playing is 0")
         }
     }

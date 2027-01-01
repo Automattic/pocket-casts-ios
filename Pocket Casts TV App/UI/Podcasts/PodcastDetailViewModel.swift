@@ -4,7 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import Combine
 
-@Observable
+@MainActor @Observable
 class PodcastDetailViewModel {
 
     private let dataManager: TVDataManager
@@ -88,25 +88,28 @@ class PodcastDetailViewModel {
                 podcast = await dataManager.loadPodcast(podcastUuid: podcastUuid)
             }
             guard let podcast else {
-                await MainActor.run { state = .failed }
+                state = .failed
                 return
             }
-            // Always fetch archived episodes too, so we can tell an empty podcast apart from
-            // one whose episodes are all archived, and let the local toggle decide what to display.
-            let fetchedEpisodes = await dataManager.fetchEpisodes(podcast: podcast, includeArchived: true)
-            let visibleEpisodes = (showArchived ? fetchedEpisodes : fetchedEpisodes.filter { !$0.archived }).map {
-                EpisodeRowViewModel(episode: $0, podcast: podcast, isDiscover: isDiscover, source: .podcastScreen)
-            }
-            await MainActor.run {
-                self.podcast = podcast
-                self.isFollowing = podcast.subscribed != 0
-                self.allEpisodesCount = fetchedEpisodes.count
-                self.episodes = visibleEpisodes
-                self.recommendedEpisode = nil
-                self.sortOrder = podcast.podcastSortOrder ?? .newestToOldest
-                self.state = .ready
-            }
+            let (allEpisodesCount, visibleEpisodes) = await Self.loadEpisodes(of: podcast, showArchived: showArchived, isDiscover: isDiscover, using: dataManager)
+            self.podcast = podcast
+            self.isFollowing = podcast.subscribed != 0
+            self.allEpisodesCount = allEpisodesCount
+            self.episodes = visibleEpisodes
+            self.recommendedEpisode = nil
+            self.sortOrder = podcast.podcastSortOrder ?? .newestToOldest
+            self.state = .ready
         }
+    }
+
+    @concurrent private static func loadEpisodes(of podcast: Podcast, showArchived: Bool, isDiscover: Bool, using dataManager: TVDataManager) async -> (Int, [EpisodeRowViewModel]) {
+        // Always fetch archived episodes too, so we can tell an empty podcast apart from
+        // one whose episodes are all archived, and let the local toggle decide what to display.
+        let fetchedEpisodes = await dataManager.fetchEpisodes(podcast: podcast, includeArchived: true)
+        let visibleEpisodes = (showArchived ? fetchedEpisodes : fetchedEpisodes.filter { !$0.archived }).map {
+            EpisodeRowViewModel(episode: $0, podcast: podcast, isDiscover: isDiscover, source: .podcastScreen)
+        }
+        return (fetchedEpisodes.count, visibleEpisodes)
     }
 
     var areAllEpisodesArchived: Bool {

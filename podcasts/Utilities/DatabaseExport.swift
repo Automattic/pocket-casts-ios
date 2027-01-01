@@ -50,7 +50,7 @@ class DatabaseExport {
     /// Copies the database and preferences to a temporary directory
     private func prepareFiles() async -> URL? {
         do {
-            let databaseURL = URL(fileURLWithPath: DataManager.pathToDb())
+            let databaseURL = URL(fileURLWithPath: DataManager.pathToDb)
 
             // Create a temporary directory to store the files in
             let temporaryDirectory = try fileManager.url(for: .itemReplacementDirectory,

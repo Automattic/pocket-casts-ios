@@ -261,7 +261,7 @@ public struct FolderSyncInfo {
 /// The whole Discover page as sent by the server: an ordered list of ``DiscoverItem``
 /// sections, plus the regions the user can pick between and the tokens to substitute into
 /// each item's `source` and `title`.
-public struct DiscoverLayout: Decodable {
+public struct DiscoverLayout: Decodable, Sendable {
     public var layout: [DiscoverItem]?
     public var regions: [String: DiscoverRegion]?
     public var regionCodeToken: String
@@ -277,7 +277,7 @@ public struct DiscoverLayout: Decodable {
     }
 }
 
-public struct DiscoverRegion: Decodable {
+public struct DiscoverRegion: Decodable, Sendable {
     public var name: String
     public var code: String
     public var flag: String
@@ -312,7 +312,7 @@ public struct DiscoverRegion: Decodable {
 ///     cellType.viewController(in: region).populateFrom(item: item, region: region, category: nil)
 /// }
 /// ```
-public struct DiscoverItem: Decodable, Equatable {
+public struct DiscoverItem: Decodable, Equatable, Sendable {
     /// Identifies the item in the layout. Also set on items the app synthesises locally, such
     /// as the "Most Popular" row added when a category is selected.
     public var id: String?
@@ -448,19 +448,19 @@ extension DiscoverItem: Hashable {
     }
 }
 
-public struct CarouselSponsoredPodcast: Decodable, Equatable {
+public struct CarouselSponsoredPodcast: Decodable, Equatable, Sendable {
     public var position: Int?
     public var source: String?
 }
 
-public struct PodcastList: Decodable {
+public struct PodcastList: Decodable, Sendable {
     public var title: String?
     public var description: String?
     public var podcasts: [DiscoverPodcast]?
     public let datetime: String?
 }
 
-public struct PodcastCollection: Decodable {
+public struct PodcastCollection: Decodable, Sendable {
     public let listId: String?
     public var title: String?
     public var subtitle: String?
@@ -506,7 +506,7 @@ public struct PodcastCollection: Decodable {
 }
 
 /// An entry of a `lists_list` collection: one of the podcast lists that make up a network.
-public struct NetworkListSummary: Decodable, Equatable, Hashable {
+public struct NetworkListSummary: Decodable, Equatable, Hashable, Sendable {
     /// The only item type a `lists_list` collection is allowed to contain.
     public static let supportedType = "podcast_list"
 
@@ -552,7 +552,7 @@ public struct NetworkListSummary: Decodable, Equatable, Hashable {
     }
 }
 
-public struct DiscoverPodcast: Codable, Equatable, Hashable {
+public struct DiscoverPodcast: Codable, Equatable, Hashable, Sendable {
     public var title: String?
     public var author: String?
     public var shortDescription: String?
@@ -599,14 +599,14 @@ public struct DiscoverCategory: Decodable, Equatable, Sendable, Hashable {
     }
 }
 
-public struct DiscoverCategoryDetails: Decodable {
+public struct DiscoverCategoryDetails: Decodable, Sendable {
     public var title: String?
     public var description: String?
     public var podcasts: [DiscoverPodcast]?
     public var promotion: DiscoverCategoryPromotion?
 }
 
-public struct DiscoverCategoryPromotion: Decodable {
+public struct DiscoverCategoryPromotion: Decodable, Sendable {
     public var promotion_uuid: String?
     public var podcast_uuid: String?
     public var title: String?
@@ -622,19 +622,19 @@ public struct RemoteStats {
     public var startedStatsAt: Int64
 }
 
-public struct PodcastCollectionColors: Codable {
+public struct PodcastCollectionColors: Codable, Sendable {
     public var onLightBackground: String?
     public var onDarkBackground: String?
 }
 
-public struct CollageImage: Codable {
+public struct CollageImage: Codable, Sendable {
     public var key: String?
     public var image_url: String?
 }
 
 // MARK: Episode List
 
-public struct DiscoverEpisode: Decodable {
+public struct DiscoverEpisode: Decodable, Sendable {
     public enum CodingKeys: String, CodingKey {
         case title, duration, url, uuid, type, published, season, number
 
@@ -678,8 +678,8 @@ public struct DiscoverEpisode: Decodable {
     }
 }
 
-public struct DiscoverAlternateEnclosure: Decodable {
-    public struct Source: Decodable {
+public struct DiscoverAlternateEnclosure: Decodable, Sendable {
+    public struct Source: Decodable, Sendable {
         let uri: String
     }
 

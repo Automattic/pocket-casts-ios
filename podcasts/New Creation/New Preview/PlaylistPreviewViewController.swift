@@ -253,7 +253,7 @@ class PlaylistPreviewViewController: PCViewController {
     @objc private func saveTapped() {
         DataManager.shared.bumpSortPositionForAllPlaylists()
 
-        let firstSortPosition = max(0, DataManager.shared.firstSortPositionForPlaylist() - 1)
+        let firstSortPosition = max(0, DataManager.shared.firstSortPositionForPlaylist - 1)
         viewModel.newPlaylist.sortPosition = Int32(firstSortPosition)
         viewModel.newPlaylist.syncStatus = SyncStatus.notSynced.rawValue
         viewModel.newPlaylist.isNew = false

@@ -4,7 +4,7 @@ public enum SubscriptionPlatform: Int {
     case none = 0, iOS = 1, android = 2, web = 3, gift = 4
 }
 
-public enum SubscriptionFrequency: Int {
+public enum SubscriptionFrequency: Int, Sendable {
     case none = 0, monthly = 1, yearly = 2
 }
 
@@ -28,7 +28,7 @@ public enum SubscriptionType: Int {
 }
 
 // MARK: - SubscriptionTier
-public enum SubscriptionTier: String {
+public enum SubscriptionTier: String, Sendable {
     // The none state doesn't come from the server, but it instead may send an empty string
     // This is used as the fallback value
     case none = ""
@@ -38,7 +38,7 @@ public enum SubscriptionTier: String {
 }
 
 extension SubscriptionTier: Comparable {
-    private static var tierOrder: [Self] = [.none, .plus, .patron]
+    private static let tierOrder: [Self] = [.none, .plus, .patron]
 
     public static func < (lhs: SubscriptionTier, rhs: SubscriptionTier) -> Bool {
         let lhsIndex = Self.tierOrder.firstIndex(of: lhs) ?? -1
@@ -48,11 +48,11 @@ extension SubscriptionTier: Comparable {
     }
 }
 
-public enum PrimaryRowAction: Int32, Codable {
+public enum PrimaryRowAction: Int32, Codable, Sendable {
     case stream = 0, download = 1
 }
 
-public enum PrimaryUpNextSwipeAction: Int32, Codable {
+public enum PrimaryUpNextSwipeAction: Int32, Codable, Sendable {
     case playNext = 0, playLast = 1
 }
 

@@ -9,7 +9,7 @@ enum SuggestedFoldersResult {
 struct SuggestedFoldersView: View {
 
     enum Constants {
-        static var margin: CGFloat = 16
+        static let margin: CGFloat = 16
     }
 
     @EnvironmentObject var theme: Theme
@@ -18,14 +18,14 @@ struct SuggestedFoldersView: View {
 
     @State private var applySuggestedFoldersConfirmation = false
 
-    @ObservedObject var model = SuggestedFoldersModel()
+    @ObservedObject var model: SuggestedFoldersModel
 
     let source: AnalyticsSource
 
     var onCompletion: (SuggestedFoldersResult) -> Void
 
-    init(model: SuggestedFoldersModel = SuggestedFoldersModel(), source: AnalyticsSource, onCompletion: @escaping (SuggestedFoldersResult) -> Void) {
-        self.model = model
+    init(model: SuggestedFoldersModel? = nil, source: AnalyticsSource, onCompletion: @escaping (SuggestedFoldersResult) -> Void) {
+        self.model = model ?? SuggestedFoldersModel()
         self.source = source
         self.onCompletion = onCompletion
     }

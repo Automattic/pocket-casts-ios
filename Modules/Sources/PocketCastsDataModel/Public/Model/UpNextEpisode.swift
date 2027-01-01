@@ -1,6 +1,6 @@
 import Foundation
 
-public class PlaylistEpisode: Equatable, Hashable {
+public struct UpNextEpisode: Hashable, Sendable {
     public var id = 0 as Int64
     public var episodePosition = 0 as Int32
     public var episodeUuid = ""
@@ -9,7 +9,7 @@ public class PlaylistEpisode: Equatable, Hashable {
 
     public init() {}
 
-    public static func == (lhs: PlaylistEpisode, rhs: PlaylistEpisode) -> Bool {
+    public static func == (lhs: UpNextEpisode, rhs: UpNextEpisode) -> Bool {
         lhs.episodeUuid == rhs.episodeUuid
     }
 

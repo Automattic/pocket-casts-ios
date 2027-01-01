@@ -147,13 +147,32 @@ final class AudioUtilsTests: XCTestCase {
         XCTAssertEqual(roundedData, expected, "Fade in did not produce the expected result")
     }
 
+    func testFadeAudioFadesEveryChannel() throws {
+        let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 2))
+        let pcmBuffer = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 6))
+        pcmBuffer.frameLength = 6
+        let channelData = try XCTUnwrap(pcmBuffer.floatChannelData)
+        for channel in 0..<2 {
+            for frame in 0..<6 {
+                channelData[channel][frame] = 1
+            }
+        }
+        let buffer = BufferedAudio(audioBuffer: pcmBuffer, framePosition: 0, shouldFadeOut: false, shouldFadeIn: false)
+
+        AudioUtils.fadeAudio(buffer, fadeOut: true)
+
+        for channel in 0..<2 {
+            let samples = (0..<6).map { round(channelData[channel][$0] * 10) / 10 }
+            XCTAssertEqual(samples, [1.0, 0.8, 0.6, 0.4, 0.2, 0.0], "Channel \(channel) was not faded")
+        }
+    }
+
     func testOldFadePerformance() throws {
         let audioBuffer = audioBufferToAVAudioPCMBuffer(audioBuffer: audioBuffer, format: bufferFormat)
         let buffer = BufferedAudio(audioBuffer: audioBuffer!, framePosition: AVAudioFramePosition(), shouldFadeOut: false, shouldFadeIn: true)
-        let channelCount: UInt32 = 1
         self.measure {
             (0..<10_000).forEach { _ in
-                AudioUtils.fadeAudio(buffer, fadeOut: true, channelCount: channelCount)
+                AudioUtils.fadeAudio(buffer, fadeOut: true)
             }
         }
     }
@@ -161,10 +180,9 @@ final class AudioUtilsTests: XCTestCase {
     func testNewFadePerformance() throws {
         let audioBuffer = audioBufferToAVAudioPCMBuffer(audioBuffer: audioBuffer, format: bufferFormat)
         let buffer = BufferedAudio(audioBuffer: audioBuffer!, framePosition: AVAudioFramePosition(), shouldFadeOut: false, shouldFadeIn: true)
-        let channelCount: UInt32 = 1
         self.measure {
             (0..<10_000).forEach { _ in
-                AudioUtils.fadeAudio(buffer, fadeOut: true, channelCount: channelCount)
+                AudioUtils.fadeAudio(buffer, fadeOut: true)
             }
         }
     }

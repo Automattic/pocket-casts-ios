@@ -15,7 +15,7 @@ extension PodcastViewController {
         selectedEpisodes.map(\.episode)
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 

@@ -277,17 +277,26 @@ platform :ios do
   #                           Use `false` only if you need `match` to **regenerate** profiles and/or certificates in the Dev Portal and upload the updated ones to S3
   #
   lane :configure_code_signing_enterprise do |readonly: true|
-    require_env_vars!(*ASC_API_KEY_ENV_VARS)
-
     sync_code_signing(
       type: 'enterprise',
       team_id: TEAM_ID_ENTERPRISE,
-      api_key: app_store_connect_api_key(in_house: true),
+      api_key: readonly ? nil : enterprise_app_store_connect_api_key,
       app_identifier: BUNDLE_IDENTIFIERS_ENTERPRISE,
       # This might turn out to be useful in the future
       # template_name: 'CarPlay audio app (CarPlay + Media Player frameworks)iOS (Dist)'
       readonly: readonly,
       **CODE_SIGNING_STORAGE_OPTIONS
+    )
+  end
+
+  def enterprise_app_store_connect_api_key
+    # Note that we currently do not expect these env vars to be available in CI.
+    # Code signing regeneration is a task Apps Infrastructure members run manually.
+    app_store_connect_api_key(
+      key_id: get_required_env!('APP_STORE_CONNECT_API_KEY_KEY_ID_ENTERPRISE'),
+      issuer_id: get_required_env!('APP_STORE_CONNECT_API_KEY_ISSUER_ID_ENTERPRISE'),
+      key_content: get_required_env!('APP_STORE_CONNECT_API_KEY_KEY_ENTERPRISE'),
+      in_house: true
     )
   end
 

@@ -20,6 +20,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
             }
 
             let section = NSCollectionLayoutSection.list(using: configuration, layoutEnvironment: environment)
+            section.contentInsetsReference = .safeArea
             let isUpNextSection = self?.tableData[safe: sectionIndex] == .upNextSection
             section.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: isUpNextSection ? 20 : 1, trailing: 0)
             let headerSize = NSCollectionLayoutSize(widthDimension: .fractionalWidth(1), heightDimension: .absolute(self?.headerHeight(forSection: sectionIndex) ?? 1))
@@ -135,7 +136,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         }
         guard !multiSelectGestureInProgress else { return true }
 
-        if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1) {
+        if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1) {
             if selectedEpisodesContains(uuid: episode.episodeUuid) {
                 self.collectionView(collectionView, didDeselectItemAt: indexPath)
                 return false
@@ -151,14 +152,14 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if isMultiSelectEnabled, tableData[indexPath.section] == .upNextSection {
-            if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1) {
+            if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1) {
                 if !multiSelectGestureInProgress {
                     // If the episode is already selected move to the end of the array
                     selectedEpisodesRemove(uuid: episode.episodeUuid)
                 }
 
                 if !multiSelectGestureInProgress || multiSelectGestureInProgress, !selectedEpisodesContains(uuid: episode.episodeUuid) {
-                    selectedPlayListEpisodes.append(episode)
+                    selectedUpNextEpisodes.append(episode)
                     // cellForItem only returns a cell if it's visible, and we don't need to tick cells that don't exist
                     (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(true, animated: true)
                 }
@@ -195,8 +196,8 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-        if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1), let index = selectedPlayListEpisodes.firstIndex(of: episode) {
-            selectedPlayListEpisodes.remove(at: index)
+        if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1), let index = selectedUpNextEpisodes.firstIndex(of: episode) {
+            selectedUpNextEpisodes.remove(at: index)
             (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(false, animated: true)
         }
     }
@@ -274,7 +275,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     @objc func upNextChanged(_ notification: Notification? = nil) {
         if isMultiSelectEnabled {
             let upNextUuids = Set(DataManager.shared.allUpNextPlaylistEpisodes().map(\.episodeUuid))
-            selectedPlayListEpisodes.removeAll { !upNextUuids.contains($0.episodeUuid) }
+            selectedUpNextEpisodes.removeAll { !upNextUuids.contains($0.episodeUuid) }
 
             if let currentUuid = PlaybackManager.shared.currentEpisode?.uuid {
                 selectedEpisodesRemove(uuid: currentUuid)

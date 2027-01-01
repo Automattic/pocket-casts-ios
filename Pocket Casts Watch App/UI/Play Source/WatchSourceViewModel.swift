@@ -162,7 +162,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
     }
 
     var downloadedCount: Int {
-        return DataManager.shared.downloadedEpisodeCount()
+        return DataManager.shared.downloadedEpisodeCount
     }
 
     // MARK: User Episodes
@@ -255,7 +255,7 @@ class WatchSourceViewModel: PlaySourceViewModel {
             PlaybackManager.shared.chapterCount() != 0,
             !chapters.title.isEmpty
         else {
-            return episode.displayableTitle()
+            return episode.displayableTitle
         }
 
         return chapter.title

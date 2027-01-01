@@ -1,7 +1,7 @@
 import PocketCastsServer
 
 enum CancelSubscriptionOption: CaseIterable, Hashable, Identifiable {
-    static var allCases: [CancelSubscriptionOption] = [.promotion(price: "", frequency: .none), .availablePlans, .help]
+    static let allCases: [CancelSubscriptionOption] = [.promotion(price: "", frequency: .none), .availablePlans, .help]
 
     case promotion(price: String, frequency: SubscriptionFrequency)
     case availablePlans

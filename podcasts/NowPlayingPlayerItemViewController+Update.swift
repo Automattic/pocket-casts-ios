@@ -131,7 +131,7 @@ extension NowPlayingPlayerItemViewController {
             episodeInfoView.isHidden = true
             chapterInfoView.isHidden = false
 
-            chapterName.text = !chapters.title.isEmpty ? chapters.title : playingEpisode.displayableTitle()
+            chapterName.text = !chapters.title.isEmpty ? chapters.title : playingEpisode.displayableTitle
 
             chapterSkipBackBtn.isEnabled = !visibleChapter.isFirst
             chapterSkipFwdBtn.isEnabled = !visibleChapter.isLast
@@ -150,7 +150,7 @@ extension NowPlayingPlayerItemViewController {
         } else {
             episodeInfoView.isHidden = false
             chapterInfoView.isHidden = true
-            episodeName.text = playingEpisode.displayableTitle()
+            episodeName.text = playingEpisode.displayableTitle
             podcastName.text = playingEpisode.subTitle()
             showingCustomImage = false
             chapterLink.isHidden = true
@@ -271,7 +271,7 @@ extension NowPlayingPlayerItemViewController {
         let chapters = PlaybackManager.shared.chaptersForTime(time: time)
         // swiftlint:disable:next empty_count
         if chapters.count > 0 {
-            episodeName.text = !chapters.title.isEmpty ? chapters.title : playingEpisode.displayableTitle()
+            episodeName.text = !chapters.title.isEmpty ? chapters.title : playingEpisode.displayableTitle
             updateChapterProgress(for: chapters.visibleChapter, playheadPosition: time)
             chapterCounter.text = L10n.playerChapterCount((chapters.index + 1).localized(), PlaybackManager.shared.chapterCount().localized())
         }

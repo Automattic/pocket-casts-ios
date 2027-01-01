@@ -55,11 +55,11 @@ public class UserEpisode: NSObject, BaseEpisode {
 
     override public init() {}
 
-    public func displayableTitle() -> String {
+    public var displayableTitle: String {
         title ?? ""
     }
 
-    public func parentIdentifier() -> String {
+    public var parentIdentifier: String {
         DataConstants.userEpisodeFakePodcastId
     }
 
@@ -119,7 +119,7 @@ public class UserEpisode: NSObject, BaseEpisode {
         playingStatus == PlayingStatus.notPlayed.rawValue
     }
 
-    public func exemptFromAutoDownload() -> Bool {
+    public var isExemptFromAutoDownload: Bool {
         autoDownloadStatus == AutoDownloadStatus.userDeletedFile.rawValue || autoDownloadStatus == AutoDownloadStatus.userCancelledDownload.rawValue
     }
 
@@ -127,7 +127,7 @@ public class UserEpisode: NSObject, BaseEpisode {
         playbackErrorDetails != nil
     }
 
-    @objc public func videoPodcast() -> Bool {
+    @objc public var videoPodcast: Bool {
         if let fileType, fileType.startsWith(string: "video/") {
             return true
         }
@@ -135,13 +135,13 @@ public class UserEpisode: NSObject, BaseEpisode {
         return false
     }
 
-    public func mayContainChapters() -> Bool {
+    public var mayContainChapters: Bool {
         guard let fileType else { return false }
 
         return (fileType.caseInsensitiveCompare("audio/x-m4a") == .orderedSame || fileType.caseInsensitiveCompare("audio/x-m4b") == .orderedSame || fileType.caseInsensitiveCompare("audio/mp3") == .orderedSame || fileType.caseInsensitiveCompare("audio/mpeg") == .orderedSame)
     }
 
-    public func taggableId() -> Int {
+    public var taggableId: Int {
         Int(truncatingIfNeeded: id)
     }
 
@@ -152,7 +152,7 @@ public class UserEpisode: NSObject, BaseEpisode {
     }
 
     override public var hash: Int {
-        taggableId()
+        taggableId
     }
 
     public func uploaded() -> Bool {

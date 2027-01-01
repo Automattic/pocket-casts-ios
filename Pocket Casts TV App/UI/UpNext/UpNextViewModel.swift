@@ -3,11 +3,12 @@ import Combine
 import PocketCastsDataModel
 import PocketCastsServer
 
-@Observable
+@Observable @MainActor
 class UpNextViewModel {
     private var cancellables: Set<AnyCancellable> = []
     private let dataManager: DataManager
     private let refreshManager: RefreshManager
+    private var fetchTask: Task<Void, Never>?
 
     enum State: Equatable, Hashable {
         case loading
@@ -30,24 +31,22 @@ class UpNextViewModel {
     }
 
     private func refreshServerData() {
-        Task {
-            SyncManager.syncReason = nil
-            refreshManager.syncUpNext()
-        }
+        SyncManager.syncReason = nil
+        refreshManager.syncUpNext()
     }
 
     private func fetchLocalData() {
-        Task.detached { [dataManager] in
-            let episodes = self.loadEpisodeViewModels(using: dataManager)
-            await MainActor.run { [weak self] in
-                guard let self else { return }
-                state = episodes.isEmpty ? .empty : .ready
-                self.episodes = episodes
-            }
+        fetchTask?.cancel()
+        fetchTask = Task { [weak self, dataManager] in
+            let episodes = await Self.loadEpisodeViewModels(using: dataManager)
+            guard !Task.isCancelled, let self else { return }
+
+            state = episodes.isEmpty ? .empty : .ready
+            self.episodes = episodes
         }
     }
 
-    private func loadEpisodeViewModels(using dataManager: DataManager) -> [EpisodeRowViewModel] {
+    @concurrent nonisolated private static func loadEpisodeViewModels(using dataManager: DataManager) async -> [EpisodeRowViewModel] {
         dataManager.allUpNextEpisodes().dropFirst().map { episode in
             let podcast = (episode as? Episode).flatMap { $0.parentPodcast(dataManager: dataManager) }
             return EpisodeRowViewModel(episode: episode, podcast: podcast, source: .upNext)
@@ -71,7 +70,7 @@ class UpNextViewModel {
                 guard let self else {
                     return
                 }
-                load()
+                fetchLocalData()
             }
             .store(in: &cancellables)
     }

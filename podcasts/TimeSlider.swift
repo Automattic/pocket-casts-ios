@@ -227,7 +227,7 @@ class TimeSlider: UIView {
 
 private extension TimeInterval {
     /// Base value is the number of seconds which should be skipped from a given track length
-    private static let secondsToSkipConverter = UnitConverterLinear(coefficient: 0.075, constant: 12)
+    private static var secondsToSkipConverter: UnitConverterLinear { UnitConverterLinear(coefficient: 0.075, constant: 12) }
 
     /// Calculates the skip time for a given total time in a track
     /// This is a linear equation which increases as time scales

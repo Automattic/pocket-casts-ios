@@ -430,7 +430,7 @@ class EpisodeDetailViewController: FakeNavViewController, @MainActor UIDocumentI
             if !downloadIndicator.isHidden { downloadIndicator.isHidden = true }
         }
 
-        episodeName.text = episode.displayableTitle()
+        episodeName.text = episode.displayableTitle
         podcastName.text = podcast.title
         updateArtwork()
 
@@ -467,7 +467,7 @@ class EpisodeDetailViewController: FakeNavViewController, @MainActor UIDocumentI
     private func loadEpisodeArtwork() {
         guard Settings.loadEmbeddedImages, !didResolveEpisodeArtwork else { return }
 
-        let podcastUuid = episode.parentIdentifier()
+        let podcastUuid = episode.parentIdentifier
         let episodeUuid = episode.uuid
         Task { @MainActor [weak self] in
             let url = try? await ShowInfoCoordinator.shared.loadEpisodeArtworkUrl(podcastUuid: podcastUuid, episodeUuid: episodeUuid)
@@ -505,7 +505,7 @@ class EpisodeDetailViewController: FakeNavViewController, @MainActor UIDocumentI
         showNotesWebView.backgroundColor = bgColor
         view.backgroundColor = bgColor
 
-        let podcastColor = (themeOverride?.isDark ?? Theme.isDarkTheme) ? ColorManager.darkThemeTint(for: podcast) : ColorManager.lightThemeTint(for: podcast)
+        let podcastColor = podcast.readableTint(for: themeOverride)
         podcastName.textColor = ThemeColor.podcastText02(podcastColor: podcastColor, for: themeOverride)
         episodeChevron.tintColor = ThemeColor.podcastIcon02(podcastColor: podcastColor, for: themeOverride)
         progressView.backgroundColor = ThemeColor.podcastIcon02(podcastColor: podcastColor, for: themeOverride)
@@ -581,7 +581,7 @@ class EpisodeDetailViewController: FakeNavViewController, @MainActor UIDocumentI
     func shareEpisodeFile(sourceRect: CGRect) {
         let fileUrl = URL(fileURLWithPath: episode.pathToDownloadedFile(pathFinder: DownloadManager.shared))
         docController = UIDocumentInteractionController(url: fileUrl)
-        docController?.name = episode.displayableTitle()
+        docController?.name = episode.displayableTitle
         docController?.delegate = self
 
         Analytics.track(.podcastShared, properties: ["type": "episode_file", "source": analyticsSource])

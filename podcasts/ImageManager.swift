@@ -218,7 +218,7 @@ class ImageManager {
         if let userEpisode = episode as? UserEpisode {
             loadUserEpisodeImage(uuid: userEpisode.uuid, imageView: imageView, size: size, completionHandler: nil)
         } else {
-            let url = podcastUrl(imageSize: size, uuid: episode.parentIdentifier())
+            let url = podcastUrl(imageSize: size, uuid: episode.parentIdentifier)
             // for larger images, avoid really obvious reload flashes by keeping whatever image is there currently while loading a new one
             let placeholder = (imageView.image != nil && size == .page) ? imageView.image : placeHolderImage(size)
             imageView.kf.setImage(with: url, placeholder: placeholder, options: podcastImageOptions + [.transition(.fade(Constants.Animation.defaultAnimationTime))], progressBlock: nil) { [weak self] result in
