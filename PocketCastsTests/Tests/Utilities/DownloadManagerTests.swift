@@ -120,6 +120,55 @@ final class DownloadManagerTests: DBTestCase {
         XCTAssertNil(downloadManager.getDownloadAttempt(for: task))
     }
 
+    func testForceQuitKeepsWifiOnlyDownloadWaitingForWifi() throws {
+        try simulateForceQuit(in: downloadManager.wifiOnlyBackgroundSession, autoDownloadStatus: .autoDownloaded)
+
+        let saved = try XCTUnwrap(dataManager.findEpisode(uuid: episode.uuid))
+        XCTAssertEqual(saved.episodeStatus, DownloadStatus.waitingForWifi.rawValue)
+        XCTAssertEqual(saved.autoDownloadStatus, AutoDownloadStatus.autoDownloaded.rawValue)
+        XCTAssertNil(saved.downloadTaskId)
+    }
+
+    func testForceQuitQueuesCellularDownload() throws {
+        try simulateForceQuit(in: downloadManager.cellularBackgroundSession, autoDownloadStatus: .notSpecified)
+
+        XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.episodeStatus, DownloadStatus.queued.rawValue)
+    }
+
+    func testStartAllQueuedKeepsAutoDownloadStatus() async throws {
+        episode.episodeStatus = DownloadStatus.queued.rawValue
+        episode.autoDownloadStatus = AutoDownloadStatus.autoDownloaded.rawValue
+        dataManager.save(episode: episode)
+
+        downloadManager.startAllQueued()
+
+        let uuid = episode.uuid
+        let dataManager = try XCTUnwrap(dataManager)
+        let restarted = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            dataManager.findEpisode(uuid: uuid)?.downloadTaskId != nil
+        }, object: nil)
+        await fulfillment(of: [restarted], timeout: 10)
+
+        XCTAssertEqual(dataManager.findEpisode(uuid: uuid)?.autoDownloadStatus, AutoDownloadStatus.autoDownloaded.rawValue)
+        downloadManager.removeFromQueue(episodeUuid: uuid, fireNotification: false, userInitiated: false)
+    }
+
+    private func simulateForceQuit(in session: URLSession, autoDownloadStatus: AutoDownloadStatus) throws {
+        episode.downloadTaskId = episode.uuid
+        episode.episodeStatus = DownloadStatus.downloading.rawValue
+        episode.autoDownloadStatus = autoDownloadStatus.rawValue
+        dataManager.save(episode: episode)
+
+        let url = try XCTUnwrap(URL(string: "https://example.com/episode.mp3"))
+        let task = URLSession.shared.downloadTask(with: url)
+        task.taskDescription = episode.uuid
+
+        let error = NSError(domain: NSURLErrorDomain, code: NSURLErrorCancelled, userInfo: [
+            NSURLErrorBackgroundTaskCancelledReasonKey: NSURLErrorCancelledReasonUserForceQuitApplication
+        ])
+        downloadManager.urlSession(session, task: task, didCompleteWithError: error)
+    }
+
     func testStreamKeepsReportingProgressAfterTheDownloadItTookOverIsCancelled() throws {
         episode.downloadTaskId = episode.uuid
         episode.episodeStatus = DownloadStatus.downloading.rawValue
