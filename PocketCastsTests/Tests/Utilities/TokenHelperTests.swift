@@ -14,7 +14,7 @@ fileprivate extension URL {
 class TokenHelperTests: XCTestCase {
 
     /// Tests the acquirePasswordToken function
-    func testAcquirePasswordToken() {
+    func testAcquirePasswordToken() async {
         ServerSettings.setSyncingEmail(email: "test@test.com")
         ServerSettings.saveSyncingPassword("1234")
 
@@ -33,7 +33,7 @@ class TokenHelperTests: XCTestCase {
             }
         })
         do {
-            let response = try tokenHelper.acquirePasswordToken()
+            let response = try await tokenHelper.acquirePasswordToken()
             XCTAssertEqual(response?.token, "1234")
             XCTAssertEqual(response?.email, "test@test.com")
             XCTAssertNotNil(response?.uuid, "Should receive UUID")
@@ -42,8 +42,8 @@ class TokenHelperTests: XCTestCase {
         }
     }
 
-    /// Tests the acquireAsyncToken function with
-    func testAcquireAsyncToken() {
+    /// Tests the requestAuthentication function
+    func testRequestAuthentication() async {
         ServerSettings.setSyncingEmail(email: "test@test.com")
         ServerSettings.saveSyncingPassword("1234")
 
@@ -62,19 +62,14 @@ class TokenHelperTests: XCTestCase {
             }
         })
 
-        let expectation = XCTestExpectation(description: "Waiting on asyncAcquireToken to complete")
-        tokenHelper.asyncAcquireToken { result in
-            switch result {
-            case .success(let response):
-                XCTAssertEqual(response?.token, "1234")
-                XCTAssertEqual(response?.email, "test@test.com")
-                XCTAssertNotNil(response?.uuid, "Should receive UUID")
-            case .failure(let error):
-                XCTFail("Failed async acquire with error: \(error)")
-            }
-            expectation.fulfill()
+        do {
+            let response = try await tokenHelper.requestAuthentication()
+            XCTAssertEqual(response?.token, "1234")
+            XCTAssertEqual(response?.email, "test@test.com")
+            XCTAssertNotNil(response?.uuid, "Should receive UUID")
+        } catch {
+            XCTFail("Failed async acquire with error: \(error)")
         }
-        wait(for: [expectation])
     }
 
     func testCallSecureURL() {

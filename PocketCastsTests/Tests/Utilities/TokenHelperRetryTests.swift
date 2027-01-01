@@ -29,7 +29,7 @@ class TokenHelperRetryTests: XCTestCase {
 
         let configuration = URLSessionConfiguration.ephemeral
         configuration.protocolClasses = [SerialStubURLProtocol.self]
-        tokenHelper = TokenHelper(urlConnection: URLConnection(handler: URLSession(configuration: configuration)))
+        tokenHelper = TokenHelper(urlConnection: URLConnection(handler: URLSession(configuration: configuration)), tokenRefresher: TokenRefresher())
     }
 
     override func tearDown() {
@@ -109,6 +109,110 @@ class TokenHelperRetryTests: XCTestCase {
         await fulfillment(of: [completed], timeout: 10)
         call.cancel()
         XCTAssertEqual(statusCode.values, [200], "The retried request never completed: the 401 retry is blocking the session's delegate queue")
+    }
+
+    /// Ten requests that get a 401 at the same time share one token request, and every retry completes with the new token.
+    func testConcurrent401sShareOneTokenRequest() {
+        let loginRequests = LockedArray<URL?>()
+        let loginURL = loginURL
+        let readStateURL = readStateURL
+
+        SerialStubURLProtocol.requestHandler = { request in
+            switch request.url {
+            case loginURL:
+                loginRequests.append(request.url)
+                var object = Api_UserLoginResponse()
+                object.token = Self.freshToken
+                object.uuid = UUID().uuidString
+                object.email = Self.email
+                return (HTTPURLResponse(url: loginURL, statusCode: 200, httpVersion: nil, headerFields: nil)!, try object.serializedData())
+            case readStateURL:
+                let authorization = request.value(forHTTPHeaderField: ServerConstants.HttpHeaders.authorization)
+                let statusCode = authorization == "Bearer \(Self.freshToken)" ? 200 : 401
+                return (HTTPURLResponse(url: readStateURL, statusCode: statusCode, httpVersion: nil, headerFields: nil)!, Data())
+            default:
+                throw URLError(.unsupportedURL)
+            }
+        }
+
+        let statusCodes = LockedArray<Int?>()
+        let completed = expectation(description: "Every retried request completes")
+        completed.expectedFulfillmentCount = 10
+        for _ in 0..<10 {
+            tokenHelper.callSecureUrl(request: URLRequest(url: readStateURL)) { response, _, _ in
+                statusCodes.append(response?.statusCode)
+                completed.fulfill()
+            }
+        }
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(statusCodes.values, Array(repeating: 200, count: 10))
+        XCTAssertEqual(loginRequests.values.count, 1, "Each 401 started its own token request")
+        XCTAssertEqual(ServerSettings.syncingV2Token, Self.freshToken)
+    }
+
+    /// `ApiBaseTask` asks for a new token from its operation threads. Ten of them at once share one token request.
+    func testConcurrentSynchronousTokenRequestsShareOneTokenRequest() {
+        let loginRequests = LockedArray<URL?>()
+        let loginURL = loginURL
+
+        SerialStubURLProtocol.requestHandler = { request in
+            guard request.url == loginURL else { throw URLError(.unsupportedURL) }
+            loginRequests.append(request.url)
+            var object = Api_UserLoginResponse()
+            object.token = Self.freshToken
+            object.uuid = UUID().uuidString
+            object.email = Self.email
+            return (HTTPURLResponse(url: loginURL, statusCode: 200, httpVersion: nil, headerFields: nil)!, try object.serializedData())
+        }
+
+        let tokens = LockedArray<String?>()
+        let completed = expectation(description: "Every caller gets a token")
+        completed.expectedFulfillmentCount = 10
+        let tokenHelper: TokenHelper = self.tokenHelper
+        for _ in 0..<10 {
+            DispatchQueue.global().async {
+                tokens.append(tokenHelper.acquireToken(replacing: "expired-token"))
+                completed.fulfill()
+            }
+        }
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(tokens.values, Array(repeating: Self.freshToken, count: 10))
+        XCTAssertEqual(loginRequests.values.count, 1)
+    }
+
+    /// A failed token request isn't shared with the callers that come after it: the next one makes a new request.
+    func testTokenRequestAfterAFailedOneMakesANewRequest() {
+        let loginRequests = LockedArray<URL?>()
+        let loginURL = loginURL
+
+        SerialStubURLProtocol.requestHandler = { request in
+            guard request.url == loginURL else { throw URLError(.unsupportedURL) }
+            loginRequests.append(request.url)
+            guard loginRequests.values.count > 1 else {
+                return (HTTPURLResponse(url: loginURL, statusCode: 500, httpVersion: nil, headerFields: nil)!, Data())
+            }
+            var object = Api_UserLoginResponse()
+            object.token = Self.freshToken
+            object.uuid = UUID().uuidString
+            object.email = Self.email
+            return (HTTPURLResponse(url: loginURL, statusCode: 200, httpVersion: nil, headerFields: nil)!, try object.serializedData())
+        }
+
+        let tokens = LockedArray<String?>()
+        let completed = expectation(description: "Both token requests complete")
+        let tokenHelper: TokenHelper = self.tokenHelper
+        DispatchQueue.global().async {
+            tokens.append(tokenHelper.acquireToken(replacing: "expired-token"))
+            tokens.append(tokenHelper.acquireToken(replacing: "expired-token"))
+            completed.fulfill()
+        }
+
+        wait(for: [completed], timeout: 10)
+        XCTAssertEqual(tokens.values, [nil, Self.freshToken])
+        XCTAssertEqual(loginRequests.values.count, 2)
+        XCTAssertTrue(SyncManager.isUserLoggedIn())
     }
 }
 

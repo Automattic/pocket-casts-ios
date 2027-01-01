@@ -62,7 +62,7 @@ class ApiBaseTask: Operation, @unchecked Sendable {
             let (responseData, response) = try urlConnection.sendSynchronousRequest(with: request)
             guard let httpResponse = response as? HTTPURLResponse else { return (nil, ServerConstants.HttpConstants.serverError) }
             if httpResponse.statusCode == ServerConstants.HttpConstants.unauthorized {
-                if retryOnUnauthorized, let newToken = tokenHelper.acquireToken() {
+                if retryOnUnauthorized, let newToken = tokenHelper.acquireToken(replacing: token) {
                     FileLog.shared.addMessage("ApiBaseTask: Retrying 401 unauthorized POST to \(url)")
                     return performPostToServer(url: url, token: newToken, data: data, retryOnUnauthorized: false)
                 }
@@ -99,7 +99,7 @@ class ApiBaseTask: Operation, @unchecked Sendable {
             let (responseData, response) = try urlConnection.sendSynchronousRequest(with: request)
             guard let httpResponse = response as? HTTPURLResponse else { return (nil, nil) }
             if httpResponse.statusCode == ServerConstants.HttpConstants.unauthorized {
-                if retryOnUnauthorized, let newToken = tokenHelper.acquireToken() {
+                if retryOnUnauthorized, let newToken = tokenHelper.acquireToken(replacing: token) {
                     FileLog.shared.addMessage("ApiBaseTask: Retrying 401 unauthorized GET to \(url)")
                     return performGetToServer(url: url, token: newToken, retryOnUnauthorized: false, customHeaders: customHeaders)
                 }
