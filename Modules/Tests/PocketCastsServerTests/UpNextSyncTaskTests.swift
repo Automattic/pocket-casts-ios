@@ -45,23 +45,6 @@ final class UpNextSyncTaskTests: XCTestCase {
         }
     }
 
-    func testMovesAreSavedBeforeFetchingAMissingEpisode() throws {
-        for isEnabled in [true, false] {
-            setEfficientSaves(isEnabled)
-            dataManager.deleteAllUpNextEpisodes()
-            let first = saveEpisode("first-\(isEnabled)")
-            let second = saveEpisode("second-\(isEnabled)")
-            let missing = "missing-\(isEnabled)"
-            saveQueue([first, second])
-
-            let observer = observeQueue()
-            try process([second, missing, first])
-
-            XCTAssertEqual(queue(), [second, missing, first], "flag \(isEnabled)")
-            XCTAssertEqual(observer.history.first { $0.contains(missing) }, [second, missing, first], "flag \(isEnabled)")
-        }
-    }
-
     func testReplaceKeepsFilesThatAreOnlyAvailableOnAnotherDevice() throws {
         let local = saveEpisode("local")
         saveQueue([local])
@@ -81,6 +64,23 @@ final class UpNextSyncTaskTests: XCTestCase {
         XCTAssertEqual(change.episodes.map(\.uuid), [file.episodeUuid, local])
         XCTAssertEqual(change.episodes.first?.title, file.title)
         XCTAssertEqual(change.episodes.first?.podcast, file.podcastUuid)
+    }
+
+    func testMovesAreSavedBeforeFetchingAMissingEpisode() throws {
+        for isEnabled in [true, false] {
+            setEfficientSaves(isEnabled)
+            dataManager.deleteAllUpNextEpisodes()
+            let first = saveEpisode("first-\(isEnabled)")
+            let second = saveEpisode("second-\(isEnabled)")
+            let missing = "missing-\(isEnabled)"
+            saveQueue([first, second])
+
+            let observer = observeQueue()
+            try process([second, missing, first])
+
+            XCTAssertEqual(queue(), [second, missing, first], "flag \(isEnabled)")
+            XCTAssertEqual(observer.history.first { $0.contains(missing) }, [second, missing, first], "flag \(isEnabled)")
+        }
     }
 
     private func setEfficientSaves(_ value: Bool) {
