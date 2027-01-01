@@ -7,7 +7,7 @@ import Kingfisher
 import PocketCastsUtils
 import SwiftUI
 
-class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
+class MainTabBarController: UITabBarController, UITabBarControllerDelegate, @MainActor NavigationProtocol {
 
     enum Tab: Int { case podcasts, filter, discover, profile, upNext }
 
@@ -82,6 +82,8 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+
+        delegate = self
 
         registerForTraitChanges([UITraitUserInterfaceStyle.self, UITraitHorizontalSizeClass.self]) { (controller: MainTabBarController, _) in
             if let scene = controller.view.window?.windowScene {
@@ -278,26 +280,28 @@ class MainTabBarController: UITabBarController, @MainActor NavigationProtocol {
         anchorMiniPlayerToBottom()
     }
 
-    // MARK: - UITabBarDelegate
+    // MARK: - UITabBarControllerDelegate
 
-    override func tabBar(_ tabBar: UITabBar, didSelect item: UITabBarItem) {
-        let tabIndex = item.tag
+    func tabBarController(_ tabBarController: UITabBarController, shouldSelect viewController: UIViewController) -> Bool {
+        guard let tabIndex = viewControllers?.firstIndex(of: viewController) else { return true }
+
         if tabIndex == selectedIndex, let navController = selectedViewController as? UINavigationController, navController.visibleViewController == navController.viewControllers.first {
             // the user has tapped on a tab they are already at the root of, so trigger an action so we can handle this
             NotificationCenter.default.post(name: Constants.Notifications.tappedOnSelectedTab, object: tabIndex)
         }
 
+        let tab = pcTabs[tabIndex]
         if tabIndex != selectedIndex {
-            let tab = pcTabs[tabIndex]
             trackTabOpened(tab)
             AnalyticsHelper.tabSelected(tab: tab)
         }
 
-        if item === profileTabBarItem, FeatureFlag.whatsNewFeed.enabled {
+        if tab == .profile, FeatureFlag.whatsNewFeed.enabled {
             WhatsNewManager.shared.markFeedAsSeen()
         }
 
         UserDefaults.standard.set(tabIndex, forKey: Constants.UserDefaults.lastTabOpened)
+        return true
     }
 
     // MARK: - NavigationProtocol
