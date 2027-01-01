@@ -4,8 +4,9 @@ import Kingfisher
 import PocketCastsDataModel
 import PocketCastsUtils
 
+@MainActor
 class CarPlayImageHelper {
-    static var imageCache = ImageManager.makeCache(name: "carplay_cache")
+    static let imageCache = ImageManager.makeCache(name: "carplay_cache")
     static var carTraitCollection: UITraitCollection? {
         didSet { placeholderImages.removeAll() }
     }

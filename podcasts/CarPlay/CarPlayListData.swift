@@ -1,6 +1,7 @@
 import CarPlay
 import Foundation
 
+@MainActor
 final class CarPlayListData {
     typealias SectionDataSource = () -> [CPListSection]?
 
