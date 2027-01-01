@@ -33,7 +33,7 @@ class PositionSyncTask: ApiBaseTask, @unchecked Sendable {
             let (_, httpStatus) = postToServer(url: url, token: token, data: data)
 
             if httpStatus == ServerConstants.HttpConstants.ok {
-                FileLog.shared.addMessage("Sent position \(position.map(String.init) ?? "none") status \(episode.playingStatus) for episode \(episode.displayableTitle()) to server")
+                FileLog.shared.addMessage("Sent position \(position.map(String.init) ?? "none") status \(episode.playingStatus) for episode \(episode.displayableTitle) to server")
             } else {
                 FileLog.shared.addMessage("Save position failed \(httpStatus)")
             }

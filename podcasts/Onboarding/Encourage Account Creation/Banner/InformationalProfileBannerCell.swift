@@ -1,7 +1,7 @@
 import UIKit
 
 class InformationalProfileBannerCell: ThemeableCell {
-    static var identifier = "InformationalBannerIdentifier"
+    static let identifier = "InformationalBannerIdentifier"
 
     private lazy var informationalBannerCoordinator: InformationalBannerViewCoordinator = {
         let viewModel = InformationalBannerViewModel(bannerType: .profile)

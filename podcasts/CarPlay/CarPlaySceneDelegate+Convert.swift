@@ -8,7 +8,7 @@ extension CarPlaySceneDelegate {
         var items = [CPListItem]()
         for episode in episodes {
             let artwork = showArtwork ? CarPlayImageHelper.image(for: episode) : nil
-            let item = CPListItem(text: episode.displayableTitle(), detailText: episode.subTitle(), image: artwork)
+            let item = CPListItem(text: episode.displayableTitle, detailText: episode.subTitle(), image: artwork)
 
             if episode.unplayed() {
                 item.playbackProgress = 0
@@ -72,7 +72,7 @@ extension CarPlaySceneDelegate {
             let elements = episodes.map { episode in
                 CPListImageRowItemRowElement(
                     image: CarPlayImageHelper.image(for: episode, maxSize: CPListImageRowItemRowElement.maximumImageSize),
-                    title: episode.displayableTitle(),
+                    title: episode.displayableTitle,
                     subtitle: episode.subTitle()
                 )
             }
@@ -80,7 +80,7 @@ extension CarPlaySceneDelegate {
         } else {
             let images = episodes.map { CarPlayImageHelper.image(for: $0, maxSize: CPListImageRowItem.maximumImageSize) }
             if #available(iOS 17.4, *) {
-                item = CPListImageRowItem(text: L10n.carplayUpNextQueue, images: images, imageTitles: episodes.map { $0.displayableTitle() })
+                item = CPListImageRowItem(text: L10n.carplayUpNextQueue, images: images, imageTitles: episodes.map { $0.displayableTitle })
             } else {
                 item = CPListImageRowItem(text: L10n.carplayUpNextQueue, images: images)
             }

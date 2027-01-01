@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import PocketCastsUtils
 
+@MainActor
 class ImportViewModel: OnboardingModel {
     var navigationController: UINavigationController?
     let availableSources: [ImportSource]
@@ -96,7 +97,7 @@ class ImportViewModel: OnboardingModel {
             }
         }
 
-        func openApp() {
+        @MainActor func openApp() {
             guard let url else { return }
 
             UIApplication.shared.open(url)
@@ -150,28 +151,23 @@ extension ImportViewModel {
 
 // MARK: - OPML from URL
 extension ImportViewModel {
-    func importFromURL(_ url: URL, completion: @escaping ((Bool) -> Void)) {
-        let task = URLSession.shared.dataTask(with: url) { data, _, error in
-            guard let data else {
-                print("Error downloading data: \(error?.localizedDescription ?? "Unknown error")")
-                completion(false)
-                return
-            }
-
-            let temporaryDirectory = FileManager.default.temporaryDirectory
-            let fileURL = temporaryDirectory.appendingPathComponent("feed.opml")
-
-            do {
-                try data.write(to: fileURL)
-                print("File downloaded to: \(fileURL)")
-                self.importPodcastsFromOPML(url: fileURL)
-            } catch {
-                print("Error saving file: \(error.localizedDescription)")
-                completion(false)
-            }
+    func importFromURL(_ url: URL) async -> Bool {
+        do {
+            let fileURL = try await Self.downloadOPML(from: url)
+            importPodcastsFromOPML(url: fileURL)
+            return true
+        } catch {
+            print("Error downloading OPML: \(error.localizedDescription)")
+            return false
         }
+    }
 
-        task.resume()
+    @concurrent
+    nonisolated private static func downloadOPML(from url: URL) async throws -> URL {
+        let (data, _) = try await URLSession.shared.data(from: url)
+        let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent("feed.opml")
+        try data.write(to: fileURL)
+        return fileURL
     }
 
     func importPodcastsFromOPML(url: URL) {

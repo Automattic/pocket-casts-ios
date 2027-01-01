@@ -67,12 +67,13 @@ struct SlumberCustomBody: View {
         .buttonStyle(RoundedButtonStyle(theme: theme))
         .padding(.top, 40)
         .padding(.bottom, 15)
-        .onReceive(NotificationCenter.default.publisher(for: ServerNotifications.subscriptionStatusChanged), perform: { _ in
+        .onReceive(NotificationCenter.default.publisher(for: ServerNotifications.subscriptionStatusChanged).receive(on: DispatchQueue.main), perform: { _ in
             viewModel.update()
         })
     }
 }
 
+@MainActor
 class SlumberAnnouncementViewModel: ObservableObject {
     private lazy var upgradeOrRedeemViewModel = SlumberUpgradeRedeemViewModel()
 
@@ -94,7 +95,6 @@ class SlumberAnnouncementViewModel: ObservableObject {
         setUpCopies()
     }
 
-    @MainActor
     func showRedeemOrUpgrade() {
         upgradeOrRedeemViewModel.showRedeemOrUpgrade()
     }
@@ -104,11 +104,11 @@ class SlumberAnnouncementViewModel: ObservableObject {
     }
 }
 
+@MainActor
 class SlumberUpgradeRedeemViewModel: PlusAccountPromptViewModel {
     let feature: PaidFeature = .slumber
     let upgradeSource: PlusUpgradeViewSource = .slumber
 
-    @MainActor
     func showRedeemOrUpgrade() {
         isEligible() ? showRedeem() : upgradeTapped()
     }
@@ -117,7 +117,6 @@ class SlumberUpgradeRedeemViewModel: PlusAccountPromptViewModel {
         SubscriptionHelper.subscriptionFrequencyValue() == .yearly || SubscriptionHelper.hasLifetimeGift()
     }
 
-    @MainActor
     private func showRedeem() {
         guard let parentController = SceneHelper.rootViewController(), let url = URL(string: "https://slumberstudios.com/pocketcasts/") else { return }
 
@@ -126,7 +125,6 @@ class SlumberUpgradeRedeemViewModel: PlusAccountPromptViewModel {
         parentController.present(safariController, animated: true)
     }
 
-    @MainActor
     override func showModal(for product: PlusPricingInfoModel.PlusProductPricingInfo? = nil) {
         guard let parentController = SceneHelper.rootViewController() else { return }
 

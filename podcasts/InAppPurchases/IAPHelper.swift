@@ -467,7 +467,7 @@ extension IAPHelper {
     /// - A product has a free trial
     /// - The user doesn't have an active subscription
     /// - The receipt exists
-    func updateTrialEligibility(completion: (() -> ())? = nil) {
+    func updateTrialEligibility(completion: (@MainActor @Sendable () -> Void)? = nil) {
         guard
             isCheckingEligibility == false,
             let productID = getFirstFreeTrialProductId(),

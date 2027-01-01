@@ -42,7 +42,7 @@ struct EpisodeShowNotesView: View {
                         .font(.caption)
                         .foregroundStyle(Color.pcTextSecondary)
                 }
-                Text(episode.displayableTitle())
+                Text(episode.displayableTitle)
                     .font(.body)
                     .foregroundStyle(Color.pcTextPrimary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -193,7 +193,7 @@ class GoogleCastManager: NSObject, GCKRemoteMediaClientListener, GCKSessionManag
         // a usable HLS stream (HLS feature enabled + valid HLS URL) is video, so the receiver renders it
         // rather than presenting audio-only.
         let isHLS = EpisodeManager.hasHLSStream(episode)
-        let episodeMetadata = GCKMediaMetadata(metadataType: (episode.videoPodcast() || isHLS) ? .movie : .musicTrack)
+        let episodeMetadata = GCKMediaMetadata(metadataType: (episode.videoPodcast || isHLS) ? .movie : .musicTrack)
 
         if let episode = episode as? Episode, let uuid = episode.parentPodcast()?.uuid {
             let episodeImage = GCKImage(url: ServerHelper.imageUrl(podcastUuid: uuid, size: 680), width: 680, height: 680)
@@ -213,7 +213,7 @@ class GoogleCastManager: NSObject, GCKRemoteMediaClientListener, GCKSessionManag
             episodeMetadata.setString(author, forKey: kGCKMetadataKeyAlbumArtist)
         }
 
-        episodeMetadata.setString(episode.displayableTitle(), forKey: kGCKMetadataKeyTitle)
+        episodeMetadata.setString(episode.displayableTitle, forKey: kGCKMetadataKeyTitle)
 
         // custom data that things like the iOS and Android app know to look for
         let episodeInfo = [episodeUuidKey: episode.uuid]

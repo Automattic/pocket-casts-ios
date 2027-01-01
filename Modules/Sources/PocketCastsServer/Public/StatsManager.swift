@@ -12,10 +12,13 @@ public class StatsManager {
         var totalSkipped = -1 as TimeInterval
         var savedAutoSkipping = -1 as TimeInterval
 
-        var isSynced = true
+        var isSynced = false
     }
 
     private let times = Mutex(Times())
+
+    /// Keeps saves in order without blocking the threads that read or update `times`.
+    private let persistLock = Mutex(())
 
     public init() {
         if UserDefaults.standard.object(forKey: ServerConstants.UserDefaults.statsStartDate) as? Date == nil {
@@ -28,6 +31,7 @@ public class StatsManager {
             times.totalListenedTo = timeForKey(ServerConstants.UserDefaults.statsListenedTo)
             times.totalSkipped = timeForKey(ServerConstants.UserDefaults.statsSkipped)
             times.savedAutoSkipping = timeForKey(ServerConstants.UserDefaults.statsAutoSkip)
+            times.isSynced = UserDefaults.standard.bool(forKey: ServerConstants.UserDefaults.statsSyncStatus)
         }
     }
 
@@ -136,7 +140,9 @@ public class StatsManager {
      * method to actually save them between app launches.
      */
     public func persistTimes() {
-        times.withLock { times in
+        persistLock.withLock { _ in
+            let times = times.value
+
             saveTime(times.savedDynamicSpeed, key: ServerConstants.UserDefaults.statsDynamicSpeedSeconds)
             saveTime(times.savedVariableSpeed, key: ServerConstants.UserDefaults.statsVariableSpeed)
             saveTime(times.totalListenedTo, key: ServerConstants.UserDefaults.statsListenedTo)
@@ -148,15 +154,12 @@ public class StatsManager {
     }
 
     public func syncStatus() -> SyncStatus {
-        let isSynced = UserDefaults.standard.bool(forKey: ServerConstants.UserDefaults.statsSyncStatus)
-
-        return isSynced ? SyncStatus.synced : SyncStatus.notSynced
+        times.withLock { $0.isSynced } ? .synced : .notSynced
     }
 
     public func setSyncStatus(_ syncStatus: SyncStatus) {
-        let isSynced = (syncStatus == SyncStatus.synced)
-
-        UserDefaults.standard.set(isSynced, forKey: ServerConstants.UserDefaults.statsSyncStatus)
+        times.withLock { $0.isSynced = syncStatus == .synced }
+        persistTimes()
     }
 
     // MARK: - Remote Stats

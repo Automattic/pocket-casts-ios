@@ -5,7 +5,7 @@ import PocketCastsUtils
 import Firebase
 import FirebaseRemoteConfig
 
-@Observable
+@MainActor @Observable
 class AppCoordinator {
     enum State: Equatable {
         case loading
@@ -40,13 +40,11 @@ class AppCoordinator {
         // data; re-fetch everything behind a spinner first.
         let needsDataLossResync = DataManager.shared.databaseWasCreated && SyncManager.isUserLoggedIn()
 
-        await MainActor.run {
-            userState.refresh()
-            if userState.isLoggedIn {
-                state = needsDataLossResync ? .dataLossResync : .signedIn
-            } else {
-                state = .welcome
-            }
+        userState.refresh()
+        if userState.isLoggedIn {
+            state = needsDataLossResync ? .dataLossResync : .signedIn
+        } else {
+            state = .welcome
         }
         // The resync screen drives its own full sync.
         if userState.isLoggedIn, !needsDataLossResync {
@@ -65,28 +63,32 @@ class AppCoordinator {
         Task {
             // Clear credentials first so anything below can't push the about-to-be-wiped data
             // up to the server.
-            SignOutHelper.signout()
+            await Self.signOut()
 
             // Stop audio and clear the queue before its backing data is removed (main actor).
-            await MainActor.run {
-                PlaybackManager.shared.endPlayback(saveCurrentEpisode: false)
-            }
+            PlaybackManager.shared.endPlayback(saveCurrentEpisode: false)
 
-            DataManager.shared.deleteAllData()
-            DownloadManager.shared.removeAllDownloadedFiles()
-            ImageManager.shared.clearAllImageCaches()
-            clearUserDefaults()
+            await Self.deleteLocalData()
 
-            await MainActor.run {
-                userState.refresh()
-                state = .welcome
-            }
+            userState.refresh()
+            state = .welcome
         }
+    }
+
+    @concurrent private static func signOut() async {
+        SignOutHelper.signout()
+    }
+
+    @concurrent private static func deleteLocalData() async {
+        DataManager.shared.deleteAllData()
+        DownloadManager.shared.removeAllDownloadedFiles()
+        ImageManager.shared.clearAllImageCaches()
+        clearUserDefaults()
     }
 
     /// Wipes `UserDefaults` apart from device-level keys, so the next account to sign in on a
     /// shared Apple TV doesn't inherit the previous user's preferences (playback speed, theme, …).
-    private func clearUserDefaults() {
+    nonisolated private static func clearUserDefaults() {
         let defaults = UserDefaults.standard
 
         let preservedKeys = [
@@ -157,7 +159,9 @@ class AppCoordinator {
 
     private func setupSignOutObservation() {
         NotificationCenter.default.addObserver(forName: .serverUserWillBeSignedOut, object: nil, queue: .main) { [weak self] notification in
-            self?.handleSignOutNotification(notification)
+            MainActor.assumeIsolated {
+                self?.handleSignOutNotification(notification)
+            }
         }
     }
 

@@ -5,7 +5,7 @@ import PocketCastsDataModel
 import PocketCastsUtils
 
 @MainActor
-class LoginCoordinator: NSObject, @MainActor OnboardingModel {
+class LoginCoordinator: NSObject, OnboardingModel {
     weak var navigationController: UINavigationController? = nil
     let headerImages: [LoginHeaderImage]
     var continuePurchasing: ProductInfo? = nil

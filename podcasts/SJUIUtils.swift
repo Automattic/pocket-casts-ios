@@ -1,18 +1,13 @@
 import Foundation
 import UIKit
 
+@MainActor
 enum SJUIUtils {
     static func showAlert(title: String, message: String?, from: UIViewController?, completion: (() -> Void)? = nil) {
         guard let controller = from else { return }
 
         let alert = createDialog(title: title, message: message)
-        if Thread.isMainThread {
-            controller.present(alert, animated: true, completion: completion)
-        } else {
-            DispatchQueue.main.async {
-                controller.present(alert, animated: true, completion: completion)
-            }
-        }
+        controller.present(alert, animated: true, completion: completion)
     }
 
     static func navController(for controller: UIViewController, navStyle: ThemeStyle = .secondaryUi01, titleStyle: ThemeStyle = .secondaryText01, iconStyle: ThemeStyle = .primaryIcon01, themeOverride: Theme.ThemeType? = nil) -> PCNavigationController {

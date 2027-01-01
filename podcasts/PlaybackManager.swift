@@ -55,7 +55,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     private let hasReportedSourceResolved = Mutex(false)
 
     /// Set at runtime when the currently playing stream is found to contain video tracks
-    /// (e.g. an HLS stream carrying video). Complements `Episode.videoPodcast()`, which is
+    /// (e.g. an HLS stream carrying video). Complements `Episode.videoPodcast`, which is
     /// based on the progressive file's MIME type and can't see into an HLS alternate enclosure.
     /// Atomic because it's read from now-playing updates that can run off the main queue.
     private let currentStreamContainsVideo = Mutex(false)
@@ -120,10 +120,10 @@ class PlaybackManager: ServerPlaybackDelegate {
             self?.handleSystemAudioReset(notification)
         }
 
-        NotificationCenter.default.addObserver(self, selector: #selector(handleSkipTimesChanged), name: Constants.Notifications.skipTimesChanged, object: nil)
+        Constants.Notifications.skipTimesChanged.addObserver(self, selector: #selector(handleSkipTimesChanged))
         NotificationCenter.default.addObserver(self, selector: #selector(handleEpisodeDidUpdate(_:)), name: Constants.Notifications.userEpisodeUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(handleEpisodeDidDownload(_:)), name: Constants.Notifications.episodeDownloaded, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(updateExtraActions), name: Constants.Notifications.extraMediaSessionActionsChanged, object: nil)
+        Constants.Notifications.extraMediaSessionActionsChanged.addObserver(self, selector: #selector(updateExtraActions))
         NotificationCenter.default.addObserver(self, selector: #selector(refreshRemoteCommands), name: Constants.Notifications.remoteCommandSettingsChanged, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateNowPlayingInfo), name: Constants.Notifications.userEpisodeUpdated, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(updateAllNowPlayingData), name: .episodeEmbeddedArtworkLoaded, object: nil)
@@ -181,7 +181,7 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     func load(episode: BaseEpisode, autoPlay: Bool, overrideUpNext: Bool, saveCurrentEpisode: Bool = true, completion: (() -> Void)? = nil) {
-        FileLog.shared.addMessage("Loading \(episode.displayableTitle()) with UUID \(episode.uuid) autoPlay \(autoPlay) overrideUpNext: \(overrideUpNext)")
+        FileLog.shared.addMessage("Loading \(episode.displayableTitle) with UUID \(episode.uuid) autoPlay \(autoPlay) overrideUpNext: \(overrideUpNext)")
 
         // if the user has built an Up Next list, preserve that but make this the currently playing episode
         if !overrideUpNext, queue.upNextCount > 0, let currEpisode = currentEpisode, currEpisode.uuid != episode.uuid {
@@ -284,7 +284,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         activateAudioSession(completion: { _ in
             self.updateCommandCenterSkipTimes(addTarget: false)
             self.updateExtraActions()
-            if currEpisode.videoPodcast() {
+            if currEpisode.videoPodcast {
                 self.audioSessionManager.setVideoMode()
             }
         })
@@ -345,7 +345,7 @@ class PlaybackManager: ServerPlaybackDelegate {
                 self.analyticsPlaybackHelper.playbackSourceResolved(for: currEpisode)
             }
 
-            if currEpisode.videoPodcast() {
+            if currEpisode.videoPodcast {
                 self.audioSessionManager.setVideoMode()
             }
 
@@ -753,7 +753,7 @@ class PlaybackManager: ServerPlaybackDelegate {
 
         guard let nextEpisode = queue.episodeAt(index: index) else { return }
 
-        FileLog.shared.addMessage("Play Next Episode \(nextEpisode.displayableTitle())")
+        FileLog.shared.addMessage("Play Next Episode \(nextEpisode.displayableTitle)")
 
         if queueCount > 1, index > 0 {
             queue.move(episode: nextEpisode, to: 0)
@@ -862,14 +862,14 @@ class PlaybackManager: ServerPlaybackDelegate {
     }
 
     /// Whether the current episode should be presented as video, considering the feed metadata
-    /// (`videoPodcast()`), any video tracks detected at runtime in the stream, and actual HLS playback
+    /// (`videoPodcast`), any video tracks detected at runtime in the stream, and actual HLS playback
     /// (`willPlayViaHLS`), which we assume is video.
     var isCurrentEpisodeVideo: Bool {
         guard let episode = currentEpisode else { return false }
         // Assume HLS episodes are video so the player can go full screen immediately, without waiting to
         // detect video tracks at runtime. Use willPlayViaHLS so this only applies when the current source
         // is actually HLS (a downloaded episode plays its local file, which may not be video).
-        return episode.videoPodcast() || currentStreamContainsVideo.value || EpisodeManager.willPlayViaHLS(episode)
+        return episode.videoPodcast || currentStreamContainsVideo.value || EpisodeManager.willPlayViaHLS(episode)
     }
 
     /// When the global "Audio only" setting is on (and HLS playback is enabled), every video episode
@@ -926,7 +926,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             switchedToVideo = videoRenderingEnabled.withLock { $0.toggle(); return $0 }
         }
         analyticsPlaybackHelper.videoRenderingToggled(switchedToVideo: switchedToVideo, episode: episode)
-        NotificationCenter.default.post(name: Constants.Notifications.videoRenderingToggled, object: nil)
+        Constants.Notifications.videoRenderingToggled.post()
     }
 
     private func hasDownloadedFile(_ episode: BaseEpisode) -> Bool {
@@ -1115,11 +1115,11 @@ class PlaybackManager: ServerPlaybackDelegate {
         // Trim silence relies on the EffectsPlayer audio engine; HLS plays through AVPlayer, which can't do it.
         #if APPCLIP
         if let episode = currentEpisode {
-            return !episode.videoPodcast() && !EpisodeManager.willPlayViaHLS(episode)
+            return !episode.videoPodcast && !EpisodeManager.willPlayViaHLS(episode)
         }
         #elseif !os(watchOS) && !os(tvOS)
             if let episode = currentEpisode {
-                return !episode.videoPodcast() && !EpisodeManager.willPlayViaHLS(episode) && !GoogleCastManager.shared.connectedOrConnectingToDevice()
+                return !episode.videoPodcast && !EpisodeManager.willPlayViaHLS(episode) && !GoogleCastManager.shared.connectedOrConnectingToDevice()
             }
         #endif
 
@@ -1400,9 +1400,9 @@ class PlaybackManager: ServerPlaybackDelegate {
         if let episode = currentEpisode {
             autoplayIfNeeded()
 
-            FileLog.shared.addMessage("Finished playing \(episode.displayableTitle())")
+            FileLog.shared.addMessage("Finished playing \(episode.displayableTitle)")
             Analytics.track(.playerEpisodeCompleted, properties: [
-                "podcast_uuid": episode.parentIdentifier(),
+                "podcast_uuid": episode.parentIdentifier,
                 "episode_uuid": episode.uuid
             ].merging(AnalyticsPlaybackHelper.hlsLifecycleProperties(for: episode)) { current, _ in current })
             episode.playingStatus = PlayingStatus.completed.rawValue
@@ -1516,7 +1516,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         guard let currEpisode = currentEpisode else { return }
 
         // check for rogue settings
-        if currEpisode.videoPodcast() {
+        if currEpisode.videoPodcast {
             let currEffects = effects
             currEffects.trimSilence = .off
         }
@@ -1568,7 +1568,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         // HLS must be played by AVPlayer (DefaultPlayer): EffectsPlayer is an audio-only AVAudioEngine
         // pipeline that can't render video, and routing HLS through it desyncs audio from the video surface.
         let audioReadyForEffectsPlayer = (currEpisode.downloaded(pathFinder: DownloadManager.shared) && effects.trimSilence != .off) || currEpisode.bufferedForStreaming()
-        if !isPlayingOverAirplay, !currEpisode.videoPodcast(), !EpisodeManager.willPlayViaHLS(currEpisode), audioReadyForEffectsPlayer {
+        if !isPlayingOverAirplay, !currEpisode.videoPodcast, !EpisodeManager.willPlayViaHLS(currEpisode), audioReadyForEffectsPlayer {
             possiblePlayers.append(EffectsPlayer.self)
         }
         #endif
@@ -1671,7 +1671,7 @@ class PlaybackManager: ServerPlaybackDelegate {
         let isUserLoggedIn = SyncManager.isUserLoggedIn()
         DataManager.shared.saveEpisode(playedUpTo: upTo, episode: currEpisode, updateSyncFlag: isUserLoggedIn)
         DataManager.shared.updateEpisodePlaybackInteractionDate(episode: currEpisode)
-        FileLog.shared.addMessage("saving played up to \(upTo) for episode \(currEpisode.displayableTitle())")
+        FileLog.shared.addMessage("saving played up to \(upTo) for episode \(currEpisode.displayableTitle)")
         if sendToServerImmediately, isUserLoggedIn {
             ApiServerHandler.saveUpTo(time: upTo, duration: duration, episode: currEpisode)
         }
@@ -1862,13 +1862,13 @@ class PlaybackManager: ServerPlaybackDelegate {
     func forceUpdateChapterInfo() {
         queue.nowPlayingEpisodeChanged()
 
-        guard let episode = currentEpisode, episode.mayContainChapters() else { return }
+        guard let episode = currentEpisode, episode.mayContainChapters else { return }
 
         chapterManager.parseChapters(episode: episode, duration: duration)
     }
 
     private func updateChapterInfo() {
-        guard let episode = currentEpisode, episode.mayContainChapters(), !chapterManager.haveTriedToParseChaptersFor(episodeUuid: episode.uuid) else { return }
+        guard let episode = currentEpisode, episode.mayContainChapters, !chapterManager.haveTriedToParseChaptersFor(episodeUuid: episode.uuid) else { return }
 
         chapterManager.parseChapters(episode: episode, duration: duration)
     }
@@ -2424,7 +2424,7 @@ class PlaybackManager: ServerPlaybackDelegate {
             }
 
             load(episode: refreshedEpisode, autoPlay: currentlyPlaying, overrideUpNext: false, saveCurrentEpisode: false)
-            if refreshedEpisode.videoPodcast() {
+            if refreshedEpisode.videoPodcast {
                 NotificationCenter.postOnMainThread(notification: Constants.Notifications.videoPlaybackEngineSwitched)
             }
         }
@@ -2438,13 +2438,13 @@ class PlaybackManager: ServerPlaybackDelegate {
            !episodeIsChanging,
            effects.trimSilence == .off,
            !playerSwitchRequired,
-           !refreshedEpisode.videoPodcast(),
+           !refreshedEpisode.videoPodcast,
            // HLS is streamed directly (no stream-and-cache), so when playback finishes downloading we must reload to switch to the downloaded local file
            !EpisodeManager.hasHLSStream(refreshedEpisode) {
             return false
         } else {
             if !episodeIsChanging {
-                FileLog.shared.addMessage("Playback Manager: Needs to reload current episode [\(refreshedEpisode.title ?? "") - \(refreshedEpisode.uuid)].\n Possible Reasons: Trim silence: \(effects.trimSilence), Player switch required: \(playerSwitchRequired), Video podcast: \(refreshedEpisode.videoPodcast())")
+                FileLog.shared.addMessage("Playback Manager: Needs to reload current episode [\(refreshedEpisode.title ?? "") - \(refreshedEpisode.uuid)].\n Possible Reasons: Trim silence: \(effects.trimSilence), Player switch required: \(playerSwitchRequired), Video podcast: \(refreshedEpisode.videoPodcast)")
             }
             return true
         }
@@ -2518,7 +2518,7 @@ class PlaybackManager: ServerPlaybackDelegate {
            let episode = currentEpisode {
 
             if let nextEpisode = AutoplayHelper.shared.nextEpisode(currentEpisodeUuid: episode.uuid) {
-                FileLog.shared.addMessage("Autoplaying next episode: \(nextEpisode.displayableTitle())")
+                FileLog.shared.addMessage("Autoplaying next episode: \(nextEpisode.displayableTitle)")
                 queue.add(episode: nextEpisode, fireNotification: false)
                 Analytics.track(.playbackEpisodeAutoplayed, properties: ["episode_uuid": nextEpisode.uuid].merging(AnalyticsPlaybackHelper.hlsLifecycleProperties(for: nextEpisode, isCurrentEpisode: false)) { current, _ in current })
                 return

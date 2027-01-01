@@ -231,27 +231,27 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         let episodePlayingBeforeChanges = ServerConfig.shared.playbackDelegate?.currentEpisode
         var uuids = [String]()
         let savesInBulk = FeatureFlag.efficientUpNextSaves.enabled
-        var newEpisodes = [String: PlaylistEpisode]()
+        var newEpisodes = [String: UpNextEpisode]()
         if !modifiedList.isEmpty {
             for (index, episodeInfo) in modifiedList.enumerated() {
                 uuids.append(episodeInfo.uuid)
 
                 // if the episode exists in the queue already
                 // move it to a new position if it's not already there
-                if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episodeInfo.uuid) {
+                if var existingEpisode = dataManager.findUpNextEpisode(uuid: episodeInfo.uuid) {
                     FileLog.shared.addMessage("UpNextSyncTask: Found episode \(episodeInfo.uuid) in the queue already at position \(existingEpisode.episodePosition)")
 
                     if existingEpisode.episodePosition != Int32(index) {
                         FileLog.shared.addMessage("UpNextSyncTask: Moving existing episode \(episodeInfo.uuid) from \(existingEpisode.episodePosition) to \(index)")
                         if !savesInBulk {
                             existingEpisode.episodePosition = Int32(index)
-                            dataManager.save(playlistEpisode: existingEpisode)
+                            dataManager.save(upNextEpisode: existingEpisode)
                         }
                     }
                 } else {
                     FileLog.shared.addMessage("UpNextSyncTask: Incoming episode not found \(episodeInfo.uuid) in the devices queue.")
 
-                    let newEpisode = PlaylistEpisode()
+                    var newEpisode = UpNextEpisode()
                     newEpisode.episodePosition = Int32(index)
                     newEpisode.episodeUuid = episodeInfo.uuid
 
@@ -260,17 +260,17 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
                     // 1. If the new episode exists in the local database already, then just add it to the queue
                     if let localEpisode = dataManager.findBaseEpisode(uuid: episodeInfo.uuid) {
-                        FileLog.shared.addMessage("UpNextSyncTask: Episode \(localEpisode.displayableTitle()) exists in local DB, adding to the queue")
+                        FileLog.shared.addMessage("UpNextSyncTask: Episode \(localEpisode.displayableTitle) exists in local DB, adding to the queue")
                         // The server may carry the HLS stream in the episode's alternate enclosures; pick it
                         // up here so synced episodes can stream HLS without waiting for a full feed refresh.
                         updateHLSUrlIfNeeded(for: localEpisode, from: episodeInfo)
                         // we already have this episode, so all good save the Up Next item
-                        newEpisode.podcastUuid = localEpisode.parentIdentifier()
-                        newEpisode.title = localEpisode.displayableTitle()
+                        newEpisode.podcastUuid = localEpisode.parentIdentifier
+                        newEpisode.title = localEpisode.displayableTitle
                         if savesInBulk {
                             newEpisodes[episodeInfo.uuid] = newEpisode
                         } else {
-                            dataManager.save(playlistEpisode: newEpisode)
+                            dataManager.save(upNextEpisode: newEpisode)
                         }
                     }
                     // 2. If the episode is a custom episode..
@@ -283,7 +283,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         if savesInBulk {
                             newEpisodes[episodeInfo.uuid] = newEpisode
                         } else {
-                            dataManager.save(playlistEpisode: newEpisode)
+                            dataManager.save(upNextEpisode: newEpisode)
                         }
                     }
                     // 3. The episode is not in the local database, and is not custom so it will attempt to retrieve the episode from
@@ -307,7 +307,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
                                 newEpisode.podcastUuid = episodeInfo.podcast
                                 newEpisode.title = episodeInfo.title
-                                self.dataManager.save(playlistEpisode: newEpisode)
+                                self.dataManager.save(upNextEpisode: newEpisode)
                             } else {
                                 FileLog.shared.addMessage("UpNextSyncTask [EpisodeServerFetch]: Episode (UUID: \(episodeInfo.uuid) - Title: \(episodeInfo.title)) NOT FOUND. It will not be added to the queue")
                             }
@@ -414,10 +414,10 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         }
     }
 
-    private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: PlaylistEpisode]) {
+    private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: UpNextEpisode]) {
         var queued = Dictionary(dataManager.allUpNextPlaylistEpisodes().map { ($0.episodeUuid, $0) }, uniquingKeysWith: { first, _ in first })
         var newEpisodes = newEpisodes
-        var ordered = [PlaylistEpisode]()
+        var ordered = [UpNextEpisode]()
         for uuid in uuids {
             let newEpisode = newEpisodes.removeValue(forKey: uuid)
             guard let episode = queued.removeValue(forKey: uuid) ?? newEpisode else { continue }
@@ -425,15 +425,15 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             ordered.append(episode)
         }
 
-        let unsaved = Array(ordered.enumerated()).drop { index, episode in
-            episode.id != 0 && episode.episodePosition == Int32(index)
+        let firstUnsaved = ordered.enumerated().first { index, episode in
+            episode.id == 0 || episode.episodePosition != Int32(index)
         }
-        guard !unsaved.isEmpty else { return }
+        guard let firstUnsavedIndex = firstUnsaved?.offset else { return }
 
-        for (index, episode) in unsaved {
-            episode.episodePosition = Int32(index)
+        for index in firstUnsavedIndex..<ordered.count {
+            ordered[index].episodePosition = Int32(index)
         }
-        dataManager.save(playlistEpisodes: unsaved.map(\.element))
+        dataManager.save(upNextEpisodes: Array(ordered[firstUnsavedIndex...]))
     }
 
     private func addPlayingEpisode(list: [Api_UpNextResponse.EpisodeResponse]) -> [Api_UpNextResponse.EpisodeResponse] {
@@ -455,9 +455,9 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
         var episodeInfo = Api_UpNextResponse.EpisodeResponse()
         episodeInfo.uuid = playingEpisode.uuid
-        episodeInfo.title = playingEpisode.displayableTitle()
+        episodeInfo.title = playingEpisode.displayableTitle
         episodeInfo.url = playingEpisode.downloadUrl ?? ""
-        episodeInfo.podcast = playingEpisode.parentIdentifier()
+        episodeInfo.podcast = playingEpisode.parentIdentifier
         modifiedList.insert(episodeInfo, at: 0)
 
         return modifiedList
@@ -497,9 +497,9 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             for uuid in uuidArr {
                 if let episode = dataManager.findBaseEpisode(uuid: uuid) {
                     var episodeInfo = Api_UpNextEpisodeRequest()
-                    episodeInfo.title = episode.displayableTitle()
+                    episodeInfo.title = episode.displayableTitle
                     episodeInfo.url = episode.downloadUrl ?? ""
-                    episodeInfo.podcast = episode.parentIdentifier()
+                    episodeInfo.podcast = episode.parentIdentifier
                     episodeInfo.uuid = episode.uuid
                     if let date = episode.publishedDate {
                         episodeInfo.published = Google_Protobuf_Timestamp(date: date)
@@ -522,11 +522,11 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         change.modified = action.utcTime
 
         if let episode = dataManager.findBaseEpisode(uuid: uuid) {
-            change.title = episode.displayableTitle()
+            change.title = episode.displayableTitle
             if episode is Episode, let url = episode.downloadUrl {
                 change.url = url
             }
-            change.podcast = episode.parentIdentifier()
+            change.podcast = episode.parentIdentifier
             if let date = episode.publishedDate {
                 change.published = Google_Protobuf_Timestamp(date: date)
             }

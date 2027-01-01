@@ -24,9 +24,9 @@ struct EpisodeDateHelper {
                 return
             }
 
-            if episode.isBonus() {
+            if episode.isBonus {
                 setRowTitle(dateText: episodeDate, episode: episode, label: label, tintColor: tintColor, indicatorText: L10n.episodeIndicatorBonus.localizedUppercase)
-            } else if episode.isTrailer() {
+            } else if episode.isTrailer {
                 let indicator = seasonTrailerText(episode.seasonNumber).localizedUppercase
                 setRowTitle(dateText: episodeDate, episode: episode, label: label, tintColor: tintColor, indicatorText: indicator)
             } else {
@@ -40,9 +40,9 @@ struct EpisodeDateHelper {
             guard let episode = episode as? Episode else {
                 return episodeDate
             }
-            if episode.isBonus() {
+            if episode.isBonus {
                 return rowTitle(dateText: episodeDate, episode: episode, indicatorText: L10n.episodeIndicatorBonus.localizedUppercase)
-            } else if episode.isTrailer() {
+            } else if episode.isTrailer {
                 let indicator = seasonTrailerText(episode.seasonNumber).localizedUppercase
                 return rowTitle(dateText: episodeDate, episode: episode, indicatorText: indicator)
             } else {
@@ -89,9 +89,9 @@ struct EpisodeDateHelper {
                 return episodeDate
             }
 
-            if episode.isBonus() {
+            if episode.isBonus {
                 return rowTitle(dateText: episodeDate, episode: episode, indicatorText: L10n.episodeIndicatorBonus)
-            } else if episode.isTrailer() {
+            } else if episode.isTrailer {
                 let indicator = seasonTrailerText(episode.seasonNumber)
                 return rowTitle(dateText: episodeDate, episode: episode, indicatorText: indicator)
             }

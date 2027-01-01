@@ -127,7 +127,7 @@ class PodcastManager: NSObject {
     }
 
     private func checkForEpisodesToDownload(podcast: Podcast) {
-        if !podcast.autoDownloadOn() { return }
+        if !podcast.isAutoDownloadOn { return }
         let episodesLimit = FeatureFlag.autoDownloadOnSubscribe.enabled ? Settings.autoDownloadLimits.rawValue : 4
         let latestEpisodes = dataManager.findEpisodesWhere(customWhere: "podcast_id == ? ORDER BY publishedDate DESC, addedDate DESC LIMIT ?", arguments: [podcast.id, episodesLimit])
         guard let latestEpisode = latestEpisodes.first else { return } // no episodes to download
@@ -142,7 +142,7 @@ class PodcastManager: NSObject {
                 }
             }
 
-            if episode.exemptFromAutoDownload() || episode.downloaded(pathFinder: downloadManager) || episode.queued() || episode.downloading() { continue }
+            if episode.isExemptFromAutoDownload || episode.downloaded(pathFinder: downloadManager) || episode.queued() || episode.downloading() { continue }
 
             if Settings.autoDownloadMobileDataAllowed() || NetworkUtils.shared.isConnectedToUnexpensiveConnection() {
                 downloadManager.addToQueue(episodeUuid: episode.uuid, fireNotification: false, autoDownloadStatus: .autoDownloaded)

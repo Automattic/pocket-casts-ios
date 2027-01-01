@@ -5,6 +5,7 @@ import XCTest
 @testable import PocketCastsDataModel
 
 /// The header's category and author line: what each part is, and where tapping it goes.
+@MainActor
 final class PodcastHeaderViewModelTests: XCTestCase {
     func testTheAuthorOpensTheNetworkThePodcastBelongsTo() {
         let line = viewModel(networkListId: "cdb75bc0-9f5a-4217-b1ca-f573821a7913").displayCategoryAndAuthor(networkTint: .red)

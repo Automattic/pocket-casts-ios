@@ -7,13 +7,13 @@ protocol SortOption: Identifiable, CaseIterable, Equatable {
 }
 
 extension PodcastEpisodeSortOrder: @retroactive Identifiable, SortOption {
-    static var pickerTitle: String = L10n.sortEpisodes
+    static let pickerTitle: String = L10n.sortEpisodes
 
     public var id: Int32 { rawValue }
 }
 
 extension LibrarySort: @retroactive Identifiable, SortOption {
-    static var pickerTitle: String = L10n.podcastsSort
+    static let pickerTitle: String = L10n.podcastsSort
     public var id: Int { Int(rawValue) }
 
     static var allCases: [LibrarySort] {
@@ -22,6 +22,6 @@ extension LibrarySort: @retroactive Identifiable, SortOption {
 }
 
 extension UploadedSort: @retroactive Identifiable, SortOption {
-    static var pickerTitle: String = L10n.filesSort
+    static let pickerTitle: String = L10n.filesSort
     public var id: Int32 { rawValue }
 }

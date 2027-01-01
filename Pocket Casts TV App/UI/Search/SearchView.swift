@@ -15,24 +15,12 @@ struct SearchView<ViewModel: SearchableViewModel>: View {
                 SearchResultsView(model: model)
             }
             .searchable(text: $searchText, prompt: L10n.tvSearchPrompt)
+            // Keep these as plain `Text`. Wrapping a suggestion in a `Button` sends tvOS
+            // into an endless focus loop, freezing the app when the suggestion gets focus.
             .searchSuggestions {
-                if model.isInSearchMode {
-                    ForEach(model.autoCompleteSuggestions, id: \.self) { suggestion in
-                        Button {
-                            Analytics.track(.searchPredictiveTermTapped, properties: ["term": suggestion, "source": "search"])
-                        } label: {
-                            Text(suggestion)
-                                .searchCompletion(suggestion)
-                        }
-                    }
-                } else {
-                    ForEach(model.searchHistory, id: \.self) { search in
-                        Button {
-                            Analytics.track(.searchHistoryItemTapped, properties: ["type": "search_term", "source": "search"])
-                        } label: {
-                            Text(search).searchCompletion(search)
-                        }
-                    }
+                ForEach(suggestions, id: \.self) { suggestion in
+                    Text(suggestion)
+                        .searchCompletion(suggestion)
                 }
             }
             .searchScopes($model.scope) {
@@ -46,7 +34,8 @@ struct SearchView<ViewModel: SearchableViewModel>: View {
             .onSubmit {
                 model.saveHistory(searchText)
             }
-            .onChange(of: searchText) { _, newValue in
+            .onChange(of: searchText) { oldValue, newValue in
+                trackSuggestionTapped(oldValue: oldValue, newValue: newValue)
                 model.search(query: newValue)
             }
             .onChange(of: model.scope) { _, newValue in
@@ -58,6 +47,24 @@ struct SearchView<ViewModel: SearchableViewModel>: View {
         }
         .syncNavigationDetail(path: path.navigationPath, tabRouter: tabRouter)
         .environment(path)
+    }
+
+    private var suggestions: [String] {
+        model.isInSearchMode ? model.autoCompleteSuggestions : model.searchHistory
+    }
+
+    /// Plain suggestions have no tap action, so a tap is inferred from the search text
+    /// becoming one of them in a single change. Edits of one character are ignored, as
+    /// those come from the keyboard.
+    private func trackSuggestionTapped(oldValue: String, newValue: String) {
+        guard abs(newValue.count - oldValue.count) > 1, suggestions.contains(newValue) else {
+            return
+        }
+        if model.isInSearchMode {
+            Analytics.track(.searchPredictiveTermTapped, properties: ["term": newValue, "source": "search"])
+        } else {
+            Analytics.track(.searchHistoryItemTapped, properties: ["type": "search_term", "source": "search"])
+        }
     }
 }
 

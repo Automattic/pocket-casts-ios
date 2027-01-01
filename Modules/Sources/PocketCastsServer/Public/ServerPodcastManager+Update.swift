@@ -157,7 +157,7 @@ extension ServerPodcastManager {
             // For subscribed podcasts, only add older episodes, newer ones are handled by a refresh
             // so stuff like auto-download, auto add to up next works as expected
             // However, if this is not a new episode we force update the podcast episodes
-            if podcast.isSubscribed(), episodeDate.timeIntervalSinceNow >= podcast.latestEpisodeDate?.timeIntervalSinceNow ?? TimeInterval.greatestFiniteMagnitude {
+            if podcast.isSubscribed, episodeDate.timeIntervalSinceNow >= podcast.latestEpisodeDate?.timeIntervalSinceNow ?? TimeInterval.greatestFiniteMagnitude {
                 if latestEpisodeWasMissing == false {
                     missingEpisodesThatIsNotTheLatestOnes = true
                 }
@@ -177,7 +177,7 @@ extension ServerPodcastManager {
             episode.lastArchiveInteractionDate = Date()
             episode.publishedDate = episodeDate
             // for podcast you're subscribed to, if we find episodes older than a week, we add them in as archived so they don't flood your filters, etc
-            episode.archived = podcast.isSubscribed() && DateUtil.hasEnoughTimePassed(since: episodeDate, time: 7.days)
+            episode.archived = podcast.isSubscribed && DateUtil.hasEnoughTimePassed(since: episodeDate, time: 7.days)
             if let title = episodeJson["title"] as? String {
                 episode.title = title
             }
@@ -216,7 +216,7 @@ extension ServerPodcastManager {
             dataManager.insertMissing(episodes: Array(newEpisodes.values))
         }
 
-        if !podcast.isSubscribed() {
+        if !podcast.isSubscribed {
             updateLatestEpisodeInfo(podcast: podcast, setDefaults: false)
         } else {
             // for subscribed podcasts remove any non-interacted with episodes that aren't in the server JSON

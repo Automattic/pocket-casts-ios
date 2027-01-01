@@ -4,6 +4,7 @@ import PocketCastsServer
 import SwiftUI
 import PhotosUI
 
+@MainActor
 class ShareProfileViewModel: ObservableObject {
     @Published var displayName: String = "" {
         didSet { Self.saveDisplayName(displayName) }
@@ -50,15 +51,16 @@ class ShareProfileViewModel: ObservableObject {
 
     private func loadData() {
         Task {
-            let podcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-            let episodes = DataManager.shared.episodesWithListenHistory(limit: 10)
-            let filters = DataManager.shared.allPlaylists(includeDeleted: false)
-            await MainActor.run {
-                self.followedPodcasts = podcasts
-                self.recentEpisodes = episodes
-                self.playlists = filters
-            }
+            (followedPodcasts, recentEpisodes, playlists) = await Self.sharedContent()
         }
+    }
+
+    @concurrent
+    nonisolated private static func sharedContent() async -> ([Podcast], [Episode], [EpisodeFilter]) {
+        let podcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
+        let episodes = DataManager.shared.episodesWithListenHistory(limit: 10)
+        let filters = DataManager.shared.allPlaylists(includeDeleted: false)
+        return (podcasts, episodes, filters)
     }
 
     var canContinue: Bool {
@@ -70,7 +72,6 @@ class ShareProfileViewModel: ObservableObject {
         selectedPhotoItem = nil
     }
 
-    @MainActor
     func generateShareItems() -> [Any] {
         let cardView = ShareProfileCardView(viewModel: self)
             .environmentObject(Theme.shared)
@@ -80,11 +81,9 @@ class ShareProfileViewModel: ObservableObject {
 
     private func loadPhoto() {
         guard let item = selectedPhotoItem else { return }
-        item.loadTransferable(type: Data.self) { [weak self] result in
-            DispatchQueue.main.async {
-                if case .success(let data) = result, let data, let image = UIImage(data: data) {
-                    self?.profilePhoto = image
-                }
+        Task { [weak self] in
+            if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
+                self?.profilePhoto = image
             }
         }
     }

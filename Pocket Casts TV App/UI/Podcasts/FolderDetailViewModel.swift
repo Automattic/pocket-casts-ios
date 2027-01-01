@@ -3,7 +3,7 @@ import Foundation
 import PocketCastsDataModel
 import PocketCastsUtils
 
-@Observable
+@MainActor @Observable
 class FolderDetailViewModel {
 
     var folder: Folder
@@ -58,16 +58,17 @@ class FolderDetailViewModel {
     /// can't finish last and overwrite the newer results.
     private func reloadPodcasts(completion: (([Podcast]) -> Void)? = nil) {
         fetchTask?.cancel()
-        fetchTask = Task { [weak self] in
-            guard let self else { return }
-            let podcasts = self.dataManager.allPodcastsInFolder(folder: self.folder)
-            await MainActor.run {
-                // Cancellation happens on the main thread, so this check can't miss a newer reload.
-                guard !Task.isCancelled else { return }
-                self.podcasts = podcasts
-                self.state = podcasts.isEmpty ? .empty : .ready
-                completion?(podcasts)
-            }
+        fetchTask = Task { [weak self, dataManager, folder] in
+            let podcasts = await Self.loadPodcasts(in: folder, using: dataManager)
+            // Cancellation happens on the main thread, so this check can't miss a newer reload.
+            guard let self, !Task.isCancelled else { return }
+            self.podcasts = podcasts
+            self.state = podcasts.isEmpty ? .empty : .ready
+            completion?(podcasts)
         }
+    }
+
+    @concurrent private static func loadPodcasts(in folder: Folder, using dataManager: DataManager) async -> [Podcast] {
+        dataManager.allPodcastsInFolder(folder: folder)
     }
 }

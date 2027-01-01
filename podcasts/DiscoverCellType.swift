@@ -66,6 +66,7 @@ enum DiscoverCellType: CaseIterable {
         let model: DiscoverCellModel
     }
 
+    @MainActor
     func makeViewController(in region: String) -> (UIViewController & DiscoverSummaryProtocol) {
         switch self {
         case .categoriesSelector:
