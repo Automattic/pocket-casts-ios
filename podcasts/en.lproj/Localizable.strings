@@ -6499,16 +6499,16 @@
 /* tv app Now Playing tab */
 "tv_tab_now_playing" = "Now Playing";
 
-/* Title on the screen prompting the user to approve pairing their account with an Apple TV. */
-"device_approve_title" = "Connect to Apple TV";
+/* Title on the screen prompting the user to approve pairing their account with a TV. It can be any TV, such as an Apple TV or an Android TV. */
+"device_approve_tv_title" = "Connect to your TV";
 
 /* Description on the device approval screen explaining that listening will sync and can be disconnected from Settings. */
 "device_approve_description" = "Your listening will sync automatically.\nYou can disconnect at any time from Settings.";
 
-/* Placeholder text for the text field where the user enters the pairing code shown on their Apple TV. */
+/* Placeholder text for the text field where the user enters the pairing code shown on their TV. */
 "device_approve_code_placeholder" = "Insert code";
 
-/* Button title to confirm pairing the account with the Apple TV. */
+/* Button title to confirm pairing the account with the TV. */
 "device_approve_connect_button" = "Connect";
 
 /* Label shown above the user's email on the device approval screen, indicating which account is being used to sign in. */
@@ -6523,11 +6523,11 @@
 /* Message of the alert shown when the pairing code has expired, telling the user to generate a new code on their TV. */
 "device_approve_expired_alert_message" = "Please go back to your TV to generate a new one.";
 
-/* Title of the alert shown when the Apple TV has been successfully connected to the user's account. */
-"device_approve_success_alert_title" = "Apple TV connected";
+/* Title of the alert shown when the TV has been successfully connected to the user's account. */
+"device_approve_tv_success_alert_title" = "TV connected";
 
-/* Message of the alert shown when the Apple TV has been successfully connected to the user's account. */
-"device_approve_success_alert_message" = "Your Apple TV is now connected to your account.";
+/* Message of the alert shown when the TV has been successfully connected to the user's account. */
+"device_approve_tv_success_alert_message" = "Your TV is now connected to your account.";
 
 /* Title of the alert shown when approval failed. */
 "device_approve_generic_error_alert_title" = "Device approval failed";
