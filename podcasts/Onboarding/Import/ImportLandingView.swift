@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ImportLandingView: View {
     @EnvironmentObject var theme: Theme
+    @Environment(\.dismiss) private var dismissAction
     let viewModel: ImportViewModel
 
     var body: some View {
@@ -25,7 +26,9 @@ struct ImportLandingView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(viewModel.availableSources) { importSource in
                             NavigationLink(
-                                destination: ImportDetailsView(importSource: importSource, viewModel: viewModel).environmentObject(theme)
+                                destination: ImportDetailsView(importSource: importSource,
+                                                               viewModel: viewModel,
+                                                               onDone: { dismissAction() }).environmentObject(theme)
                             ) {
                                 ImportSourceRowContent(importSource: importSource)
                             }

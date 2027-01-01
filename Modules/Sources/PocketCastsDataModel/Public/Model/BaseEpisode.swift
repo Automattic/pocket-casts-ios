@@ -33,8 +33,8 @@ import Foundation
     var deselectedChapters: String? { get set }
     var deselectedChaptersModified: Int64 { get set }
 
-    func displayableTitle() -> String
-    func parentIdentifier() -> String
+    var displayableTitle: String { get }
+    var parentIdentifier: String { get }
 
     // MARK: - Download
 
@@ -44,7 +44,7 @@ import Foundation
     func downloading() -> Bool
     func queued() -> Bool
     func waitingForWifi() -> Bool
-    func exemptFromAutoDownload() -> Bool
+    var isExemptFromAutoDownload: Bool { get }
     func pathToDownloadedFile(pathFinder: FilePathProtocol) -> String
     func pathToTempFile(pathFinder: FilePathProtocol) -> String
 
@@ -57,8 +57,8 @@ import Foundation
 
     // MARK: - Meta Data
 
-    func videoPodcast() -> Bool
-    func mayContainChapters() -> Bool
+    var videoPodcast: Bool { get }
+    var mayContainChapters: Bool { get }
 
     var hasBookmarks: Bool { get }
 

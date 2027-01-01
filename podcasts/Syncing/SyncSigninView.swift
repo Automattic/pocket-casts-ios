@@ -190,7 +190,6 @@ final class SyncSigninViewModel: ObservableObject {
     }
 
     // Progress tracking
-    private var totalPodcastsToImport: Int = -1
     private var cancellables = Set<AnyCancellable>()
 
     var isValid: Bool {
@@ -199,13 +198,6 @@ final class SyncSigninViewModel: ObservableObject {
 
     func onAppear(loginAgain: Bool) {
         Analytics.track(.signInShown)
-
-        NotificationCenter.default.publisher(for: ServerNotifications.syncProgressPodcastCount)
-            .compactMap { $0.object as? NSNumber }
-            .sink { [weak self] number in
-                self?.totalPodcastsToImport = number.intValue
-            }
-            .store(in: &cancellables)
 
         // Note: SyncLoadingAlert handles progress notifications automatically via its own subscriptions
 

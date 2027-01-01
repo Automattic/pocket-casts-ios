@@ -4,7 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 
 @MainActor
-class PlusPurchaseModel: PlusPricingInfoModel, @MainActor OnboardingModel {
+class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
     weak var parentController: UIViewController? = nil
 
     // Keep track of our internal state, and pass this to our view
@@ -122,7 +122,7 @@ class PlusPurchaseModel: PlusPricingInfoModel, @MainActor OnboardingModel {
 }
 
 private extension PlusPurchaseModel {
-    nonisolated private func addPaymentObservers() {
+    private func addPaymentObservers() {
         let notificationCenter = NotificationCenter.default
         let notifications = [
             ServerNotifications.iapPurchaseCompleted,

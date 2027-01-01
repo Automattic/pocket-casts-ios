@@ -38,7 +38,7 @@ class PlaylistDetailViewModel: ObservableObject {
     }
 
     var hasSubscribedPodcasts: Bool {
-        dataManager.podcastCount() > 0
+        dataManager.podcastCount > 0
     }
 
     var isPlaylistFull: Bool {

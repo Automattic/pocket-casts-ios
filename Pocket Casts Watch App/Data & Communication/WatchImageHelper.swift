@@ -32,6 +32,6 @@ class WatchImageHelper {
             return userEpisode.urlForImage(size: 960)
         }
 
-        return ServerHelper.imageUrl(podcastUuid: episode.parentIdentifier(), size: 340)
+        return ServerHelper.imageUrl(podcastUuid: episode.parentIdentifier, size: 340)
     }
 }

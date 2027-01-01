@@ -537,7 +537,7 @@ extension AppDelegate {
     private func loadAndShowEpisode(episodeUuid: String, podcastUuid: String, timestamp: TimeInterval? = nil) {
         if let podcast = DataManager.shared.findPodcast(uuid: podcastUuid, includeUnsubscribed: true) {
             // if we're subscribed to the podcast, we'll likely have this episode, just open it
-            if podcast.isSubscribed() {
+            if podcast.isSubscribed {
                 openEpisode(episodeUuid, from: podcast, timestamp: timestamp)
             } else { // if we're not subscribed, than it's possible our local copy is out of date, so we'll need to update it first
                 ServerPodcastManager.shared.updatePodcastIfRequired(podcast: podcast) { _ in

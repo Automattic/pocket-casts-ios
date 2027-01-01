@@ -1,5 +1,6 @@
 import UIKit
 import PocketCastsServer
+import PocketCastsUtils
 
 class SyncLoadingAlert: ShiftyLoadingAlert {
     private var totalPodcastsToImport: Int = 0
@@ -36,8 +37,10 @@ class SyncLoadingAlert: ShiftyLoadingAlert {
     }
 
     @objc private func syncProgressCountKnown(_ notification: Notification) {
-        if let number = notification.object as? NSNumber {
-            totalPodcastsToImport = number.intValue
+        guard let number = notification.object as? NSNumber else { return }
+
+        MainActor.runOrDispatch {
+            self.totalPodcastsToImport = number.intValue
         }
     }
 

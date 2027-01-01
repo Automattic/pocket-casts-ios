@@ -111,7 +111,7 @@ class DownloadSettingsViewController: PCViewController, UITableViewDataSource, U
             let cell = tableView.dequeueReusableCell(withIdentifier: DownloadSettingsViewController.disclosureCellId, for: indexPath) as! DisclosureCell
 
             let allPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-            let allWithAutoDownloadOn = allPodcasts.filter { $0.autoDownloadOn() }
+            let allWithAutoDownloadOn = allPodcasts.filter { $0.isAutoDownloadOn }
 
             cell.cellLabel.text = L10n.selectedPodcastCount(allWithAutoDownloadOn.count)
             cell.cellSecondaryLabel.text = ""
@@ -171,7 +171,7 @@ class DownloadSettingsViewController: PCViewController, UITableViewDataSource, U
             if let podcastSelectController = podcastChooserController {
                 podcastSelectController.delegate = self
                 let allPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-                podcastSelectController.selectedUuids = allPodcasts.filter { $0.autoDownloadOn() }.map(\.uuid)
+                podcastSelectController.selectedUuids = allPodcasts.filter { $0.isAutoDownloadOn }.map(\.uuid)
                 navigationController?.pushViewController(podcastSelectController, animated: true)
             }
         case .filterSelection:
@@ -222,7 +222,7 @@ class DownloadSettingsViewController: PCViewController, UITableViewDataSource, U
     @objc func podcastUpdated(_ notification: Notification) {
         guard let podcastChooserController else { return }
         let allPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-        podcastChooserController.selectedUuids = allPodcasts.filter { $0.autoDownloadOn() }.map(\.uuid)
+        podcastChooserController.selectedUuids = allPodcasts.filter { $0.isAutoDownloadOn }.map(\.uuid)
         podcastChooserController.selectedUuidsUpdated = true
     }
 

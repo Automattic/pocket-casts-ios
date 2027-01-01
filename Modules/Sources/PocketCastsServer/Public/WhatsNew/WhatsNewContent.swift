@@ -5,7 +5,7 @@ import PocketCastsUtils
 ///
 /// The catalog publishes a small set of curated layouts rather than free-form content: a message's
 /// type decides which of these shapes it has, and neither shape can be mixed with the other.
-public enum WhatsNewContent: Hashable {
+public enum WhatsNewContent: Hashable, Sendable {
     /// The ordered pages of a `new_feature`, `tip`, `announcement`, or `known_issue` message.
     case pages([WhatsNewPage])
 
@@ -39,7 +39,7 @@ public enum WhatsNewContent: Hashable {
 /// A page has no identity in the contract; its position in the message is what it's known by. Its
 /// heading and description are what it's published for, so a page always has something to say even
 /// where it has nothing to show.
-public struct WhatsNewPage: Decodable, Hashable {
+public struct WhatsNewPage: Decodable, Hashable, Sendable {
     /// The illustration the page is built around, which a page can go without.
     public let image: WhatsNewImage?
 
@@ -87,7 +87,7 @@ public struct WhatsNewPage: Decodable, Hashable {
 
 /// The image a page is built around, uploaded through the What's New admin workflow and published
 /// to the CDN as a WebP.
-public struct WhatsNewImage: Decodable, Hashable {
+public struct WhatsNewImage: Decodable, Hashable, Sendable {
     public let url: URL
 
     /// The size the image was published at, which the catalog doesn't always know.
@@ -125,11 +125,11 @@ public struct WhatsNewImage: Decodable, Hashable {
 /// The type and its arguments are the same in every locale; only the label is translated. A type
 /// this version doesn't know, or arguments that don't satisfy it, fail to decode, which leaves the
 /// page without a button rather than with one that does nothing.
-public struct WhatsNewAction: Decodable, Hashable {
+public struct WhatsNewAction: Decodable, Hashable, Sendable {
     public let kind: Kind
     public let label: String
 
-    public enum Kind: Hashable {
+    public enum Kind: Hashable, Sendable {
         case createPlaylist
         case openDiscover
         case openFiles
@@ -216,7 +216,7 @@ public struct WhatsNewAction: Decodable, Hashable {
 }
 
 /// The poll a `research` message asks, and the text introducing it.
-public struct WhatsNewResearch: Decodable, Hashable {
+public struct WhatsNewResearch: Decodable, Hashable, Sendable {
     /// What the message says before the question, which not every research message has.
     public let description: String?
 
@@ -238,7 +238,7 @@ public struct WhatsNewResearch: Decodable, Hashable {
 ///
 /// The poll has an identity of its own, separate from the message it's asked in, because whether an
 /// account has answered is kept apart from whether it has read the message.
-public struct WhatsNewPoll: Decodable, Hashable {
+public struct WhatsNewPoll: Decodable, Hashable, Sendable {
     public let pollId: String
 
     /// The readable key the poll's answers are grouped under in analytics, which stays the same
@@ -250,7 +250,7 @@ public struct WhatsNewPoll: Decodable, Hashable {
     /// The answers, in the order they're meant to be offered.
     public let options: [Option]
 
-    public struct Option: Decodable, Hashable, Identifiable {
+    public struct Option: Decodable, Hashable, Identifiable, Sendable {
         public let id: String
 
         /// The readable key this answer is counted under, which outlives its label.

@@ -39,64 +39,56 @@ class FolderDataManager {
     }
 
     func delete(folderUuid: String, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "DELETE FROM \(DataManager.folderTableName) WHERE uuid = ?", values: [folderUuid], methodName: "FolderDataManager.delete", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "DELETE FROM \(DataManager.folderTableName) WHERE uuid = ?", values: [folderUuid], dbQueue: dbQueue)
     }
 
     func deleteAllFolders(dbQueue: GRDBQueue) {
-        DataHelper.run(query: "DELETE FROM \(DataManager.folderTableName)", values: nil, methodName: "FolderDataManager.deleteAllFolders", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "DELETE FROM \(DataManager.folderTableName)", values: nil, dbQueue: dbQueue)
     }
 
     func saveSortOrders(folders: [Folder], syncModified: Int64, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                for folders in folders {
-                    try db.executeUpdate("UPDATE \(DataManager.folderTableName) SET sortOrder = ?, syncModified = ? WHERE uuid = ?", values: [folders.sortOrder, syncModified, folders.uuid])
-                }
-            } catch {
-                FileLog.shared.addMessage("FolderDataManager.saveSortOrders error: \(error)")
+            for folders in folders {
+                try db.executeUpdate("UPDATE \(DataManager.folderTableName) SET sortOrder = ?, syncModified = ? WHERE uuid = ?", values: [folders.sortOrder, syncModified, folders.uuid])
             }
         }
         cacheFolders(dbQueue: dbQueue)
     }
 
     func updateFolderColor(folderUuid: String, color: Int32, syncModified: Int64, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET color = ?, syncModified = ? WHERE uuid = ?", values: [color, syncModified, folderUuid], methodName: "FolderDataManager.updateFolderColor", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET color = ?, syncModified = ? WHERE uuid = ?", values: [color, syncModified, folderUuid], dbQueue: dbQueue)
     }
 
     func updateFolderSyncModified(folderUuid: String, syncModified: Int64, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid = ?", values: [syncModified, folderUuid], methodName: "FolderDataManager.updateFolderSyncModified", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid = ?", values: [syncModified, folderUuid], dbQueue: dbQueue)
     }
 
     func bulkSetSyncModified(_ syncModified: Int64, onFolders folderUuids: [String], dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid IN (\(DataHelper.convertArrayToInString(folderUuids)))", values: [syncModified], methodName: "FolderDataManager.bulkSetSyncModified", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ? WHERE uuid IN (\(DBUtils.convertArrayToInString(folderUuids)))", values: [syncModified], dbQueue: dbQueue)
     }
 
     func allUnsyncedFolders(dbQueue: GRDBQueue) -> [Folder] {
-        var unsyncedFolders = [Folder]()
         cachedFolders.withLock { cachedFolders in
-            unsyncedFolders = cachedFolders.filter { $0.syncModified > 0 }
+            cachedFolders.filter { $0.syncModified > 0 }
         }
-
-        return unsyncedFolders
     }
 
     func markAllFoldersSynced(dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET syncModified = 0", values: nil, methodName: "FolderDataManager.markAllFoldersSynced", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = 0", values: nil, dbQueue: dbQueue)
     }
 
     func markFolderAsDeleted(folderUuid: String, syncModified: Int64, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ?, wasDeleted = 1 WHERE uuid = ?", values: [syncModified, folderUuid], methodName: "FolderDataManager.markFolderAsDeleted", onQueue: dbQueue)
-        cacheFolders(dbQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ?, wasDeleted = 1 WHERE uuid = ?", values: [syncModified, folderUuid], dbQueue: dbQueue)
     }
 
     func markAllFolderAsDeleted(syncModified: Int64, dbQueue: GRDBQueue) {
-        DataHelper.run(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ?, wasDeleted = 1", values: [syncModified], methodName: "FolderDataManager.markAllFolderAsDeleted", onQueue: dbQueue)
+        update(query: "UPDATE \(DataManager.folderTableName) SET syncModified = ?, wasDeleted = 1", values: [syncModified], dbQueue: dbQueue)
+    }
+
+    private func update(query: String, values: [Any]?, dbQueue: GRDBQueue, function: String = #function) {
+        dbQueue.write(function: function) { db in
+            try db.executeUpdate(query, values: values)
+        }
         cacheFolders(dbQueue: dbQueue)
     }
 

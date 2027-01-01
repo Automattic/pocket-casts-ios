@@ -3,7 +3,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import Combine
 
-@Observable
+@MainActor @Observable
 class UserStateModel {
 
     private var cancellables: Set<AnyCancellable> = []

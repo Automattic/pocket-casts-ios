@@ -16,7 +16,7 @@ public class Folder: NSObject, Identifiable {
 
     override public init() {}
 
-    func folderSort() -> FolderSort {
+    var folderSort: FolderSort {
         FolderSort(rawValue: sortType) ?? .dateAddedNewestToOldest
     }
 

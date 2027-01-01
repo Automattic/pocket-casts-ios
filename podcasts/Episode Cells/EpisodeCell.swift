@@ -328,7 +328,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
                 if let userEpisode = episode as? UserEpisode {
                     episodeImage.setUserEpisode(uuid: userEpisode.uuid, size: .list)
                 } else {
-                    episodeImage.setPodcast(uuid: episode.parentIdentifier(), size: .list)
+                    episodeImage.setPodcast(uuid: episode.parentIdentifier, size: .list)
                 }
             }
 
@@ -441,7 +441,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
 
         // if there's no episode numbers make sure we still optimise the title
         if let episode = episode as? Episode, episode.episodeNumber < 1 {
-            episodeTitle.text = episode.displayableTitle()
+            episodeTitle.text = episode.displayableTitle
 
             return
         }
@@ -455,7 +455,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         updateCell()
     }
 
-    @objc private func updateCellFromSpecificEvent(_ notification: Notification) {
+    @objc nonisolated private func updateCellFromSpecificEvent(_ notification: Notification) {
         guard let episodeUuid = notification.object as? String else { return }
 
         MainActor.runOrDispatch { [weak self] in
@@ -532,7 +532,7 @@ class EpisodeCell: ThemeableCell, MainEpisodeActionViewDelegate {
         populate(progressOnly: true)
     }
 
-    @objc private func uploadProgressDidUpdate() {
+    @objc nonisolated private func uploadProgressDidUpdate() {
         MainActor.runOrDispatch { [weak self] in
             self?.uploadProgressDidUpdateOnMain()
         }

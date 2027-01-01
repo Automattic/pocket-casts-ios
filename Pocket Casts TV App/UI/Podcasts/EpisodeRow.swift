@@ -64,7 +64,7 @@ struct EpisodeRow: View {
                         .font(.caption)
                         .foregroundColor(isFocused ? .pcTextSecondaryActive : .pcTextSecondary)
                 }
-                Text(model.episode.displayableTitle())
+                Text(model.episode.displayableTitle)
                     .font(.body)
                     .foregroundColor(isFocused ? .pcTextPrimaryActive : .pcTextPrimary)
                     .lineLimit(2)
@@ -97,7 +97,7 @@ struct EpisodeRow: View {
     }
 
     private var accessibilityLabel: String {
-        "\(model.episode.displayableTitle()) \(model.episode.accessibilityDisplayableInfo()), \(model.displayDate)"
+        "\(model.episode.displayableTitle) \(model.episode.accessibilityDisplayableInfo()), \(model.displayDate)"
     }
 
     private var isInProgress: Bool {

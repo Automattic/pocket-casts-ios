@@ -165,6 +165,23 @@ extension PlaylistDetailViewController: UITableViewDelegate {
         return UITableView.automaticDimension
     }
 
+    func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        switch sectionModel(at: indexPath.section) {
+        case .header:
+            return measuredHeaderHeight ?? PlaylistHeaderViewCell.minimumHeight
+        case .archive:
+            return self.tableView(tableView, heightForRowAt: indexPath)
+        case .episodes, .none:
+            return tableView.estimatedRowHeight
+        }
+    }
+
+    func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        if cell is PlaylistHeaderViewCell {
+            measuredHeaderHeight = cell.bounds.height
+        }
+    }
+
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         return sectionModel(at: section) == searchHeaderSection ? searchHeaderView : nil
     }

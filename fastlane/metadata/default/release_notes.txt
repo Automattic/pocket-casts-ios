@@ -1,3 +1,9 @@
-All caught up? A new option in the Podcasts tab’s settings hides the podcasts you’ve already played.
+New year, new us. Your podcast backlog, however, is coming with you.
 
-We also made a round of fixes for the largest text sizes, VoiceOver and right-to-left languages. And a podcast with one archived episode no longer claims that “All 1 episodes” are archived.
+- Big libraries got in shape: Up Next, playlists and Play All are much quicker
+- Swipe actions have a smoother, native feel
+- On iPad, player menus open in tidy popovers
+- Widget artwork keeps its full color in Clear and Tinted styles
+- Device backups lost weight without a gym membership: podcast artwork is no longer included
+
+We also resolved to crash less and fixed several causes. Let's see who makes it to February.
