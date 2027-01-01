@@ -6,7 +6,7 @@ import UIKit
 import WatchKit
 #endif
 
-class TokenHelper: @unchecked Sendable {
+final class TokenHelper: @unchecked Sendable {
 
     static let shared = TokenHelper(urlConnection: URLConnection(handler: URLSession.shared))
 
@@ -16,7 +16,7 @@ class TokenHelper: @unchecked Sendable {
         self.urlConnection = urlConnection
     }
 
-    func callSecureUrl(request: URLRequest, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
+    func callSecureUrl(request: URLRequest, completion: @escaping @Sendable (HTTPURLResponse?, Data?, Error?) -> Void) {
         DispatchQueue.global().async { [weak self] in
             self?.performCallSecureUrl(request: request, retryOnUnauthorized: true, completion: completion)
         }
@@ -40,7 +40,7 @@ class TokenHelper: @unchecked Sendable {
         }
     }
 
-    private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping ((HTTPURLResponse?, Data?, Error?) -> Void)) {
+    private func performCallSecureUrl(request: URLRequest, retryOnUnauthorized: Bool = true, completion: @escaping @Sendable (HTTPURLResponse?, Data?, Error?) -> Void) {
         var mutableRequest = request
 
         mutableRequest.addUserAgent()
@@ -73,7 +73,7 @@ class TokenHelper: @unchecked Sendable {
                     // token, so it calls `acquireToken()`, which blocks until the token request's own
                     // completion handler has run on that same queue. Retrying here would deadlock the
                     // retry and every other request on the session, so hop off the queue first.
-                    DispatchQueue.global().async {
+                    DispatchQueue.global().async { [weak self] in
                         self?.performCallSecureUrl(request: request, retryOnUnauthorized: false, completion: completion)
                     }
                 } else {
@@ -89,27 +89,25 @@ class TokenHelper: @unchecked Sendable {
 
     func acquireToken() -> String? {
         let semaphore = DispatchSemaphore(value: 0)
-        var refreshedToken: String? = nil
-        var refreshedRefreshToken: String? = nil
-        var error: Error? = nil
+        let result = Mutex<(token: String?, refreshToken: String?, error: Error?)>((nil, nil, nil))
 
-        asyncAcquireToken { result in
-            switch result {
+        asyncAcquireToken {
+            switch $0 {
             case .success(let authenticationResponse):
-                refreshedToken = authenticationResponse?.token
-                refreshedRefreshToken = authenticationResponse?.refreshToken
-            case .failure(let resultError):
-                refreshedToken = nil
-                error = resultError
+                result.value = (authenticationResponse?.token, authenticationResponse?.refreshToken, nil)
+            case .failure(let error):
+                result.value = (nil, nil, error)
             }
             semaphore.signal()
         }
 
         semaphore.wait()
 
-        if let token = refreshedToken, !token.isEmpty {
+        let (token, refreshToken, error) = result.value
+        if let token, !token.isEmpty {
             ServerSettings.syncingV2Token = token
-            ServerSettings.setRefreshToken(refreshedRefreshToken)
+            ServerSettings.setRefreshToken(refreshToken)
+            return token
         }
         else {
             if isApplicationBackgrounded() {
@@ -127,26 +125,26 @@ class TokenHelper: @unchecked Sendable {
 
             return nil
         }
-
-        return refreshedToken
     }
 
-    private func isApplicationBackgrounded() -> Bool {
-        let semaphore = DispatchSemaphore(value: 0)
-        var isBackgrounded = false
-
-        DispatchQueue.main.async {
-            #if os(iOS)
-            isBackgrounded = UIApplication.shared.applicationState == .background
-            #elseif os(watchOS)
-            isBackgrounded = WKApplication.shared().applicationState == .background
-            #endif
-
-            semaphore.signal()
+    func isApplicationBackgrounded() -> Bool {
+        if Thread.isMainThread {
+            return MainActor.assumeIsolated { Self.isBackgrounded }
         }
+        return DispatchQueue.main.sync {
+            MainActor.assumeIsolated { Self.isBackgrounded }
+        }
+    }
 
-        semaphore.wait()
-        return isBackgrounded
+    @MainActor
+    private static var isBackgrounded: Bool {
+        #if os(iOS)
+        UIApplication.shared.applicationState == .background
+        #elseif os(watchOS)
+        WKApplication.shared().applicationState == .background
+        #else
+        false
+        #endif
     }
 
     // MARK: - Email / Password Token
@@ -200,7 +198,7 @@ class TokenHelper: @unchecked Sendable {
 
     // MARK: - Email / Password Token
 
-    func asyncAcquireToken(completion: @escaping (Result<AuthenticationResponse?, Error>) -> Void) {
+    func asyncAcquireToken(completion: @escaping @Sendable (Result<AuthenticationResponse?, Error>) -> Void) {
         do {
             if let authenticationResponse = try acquirePasswordToken() {
                 completion(.success(authenticationResponse))
