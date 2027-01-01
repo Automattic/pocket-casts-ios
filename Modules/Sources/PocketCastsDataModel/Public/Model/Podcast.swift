@@ -70,15 +70,15 @@ public class Podcast: NSObject, Identifiable {
 
     override public init() {}
 
-    public func autoDownloadOn() -> Bool {
+    public var isAutoDownloadOn: Bool {
         autoDownloadSetting == AutoDownloadSetting.latest.rawValue
     }
 
-    public func autoAddToUpNextOn() -> Bool {
+    public var isAutoAddToUpNextOn: Bool {
         autoAddToUpNext == AutoAddToUpNextSetting.addLast.rawValue || autoAddToUpNext == AutoAddToUpNextSetting.addFirst.rawValue
     }
 
-    public func autoAddToUpNextSetting() -> AutoAddToUpNextSetting? {
+    public var autoAddToUpNextSetting: AutoAddToUpNextSetting? {
         AutoAddToUpNextSetting(rawValue: autoAddToUpNext)
     }
 
@@ -90,7 +90,7 @@ public class Podcast: NSObject, Identifiable {
         DataManager.shared.findLatestEpisodes(podcast: self, limit: limit)
     }
 
-    public func isSubscribed() -> Bool {
+    public var isSubscribed: Bool {
         subscribed != 0
     }
 

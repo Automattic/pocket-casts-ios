@@ -56,7 +56,7 @@ struct BookmarkTranscriptSnippetExtractor {
     ///   It's preferred over resolving again, both to save the work and because the
     ///   original capture had the warmest mapping.
     func capture(forTime time: TimeInterval, referenceTime: TimeInterval?, episode: BaseEpisode) async -> Result<BookmarkTranscriptSnippet, BookmarkPassageFailureReason> {
-        let transcriptManager = TranscriptManager(episodeUUID: episode.uuid, podcastUUID: episode.parentIdentifier())
+        let transcriptManager = TranscriptManager(episodeUUID: episode.uuid, podcastUUID: episode.parentIdentifier)
         guard let model = try? await transcriptManager.loadTranscript() else {
             return .failure(.transcriptUnavailable)
         }
@@ -85,7 +85,7 @@ struct BookmarkTranscriptSnippetExtractor {
     }
 
     func snippet(forPassage passage: String, at location: Int?, episode: BaseEpisode) async -> BookmarkTranscriptSnippet? {
-        let transcriptManager = TranscriptManager(episodeUUID: episode.uuid, podcastUUID: episode.parentIdentifier())
+        let transcriptManager = TranscriptManager(episodeUUID: episode.uuid, podcastUUID: episode.parentIdentifier)
         guard let model = try? await transcriptManager.loadTranscript(),
               let range = Self.passageRange(for: passage, at: location, in: model.attributedText) else {
             return nil

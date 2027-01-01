@@ -32,7 +32,7 @@ public enum UploadStatus: Int32, Sendable {
     case notUploaded = 1, queued = 2, uploading = 3, uploadFailed = 4, uploaded = 5, waitingForWifi = 6, missing = 7, deleteFromCloudPending = 8, deleteFromCloudAndLocalPending = 9
 }
 
-public enum PodcastGrouping: Int32, CaseIterable, Codable {
+public enum PodcastGrouping: Int32, CaseIterable, Codable, Sendable {
     case none = 0, downloaded = 1, unplayed = 2, season = 3, starred = 4
 }
 
@@ -68,7 +68,7 @@ public enum LibrarySort: Int32, CaseIterable, Codable, Sendable {
     case dateAddedNewestToOldest = 0, titleAtoZ = 1, episodeDateNewestToOldest = 2, custom = 3, recentlyPlayed = 4
 }
 
-public enum LibraryType: Int32, Codable {
+public enum LibraryType: Int32, Codable, Sendable {
     case threeByThree = 0, fourByFour = 1, list = 2
 }
 

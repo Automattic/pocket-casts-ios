@@ -143,7 +143,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertEqual(count, 2, "Should count only downloaded episodes")
         }
@@ -151,7 +151,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
 
     func testDownloadedEpisodeCountReturnsZeroWhenNone() throws {
         try runWithDataManager { dataManager in
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no downloaded episodes")
         }
@@ -347,7 +347,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloadFailed.rawValue, dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.failedDownloadedEpisodesCount()
+            let count = dataManager.failedDownloadedEpisodesCount
 
             XCTAssertEqual(count, 2, "Should count only failed download episodes")
         }
@@ -358,7 +358,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             let podcast = self.createTestPodcast(dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.failedDownloadedEpisodesCount()
+            let count = dataManager.failedDownloadedEpisodesCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no failed downloads")
         }

@@ -209,7 +209,7 @@ final class PlaylistDataManagerTests: DataManagerTestCase {
             _ = self.createTestPlaylist(name: "Playlist 1", sortPosition: 1, dataManager: dataManager)
             _ = self.createTestPlaylist(name: "Playlist 2", sortPosition: 5, dataManager: dataManager)
 
-            let nextPosition = dataManager.nextSortPositionForPlaylist()
+            let nextPosition = dataManager.nextSortPositionForPlaylist
 
             XCTAssertEqual(nextPosition, 6, "Should return next position")
         }
@@ -217,7 +217,7 @@ final class PlaylistDataManagerTests: DataManagerTestCase {
 
     func testNextSortPositionForPlaylistReturnsOneWhenEmpty() throws {
         try runWithDataManager { dataManager in
-            let nextPosition = dataManager.nextSortPositionForPlaylist()
+            let nextPosition = dataManager.nextSortPositionForPlaylist
             XCTAssertEqual(nextPosition, 1, "Should return 1 when no playlists")
         }
     }
@@ -230,7 +230,7 @@ final class PlaylistDataManagerTests: DataManagerTestCase {
             _ = self.createTestPlaylist(name: "Playlist 2", sortPosition: 1, dataManager: dataManager)
             _ = self.createTestPlaylist(name: "Playlist 3", sortPosition: 10, dataManager: dataManager)
 
-            let firstPosition = dataManager.firstSortPositionForPlaylist()
+            let firstPosition = dataManager.firstSortPositionForPlaylist
 
             XCTAssertEqual(firstPosition, 1, "Should return minimum position")
         }

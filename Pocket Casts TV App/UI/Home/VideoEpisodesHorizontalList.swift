@@ -12,7 +12,7 @@ struct VideoEpisodesHorizontalList: View {
     let onPlay: () -> Void
 
     enum Layout {
-        static var spacing = CGFloat(56)
+        static let spacing = CGFloat(56)
     }
 
     var body: some View {

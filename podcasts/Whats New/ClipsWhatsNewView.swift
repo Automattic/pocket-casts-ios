@@ -4,8 +4,8 @@ struct ClipsWhatsNewView: View {
     @State private var isVisible = false
 
     enum Constants {
-        static var previewSize = CGSize(width: 138, height: 175)
-        static var fadeInDuration: Double = 0.8 // Used for fade-in of preview + delay of logos
+        static let previewSize = CGSize(width: 138, height: 175)
+        static let fadeInDuration: Double = 0.8 // Used for fade-in of preview + delay of logos
     }
 
     let logos = [
@@ -61,9 +61,9 @@ struct AnimatedLogoImageView: View {
 
     enum Constants {
         /// The delay in between logos animating in
-        static var logoDelay: TimeInterval = 0.1
+        static let logoDelay: TimeInterval = 0.1
         /// The delay in between loops of the logo animations
-        static var loopDelay: TimeInterval = 3
+        static let loopDelay: TimeInterval = 3
     }
 
     @State private var animatedOut = false

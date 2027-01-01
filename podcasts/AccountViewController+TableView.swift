@@ -238,7 +238,9 @@ extension AccountViewController: UITableViewDataSource, UITableViewDelegate {
                 ApiServerHandler.shared.deleteAccount { success, errorMessage in
                     if !success {
                         let message = errorMessage ?? L10n.accountDeleteAccountErrorMsg
-                        SJUIUtils.showAlert(title: L10n.accountDeleteAccountError, message: message, from: self)
+                        MainActor.runOrDispatch {
+                            SJUIUtils.showAlert(title: L10n.accountDeleteAccountError, message: message, from: self)
+                        }
 
                         return
                     }

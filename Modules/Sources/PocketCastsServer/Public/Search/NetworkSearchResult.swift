@@ -1,7 +1,7 @@
 import Foundation
 
 /// A podcast network returned by the combined search endpoint.
-public struct NetworkSearchResult: Hashable {
+public struct NetworkSearchResult: Hashable, Sendable {
     public let uuid: String
     public let title: String
     public let description: String?

@@ -3,6 +3,7 @@ import PocketCastsServer
 import PocketCastsDataModel
 import PocketCastsUtils
 
+@MainActor
 class PodcastRatingViewModel: ObservableObject {
     @Published var rating: PodcastRating? = nil
     @Published var presentingGiveRatings = false
@@ -42,13 +43,7 @@ class PodcastRatingViewModel: ObservableObject {
         state = .loading
 
         Task {
-            let rating = try? await PodcastRatingTask().retrieve(for: uuid, ignoringCache: ignoringCache)
-
-            // Publish on main thread only
-            await MainActor.run {
-                self.rating = rating
-            }
-
+            rating = try? await PodcastRatingTask().retrieve(for: uuid, ignoringCache: ignoringCache)
             state = .done
         }
     }
@@ -73,9 +68,7 @@ extension PodcastRatingViewModel {
         if SyncManager.isUserLoggedIn() {
             presentingGiveRatings = true
         } else {
-            DispatchQueue.main.async {
-                self.presentLogin?(self)
-            }
+            presentLogin?(self)
         }
     }
 }

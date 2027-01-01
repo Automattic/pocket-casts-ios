@@ -513,7 +513,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
         var referenceData = prior.referenceData ?? loadReference(for: episode)?.data
         if referenceData == nil {
             referenceData = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: episodeUuid
             )
             if let referenceData { saveReferenceData(referenceData, for: episode) }
@@ -610,7 +610,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
                 "duration_ms": resolveDurationMs,
                 "is_streaming": isStreaming,
                 "episode_uuid": episodeUuid,
-                "podcast_uuid": episode.parentIdentifier()
+                "podcast_uuid": episode.parentIdentifier
             ])
             return .resolved(
                 playbackTime: max(referenceTime, playback),
@@ -735,7 +735,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
         referenceData = referenceData ?? loadReference(for: episode)?.data
         if referenceData == nil {
             referenceData = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: episodeUuid
             )
             if let referenceData { saveReferenceData(referenceData, for: episode) }
@@ -940,7 +940,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
             guard !flag.isCancelled else { return }
 
             let data = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: uuid
             )
 

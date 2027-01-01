@@ -15,8 +15,8 @@ extension SyncTask {
             podcastRecord.autoStartFrom.value = podcast.startFrom
             podcastRecord.autoSkipLast.value = podcast.skipLast
             podcastRecord.uuid = podcast.uuid
-            podcastRecord.isDeleted.value = !podcast.isSubscribed()
-            podcastRecord.subscribed.value = podcast.isSubscribed()
+            podcastRecord.isDeleted.value = !podcast.isSubscribed
+            podcastRecord.subscribed.value = podcast.isSubscribed
             podcastRecord.sortPosition.value = podcast.sortOrder
 
             // There's a bug on the watch app that resets all users folders
@@ -160,7 +160,7 @@ extension SyncTask {
     private func createSyncEpisode(from episode: Episode) -> Api_SyncPlaylistEpisode {
         var playlistEpisode = Api_SyncPlaylistEpisode()
         playlistEpisode.episode = episode.uuid
-        playlistEpisode.podcast = episode.parentIdentifier()
+        playlistEpisode.podcast = episode.parentIdentifier
 
         if let addedDate = episode.addedDate {
             playlistEpisode.added = Google_Protobuf_Int64Value(date: addedDate)

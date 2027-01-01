@@ -37,10 +37,10 @@ final class PlaybackQueue {
     }
 
     func remove(uuid: String, fireNotification: Bool) {
-        guard let episodeToRemove = dataManager.findPlaylistEpisode(uuid: uuid) else { return }
+        guard let episodeToRemove = dataManager.findUpNextEpisode(uuid: uuid) else { return }
 
         FileLog.shared.addMessage("PlaybackQueue: removing \(episodeToRemove.title) episode")
-        dataManager.delete(playlistEpisode: episodeToRemove)
+        dataManager.delete(upNextEpisode: episodeToRemove)
         if SyncManager.isUserLoggedIn() {
             dataManager.saveUpNextRemove(episodeUuid: uuid)
             SyncManager.syncReason = .remove
@@ -58,14 +58,14 @@ final class PlaybackQueue {
     }
 
     func add(episode: BaseEpisode, fireNotification: Bool, partOfBulkAdd: Bool = false, toTop: Bool = false) {
-        if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
-            existingEpisode.episodePosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
-            dataManager.save(playlistEpisode: existingEpisode)
+        if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
+            existingEpisode.episodePosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
+            dataManager.save(upNextEpisode: existingEpisode)
         } else {
             resetAutoDownloadExemption(for: episode)
 
-            let newEpisode = makePlaylistEpisode(for: episode, position: dataManager.positionForPlaylistEpisode(bottomOfList: !toTop))
-            dataManager.save(playlistEpisode: newEpisode)
+            let newEpisode = makeUpNextEpisode(for: episode, position: dataManager.positionForUpNextEpisode(bottomOfList: !toTop))
+            dataManager.save(upNextEpisode: newEpisode)
         }
 
         if !partOfBulkAdd, SyncManager.isUserLoggedIn() {
@@ -105,31 +105,32 @@ final class PlaybackQueue {
     }
 
     func bulkAdd(_ episodes: [BaseEpisode], toTop: Bool = false) {
-        let topPosition = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
-        var playlistEpisodes = [PlaylistEpisode]()
+        let topPosition = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
+        var upNextEpisodes = [UpNextEpisode]()
         for (index, episode) in episodes.enumerated() {
-            if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
+            if var existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
                 existingEpisode.episodePosition = topPosition + Int32(index)
-                playlistEpisodes.append(existingEpisode)
+                upNextEpisodes.append(existingEpisode)
             } else {
                 resetAutoDownloadExemption(for: episode)
 
-                let newEpisode = makePlaylistEpisode(for: episode, position: topPosition + Int32(index))
-                playlistEpisodes.append(newEpisode)
+                let newEpisode = makeUpNextEpisode(for: episode, position: topPosition + Int32(index))
+                upNextEpisodes.append(newEpisode)
             }
         }
-        dataManager.save(playlistEpisodes: playlistEpisodes)
+        dataManager.save(upNextEpisodes: upNextEpisodes)
 
         bulkOperationDidComplete()
     }
 
-    func bulkMove(_ playlistEpisodes: [PlaylistEpisode], toTop: Bool) {
-        let firstIndex = dataManager.positionForPlaylistEpisode(bottomOfList: !toTop)
-        for (index, playlistEpisode) in playlistEpisodes.enumerated() {
-            playlistEpisode.episodePosition = Int32(index) + firstIndex
+    func bulkMove(_ upNextEpisodes: [UpNextEpisode], toTop: Bool) {
+        let firstIndex = dataManager.positionForUpNextEpisode(bottomOfList: !toTop)
+        var upNextEpisodes = upNextEpisodes
+        for index in upNextEpisodes.indices {
+            upNextEpisodes[index].episodePosition = Int32(index) + firstIndex
         }
 
-        dataManager.save(playlistEpisodes: playlistEpisodes)
+        dataManager.save(upNextEpisodes: upNextEpisodes)
 
         bulkOperationDidComplete()
     }
@@ -140,14 +141,13 @@ final class PlaybackQueue {
     }
 
     func pushNewCurrentlyPlaying(episode: BaseEpisode) {
-        if let existingEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
-            dataManager.movePlaylistEpisode(from: Int(existingEpisode.episodePosition), to: 0)
+        if let existingEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
+            dataManager.moveUpNextEpisode(from: Int(existingEpisode.episodePosition), to: 0)
         } else {
             resetAutoDownloadExemption(for: episode)
 
-            let newEpisode = makePlaylistEpisode(for: episode, position: -1)
-            dataManager.save(playlistEpisode: newEpisode)
-            dataManager.movePlaylistEpisode(from: -1, to: 0)
+            let newEpisode = makeUpNextEpisode(for: episode, position: -1)
+            dataManager.save(upNextEpisode: newEpisode)
         }
 
         if SyncManager.isUserLoggedIn() {
@@ -160,7 +160,7 @@ final class PlaybackQueue {
 
     func moveEpisode(from: Int, to: Int) {
         // externally to the rest of the app, the now playing episode isn't in up next, so we need to increment these indexes
-        dataManager.movePlaylistEpisode(from: from + 1, to: to + 1)
+        dataManager.moveUpNextEpisode(from: from + 1, to: to + 1)
 
         saveReplaceIfRequired()
 
@@ -173,7 +173,7 @@ final class PlaybackQueue {
 
         // Up Next playlist entries, excluding the now playing episode at index 0.
         var remaining = Array(dataManager.allUpNextPlaylistEpisodes().dropFirst())
-        var ordered = [PlaylistEpisode]()
+        var ordered = [UpNextEpisode]()
 
         // Match the sorted episodes back to their playlist entries...
         for episode in sortedEpisodes {
@@ -184,11 +184,11 @@ final class PlaybackQueue {
         // ...and keep any entries without metadata (e.g. not-yet-synced episodes) at the bottom.
         ordered.append(contentsOf: remaining)
 
-        for (index, playlistEpisode) in ordered.enumerated() {
+        for index in ordered.indices {
             // position 0 is the now playing episode, so the queue starts at 1
-            playlistEpisode.episodePosition = Int32(index + 1)
+            ordered[index].episodePosition = Int32(index + 1)
         }
-        dataManager.save(playlistEpisodes: ordered)
+        dataManager.save(upNextEpisodes: ordered)
 
         saveReplaceIfRequired()
 
@@ -203,18 +203,18 @@ final class PlaybackQueue {
 
         resetAutoDownloadExemption(for: episode)
 
-        let newEpisode = makePlaylistEpisode(for: episode, position: Int32(position + 1))
-        dataManager.save(playlistEpisode: newEpisode)
+        let newEpisode = makeUpNextEpisode(for: episode, position: Int32(position + 1))
+        dataManager.save(upNextEpisode: newEpisode)
         saveReplaceIfRequired()
 
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
 
     func move(episode: BaseEpisode, to: Int, fireNotification: Bool = true) {
-        guard let episodeToMove = dataManager.findPlaylistEpisode(uuid: episode.uuid) else { return }
+        guard let episodeToMove = dataManager.findUpNextEpisode(uuid: episode.uuid) else { return }
 
         // externally to the rest of the app, the now playing episode isn't in up next, so we need to increment this index
-        dataManager.movePlaylistEpisode(from: Int(episodeToMove.episodePosition), to: to + 1)
+        dataManager.moveUpNextEpisode(from: Int(episodeToMove.episodePosition), to: to + 1)
 
         saveReplaceIfRequired()
 
@@ -313,7 +313,7 @@ final class PlaybackQueue {
 
     var upNextCount: Int {
         // the data manager counts the current episode, so we remove it here, since we don't expose that info to the rest of the app
-        max(0, dataManager.playlistEpisodeCount() - 1)
+        max(0, dataManager.upNextEpisodeCount - 1)
     }
 
     func episodeAt(index: Int) -> BaseEpisode? {
@@ -324,11 +324,11 @@ final class PlaybackQueue {
             return episode
         }
 
-        guard let playlistEpisode = dataManager.playlistEpisodeAt(index: actualIndex) else { return nil }
+        guard let upNextEpisode = dataManager.upNextEpisodeAt(index: actualIndex) else { return nil }
 
         let missingEpisode = UserEpisode()
-        missingEpisode.title = playlistEpisode.title
-        missingEpisode.uuid = playlistEpisode.episodeUuid
+        missingEpisode.title = upNextEpisode.title
+        missingEpisode.uuid = upNextEpisode.episodeUuid
         missingEpisode.uploadStatus = UploadStatus.missing.rawValue
         missingEpisode.imageColor = 1
 
@@ -348,18 +348,18 @@ final class PlaybackQueue {
 
     // MARK: - Private Helpers
 
-    private func makePlaylistEpisode(for episode: BaseEpisode, position: Int32) -> PlaylistEpisode {
-        let playlistEpisode = PlaylistEpisode()
-        playlistEpisode.episodeUuid = episode.uuid
-        playlistEpisode.episodePosition = position
-        playlistEpisode.title = episode.displayableTitle()
-        playlistEpisode.podcastUuid = episode.parentIdentifier()
-        return playlistEpisode
+    private func makeUpNextEpisode(for episode: BaseEpisode, position: Int32) -> UpNextEpisode {
+        var upNextEpisode = UpNextEpisode()
+        upNextEpisode.episodeUuid = episode.uuid
+        upNextEpisode.episodePosition = position
+        upNextEpisode.title = episode.displayableTitle
+        upNextEpisode.podcastUuid = episode.parentIdentifier
+        return upNextEpisode
     }
 
     /// An episode that joins Up Next can be auto downloaded again, even if the user removed its download before
     private func resetAutoDownloadExemption(for episode: BaseEpisode) {
-        guard episode.exemptFromAutoDownload() else { return }
+        guard episode.isExemptFromAutoDownload else { return }
 
         dataManager.saveEpisode(autoDownloadStatus: .notSpecified, episode: episode)
     }
@@ -378,7 +378,7 @@ final class PlaybackQueue {
 
     private func autoDownloadIfRequired(episode: BaseEpisode) {
         // Don't bring back a download the user removed or cancelled while the episode was in Up Next
-        if episode.exemptFromAutoDownload() { return }
+        if episode.isExemptFromAutoDownload { return }
 
         // HLS is streamed directly and never cached, so downloading it in parallel would just
         // interrupt the stream once the download completes. Skip it. See DownloadManager.downloadParallelToStream.

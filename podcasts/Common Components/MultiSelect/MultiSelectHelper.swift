@@ -289,26 +289,26 @@ enum MultiSelectHelper {
     }
 
     private static func moveToTop(actionDelegate: MultiSelectActionDelegate) {
-        guard let selectedPlayListEpisodes = actionDelegate.multiSelectedPlayListEpisodes() else {
+        guard let selectedUpNextEpisodes = actionDelegate.multiSelectedUpNextEpisodes() else {
             actionDelegate.multiSelectActionCompleted()
             return
         }
-        PlaybackManager.shared.queue.bulkMove(selectedPlayListEpisodes, toTop: true)
+        PlaybackManager.shared.queue.bulkMove(selectedUpNextEpisodes, toTop: true)
         actionDelegate.multiSelectActionCompleted()
     }
 
     private static func moveToBottom(actionDelegate: MultiSelectActionDelegate) {
-        guard let selectedPlayListEpisodes = actionDelegate.multiSelectedPlayListEpisodes() else {
+        guard let selectedUpNextEpisodes = actionDelegate.multiSelectedUpNextEpisodes() else {
             actionDelegate.multiSelectActionCompleted()
             return
         }
-        PlaybackManager.shared.queue.bulkMove(selectedPlayListEpisodes, toTop: false)
+        PlaybackManager.shared.queue.bulkMove(selectedUpNextEpisodes, toTop: false)
         actionDelegate.multiSelectActionCompleted()
     }
 
     private static func removeFromUpNext(actionDelegate: MultiSelectActionDelegate) {
         let selectedUuids: [String]
-        if let playlistUuids = actionDelegate.multiSelectedPlayListEpisodes()?.map(\.episodeUuid) {
+        if let playlistUuids = actionDelegate.multiSelectedUpNextEpisodes()?.map(\.episodeUuid) {
             selectedUuids = playlistUuids
         } else {
             // Outside the Up Next screen there are no playlist episodes, so fall back to

@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import PocketCastsServer
 
+@MainActor
 class KidsProfileSheetViewModel: ObservableObject {
     @Published private(set) var currentScreen: SheetScreen = .thankYou
 
@@ -31,7 +32,7 @@ class KidsProfileSheetViewModel: ObservableObject {
 
     func submitFeedback() {
         //Optimistic feedback sent
-        Task { @MainActor in
+        Task {
             let success = await ApiServerHandler.shared.sendFeedback(message: textToSend)
             if success {
                 Toast.show(L10n.kidsProfileSubmitSuccess)

@@ -1,5 +1,6 @@
 import PocketCastsDataModel
 import PocketCastsServer
+import PocketCastsUtils
 import UIKit
 
 /// Opens a network, on the navigation stack of the screen that asked for it.
@@ -8,6 +9,7 @@ import UIKit
 /// is the one Discover uses, ``ExpandedCollectionViewController`` in its `grid` style. That screen
 /// asks its delegate for the podcasts' subscription state and taps — hence the ``DiscoverDelegate``
 /// conformance. Callers see none of that: they hand over a list id and this loads the rest.
+@MainActor
 final class NetworkNavigator: ObservableObject {
     /// The view controller whose navigation controller is pushed onto.
     weak var presenter: UIViewController?
@@ -29,7 +31,7 @@ final class NetworkNavigator: ObservableObject {
 
         pendingListId = listId
         serverHandler.discoverPodcastCollection(source: ServerHelper.listUrlString(listId: listId), authenticated: nil) { [weak self] collection in
-            DispatchQueue.main.async {
+            MainActor.runOrDispatch { [weak self] in
                 guard let self, self.pendingListId == listId else { return }
 
                 self.pendingListId = nil
@@ -38,7 +40,6 @@ final class NetworkNavigator: ObservableObject {
         }
     }
 
-    @MainActor
     private func show(_ collection: PodcastCollection?, listId: String, title: String?) {
         guard let presenter, presenter.viewIfLoaded?.window != nil, let navigationController = presenter.navigationController else { return }
 
@@ -70,7 +71,7 @@ final class NetworkNavigator: ObservableObject {
     }
 }
 
-extension NetworkNavigator: DiscoverDelegate {
+extension NetworkNavigator: @MainActor DiscoverDelegate {
     func navController() -> UINavigationController? {
         presenter?.navigationController
     }

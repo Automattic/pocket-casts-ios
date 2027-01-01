@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 import PocketCastsUtils
 
+@MainActor
 class InformationalModalViewModel: NSObject, OnboardingModel {
     weak var navigationController: UINavigationController? = nil
 

@@ -59,7 +59,7 @@ struct BookmarkDetailsView: View {
                 podcastTitle
 
                 viewModel.episode.map {
-                    Text($0.displayableTitle())
+                    Text($0.displayableTitle)
                         .font(size: 15, style: .subheadline, weight: .semibold)
                         .kerning(-0.4)
                         .foregroundStyle(theme.primaryText01)

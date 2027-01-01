@@ -121,10 +121,10 @@ public class UploadManager: NSObject {
         if fireNotification { NotificationCenter.default.post(name: ServerNotifications.userEpisodeUploadStatusChanged, object: episode.uuid) }
     }
 
-    private func shouldAddUpload(_ episodeUuid: String) -> Bool {
+    func shouldAddUpload(_ episodeUuid: String) -> Bool {
         guard let episode = DataManager.shared.findUserEpisode(uuid: episodeUuid), let fileProtocol = ServerConfig.shared.syncDelegate?.userEpisodeFileProtocol, FileManager.default.fileExists(atPath: episode.pathToDownloadedFile(pathFinder: fileProtocol())) else { return false }
 
-        if episode.uploadStatus == UploadStatus.notUploaded.rawValue || episode.uploadStatus == UploadStatus.uploadFailed.rawValue {
+        if episode.uploadStatus == UploadStatus.notUploaded.rawValue || episode.uploadFailed() || episode.uploadWaitingForWifi() {
             DataManager.shared.clearUploadTaskId(episode: episode)
         }
 

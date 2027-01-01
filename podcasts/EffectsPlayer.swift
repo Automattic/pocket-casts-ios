@@ -51,7 +51,7 @@ class EffectsPlayer: PlaybackProtocol, Hashable {
 
     func loadEpisode(_ episode: BaseEpisode) {
         episodePath = episode.pathToDownloadedFile(pathFinder: DownloadManager.shared)
-        let podcastUuid = episode.parentIdentifier()
+        let podcastUuid = episode.parentIdentifier
         let episodeUuid = episode.uuid
         Task { @MainActor in
             episodeArtwork.loadEmbeddedImage(asset: nil, podcastUuid: podcastUuid, episodeUuid: episodeUuid)

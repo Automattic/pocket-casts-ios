@@ -225,7 +225,7 @@ class MultiSelectFooterView: UIView, MultiSelectActionOrderDelegate {
             actions = actions.filter { $0 != .share }
         }
 
-        let isUpNextContext = actionDelegate.multiSelectedPlayListEpisodes() != nil
+        let isUpNextContext = actionDelegate.multiSelectedUpNextEpisodes() != nil
 
         let newLeftAction = MultiSelectHelper.invertActionIfRequired(action: actions[0], actionDelegate: actionDelegate)
         if leftAction != newLeftAction {

@@ -216,9 +216,9 @@ public class ServerPodcastManager: NSObject {
 
         // check if we already have this podcast, and if we do treat it differently
         if let existingPodcast = dataManager.findPodcast(uuid: podcastUuid, includeUnsubscribed: true) {
-            if existingPodcast.isSubscribed(), subscribe { return true }
+            if existingPodcast.isSubscribed, subscribe { return true }
 
-            if !existingPodcast.isSubscribed(), subscribe {
+            if !existingPodcast.isSubscribed, subscribe {
                 // we have this podcast, just in a non-subscribed state, so subscribe to it
                 existingPodcast.subscribed = 1
                 existingPodcast.syncStatus = SyncStatus.notSynced.rawValue

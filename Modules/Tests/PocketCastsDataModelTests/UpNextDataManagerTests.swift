@@ -17,17 +17,17 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             self.addToUpNextBottom(episodeUuid: episode1.uuid, title: episode1.title ?? "", podcastUuid: podcast.uuid, dataManager: dataManager)
             self.addToUpNextBottom(episodeUuid: episode2.uuid, title: episode2.title ?? "", podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            let playlistEpisodes = dataManager.allUpNextPlaylistEpisodes()
+            let upNextEpisodes = dataManager.allUpNextPlaylistEpisodes()
 
-            XCTAssertEqual(playlistEpisodes.count, 2, "Should return 2 playlist episodes")
+            XCTAssertEqual(upNextEpisodes.count, 2, "Should return 2 Up Next episodes")
         }
     }
 
     func testAllUpNextPlaylistEpisodesReturnsEmptyWhenNone() throws {
         try runWithDataManager { dataManager in
-            let playlistEpisodes = dataManager.allUpNextPlaylistEpisodes()
+            let upNextEpisodes = dataManager.allUpNextPlaylistEpisodes()
 
-            XCTAssertTrue(playlistEpisodes.isEmpty, "Should return empty when no episodes in Up Next")
+            XCTAssertTrue(upNextEpisodes.isEmpty, "Should return empty when no episodes in Up Next")
         }
     }
 
@@ -295,11 +295,26 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             XCTAssertTrue(dataManager.upNextPlayListContains(episodeUuid: episode.uuid), "Should contain episode initially")
 
             // Find the playlist episode and delete it
-            if let playlistEpisode = dataManager.findPlaylistEpisode(uuid: episode.uuid) {
-                dataManager.delete(playlistEpisode: playlistEpisode)
+            if let upNextEpisode = dataManager.findUpNextEpisode(uuid: episode.uuid) {
+                dataManager.delete(upNextEpisode: upNextEpisode)
             }
 
             XCTAssertFalse(dataManager.upNextPlayListContains(episodeUuid: episode.uuid), "Should not contain episode after removal")
+        }
+    }
+
+    func testDeleteAllUpNextEpisodesNotInLeavesNoGaps() throws {
+        try runWithDataManager { dataManager in
+            for uuid in ["a", "b", "c", "d"] {
+                self.addToUpNextBottom(episodeUuid: uuid, dataManager: dataManager)
+            }
+
+            dataManager.deleteAllUpNextEpisodesNotIn(uuids: ["a", "d"])
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodePosition), [0, 1])
+
+            let episode = try XCTUnwrap(dataManager.findUpNextEpisode(uuid: "d"))
+            dataManager.moveUpNextEpisode(from: Int(episode.episodePosition), to: 0)
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["d", "a"])
         }
     }
 }

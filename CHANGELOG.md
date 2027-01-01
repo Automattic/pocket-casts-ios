@@ -1,5 +1,11 @@
 8.28
 -----
+- Fix listening stats sometimes not syncing until the next time you listen [#6058](https://github.com/Automattic/pocket-casts-ios/pull/6058)
+- Fix file uploads sometimes being ignored on the first try, or getting stuck waiting for Wi-Fi [#6055](https://github.com/Automattic/pocket-casts-ios/pull/6055)
+- Fix the episode list jumping in playlists when you long-press an episode to start multi-select [#6043](https://github.com/Automattic/pocket-casts-ios/pull/6043)
+- Match the episode rows in smart playlist previews and custom playlist order to the Up Next list, with two-line titles and starred and downloaded icons [#6044](https://github.com/Automattic/pocket-casts-ios/pull/6044)
+- Show the number of episodes in Up Next with a thousands separator, like the time left next to it [#6039](https://github.com/Automattic/pocket-casts-ios/pull/6039)
+- Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6038](https://github.com/Automattic/pocket-casts-ios/pull/6038)
 - Fix Trim Silence fading only the left channel on mono episodes [#6033](https://github.com/Automattic/pocket-casts-ios/pull/6033)
 - Match the episode rows in Up Next History to the Up Next list, with two-line titles and starred and downloaded icons [#6032](https://github.com/Automattic/pocket-casts-ios/pull/6032)
 - Fix a bug where archiving episodes or marking them played in bulk could clear Up Next on another device [#6027](https://github.com/Automattic/pocket-casts-ios/pull/6027)
@@ -13,6 +19,7 @@
 - Removing the download of an episode no longer removes it from UpNext [#5988](https://github.com/Automattic/pocket-casts-ios/pull/5988))
 - Highlight generated transcripts word by word as the episode plays [#5888](https://github.com/Automattic/pocket-casts-ios/pull/5888)
 - Hide the navigation bar on Discover when you scroll down, and show it again when you scroll up [#5969](https://github.com/Automattic/pocket-casts-ios/pull/5969)
+- Fix a crash that could happen after adding a Siri shortcut for a playlist [#6040](https://github.com/Automattic/pocket-casts-ios/pull/6040)
 - Fix the smart playlist rules at the largest text sizes: text stops growing at a size that suits a form, values are no longer cut off, and the Create smart playlist button scrolls with the rules so more of them fit on screen [#5814](https://github.com/Automattic/pocket-casts-ios/pull/5814)
 - Fix a crash that could happen when an episode's chapters finished loading while the Lock Screen info was updating [#5973](https://github.com/Automattic/pocket-casts-ios/pull/5973)
 - Use the system dark sheet appearance for the player’s More Actions, Sleep Timer and Playback Effects menus on iOS 26 and later [#5869](https://github.com/Automattic/pocket-casts-ios/pull/5869)
@@ -41,6 +48,10 @@
 
 8.27
 -----
+- [tvOS] Fix the app freezing when moving to a search suggestion [#6096](https://github.com/Automattic/pocket-casts-ios/pull/6096)
+- [tvOS] Fix the sponsored podcast disappearing from a category's podcast list [#6095](https://github.com/Automattic/pocket-casts-ios/pull/6095)
+- Show the scroll indicator in Up Next, both in the tab and when opened from the player [#6073](https://github.com/Automattic/pocket-casts-ios/pull/6073)
+- Fix a crash that could happen when opening the rating sheet from the podcast page [#6030](https://github.com/Automattic/pocket-casts-ios/pull/6030)
 - Fix the hard-to-read podcast name and progress bar on the episode details sheet on podcasts with dark, saturated colors [#5956](https://github.com/Automattic/pocket-casts-ios/pull/5956)
 - Fix hard-to-read links and play buttons on the podcast page on podcasts with dark, saturated colors, and use the podcast color for links in its description [#5907](https://github.com/Automattic/pocket-casts-ios/pull/5907)
 - [tvOS] Allow to show archived episodes of podcast, when all are archive [#5886](https://github.com/Automattic/pocket-casts-ios/pull/5886)

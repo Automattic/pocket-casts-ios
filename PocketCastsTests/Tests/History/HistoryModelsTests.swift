@@ -42,12 +42,12 @@ final class HistoryModelsTests: XCTestCase {
             episode.addedDate = Date()
             dataManager.save(episode: episode)
 
-            let playlistEpisode = PlaylistEpisode()
-            playlistEpisode.episodeUuid = uuid
-            playlistEpisode.podcastUuid = "podcast"
-            playlistEpisode.title = uuid
-            playlistEpisode.episodePosition = Int32(index)
-            dataManager.save(playlistEpisode: playlistEpisode)
+            var upNextEpisode = UpNextEpisode()
+            upNextEpisode.episodeUuid = uuid
+            upNextEpisode.podcastUuid = "podcast"
+            upNextEpisode.title = uuid
+            upNextEpisode.episodePosition = Int32(index)
+            dataManager.save(upNextEpisode: upNextEpisode)
         }
 
         let model = UpNextHistoryModel(dataManager: dataManager)
