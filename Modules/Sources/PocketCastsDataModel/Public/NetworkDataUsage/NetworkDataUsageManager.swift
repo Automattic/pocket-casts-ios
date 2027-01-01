@@ -59,7 +59,7 @@ public struct NetworkDataUsageManager {
         case autoDownload
     }
 
-    public enum ConnectionType: Int {
+    public enum ConnectionType: Int, Sendable {
         case unknown = 0
         case wifi = 1
         case cellular = 2
