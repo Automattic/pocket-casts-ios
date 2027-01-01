@@ -17,10 +17,10 @@ class FolderViewModel: ObservableObject {
             Publishers.Notification.dataUpdated,
             Publishers.Notification.folderChanged
         )
+        .receive(on: RunLoop.main)
         .map { [unowned self] _ in
             self.playSource.allPodcastsInFolder(folder: folder)
         }
-        .receive(on: RunLoop.main)
         .assign(to: &$podcasts)
     }
 }

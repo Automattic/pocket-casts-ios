@@ -55,10 +55,10 @@ class PodcastEpisodeListViewModel: ObservableObject {
         self.podcast = podcast
 
         updatePodcast
+            .receive(on: RunLoop.main)
             .compactMap { [unowned self] _ in
                 DataManager.shared.findPodcast(uuid: self.podcast.uuid)
             }
-            .receive(on: RunLoop.main)
             .assign(to: &$podcast)
 
         $podcast
