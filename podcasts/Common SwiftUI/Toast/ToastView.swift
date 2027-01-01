@@ -107,6 +107,7 @@ struct ToastView<Style: ToastTheme>: View {
                     // For larger devices restrict the toast width to a max of 50% of the view
                     .frame(width: sizeClass == .regular && !LiquidGlass.isEnabled ? proxy.size.width * 0.5 : nil)
                     .padding(.bottom, max(0, viewModel.bottomInset - proxy.safeAreaInsets.bottom))
+                    .animation(isVisible ? ToastConstants.animation : nil, value: viewModel.bottomInset)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -125,17 +126,18 @@ struct ToastView<Style: ToastTheme>: View {
         .padding(.vertical, ToastConstants.padding)
 
         // Animates the toast in from the bottom of the screen
-        .miniPlayerSafeAreaInset(multiplier: viewModel.aboveMiniPlayer ? 1.5 : 0)
         .offset(y: isVisible ? 0 : contentSize.height)
         .opacity(isVisible ? 1 : 0)
         .animation(ToastConstants.animation, value: isVisible)
         // Calculate the view size and inform the view model
-        .background(GeometryReader(content: { proxy in
-            Color.clear.onAppear {
-                contentSize = proxy.size
-                viewModel.updateFrame(proxy.frame(in: .global))
-            }
-        }))
+        .onGeometryChange(for: CGRect.self) { proxy in
+            proxy.frame(in: .global)
+        } action: { frame in
+            guard dismissDirection == .none else { return }
+
+            contentSize = frame.size
+            viewModel.updateFrame(frame)
+        }
 
         // Allow the view to be dragged to dismiss
         .offset(y: dragOffset)

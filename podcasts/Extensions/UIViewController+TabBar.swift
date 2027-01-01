@@ -10,6 +10,7 @@ extension UIViewController {
     func setEnclosingTabBarHidden(_ hidden: Bool, animated: Bool) {
         guard #available(iOS 26, *), let tabBarController else { return }
 
+        (tabBarController as? MainTabBarController)?.updateReservedBottomBarsInset(barsHidden: hidden)
         tabBarController.setTabBarHidden(hidden, animated: animated)
 
         appDelegate()?.miniPlayer()?.setHiddenWithTabBar(hidden, animated: animated)
