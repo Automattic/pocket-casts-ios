@@ -67,7 +67,7 @@ class DownloadSettingsViewController: PCViewController, UITableViewDataSource, U
         case .upNext:
             return L10n.settingsAutoDownloadsSubtitleUpNext
         case .podcastAutoDownload:
-            return L10n.settingsAutoDownloadsSubtitleNewEpisodes
+            return L10n.settingsAutoDownloadsSubtitleNewEpisodesPerShow
         case .filterSelection:
             return L10n.settingsAutoDownloadsSubtitlePlaylists
         case .onlyOnWifi:
@@ -294,9 +294,9 @@ extension AutoDownloadLimit {
     var localizedDescriptionForRow: String {
         switch self {
         case .one:
-            return L10n.autoDownloadLimitOneEpisode
+            return L10n.autoDownloadLimitLatestPerShowSingular
         default:
-            return L10n.autoDownloadLimitNumberOfEpisodes(self.rawValue)
+            return L10n.autoDownloadLimitLatestPerShowPlural(self.rawValue)
         }
     }
 
