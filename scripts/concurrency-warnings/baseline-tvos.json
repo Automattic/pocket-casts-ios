@@ -1,0 +1,9 @@
+{
+  "Pocket Casts TV App": {
+    "NonSendableEnteringActor": 1,
+    "NonSendableExitingActor": 3,
+    "Other": 1,
+    "SendableClosureCaptures": 9,
+    "SendableConformance": 2
+  }
+}

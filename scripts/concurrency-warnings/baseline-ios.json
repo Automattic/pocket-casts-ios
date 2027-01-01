@@ -1,0 +1,9 @@
+{
+  "podcasts": {
+    "ActorIsolatedReference": 2,
+    "NonSendableEnteringActor": 1,
+    "NonSendableExitingActor": 4,
+    "SendableClosureCaptures": 18,
+    "SendableConformance": 5
+  }
+}
