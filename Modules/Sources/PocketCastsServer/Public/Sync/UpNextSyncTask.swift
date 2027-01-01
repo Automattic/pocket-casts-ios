@@ -176,7 +176,11 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
 
         do {
             let response = try Api_UpNextResponse(serializedBytes: serverData)
-            applyServerChanges(episodes: response.episodes)
+            guard applyServerChanges(episodes: response.episodes, latestActionTime: latestActionTime) else {
+                FileLog.shared.addMessage("UpNextSyncTask: Up Next changed during the sync, ignoring the server copy until the new changes are sent")
+                clearSyncedData(latestActionTime: latestActionTime)
+                return
+            }
 
             // save the server last modified so we can send it back next time. For legacy compatibility this is stored as a string
             UserDefaults.standard.set("\(response.serverModified)", forKey: ServerConstants.UserDefaults.upNextServerLastModified)
@@ -189,7 +193,8 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         }
     }
 
-    private func applyServerChanges(episodes: [Api_UpNextResponse.EpisodeResponse]) {
+    /// Returns `false` if it stopped because Up Next has changes that the server doesn't know about yet.
+    private func applyServerChanges(episodes: [Api_UpNextResponse.EpisodeResponse], latestActionTime: Int64) -> Bool {
         // When a new account is being created, the server creates an empty up next queue in the database and sends that to us.
         // To ensure that the device's local copy of the queue is maintained, we ignore the incoming remote data and instead
         // save our local copy and then send it back to the server.
@@ -199,16 +204,22 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             FileLog.shared.addMessage("UpNextSyncTask: We have a local Up Next list during first sync of a new account, saving that as the most current version and overwriting server copy")
 
             ServerConfig.shared.playbackDelegate?.queuePersistLocalCopyAsReplace()
-            return
+            return true
         }
 
+        let canPostpone = reason != .login && upNextServerModified() != nil
+        func hasUnsentChanges() -> Bool {
+            canPostpone && dataManager.hasUpNextChangesNewerThan(utcTime: latestActionTime)
+        }
+        guard !hasUnsentChanges() else { return false }
+
         // check that the server list doesn't exactly match our list, if it does, no need to do anything
-        guard let localEpisodes = ServerConfig.shared.playbackDelegate?.allEpisodesInQueue(includeNowPlaying: true) else { return }
+        guard let localEpisodes = ServerConfig.shared.playbackDelegate?.allEpisodesInQueue(includeNowPlaying: true) else { return true }
         if localEpisodes.count == episodes.count {
             // if they are both 0, nothing to do
             if localEpisodes.isEmpty {
                 FileLog.shared.addMessage("UpNextSyncTask: no local or remote episodes, no action required")
-                return
+                return true
             }
 
             var allMatch = true
@@ -219,7 +230,7 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             }
             if allMatch {
                 FileLog.shared.addMessage("UpNextSyncTask: server copy matches our copy, no action required")
-                return
+                return true
             }
         }
 
@@ -229,11 +240,23 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         FileLog.shared.addMessage("UpNextSyncTask: server sent \(episodes.count) episodes, we have \(modifiedList.count), making changes")
 
         let episodePlayingBeforeChanges = ServerConfig.shared.playbackDelegate?.currentEpisode
+        func stop() -> Bool {
+            let delegate = ServerConfig.shared.playbackDelegate
+            delegate?.queueRefreshList(checkForAutoDownload: true)
+            delegate?.upNextQueueChanged()
+            if delegate?.isPlaying == false, delegate?.currentEpisode?.uuid != episodePlayingBeforeChanges?.uuid {
+                delegate?.playingEpisodeChangedExternally()
+            }
+            return false
+        }
+
         var uuids = [String]()
         let savesInBulk = FeatureFlag.efficientUpNextSaves.enabled
         var newEpisodes = [String: UpNextEpisode]()
         if !modifiedList.isEmpty {
             for (index, episodeInfo) in modifiedList.enumerated() {
+                guard !hasUnsentChanges() else { return stop() }
+
                 uuids.append(episodeInfo.uuid)
 
                 // if the episode exists in the queue already
@@ -302,13 +325,13 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                         let dispatchGroup = DispatchGroup()
                         dispatchGroup.enter()
                         serverPodcastManager.addPodcastFromUpNextItem(upNextItem) { added in
-                            if added {
+                            if added, !hasUnsentChanges() {
                                 FileLog.shared.addMessage("UpNextSyncTask [EpisodeServerFetch]: Episode (UUID: \(episodeInfo.uuid) - Title: \(episodeInfo.title)) found! Adding to the queue.")
 
                                 newEpisode.podcastUuid = episodeInfo.podcast
                                 newEpisode.title = episodeInfo.title
                                 self.dataManager.save(upNextEpisode: newEpisode)
-                            } else {
+                            } else if !added {
                                 FileLog.shared.addMessage("UpNextSyncTask [EpisodeServerFetch]: Episode (UUID: \(episodeInfo.uuid) - Title: \(episodeInfo.title)) NOT FOUND. It will not be added to the queue")
                             }
 
@@ -319,6 +342,8 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
                 }
             }
         }
+
+        guard !hasUnsentChanges() else { return stop() }
 
         if savesInBulk {
             saveQueueOrder(uuids, newEpisodes: newEpisodes)
@@ -352,6 +377,8 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
         }
 
         FileLog.shared.addMessage("UpNextSyncTask: The following \(uuids.count) episodes will be kept: \(uuids)")
+
+        guard !hasUnsentChanges() else { return stop() }
 
         let uuidsSet = Set(uuids)
         let deletedCount = localEpisodes.reduce(0) { count, episode in
@@ -412,6 +439,8 @@ class UpNextSyncTask: ApiBaseTask, @unchecked Sendable {
             // there was something playing but it should no longer be playing
             ServerConfig.shared.playbackDelegate?.playingEpisodeChangedExternally()
         }
+
+        return true
     }
 
     private func saveQueueOrder(_ uuids: [String], newEpisodes: [String: UpNextEpisode]) {
