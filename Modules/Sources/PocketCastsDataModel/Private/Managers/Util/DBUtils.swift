@@ -15,6 +15,14 @@ enum DBUtils {
         return "(?\(questionMarks))"
     }
 
+    static func convertArrayToInString(_ strArray: [String]) -> String {
+        var inString = strArray.joined(separator: ",")
+        inString = inString.replacingOccurrences(of: ",", with: "','")
+        inString = "'" + inString + "'"
+
+        return inString
+    }
+
     static func nonNilStringFromColumn(resultSet rs: PCDBResultSet, columnName: String) -> String {
         if let value = rs.string(forColumn: columnName) {
             return value

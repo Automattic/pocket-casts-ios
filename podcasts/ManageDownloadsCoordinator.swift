@@ -3,6 +3,7 @@ import UIKit
 import SwiftUI
 import PocketCastsUtils
 
+@MainActor
 class ManageDownloadsCoordinator {
 
     static var shouldShowBanner: Bool {

@@ -184,43 +184,6 @@ open class SubscriptionHelper: NSObject {
         }
     }
 
-    public class func numActiveSubscriptionBundles() -> Int {
-        guard let bundles = subscriptionBundles() else {
-            return 0
-        }
-        return bundles.count
-    }
-
-    public class func subscriptionBundles() -> [BundleSubscription]? {
-        guard let subscriptions = subscriptionPodcasts() else { return nil }
-        var bundles = [BundleSubscription]()
-
-        for subscription in subscriptions {
-            if let existingIndex = bundles.firstIndex(where: { $0.bundleUuid == subscription.bundleUuid }) {
-                var existingBundle = bundles[existingIndex]
-                bundles.remove(at: existingIndex)
-                existingBundle.podcasts.append(subscription)
-                bundles.insert(existingBundle, at: existingIndex)
-            } else {
-                let newBundle = BundleSubscription(bundleUuid: subscription.bundleUuid, podcasts: [subscription])
-                bundles.append(newBundle)
-            }
-        }
-        return bundles
-    }
-
-    public class func bundleSubscription(forPodcastUuid podcastUuid: String) -> BundleSubscription? {
-        guard let bundles = subscriptionBundles() else {
-            return nil
-        }
-        for bundle in bundles {
-            if bundle.podcasts.contains(where: { $0.uuid == podcastUuid }) {
-                return bundle
-            }
-        }
-        return nil
-    }
-
     // MARK: Banner AD
 
     public class var shouldRemoveBannerAd: Bool {

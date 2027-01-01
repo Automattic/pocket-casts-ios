@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 class KidsProfileBannerTableCell: ThemeableCell {
-    static var identifier = "KidsProfileBannerTableCellIdentifier"
+    static let identifier = "KidsProfileBannerTableCellIdentifier"
 
     var onCloseButtonTap: ((KidsProfileBannerTableCell?) -> Void)? = nil
     var onRequestEarlyAccessTap: ((KidsProfileBannerTableCell?) -> Void)? = nil

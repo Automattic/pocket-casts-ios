@@ -69,8 +69,10 @@ class ThemeAbstractCell: UICollectionViewCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        contentView.clipsToBounds = false
-        clipsToBounds = false
+        MainActor.assumeIsolated {
+            contentView.clipsToBounds = false
+            clipsToBounds = false
+        }
     }
 
     var isCellSelected = false {

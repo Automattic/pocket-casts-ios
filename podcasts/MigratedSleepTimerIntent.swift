@@ -3,19 +3,19 @@ import AppIntents
 struct MigratedSleepTimerIntent: AudioPlaybackIntent, CustomIntentMigratedAppIntent {
     static let intentClassName = "SJSleepTimerIntent"
 
-    static var title = LocalizedStringResource(
+    static let title = LocalizedStringResource(
         "siri_shortcut_set_sleep_timer_title",
         defaultValue: "Set sleep timer",
         table: "AppIntents"
     )
-    static var description = IntentDescription(
+    static let description = IntentDescription(
         LocalizedStringResource(
             "siri_shortcut_set_sleep_timer_description",
             defaultValue: "Sets the sleep timer to a chosen duration, or the duration selected in Pocket Casts when none is provided.",
             table: "AppIntents"
         )
     )
-    static var isDiscoverable = false
+    static let isDiscoverable = false
     static var authenticationPolicy: IntentAuthenticationPolicy { .alwaysAllowed }
     static var openAppWhenRun: Bool { false }
 

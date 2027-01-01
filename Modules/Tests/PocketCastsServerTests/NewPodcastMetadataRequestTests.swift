@@ -5,15 +5,15 @@ import GRDB
 import XCTest
 
 final class NewPodcastMetadataRequestTests: XCTestCase {
-    private var originalDataManager: DataManager!
+    private var podcastManager: ServerPodcastManager!
     private var podcastUuid: String!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
 
-        originalDataManager = DataManager.shared
         let dbPath = NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite")
-        DataManager.shared = DataManager(dbQueue: GRDBQueue(dbPool: try DatabasePool(path: dbPath)))
+        let dataManager = DataManager(dbQueue: GRDBQueue(dbPool: try DatabasePool(path: dbPath)))
+        podcastManager = ServerPodcastManager(dataManager: dataManager, metadataUpdater: MetadataUpdater(dataManager: dataManager))
 
         podcastUuid = UUID().uuidString.lowercased()
         MetadataURLProtocol.reset(podcastUuid: podcastUuid)
@@ -23,8 +23,7 @@ final class NewPodcastMetadataRequestTests: XCTestCase {
     override func tearDownWithError() throws {
         URLProtocol.unregisterClass(MetadataURLProtocol.self)
         try FeatureFlagOverrideStore().override(FeatureFlag.newPodcastMetadataRequest, withValue: FeatureFlag.newPodcastMetadataRequest.default)
-        DataManager.shared = originalDataManager
-        originalDataManager = nil
+        podcastManager = nil
 
         try super.tearDownWithError()
     }
@@ -65,7 +64,7 @@ final class NewPodcastMetadataRequestTests: XCTestCase {
 
         let added = expectation(description: "podcast added")
         var result = false
-        ServerPodcastManager.shared.addFromJson(podcastUuid: podcastUuid, lastModified: nil, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0) { success in
+        podcastManager.addFromJson(podcastUuid: podcastUuid, lastModified: nil, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0) { success in
             result = success
             added.fulfill()
         }

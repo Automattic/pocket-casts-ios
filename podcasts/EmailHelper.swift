@@ -115,7 +115,7 @@ private final class SupportBackgroundTask {
 
     init(name: String) {
         identifier = UIApplication.shared.beginBackgroundTask(withName: name) { [weak self] in
-            MainActor.assumeIsolated {
+            MainActor.runOrDispatch { [weak self] in
                 FileLog.shared.addMessage("EmailHelper: background time ran out before the log uploads finished")
                 self?.end()
             }

@@ -163,7 +163,6 @@ private extension ThemeStyle {
     static let text = Self.primaryText01
 
     static let subtitle = Self.primaryText02
-    static let list = Self.primaryText01
     static let divider = Self.primaryUi05Selected
 
     static let cancelButton = Self.support05

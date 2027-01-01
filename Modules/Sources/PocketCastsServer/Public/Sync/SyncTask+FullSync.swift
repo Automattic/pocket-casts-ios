@@ -5,12 +5,12 @@ import PocketCastsUtils
 extension SyncTask {
     func processServerPlaylists(_ playlists: [(EpisodeFilter, [Episode])]) {
         // before looking at the server playlists, mark any we have here locally as needing to be syncing so they get pushed up with the next sync
-        DataManager.shared.markAllPlaylistsUnsynced()
+        dataManager.markAllPlaylistsUnsynced()
 
         playlists.forEach { playlist, serverEpisodes in
             // if we have this playlist locally, assume the server version is more up to date, so blow ours away
-            if let localPlaylist = DataManager.shared.findPlaylist(uuid: playlist.uuid) {
-                DataManager.shared.delete(playlist: localPlaylist)
+            if let localPlaylist = dataManager.findPlaylist(uuid: playlist.uuid) {
+                dataManager.delete(playlist: localPlaylist)
             }
 
             // save the server version of the filter, as long as it's not deleted
@@ -20,21 +20,21 @@ extension SyncTask {
 
             if FeatureFlag.skipEmptyPlaylistQueriesInFullSync.enabled, serverEpisodes.isEmpty {
                 playlist.syncStatus = SyncStatus.synced.rawValue
-                DataManager.shared.save(playlist: playlist)
+                dataManager.save(playlist: playlist)
                 return
             }
 
             var addedEpisodes: [Episode] = []
 
             // Add missing episodes
-            let matchedEpisodeUuids = Set(DataManager.shared.playlistEpisodes(for: playlist).map { $0.uuid })
+            let matchedEpisodeUuids = Set(dataManager.playlistEpisodes(for: playlist).map { $0.uuid })
             addedEpisodes = serverEpisodes.filter { !matchedEpisodeUuids.contains($0.uuid) }
 
             playlist.syncStatus = SyncStatus.synced.rawValue
-            DataManager.shared.save(playlist: playlist)
-            let didAdd = DataManager.shared.add(episodes: addedEpisodes, to: playlist)
+            dataManager.save(playlist: playlist)
+            let didAdd = dataManager.add(episodes: addedEpisodes, to: playlist)
             if !didAdd {
-                let playlistCount = DataManager.shared.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: nil, includingArchivedEpisodes: true)
+                let playlistCount = dataManager.allPlaylistEpisodeCount(for: playlist, episodeUuidToAdd: nil, includingArchivedEpisodes: true)
                 FileLog.shared.addMessage("SyncTask: Tried to add too many episodes from server playlist \(playlist.playlistName) episodeCount: \(addedEpisodes) playlistCount: \(playlistCount)")
             }
         }
@@ -42,10 +42,10 @@ extension SyncTask {
 
     func processServerHomeGrid(podcasts: [PodcastSyncInfo]?, folders: [FolderSyncInfo]?, lastSyncAt: String) {
         // before looking at the server podcasts, mark any we have here locally as needing to be syncing so they get pushed up with the next sync
-        DataManager.shared.markAllPodcastsUnsyncedWhereLastSyncAtNot(lastSyncAt)
+        dataManager.markAllPodcastsUnsyncedWhereLastSyncAtNot(lastSyncAt)
 
         // for folders we take the opposite approach, anything you currently have on device is old and should be replaced with the server copy
-        DataManager.shared.clearAllFolderInformation()
+        dataManager.clearAllFolderInformation()
 
         // import any folders first, since that's fast and needs no extra calls
         if let folders {
@@ -80,7 +80,7 @@ extension SyncTask {
     func processPodcast(_ podcast: PodcastSyncInfo, lastSyncAt: String) {
         guard let uuid = podcast.uuid else { return }
 
-        if let localPodcast = DataManager.shared.findPodcast(uuid: uuid), lastSyncAt == localPodcast.fullSyncLastSyncAt {
+        if let localPodcast = dataManager.findPodcast(uuid: uuid), lastSyncAt == localPodcast.fullSyncLastSyncAt {
             FileLog.shared.addMessage("Skipping processing of podcast \(uuid) in full sync, already done previously")
             return
         }
@@ -103,25 +103,25 @@ extension SyncTask {
     }
 
     private func addPodcastThenRetrieveEpisodeState(_ podcast: PodcastSyncInfo, uuid: String, lastSyncAt: String, completion: @escaping () -> Void) {
-        ServerPodcastManager.shared.addFromUuid(podcastUuid: uuid, subscribe: true, fromSync: true) { success in
+        serverPodcastManager.addFromUuid(podcastUuid: uuid, subscribe: true, fromSync: true) { success in
             if !success {
                 completion()
 
                 return
             }
 
-            guard let localPodcast = DataManager.shared.findPodcast(uuid: uuid) else { return }
+            guard let localPodcast = self.dataManager.findPodcast(uuid: uuid) else { return }
 
             self.applySyncInfo(podcast, lastSyncAt: lastSyncAt, to: localPodcast)
 
             // now grab the sync info for the episodes
             let retrieveEpisodesTask = RetrieveEpisodesTask(podcastUuid: uuid)
             retrieveEpisodesTask.completion = { episodes in
-                DataManager.shared.save(podcast: localPodcast)
+                self.dataManager.save(podcast: localPodcast)
 
                 guard let episodes else { return }
 
-                DataManager.shared.saveBulkEpisodeSyncInfo(episodes: DataConverter.convert(syncInfoEpisodes: episodes))
+                self.dataManager.saveBulkEpisodeSyncInfo(episodes: DataConverter.convert(syncInfoEpisodes: episodes))
             }
             retrieveEpisodesTask.runTaskSynchronously()
             completion()
@@ -147,20 +147,20 @@ extension SyncTask {
                 return
             }
 
-            ServerPodcastManager.shared.addFromJson(podcastUuid: uuid, lastModified: loadedPodcast.lastModified, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0, fromSync: true) { added in
+            self.serverPodcastManager.addFromJson(podcastUuid: uuid, lastModified: loadedPodcast.lastModified, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0, fromSync: true) { added in
                 defer { completion() }
 
-                guard added, let localPodcast = DataManager.shared.findPodcast(uuid: uuid) else { return }
+                guard added, let localPodcast = self.dataManager.findPodcast(uuid: uuid) else { return }
 
                 self.applySyncInfo(podcast, lastSyncAt: lastSyncAt, to: localPodcast)
-                DataManager.shared.save(podcast: localPodcast)
+                self.dataManager.save(podcast: localPodcast)
 
                 guard let episodes else {
                     FileLog.shared.addMessage("SyncTask: Couldn't retrieve the episode state for podcast \(uuid)")
                     return
                 }
 
-                DataManager.shared.saveBulkEpisodeSyncInfo(episodes: DataConverter.convert(syncInfoEpisodes: episodes))
+                self.dataManager.saveBulkEpisodeSyncInfo(episodes: DataConverter.convert(syncInfoEpisodes: episodes))
             }
         }
     }

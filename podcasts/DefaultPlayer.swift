@@ -119,7 +119,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
         player = AVPlayer(playerItem: playerItem)
 
         episodeUuid = episode.uuid
-        podcastUuid = episode.parentIdentifier()
+        podcastUuid = episode.parentIdentifier
 
         // Start cellular tracking for remote streaming
         // MediaExporterResourceLoaderDelegate handles its own tracking for cache+stream,
@@ -133,12 +133,12 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
             cellularTracker?.startTracking(
                 playerItem: playerItem,
                 episodeUuid: episode.uuid,
-                podcastUuid: episode.parentIdentifier()
+                podcastUuid: episode.parentIdentifier
             )
         }
         #endif
 
-        configurePlayer(videoPodcast: episode.videoPodcast())
+        configurePlayer(videoPodcast: episode.videoPodcast)
 
         disableSubtitles(for: playerItem)
 
@@ -162,7 +162,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
     /// expose video via the asset's tracks, and `presentationSize` is only `0x0` until the first
     /// video frame is decoded, so we observe it and promote playback to video once it reports a size.
     private func detectVideoTracksIfNeeded(for episode: BaseEpisode, playerItem: AVPlayerItem) {
-        guard isStreamingHLS, !episode.videoPodcast() else { return }
+        guard isStreamingHLS, !episode.videoPodcast else { return }
 
         let episodeUuid = episode.uuid
         presentationSizeObserver = playerItem.observe(\.presentationSize, options: [.initial, .new]) { [weak self] item, _ in
@@ -901,7 +901,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
         }
 
         let nc = NotificationCenter.default
-        playToEndObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: nil, queue: nil) { [weak self] notification in
+        playToEndObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemDidPlayToEndTime, object: nil, queue: .main) { [weak self] notification in
             guard let self else { return }
 
             if !FeatureFlag.checkFinishedTimeBeforeShouldKeepPlaying.enabled {
@@ -945,7 +945,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
             PlaybackManager.shared.playerDidFinishPlayingEpisode()
         }
 
-        playFailedObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: nil, queue: nil) { [weak self] notification in
+        playFailedObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: nil, queue: .main) { [weak self] notification in
             guard let self else { return }
 
             self.shouldKeepPlaying = false
@@ -959,7 +959,7 @@ class DefaultPlayer: PlaybackProtocol, Hashable {
             }
         }
 
-        playStalledObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemPlaybackStalled, object: nil, queue: nil) { [weak self] _ in
+        playStalledObserver = nc.addObserver(forName: NSNotification.Name.AVPlayerItemPlaybackStalled, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
             FileLog.shared.addMessage("Received notification of playback stall")
             guard self.shouldKeepPlaying else { return }

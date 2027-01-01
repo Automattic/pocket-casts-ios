@@ -12,7 +12,7 @@ extension MiniPlayerViewController {
             if !isTransient {
                 tabBarController.tabBarMinimizeBehavior = .never
             }
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+            Constants.Notifications.miniPlayerDidDisappear.post()
             return
         }
 
@@ -23,12 +23,12 @@ extension MiniPlayerViewController {
             UIView.animate(withDuration: Constants.Animation.defaultAnimationTime, animations: { () in
                 self.moveToHiddenBottomPosition()
             }, completion: { _ in
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+                Constants.Notifications.miniPlayerDidDisappear.post()
                 self.view.isHidden = true
             })
         } else {
             moveToHiddenBottomPosition()
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidDisappear)
+            Constants.Notifications.miniPlayerDidDisappear.post()
             view.isHidden = true
         }
     }
@@ -55,7 +55,7 @@ extension MiniPlayerViewController {
             let accessory = UITabAccessory(contentView: view)
             tabBarController.tabBarMinimizeBehavior = Settings.tabBarMinimizingEnabled ? .onScrollDown : .never
             tabBarController.setBottomAccessory(accessory, animated: true)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidAppear)
+            Constants.Notifications.miniPlayerDidAppear.post()
             return
         }
 
@@ -69,7 +69,7 @@ extension MiniPlayerViewController {
             self.moveToShownPosition()
         }, completion: { _ in
             self.moveToShownPosition() // call this again in case the animation block wasn't called. It's ok to call this twice
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.miniPlayerDidAppear)
+            Constants.Notifications.miniPlayerDidAppear.post()
         })
     }
 

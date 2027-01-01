@@ -35,6 +35,7 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
 
     var previouslyDisplayedDetail = false
     var presentingPlaylistDetail: Bool = false
+    private var playlistToRestore: EpisodeFilter?
 
     private let debounce = Debounce(delay: Constants.defaultDebounceTime)
 
@@ -82,7 +83,7 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
         title = L10n.playlists
 
         if !previouslyDisplayedDetail {
-            autoPushPlaylist()
+            playlistToRestore = lastShownPlaylist()
         }
 
         loadingIndicator = ThemeLoadingIndicator()
@@ -96,20 +97,19 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
         }
     }
 
-    func autoPushPlaylist() {
-        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            guard let self else { return }
-
-            if let lastFilterUuid = UserDefaults.standard.string(forKey: Constants.UserDefaults.lastFilterShown), let filter = DataManager.shared.findPlaylist(uuid: lastFilterUuid) {
-                DispatchQueue.main.async {
-                    self.showFilter(filter)
-                }
-            }
+    private func lastShownPlaylist() -> EpisodeFilter? {
+        guard let lastFilterUuid = UserDefaults.standard.string(forKey: Constants.UserDefaults.lastFilterShown) else {
+            return nil
         }
+        return DataManager.shared.findPlaylist(uuid: lastFilterUuid)
     }
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+
+        if let playlistToRestore {
+            showFilter(playlistToRestore, animated: false)
+        }
 
         // Invalidate stale playlist metadata cache (>30s) to ensure fresh data on screen entry.
         // This is lightweight and won't block - just clears dictionaries if threshold exceeded.
@@ -186,13 +186,14 @@ class PlaylistsViewController: PCViewController, FilterCreatedDelegate {
         changeNavTint(titleColor: AppTheme.navBarTitleColor(), iconsColor: AppTheme.navBarIconsColor())
     }
 
-    func showFilter(_ filter: EpisodeFilter) {
+    func showFilter(_ filter: EpisodeFilter, animated: Bool = true) {
         previouslyDisplayedDetail = true
         presentingPlaylistDetail = true
+        playlistToRestore = nil
 
         let viewController = PlaylistDetailViewController(playlist: filter, delegate: self)
         navigationController?.popToRootViewController(animated: false)
-        navigationController?.pushViewController(viewController, animated: true)
+        navigationController?.pushViewController(viewController, animated: animated)
 
         UserDefaults.standard.set(filter.uuid, forKey: Constants.UserDefaults.lastFilterShown)
     }

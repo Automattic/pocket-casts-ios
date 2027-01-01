@@ -93,7 +93,7 @@ extension MiniPlayerViewController: UIGestureRecognizerDelegate {
             guard let self else { return }
             Analytics.track(.miniPlayerLongPressMenuOptionTapped, properties: ["option": "close_and_clear_up_next"])
             FileLog.shared.addMessage("Close and Clear Up Next pressed from the mini player")
-            let queueCount = PlaybackManager.shared.queue.upNextCount()
+            let queueCount = PlaybackManager.shared.queue.upNextCount
             guard queueCount > 0 else {
                 self.closeAndClearUpNext()
                 return

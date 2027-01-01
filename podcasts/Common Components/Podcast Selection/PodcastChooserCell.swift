@@ -14,10 +14,12 @@ class PodcastChooserCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        updateSize()
+        MainActor.assumeIsolated {
+            updateSize()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastChooserCell, _) in
-            view.updateSize()
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: PodcastChooserCell, _) in
+                view.updateSize()
+            }
         }
     }
 

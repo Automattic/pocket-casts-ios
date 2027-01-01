@@ -3,7 +3,7 @@ import PocketCastsDataModel
 import PocketCastsUtils
 import UIKit
 
-class SiriSettingsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, INUIAddVoiceShortcutViewControllerDelegate, INUIEditVoiceShortcutViewControllerDelegate {
+class SiriSettingsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, @MainActor INUIAddVoiceShortcutViewControllerDelegate, @MainActor INUIEditVoiceShortcutViewControllerDelegate {
     @IBOutlet var tableView: UITableView! {
         didSet {
             tableView.register(UINib(nibName: "SiriShortcutEnabledCell", bundle: nil), forCellReuseIdentifier: enabledCellId)

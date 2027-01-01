@@ -18,7 +18,7 @@ enum DataLossSimulator {
         FileLog.shared.addMessage("⚠️ DataLossSimulator: \(launchArgument) is set — wiping the database to simulate a tvOS file purge")
 
         // Remove the database file set so a clean one is recreated on first access.
-        for path in DataManager.databaseFilePaths() where FileManager.default.fileExists(atPath: path) {
+        for path in DataManager.databaseFilePaths where FileManager.default.fileExists(atPath: path) {
             do {
                 try FileManager.default.removeItem(atPath: path)
                 FileLog.shared.addMessage("DataLossSimulator: removed \(path)")

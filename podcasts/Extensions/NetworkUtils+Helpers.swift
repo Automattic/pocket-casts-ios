@@ -28,6 +28,8 @@ extension NetworkUtils {
             return
         }
 
+        FileLog.shared.addMessage("NetworkUtils: Asking before downloading on a mobile network: \(networkDescription())")
+
         let optionsPicker = OptionsPicker()
         let downloadAction = OptionAction(label: L10n.podcastDownloadNow, icon: nil) {
             allowed?(false)
@@ -54,6 +56,8 @@ extension NetworkUtils {
             return
         }
 
+        FileLog.shared.addMessage("NetworkUtils: Asking before streaming on a mobile network: \(networkDescription())")
+
         let optionsPicker = OptionsPicker()
         let streamAction = OptionAction(label: L10n.podcastStreamConfirmation, icon: nil) {
             allowed?()
@@ -78,6 +82,8 @@ extension NetworkUtils {
 
             return
         }
+
+        FileLog.shared.addMessage("NetworkUtils: Asking before uploading on a mobile network: \(networkDescription())")
 
         let optionsPicker = OptionsPicker()
         let uploadAction = OptionAction(label: "Upload Now", icon: nil) {

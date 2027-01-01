@@ -259,8 +259,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
 
     var lastShelfLoadState = ShelfLoadState()
 
-    /// The shelf button the Smart Bookmarks tip points at: the bookmark button when it's on the shelf, the overflow button otherwise.
-    weak var smartBookmarksTipAnchor: UIView?
     lazy var overflowButton: UIButton = {
         let button = UIButton(frame: .zero)
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -274,7 +272,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         ])
         return button
     }()
-    var smartBookmarksTip: UIViewController?
 
     /// The buttons on the shelf by action, which shelf popovers point at.
     var shelfButtons: [PlayerAction: UIView] = [:]
@@ -337,8 +334,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         // Show the overflow menu
         if AnnouncementFlow.current == .bookmarksPlayer {
             overflowTapped()
-        } else {
-            showSmartBookmarksTipIfNeeded()
         }
         #endif
     }
@@ -361,9 +356,6 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
     override func viewDidDisappear(_ animated: Bool) {
         super.viewDidDisappear(animated)
         bannerTask?.cancel()
-        #if !APPCLIP
-        dismissSmartBookmarksTip()
-        #endif
     }
 
     private var lastBoundsAdjustedFor = CGRect.zero
@@ -798,7 +790,7 @@ class NowPlayingPlayerItemViewController: PlayerItemViewController {
         }
         options.addAction(action: markPlayedOption)
 
-        if PlaybackManager.shared.queue.upNextCount() > 0 {
+        if PlaybackManager.shared.queue.upNextCount > 0 {
             let skipToNextAction = OptionAction(label: L10n.nextEpisode, icon: nil) {
                 let currentlyPlayingEpisode = PlaybackManager.shared.currentEpisode
                 PlaybackManager.shared.removeIfPlayingOrQueued(episode: currentlyPlayingEpisode, fireNotification: true, userInitiated: true)

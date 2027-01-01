@@ -14,7 +14,7 @@ extension ListeningHistoryViewController: MultiSelectActionDelegate {
         selectedEpisodes.map(\.episode)
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 
@@ -77,5 +77,15 @@ extension ListeningHistoryViewController: MultiSelectActionDelegate {
         var count = 0
         episodes.forEach { count = count + $0.elements.count }
         return count
+    }
+}
+
+extension ListeningHistoryViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        episodes[safe: indexPath.section]?.elements[safe: indexPath.row]?.episode.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
     }
 }

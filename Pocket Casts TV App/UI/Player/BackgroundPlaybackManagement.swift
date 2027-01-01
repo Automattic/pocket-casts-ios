@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 class BackgroundPlaybackManagement {
 
     let playbackManager: PlaybackManager

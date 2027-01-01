@@ -13,6 +13,7 @@ class StarredViewController: PCViewController {
             starredTable.estimatedRowHeight = 80
             starredTable.rowHeight = UITableView.automaticDimension
             starredTable.allowsMultipleSelectionDuringEditing = true
+            starredTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerLongPress()
         }
     }

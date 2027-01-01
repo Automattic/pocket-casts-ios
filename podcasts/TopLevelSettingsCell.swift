@@ -25,14 +25,16 @@ class TopLevelSettingsCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: TopLevelSettingsCell, _) in
-            view.updateSize()
-        }
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: TopLevelSettingsCell, _) in
+                view.updateSize()
+            }
 
-        setupDisclosureImageView()
-        settingsLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
-        updateColor()
-        updateSize()
+            setupDisclosureImageView()
+            settingsLabel.setContentCompressionResistancePriority(.defaultHigh, for: .vertical)
+            updateColor()
+            updateSize()
+        }
     }
 
     private func setupDisclosureImageView() {

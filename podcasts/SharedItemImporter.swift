@@ -1,9 +1,10 @@
 import Foundation
 import PocketCastsServer
+import PocketCastsUtils
 
 class SharedItemImporter: Operation, @unchecked Sendable {
     private var urlToImport: String
-    private var completion: (IncomingShareItem?) -> Void
+    private let completion: @MainActor (IncomingShareItem?) -> Void
 
     private lazy var dispatchGroup: DispatchGroup = {
         let dispatchGroup = DispatchGroup()
@@ -11,7 +12,7 @@ class SharedItemImporter: Operation, @unchecked Sendable {
         return dispatchGroup
     }()
 
-    init(strippedUrl: String, completion: @escaping (IncomingShareItem?) -> Void) {
+    init(strippedUrl: String, completion: @escaping @MainActor (IncomingShareItem?) -> Void) {
         urlToImport = strippedUrl
         self.completion = completion
     }
@@ -42,8 +43,8 @@ class SharedItemImporter: Operation, @unchecked Sendable {
     }
 
     private func sendResponse(item: IncomingShareItem? = nil) {
-        DispatchQueue.main.sync { [weak self] in
-            self?.completion(item)
+        MainActor.runOrDispatch { [completion] in
+            completion(item)
         }
         dispatchGroup.leave()
     }

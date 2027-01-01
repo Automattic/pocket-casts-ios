@@ -16,7 +16,7 @@ public extension DataManager {
             startIndex += batchSize
         }
 
-        let firstSortPosition = max(0, firstSortPositionForPlaylist())
+        let firstSortPosition = max(0, firstSortPositionForPlaylist)
         bumpSortPositionForAllPlaylists(adding: batches.count)
 
         for (index, batch) in batches.enumerated() {

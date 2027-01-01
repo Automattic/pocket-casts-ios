@@ -26,15 +26,17 @@ class CheckboxCell: ThemeableCell {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: CheckboxCell, _) in
-            view.updateSize()
-        }
+        MainActor.assumeIsolated {
+            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (view: CheckboxCell, _) in
+                view.updateSize()
+            }
 
-        let tickImage = UIImage(named: "tick")
-        tickImageView = UIImageView(frame: CGRect(x: 2, y: 2, width: 20, height: 20))
-        tickImageView.image = tickImage
-        tickImageView.tintColor = ThemeColor.primaryInteractive02()
-        selectButton.imageView?.addSubview(tickImageView)
+            let tickImage = UIImage(named: "tick")
+            tickImageView = UIImageView(frame: CGRect(x: 2, y: 2, width: 20, height: 20))
+            tickImageView.image = tickImage
+            tickImageView.tintColor = ThemeColor.primaryInteractive02()
+            selectButton.imageView?.addSubview(tickImageView)
+        }
     }
 
     func setSelectedState(_ selected: Bool) {

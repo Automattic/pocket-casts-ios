@@ -263,7 +263,6 @@ enum QALaunchHooks {
         Settings.shouldShowPodcastViewChangesTip = false
         Settings.shouldShowRecentlyPlayedSortingTip = false
         Settings.shouldShowUpNextSortDurationTip = false
-        Settings.shouldShowBookmarksPlayerTip = false
         Settings.shouldShowNewFilterTip = false
         Settings.shouldShowNewFilterTipInCreationView = false
         Settings.shouldShowPlaylistsOnboarding = false
@@ -272,13 +271,13 @@ enum QALaunchHooks {
     private static func fillUpNext(count: Int) async throws {
         try await MainActor.run {
             let manager = PlaybackManager.shared
-            let needed = count + (manager.currentEpisode == nil ? 1 : 0) - manager.queue.upNextCount()
+            let needed = count + (manager.currentEpisode == nil ? 1 : 0) - manager.queue.upNextCount
             guard needed > 0 else {
                 return
             }
             let candidates = DataManager.shared.findEpisodesWhere(
                 customWhere: "podcast_id IN (SELECT id FROM SJPodcast WHERE subscribed = 1) AND wasDeleted = 0 AND archived = 0 ORDER BY publishedDate DESC, addedDate DESC LIMIT ?",
-                arguments: [needed + manager.queue.upNextCount() + 1]
+                arguments: [needed + manager.queue.upNextCount + 1]
             )
             let episodes = Array(candidates.filter { !manager.queue.contains(episodeUuid: $0.uuid) }.prefix(needed))
             guard episodes.count == needed else {

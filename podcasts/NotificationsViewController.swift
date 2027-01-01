@@ -163,7 +163,7 @@ class NotificationsViewController: PCViewController, UITableViewDataSource, UITa
         switch row {
         case .podcastsChosen:
             let cell = tableView.dequeueReusableCell(withIdentifier: disclosureCellId, for: indexPath) as! DisclosureCell
-            let podcastsSelected = DataManager.shared.pushEnabledPodcastsCount()
+            let podcastsSelected = DataManager.shared.pushEnabledPodcastsCount
             let chosenPodcasts = podcastsSelected == 1 ? L10n.chosenPodcastsSingular : L10n.chosenPodcastsPluralFormat(podcastsSelected.localized())
             cell.cellLabel.text = (podcastsSelected == 0) ? L10n.filterChoosePodcasts : chosenPodcasts
             cell.cellSecondaryLabel.text = nil
@@ -257,17 +257,17 @@ class NotificationsViewController: PCViewController, UITableViewDataSource, UITa
     func bulkSelectionChange(selected: Bool) {
         DataManager.shared.setPushForAllPodcasts(pushEnabled: selected)
         let allPodcasts = DataManager.shared.allPodcasts(includeUnsubscribed: false)
-        allPodcasts.forEach { NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: $0.uuid) }
+        allPodcasts.forEach { NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: $0.uuid) }
     }
 
     func podcastSelected(podcast: String) {
         DataManager.shared.savePushSetting(podcastUuid: podcast, pushEnabled: true)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
     }
 
     func podcastUnselected(podcast: String) {
         DataManager.shared.savePushSetting(podcastUuid: podcast, pushEnabled: false)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
     }
 
     func didChangePodcasts(numberSelected: Int) {

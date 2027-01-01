@@ -16,6 +16,7 @@ class UploadedViewController: PCViewController, UserEpisodeDetailProtocol {
                 uploadsTable.themeStyle = .primaryUi02
             }
             uploadsTable.allowsMultipleSelectionDuringEditing = true
+            uploadsTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             uploadsTable.rowHeight = UITableView.automaticDimension
             uploadsTable.estimatedRowHeight = 80
             uploadsTable.sectionHeaderHeight = UITableView.automaticDimension

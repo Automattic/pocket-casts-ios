@@ -32,11 +32,13 @@ class CheckboxSubtitleCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        let tickImage = UIImage(named: "tick")
-        tickImageView = UIImageView(frame: CGRect(x: 2, y: 2, width: 20, height: 20))
-        tickImageView.image = tickImage
-        tickImageView.tintColor = ThemeColor.primaryInteractive02()
-        selectButton.imageView?.addSubview(tickImageView)
+        MainActor.assumeIsolated {
+            let tickImage = UIImage(named: "tick")
+            tickImageView = UIImageView(frame: CGRect(x: 2, y: 2, width: 20, height: 20))
+            tickImageView.image = tickImage
+            tickImageView.tintColor = ThemeColor.primaryInteractive02()
+            selectButton.imageView?.addSubview(tickImageView)
+        }
     }
 
     override func handleThemeDidChange() {

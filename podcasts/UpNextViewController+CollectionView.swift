@@ -69,9 +69,9 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
 
         updateTimeRemainingLabel()
 
-        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+        shuffleButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         if FeatureFlag.upNextSort.enabled {
-            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount() == 0
+            sortButton.isHidden = PlaybackManager.shared.queue.upNextCount == 0
         }
         return view
     }
@@ -136,7 +136,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
         }
         guard !multiSelectGestureInProgress else { return true }
 
-        if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1) {
+        if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1) {
             if selectedEpisodesContains(uuid: episode.episodeUuid) {
                 self.collectionView(collectionView, didDeselectItemAt: indexPath)
                 return false
@@ -147,21 +147,21 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     func collectionView(_ collectionView: UICollectionView, shouldHighlightItemAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .nowPlayingSection || PlaybackManager.shared.queue.upNextCount() > 0
+        tableData[indexPath.section] == .nowPlayingSection || PlaybackManager.shared.queue.upNextCount > 0
     }
 
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         if isMultiSelectEnabled, tableData[indexPath.section] == .upNextSection {
-            if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1) {
+            if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1) {
                 if !multiSelectGestureInProgress {
                     // If the episode is already selected move to the end of the array
                     selectedEpisodesRemove(uuid: episode.episodeUuid)
                 }
 
                 if !multiSelectGestureInProgress || multiSelectGestureInProgress, !selectedEpisodesContains(uuid: episode.episodeUuid) {
-                    selectedPlayListEpisodes.append(episode)
+                    selectedUpNextEpisodes.append(episode)
                     // cellForItem only returns a cell if it's visible, and we don't need to tick cells that don't exist
-                    (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.showTick = true
+                    (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(true, animated: true)
                 }
             }
         } else {
@@ -196,16 +196,16 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     func collectionView(_ collectionView: UICollectionView, didDeselectItemAt indexPath: IndexPath) {
-        if let episode = DataManager.shared.playlistEpisodeAt(index: indexPath.item + 1), let index = selectedPlayListEpisodes.firstIndex(of: episode) {
-            selectedPlayListEpisodes.remove(at: index)
-            (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.showTick = false
+        if let episode = DataManager.shared.upNextEpisodeAt(index: indexPath.item + 1), let index = selectedUpNextEpisodes.firstIndex(of: episode) {
+            selectedUpNextEpisodes.remove(at: index)
+            (collectionView.cellForItem(at: indexPath) as? PlayerCell)?.setShowTick(false, animated: true)
         }
     }
 
     // MARK: - Rearrange
 
     func collectionView(_ collectionView: UICollectionView, canMoveItemAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount() > 0
+        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount > 0
     }
 
     func collectionView(_ collectionView: UICollectionView, moveItemAt sourceIndexPath: IndexPath, to destinationIndexPath: IndexPath) {
@@ -236,7 +236,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     // MARK: - Multiselect
 
     func collectionView(_ collectionView: UICollectionView, shouldBeginMultipleSelectionInteractionAt indexPath: IndexPath) -> Bool {
-        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount() > 0 && Settings.multiSelectGestureEnabled()
+        tableData[indexPath.section] == .upNextSection && PlaybackManager.shared.queue.upNextCount > 0 && Settings.multiSelectGestureEnabled()
     }
 
     func collectionView(_ collectionView: UICollectionView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) {
@@ -259,7 +259,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
             sections.insert(.nowPlayingSection, at: 0)
         }
         tableData = sections
-        displayedUpNextCount = PlaybackManager.shared.queue.upNextCount()
+        displayedUpNextCount = PlaybackManager.shared.queue.upNextCount
     }
 
     @objc func reloadList() {
@@ -275,7 +275,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     @objc func upNextChanged(_ notification: Notification? = nil) {
         if isMultiSelectEnabled {
             let upNextUuids = Set(DataManager.shared.allUpNextPlaylistEpisodes().map(\.episodeUuid))
-            selectedPlayListEpisodes.removeAll { !upNextUuids.contains($0.episodeUuid) }
+            selectedUpNextEpisodes.removeAll { !upNextUuids.contains($0.episodeUuid) }
 
             if let currentUuid = PlaybackManager.shared.currentEpisode?.uuid {
                 selectedEpisodesRemove(uuid: currentUuid)
@@ -298,7 +298,7 @@ extension UpNextViewController: UICollectionViewDelegate, UICollectionViewDataSo
     }
 
     private var isListInSyncWithQueue: Bool {
-        let queueCount = PlaybackManager.shared.queue.upNextCount()
+        let queueCount = PlaybackManager.shared.queue.upNextCount
         return queueCount > 0 && displayedUpNextCount == queueCount
     }
 

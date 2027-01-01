@@ -14,7 +14,7 @@ extension UploadedViewController: MultiSelectActionDelegate {
         selectedEpisodes.map { $0 as BaseEpisode }
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 
@@ -71,5 +71,15 @@ extension UploadedViewController: MultiSelectActionDelegate {
         if navigationItem.leftBarButtonItem?.title != leftButtonTitle {
             navigationItem.leftBarButtonItem = UIBarButtonItem(title: leftButtonTitle, style: .plain, target: self, action: #selector(selectAllTapped))
         }
+    }
+}
+
+extension UploadedViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        uploadedEpisodes[safe: indexPath.row]?.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
     }
 }

@@ -200,7 +200,7 @@ class ProfileViewController: PCViewController, UITableViewDataSource, UITableVie
         }
 
         if EndOfYear.isEligible {
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.profileSeen)
+            NotificationCenter.default.post(name: Constants.Notifications.profileSeen, object: nil)
         }
 
         whatsNewDismissed()

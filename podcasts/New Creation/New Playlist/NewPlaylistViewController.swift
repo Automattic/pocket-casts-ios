@@ -2,6 +2,7 @@ import UIKit
 import SwiftUI
 import PocketCastsDataModel
 
+@MainActor
 protocol FilterCreatedDelegate: AnyObject {
     func filterCreated(newFilter: EpisodeFilter)
     var presentingPlaylistDetail: Bool { get set }
@@ -230,7 +231,7 @@ class NewPlaylistViewController: PCViewController {
 
         let playlistName = self.playlistName.isEmpty ? L10n.playlistsDefaultNewPlaylist : self.playlistName
         let playlist = PlaylistManager.createNewPlaylist()
-        let firstSortPosition = max(0, DataManager.shared.firstSortPositionForPlaylist() - 1)
+        let firstSortPosition = max(0, DataManager.shared.firstSortPositionForPlaylist - 1)
         playlist.sortPosition = Int32(firstSortPosition)
         playlist.setTitle(playlistName, defaultTitle: L10n.playlistsDefaultNewPlaylist.localizedCapitalized)
         playlist.manual = true
@@ -241,7 +242,7 @@ class NewPlaylistViewController: PCViewController {
         if creationType == .default {
             UserDefaults.standard.set(playlist.uuid, forKey: Constants.UserDefaults.lastFilterShown)
             delegate?.filterCreated(newFilter: playlist)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
         } else if case let .addEpisode(episode) = creationType {
             let didAdd = DataManager.shared.add(episodes: [episode], to: playlist)
             guard didAdd else {
@@ -252,7 +253,7 @@ class NewPlaylistViewController: PCViewController {
 
             Analytics.track(.addToPlaylistsCreateNewPlaylistTapped, properties: ["source": analyticsSource ?? "unknown"])
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
 
             Analytics.track(.filterCreated)
             Analytics.track(.filterCreateAsManualPlaylistTapped)
@@ -287,7 +288,7 @@ class NewPlaylistViewController: PCViewController {
 
             Analytics.track(.addToPlaylistsCreateNewPlaylistTapped, properties: ["source": analyticsSource ?? "unknown"])
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.playlistChanged, object: playlist)
+            NotificationCenter.default.post(name: Constants.Notifications.playlistChanged, object: playlist)
 
             Analytics.track(.filterCreated)
             Analytics.track(.filterCreateAsManualPlaylistTapped)

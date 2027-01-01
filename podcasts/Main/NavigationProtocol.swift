@@ -44,9 +44,6 @@ protocol NavigationProtocol: AnyObject {
     func showRedeemGuestPass(url: URL)
 
     func showSignUp()
-    func showSupporterSignIn(podcastInfo: PodcastInfo)
-    func showSupporterSignIn(bundleUuid: String)
-    func showSupporterBundleDetails(bundleUuid: String?)
     func showTermsOfUse()
     func showPrivacyPolicy()
 

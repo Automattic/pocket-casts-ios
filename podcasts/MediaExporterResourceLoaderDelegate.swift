@@ -9,10 +9,10 @@ import PocketCastsUtils
 /// MediaExporterItemConfiguration global configuration.
 enum MediaExporterItemConfiguration {
     /// How much data is allowed to be read in memory at a time.
-    public static var readDataLimit: Int = 20.MB
+    public static let readDataLimit: Int = 20.MB
 
     /// Flag for deciding whether an error should be thrown when URLResponse's expectedContentLength is not equal with the downloaded media file bytes count. Defaults to `false`.
-    public static var shouldVerifyDownloadedFileSize: Bool = false
+    public static let shouldVerifyDownloadedFileSize: Bool = false
 
     /// If set greater than 0, the set value will be compared with the downloaded media size. If the size of the downloaded media is lower, an error will be thrown. Useful when `expectedContentLength` is unavailable.
     /// Default value is `DownloadManager.badEpisodeSize` (10KB).
@@ -20,7 +20,6 @@ enum MediaExporterItemConfiguration {
 }
 
 fileprivate extension Int {
-    var KB: Int { return self * 1024 }
     var MB: Int { return self * 1024 * 1024 }
 }
 

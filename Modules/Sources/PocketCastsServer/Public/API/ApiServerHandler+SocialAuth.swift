@@ -82,7 +82,7 @@ public extension ApiServerHandler {
     }
 }
 
-public enum SocialAuthProvider: CaseIterable {
+public enum SocialAuthProvider: CaseIterable, Sendable {
     case apple
     case google
 

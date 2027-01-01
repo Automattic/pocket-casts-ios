@@ -2,7 +2,7 @@ import UIKit
 import SwiftUI
 
 class ReferralsClaimBannerTableCell: ThemeableCell {
-    static var identifier = "ReferralsClaimBannerTableCellIdentifier"
+    static let identifier = "ReferralsClaimBannerTableCellIdentifier"
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)

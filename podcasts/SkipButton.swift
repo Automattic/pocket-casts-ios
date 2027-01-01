@@ -71,7 +71,9 @@ class SkipButton: UIButton {
     override func awakeFromNib() {
         super.awakeFromNib()
 
-        setupViews()
+        MainActor.assumeIsolated {
+            setupViews()
+        }
     }
 
     func setupViews() {

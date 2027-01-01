@@ -1,6 +1,7 @@
 import PocketCastsServer
 import UIKit
 
+@MainActor
 protocol PromotionRedeemedDelegate: AnyObject {
     func promotionRedeemed(message: String)
 }

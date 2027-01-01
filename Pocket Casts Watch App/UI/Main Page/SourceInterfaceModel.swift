@@ -2,6 +2,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import WatchKit
 
+@MainActor
 class SourceInterfaceModel: ObservableObject {
 
     @Published var activeSource: Source = .phone
@@ -16,7 +17,7 @@ class SourceInterfaceModel: ObservableObject {
 
     @Published var usernameLabel: String = L10n.signedOut
 
-    private var refreshTimedActionHelper = TimedActionHelper()
+    private var refreshTimer: Timer?
 
     func willActivate() {
         addObservers()
@@ -25,8 +26,8 @@ class SourceInterfaceModel: ObservableObject {
     }
 
     func handleDataUpdated() {
-        guard !refreshTimedActionHelper.isTimerValid() else {
-            refreshTimedActionHelper.cancelTimer()
+        if let refreshTimer, refreshTimer.isValid {
+            refreshTimer.invalidate()
             RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: false)
             return
         }
@@ -34,14 +35,12 @@ class SourceInterfaceModel: ObservableObject {
     }
 
     deinit {
-        NotificationCenter.default.removeObserver(self, name: WatchConstants.Notifications.dataUpdated, object: nil)
-        removeAllCustomObservers()
         NotificationCenter.default.removeObserver(self)
     }
 
     // MARK: - Notifications For Updates
 
-    @objc private func dataDidUpdate() {
+    @objc nonisolated private func dataDidUpdate() {
         DispatchQueue.main.async {
             self.handleDataUpdated()
         }
@@ -82,7 +81,7 @@ class SourceInterfaceModel: ObservableObject {
         addCustomObserver(ServerNotifications.syncCompleted, selector: #selector(updateLastRefreshDetails))
     }
 
-    @objc private func handleStatusChangeFromNotification() {
+    @objc nonisolated private func handleStatusChangeFromNotification() {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
 
@@ -141,9 +140,10 @@ class SourceInterfaceModel: ObservableObject {
         WKInterfaceDevice.current().play(.success)
         SessionManager.shared.requestData()
 
-        refreshTimedActionHelper.startTimer(for: 5.seconds, action: {
+        refreshTimer?.invalidate()
+        refreshTimer = Timer.scheduledTimer(withTimeInterval: 5.seconds, repeats: false) { _ in
             RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
-        })
+        }
 
         lastRefreshLabel = L10n.refreshing
     }
@@ -162,8 +162,8 @@ class SourceInterfaceModel: ObservableObject {
         WatchSyncManager.shared.loginAndRefreshIfRequired()
     }
 
-    @objc private func updateLastRefreshDetails() {
-        var lastRefreshText = String()
+    @objc nonisolated private func updateLastRefreshDetails() {
+        let lastRefreshText: String
         if !ServerSettings.lastRefreshSucceeded() || !ServerSettings.lastSyncSucceeded() {
             lastRefreshText = !ServerSettings.lastRefreshSucceeded() ? L10n.refreshFailed : L10n.syncFailed
         } else if SyncManager.isFirstSyncInProgress() {

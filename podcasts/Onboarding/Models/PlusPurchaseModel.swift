@@ -3,6 +3,7 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
+@MainActor
 class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
     weak var parentController: UIViewController? = nil
 
@@ -10,8 +11,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
     @Published var state: PurchaseState = .ready
 
     private var purchasedProduct: IAPProductID?
-
-    var plan: Plan = .plus
 
     var customTitle: String?
 
@@ -36,10 +35,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         }
     }
 
-    func reset() {
-        state = .ready
-    }
-
     // MARK: - Triggers the purchase process
     func purchase(product: IAPProductID) {
         guard purchaseHandler.canMakePurchases else {
@@ -58,7 +53,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         state = .purchasing
     }
 
-    @MainActor
     func showPurchaseDisabledAlert(product: IAPProductID) {
         guard let presentingViewController = parentController ?? SceneHelper.rootViewController() else {
             return
@@ -122,7 +116,6 @@ class PlusPurchaseModel: PlusPricingInfoModel, OnboardingModel {
         case ready
         case purchasing
         case deferred
-        case successful
         case cancelled
         case failed
     }

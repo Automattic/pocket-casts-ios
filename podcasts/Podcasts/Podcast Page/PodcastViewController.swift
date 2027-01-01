@@ -56,8 +56,6 @@ protocol PodcastActionsDelegate: AnyObject {
     func unsubscribe()
     func refreshArtwork()
 
-    var podcastRatingViewModel: PodcastRatingViewModel { get }
-
     func showBookmarks()
     func showEpisodes()
     func showYouMightLike()
@@ -66,7 +64,7 @@ protocol PodcastActionsDelegate: AnyObject {
     func open(url: URL)
 }
 
-class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSelectActionDelegate {
+class PodcastViewController: PCViewController, @MainActor PodcastActionsDelegate, MultiSelectActionDelegate {
     var podcast: Podcast?
     var episodeInfo = [ArraySection<String, ListItem>]()
     var uuidsThatMatchSearch = [String]()
@@ -127,6 +125,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             episodesTable.rowHeight = UITableView.automaticDimension
             episodesTable.estimatedRowHeight = 80.0
             episodesTable.allowsMultipleSelectionDuringEditing = true
+            episodesTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             episodesTable.sectionHeaderTopPadding = 0
             episodesTable.separatorStyle = .none
         }
@@ -224,7 +223,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         self.podcast = podcast
 
         // show the expanded view for unsubscribed podcasts, as well as paid podcasts that have expired and you no longer have access to play/download
-        summaryExpanded = !podcast.isSubscribed()
+        summaryExpanded = !podcast.isSubscribed
 
         AnalyticsHelper.podcastOpened(uuid: podcast.uuid)
         podcastRatingViewModel.update(podcast: podcast)
@@ -235,7 +234,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     init(podcastInfo: PodcastInfo, existingImage: UIImage?) {
         if let uuid = podcastInfo.uuid, let existingPodcast = DataManager.shared.findPodcast(uuid: uuid, includeUnsubscribed: true) {
             podcast = existingPodcast
-            summaryExpanded = !existingPodcast.isSubscribed()
+            summaryExpanded = !existingPodcast.isSubscribed
         } else {
             self.podcastInfo = podcastInfo
             summaryExpanded = true
@@ -459,7 +458,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
 
         // if it's a local podcast, refresh it when the view appears, eg: when you tab back to it
-        if let podcast, podcast.isSubscribed(), hasAppearedAlready {
+        if let podcast, podcast.isSubscribed, hasAppearedAlready {
             refreshEpisodes()
         }
 
@@ -599,7 +598,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
 
     private func loadPodcastInfo() {
         if let podcast {
-            if podcast.isSubscribed() {
+            if podcast.isSubscribed {
                 loadLocalEpisodes(podcast: podcast, animated: false)
                 checkIfPodcastNeedsUpdating()
             } else {
@@ -762,7 +761,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             title = L10n.downloadedFilesConf(downloadedCount)
             message = L10n.downloadedFilesConfMessageNew
         } else {
-            title = L10n.areYouSure
+            title = L10n.podcastUnfollowConfirmationTitle(podcast?.title ?? "")
             message = nil
         }
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
@@ -1005,7 +1004,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
             DataManager.shared.markAllUnarchived(forPodcastId: podcast.id)
 
             AnalyticsEpisodeHelper.shared.currentSource = .podcastScreen
-            AnalyticsEpisodeHelper.shared.bulkUnarchiveEpisodes(count: self.episodeCount())
+            AnalyticsEpisodeHelper.shared.bulkUnarchiveEpisodes(count: EpisodesDataManager().episodeCount(for: podcast))
 
             DispatchQueue.main.async { [weak self] in
                 guard let strongSelf = self else { return }
@@ -1016,11 +1015,9 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func archiveAll(playedOnly: Bool = false) {
-        guard let podcast else { return }
+        guard let podcast, let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
 
         DispatchQueue.global().async { [weak self] in
-            guard let allObjects = self?.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
-
             var count = 0
             for object in allObjects {
                 guard let listEpisode = object as? ListEpisode else { continue }
@@ -1042,8 +1039,10 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func downloadAll() {
+        guard let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+
         DispatchQueue.global().async { [weak self] in
-            guard let self, let allObjects = self.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+            guard let self else { return }
 
             let episodes = allObjects.compactMap { ($0 as? ListEpisode)?.episode }
             AnalyticsEpisodeHelper.shared.currentSource = .podcastScreen
@@ -1085,7 +1084,9 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         }
         if allDownloaded {
             return .init(label: L10n.removeAll, icon: "episode-remove-download") {
-                EpisodeManager.removeDownload(for: episodes)
+                if !EpisodeManager.removeDownload(for: episodes) {
+                    Toast.show(L10n.playerEpisodeDownloadKept)
+                }
                 Analytics.track(.podcastScreenSeasonOptionsRemoveAllTapped, properties: ["season": season])
             }
         } else {
@@ -1171,7 +1172,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
         EpisodeManager.bulkUnarchive(episodes: episodes)
     }
 
-    func downloadItems(allObjects: [ListItem]) {
+    nonisolated func downloadItems(allObjects: [ListItem]) {
         var queuedEpisodes = 0
         for object in allObjects {
             guard let listEpisode = object as? ListEpisode else { continue }
@@ -1189,13 +1190,15 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
     }
 
     func queueAll() {
+        guard let allObjects = episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+
         DispatchQueue.global().async { [weak self] in
-            guard let self, let allObjects = self.episodeInfo[safe: 1]?.elements, !allObjects.isEmpty else { return }
+            guard let self else { return }
             self.queueItems(allObjects: allObjects)
         }
     }
 
-    func queueItems(allObjects: [ListItem]) {
+    nonisolated func queueItems(allObjects: [ListItem]) {
         var queuedEpisodes = 0
         for object in allObjects {
             guard let listEpisode = object as? ListEpisode else { continue }
@@ -1244,7 +1247,7 @@ class PodcastViewController: PCViewController, PodcastActionsDelegate, MultiSele
 
             DataManager.shared.updateFolderSyncModified(folderUuid: currentFolderUuid, syncModified: TimeFormatter.currentUTCTimeInMillis())
 
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: currentFolderUuid)
+            NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: currentFolderUuid)
 
             Analytics.track(.folderPodcastModalOptionTapped, properties: ["option": "remove"])
         }
@@ -1594,7 +1597,7 @@ extension PodcastViewController: UIPopoverPresentationControllerDelegate {
     }
 }
 
-extension PodcastViewController: SFSafariViewControllerDelegate {
+extension PodcastViewController: @MainActor SFSafariViewControllerDelegate {
     func safariViewControllerDidFinish(_ controller: SFSafariViewController) {
         controller.delegate = nil
     }

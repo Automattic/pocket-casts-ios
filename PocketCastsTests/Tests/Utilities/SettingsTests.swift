@@ -33,6 +33,7 @@ final class SettingsTests: XCTestCase {
         UserDefaults.standard.removePersistentDomain(forName: userDefaultsSuiteName)
     }
 
+    @MainActor
     func testPlayerActions() throws {
         Settings.updatePlayerActions(PlayerAction.defaultActions.filter { $0.isAvailable }) // Set defaults
         Settings.updatePlayerActions([.addBookmark, .markPlayed])

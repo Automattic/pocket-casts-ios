@@ -62,7 +62,7 @@ class ShortcutManager: CustomObserver {
         guard isUpdateNeeded else { return }
         isUpdateNeeded = false
 
-        let currentEpisodeTitle = PlaybackManager.shared.currentEpisode?.displayableTitle()
+        let currentEpisodeTitle = PlaybackManager.shared.currentEpisode?.displayableTitle
         let isPlaying = PlaybackManager.shared.isPlaying
 
         let application = UIApplication.shared

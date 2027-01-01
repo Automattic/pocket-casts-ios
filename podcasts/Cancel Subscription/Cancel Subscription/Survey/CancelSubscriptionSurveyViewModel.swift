@@ -1,6 +1,7 @@
 import SwiftUI
 import PocketCastsServer
 
+@MainActor
 class CancelSubscriptionSurveyViewModel: ObservableObject, OnboardingModel {
     enum Reason: String, CaseIterable, Identifiable {
         case betterApp = "found_better_app"

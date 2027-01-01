@@ -115,7 +115,7 @@ struct SyncSigninView: View {
                     Image(model.showPassword ? "eye" : "eye-crossed")
                         .renderingMode(.template)
                 }
-                .accessibilityLabel(model.showPassword ? L10n.signInHidePasswordLabel : L10n.signInShowPasswordLabel)
+                .accessibilityLabel(model.showPassword ? L10n.signInShowPasswordLabel : L10n.signInHidePasswordLabel)
                 .tint(theme.primaryIcon03)
             }
             .onChange(of: model.password) { model.textFieldChanged() }
@@ -190,7 +190,6 @@ final class SyncSigninViewModel: ObservableObject {
     }
 
     // Progress tracking
-    private var totalPodcastsToImport: Int = -1
     private var cancellables = Set<AnyCancellable>()
 
     var isValid: Bool {
@@ -199,13 +198,6 @@ final class SyncSigninViewModel: ObservableObject {
 
     func onAppear(loginAgain: Bool) {
         Analytics.track(.signInShown)
-
-        NotificationCenter.default.publisher(for: ServerNotifications.syncProgressPodcastCount)
-            .compactMap { $0.object as? NSNumber }
-            .sink { [weak self] number in
-                self?.totalPodcastsToImport = number.intValue
-            }
-            .store(in: &cancellables)
 
         // Note: SyncLoadingAlert handles progress notifications automatically via its own subscriptions
 
@@ -294,7 +286,7 @@ final class SyncSigninViewModel: ObservableObject {
                 RefreshManager.shared.refreshPodcasts(forceEvenIfRefreshedRecently: true)
                 Settings.promotionFinishedAcknowledged = true
 
-                NotificationCenter.postOnMainThread(notification: .userSignedIn)
+                NotificationCenter.default.post(name: .userSignedIn, object: nil)
                 self.isSigningIn = false
             }
         }

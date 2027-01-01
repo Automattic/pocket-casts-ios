@@ -14,7 +14,7 @@ extension StarredViewController: MultiSelectActionDelegate {
         selectedEpisodes.map(\.episode)
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 
@@ -75,5 +75,15 @@ extension StarredViewController: MultiSelectActionDelegate {
         if navigationItem.leftBarButtonItem?.title != leftButtonTitle {
             navigationItem.leftBarButtonItem = UIBarButtonItem(title: leftButtonTitle, style: .done, target: self, action: #selector(selectAllTapped))
         }
+    }
+}
+
+extension StarredViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        episodes[safe: indexPath.row]?.episode.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
     }
 }

@@ -165,6 +165,23 @@ extension PlaylistDetailViewController: UITableViewDelegate {
         return UITableView.automaticDimension
     }
 
+    func tableView(_ tableView: UITableView, estimatedHeightForRowAt indexPath: IndexPath) -> CGFloat {
+        switch sectionModel(at: indexPath.section) {
+        case .header:
+            return measuredHeaderHeight ?? PlaylistHeaderViewCell.minimumHeight
+        case .archive:
+            return self.tableView(tableView, heightForRowAt: indexPath)
+        case .episodes, .none:
+            return tableView.estimatedRowHeight
+        }
+    }
+
+    func tableView(_ tableView: UITableView, didEndDisplaying cell: UITableViewCell, forRowAt indexPath: IndexPath) {
+        if cell is PlaylistHeaderViewCell {
+            measuredHeaderHeight = cell.bounds.height
+        }
+    }
+
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         return sectionModel(at: section) == searchHeaderSection ? searchHeaderView : nil
     }
@@ -221,7 +238,7 @@ extension PlaylistDetailViewController: UITableViewDelegate {
                 selectedEpisodes.append(listEpisode)
                 // the cell below is optional because cellForRow only returns a cell if it's visible, and we don't need to tick cells that don't exist
                 if let cell = tableView.cellForRow(at: indexPath) as? EpisodeCell? {
-                    cell?.showTick = true
+                    cell?.setShowTick(true, animated: true)
                 }
             }
         } else {
@@ -256,7 +273,7 @@ extension PlaylistDetailViewController: UITableViewDelegate {
         if let listEpisode = viewModel.episodes[safe: indexPath.row], let index = selectedEpisodes.firstIndex(of: listEpisode) {
             selectedEpisodes.remove(at: index)
             if let cell = tableView.cellForRow(at: indexPath) as? EpisodeCell {
-                cell.showTick = false
+                cell.setShowTick(false, animated: true)
             }
         }
     }
@@ -273,8 +290,8 @@ extension PlaylistDetailViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didBeginMultipleSelectionInteractionAt indexPath: IndexPath) {
         if sectionModel(at: indexPath.section) != .episodes { return }
-        isMultiSelectEnabled = true
         multiSelectGestureInProgress = true
+        isMultiSelectEnabled = true
     }
 
     func tableViewDidEndMultipleSelectionInteraction(_ tableView: UITableView) {

@@ -25,7 +25,7 @@ extension UpNextViewController {
                 return
             }
 
-            move(episode, from: indexPath, to: PlaybackManager.shared.queue.upNextCount() - 1)
+            move(episode, from: indexPath, to: PlaybackManager.shared.queue.upNextCount - 1)
             Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "up_next_move_down", "source": "up_next"])
             completionHandler(true)
         }
@@ -88,7 +88,7 @@ extension UpNextViewController {
     }
 
     private func move(_ episode: BaseEpisode, from indexPath: IndexPath, to row: Int) {
-        let isInSync = upNextList.numberOfItems(inSection: indexPath.section) == PlaybackManager.shared.queue.upNextCount()
+        let isInSync = upNextList.numberOfItems(inSection: indexPath.section) == PlaybackManager.shared.queue.upNextCount
 
         PlaybackManager.shared.queue.move(episode: episode, to: row, fireNotification: false)
 
@@ -110,7 +110,7 @@ extension UpNextViewController {
         PlaybackManager.shared.removeIfPlayingOrQueued(episode: episode, fireNotification: true, userInitiated: true)
         Analytics.track(.episodeSwipeActionPerformed, properties: ["action": "delete", "source": "up_next"])
 
-        let remainingEpisodes = PlaybackManager.shared.queue.upNextCount()
+        let remainingEpisodes = PlaybackManager.shared.queue.upNextCount
         displayedUpNextCount = remainingEpisodes
 
         if remainingEpisodes > 0, displayedItemCount == remainingEpisodes + 1, !isReorderInProgress {

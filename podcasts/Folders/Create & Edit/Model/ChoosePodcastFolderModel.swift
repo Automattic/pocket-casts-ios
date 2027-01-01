@@ -4,6 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import SwiftUI
 
+@MainActor
 class ChoosePodcastFolderModel: ObservableObject {
     @Published var pickingForPodcastUuid: String
     @Published var availableFolders: [Folder] = []
@@ -43,7 +44,7 @@ class ChoosePodcastFolderModel: ObservableObject {
 
     func podcastCount(for folder: Folder) -> Int {
         if folder.uuid == rootFolder.uuid {
-            return DataManager.shared.countOfPodcastsInRootFolder()
+            return DataManager.shared.countOfPodcastsInRootFolder
         }
 
         return DataManager.shared.countOfPodcastsInFolder(folder: folder)
@@ -82,7 +83,7 @@ class ChoosePodcastFolderModel: ObservableObject {
         currentFolder = folder.uuid
         loadFolders()
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: currentFolder)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: currentFolder)
 
         didMoveToFolder = true
     }
@@ -97,7 +98,7 @@ class ChoosePodcastFolderModel: ObservableObject {
         currentFolder = rootFolder.uuid
         loadFolders()
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: nil)
 
         didRemoveFromFolder = true
     }

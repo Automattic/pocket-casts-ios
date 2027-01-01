@@ -109,7 +109,7 @@ class SyncHistoryTask: ApiBaseTask, @unchecked Sendable {
         change.episode = episode.uuid
         change.podcast = episode.podcastUuid
         change.modifiedAt = Int64(modifiedAt)
-        change.title = episode.displayableTitle()
+        change.title = episode.displayableTitle
         change.url = episode.downloadUrl ?? ""
         if let publishedDate = episode.publishedDate {
             change.published = Google_Protobuf_Timestamp(date: publishedDate)

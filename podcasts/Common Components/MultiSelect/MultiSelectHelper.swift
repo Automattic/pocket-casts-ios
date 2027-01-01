@@ -239,7 +239,7 @@ enum MultiSelectHelper {
             confirmPicker.addAttributedDescriptiveActions(title: L10n.notOnWifi, message: warningMessage, icon: "option-alert", actions: [downloadAction, queueAction])
         }
 
-        confirmPicker.present()
+        confirmPicker.present(from: actionDelegate.multiSelectPresentingViewController())
     }
 
     private static func downloadEpisodes(_ episodes: [BaseEpisode], actionDelegate: MultiSelectActionDelegate) {
@@ -280,32 +280,35 @@ enum MultiSelectHelper {
         actionDelegate.multiSelectActionBegan(status: status)
 
         Task.detached {
-            EpisodeManager.removeDownload(for: selectedEpisodes)
+            let removedAll = EpisodeManager.removeDownload(for: selectedEpisodes)
             await actionDelegate.multiSelectActionCompleted()
+            if !removedAll {
+                await MainActor.run { Toast.show(L10n.playerEpisodeDownloadKept) }
+            }
         }
     }
 
     private static func moveToTop(actionDelegate: MultiSelectActionDelegate) {
-        guard let selectedPlayListEpisodes = actionDelegate.multiSelectedPlayListEpisodes() else {
+        guard let selectedUpNextEpisodes = actionDelegate.multiSelectedUpNextEpisodes() else {
             actionDelegate.multiSelectActionCompleted()
             return
         }
-        PlaybackManager.shared.queue.bulkMove(selectedPlayListEpisodes, toTop: true)
+        PlaybackManager.shared.queue.bulkMove(selectedUpNextEpisodes, toTop: true)
         actionDelegate.multiSelectActionCompleted()
     }
 
     private static func moveToBottom(actionDelegate: MultiSelectActionDelegate) {
-        guard let selectedPlayListEpisodes = actionDelegate.multiSelectedPlayListEpisodes() else {
+        guard let selectedUpNextEpisodes = actionDelegate.multiSelectedUpNextEpisodes() else {
             actionDelegate.multiSelectActionCompleted()
             return
         }
-        PlaybackManager.shared.queue.bulkMove(selectedPlayListEpisodes, toTop: false)
+        PlaybackManager.shared.queue.bulkMove(selectedUpNextEpisodes, toTop: false)
         actionDelegate.multiSelectActionCompleted()
     }
 
     private static func removeFromUpNext(actionDelegate: MultiSelectActionDelegate) {
         let selectedUuids: [String]
-        if let playlistUuids = actionDelegate.multiSelectedPlayListEpisodes()?.map(\.episodeUuid) {
+        if let playlistUuids = actionDelegate.multiSelectedUpNextEpisodes()?.map(\.episodeUuid) {
             selectedUuids = playlistUuids
         } else {
             // Outside the Up Next screen there are no playlist episodes, so fall back to

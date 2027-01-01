@@ -148,9 +148,12 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
     private static let debugRejectionCap = 500
     #endif
 
+    private let currentEpisode: () -> BaseEpisode?
+
     // MARK: - Init
 
-    override init() {
+    init(currentEpisode: @escaping () -> BaseEpisode? = { PlaybackManager.shared.currentEpisode }) {
+        self.currentEpisode = currentEpisode
         super.init()
         NotificationCenter.default.addObserver(
             self,
@@ -173,7 +176,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
     // MARK: - Public API
 
     func prepareForCurrentEpisode() {
-        let episode = PlaybackManager.shared.currentEpisode
+        let episode = currentEpisode()
 
         queue.async { [weak self] in
             guard let self else { return }
@@ -200,7 +203,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
     /// processing a partial streaming buffer, we now have a complete file to fingerprint.
     @objc private func handleEpisodeDownloaded(_ notification: Notification) {
         guard let downloadedUuid = notification.object as? String,
-              let currentUuid = PlaybackManager.shared.currentEpisode?.uuid,
+              let currentUuid = currentEpisode()?.uuid,
               currentUuid == downloadedUuid else { return }
 
         DispatchQueue.main.async { [weak self] in
@@ -220,7 +223,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
         let playbackTime = PlaybackManager.shared.currentTime
         guard playbackTime >= 0 else { return }
 
-        let episodeUuid = PlaybackManager.shared.currentEpisode?.uuid
+        let episodeUuid = currentEpisode()?.uuid
         queue.async { [weak self] in
             self?.processProgress(playbackTime: playbackTime, episodeUuid: episodeUuid)
         }
@@ -510,7 +513,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
         var referenceData = prior.referenceData ?? loadReference(for: episode)?.data
         if referenceData == nil {
             referenceData = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: episodeUuid
             )
             if let referenceData { saveReferenceData(referenceData, for: episode) }
@@ -607,7 +610,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
                 "duration_ms": resolveDurationMs,
                 "is_streaming": isStreaming,
                 "episode_uuid": episodeUuid,
-                "podcast_uuid": episode.parentIdentifier()
+                "podcast_uuid": episode.parentIdentifier
             ])
             return .resolved(
                 playbackTime: max(referenceTime, playback),
@@ -732,7 +735,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
         referenceData = referenceData ?? loadReference(for: episode)?.data
         if referenceData == nil {
             referenceData = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: episodeUuid
             )
             if let referenceData { saveReferenceData(referenceData, for: episode) }
@@ -937,7 +940,7 @@ final class FingerprintTimingManager: NSObject, @unchecked Sendable {
             guard !flag.isCancelled else { return }
 
             let data = await FingerprintReferenceRetriever.shared.fetchReferenceData(
-                podcastUuid: episode.parentIdentifier(),
+                podcastUuid: episode.parentIdentifier,
                 episodeUuid: uuid
             )
 

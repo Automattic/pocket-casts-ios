@@ -2,6 +2,7 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
+@MainActor
 class CancelSubscriptionPlansViewModel: CancelSubscriptionViewModel {
     private var lastPurchasedProductID: IAPProductID?
 

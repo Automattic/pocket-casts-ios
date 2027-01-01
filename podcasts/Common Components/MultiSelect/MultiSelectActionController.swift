@@ -1,6 +1,7 @@
 import PocketCastsDataModel
 import UIKit
 
+@MainActor
 protocol MultiSelectActionOrderDelegate: AnyObject {
     func actionOrderChanged()
 }
@@ -125,7 +126,7 @@ class MultiSelectActionController: UIViewController, UITableViewDelegate, UITabl
 
         let cell = tableView.dequeueReusableCell(withIdentifier: actionCellId, for: indexPath) as! MultiSelectActionCell
 
-        cell.nameLabel.text = action.title(isUpNextContext: actionDelegate.multiSelectedPlayListEpisodes() != nil)
+        cell.nameLabel.text = action.title(isUpNextContext: actionDelegate.multiSelectedUpNextEpisodes() != nil)
         cell.iconView.image = UIImage(named: action.iconName())
         cell.iconView.tintColor = AppTheme.colorForStyle(.primaryInteractive01, themeOverride: themeOverride)
         cell.style = .primaryUi01

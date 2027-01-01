@@ -252,7 +252,7 @@ class AppearanceViewController: PCViewController, UITableViewDataSource, UITable
         updateTableAndData()
 
         if sender.isOn {
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.followSystemThemeTurnedOn)
+            NotificationCenter.default.post(name: Constants.Notifications.followSystemThemeTurnedOn, object: nil)
         } else if Theme.shared.activeTheme != Theme.preferredLightTheme() {
             Theme.shared.activeTheme = Theme.preferredLightTheme()
         }

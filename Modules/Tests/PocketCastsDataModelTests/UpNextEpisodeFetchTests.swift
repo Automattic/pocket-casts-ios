@@ -97,15 +97,15 @@ final class UpNextEpisodeFetchTests: DataManagerTestCase {
             saveUpNextEpisode(dataManager: dataManager, episodeUuid: "existing-0", title: "Existing 0", podcastUuid: "pod", position: 0)
             saveUpNextEpisode(dataManager: dataManager, episodeUuid: "existing-1", title: "Existing 1", podcastUuid: "pod", position: 1)
 
-            let incomingEpisodes = (0..<2).map { index -> PlaylistEpisode in
-                let episode = PlaylistEpisode()
+            let incomingEpisodes = (0..<2).map { index -> UpNextEpisode in
+                var episode = UpNextEpisode()
                 episode.episodeUuid = "incoming-\(index)"
                 episode.title = "Incoming \(index)"
                 episode.podcastUuid = "pod"
                 episode.episodePosition = Int32(index)
                 return episode
             }
-            dataManager.save(playlistEpisodes: incomingEpisodes)
+            dataManager.save(upNextEpisodes: incomingEpisodes)
 
             let episodes = dataManager.allUpNextPlaylistEpisodes()
             XCTAssertEqual(episodes.map(\.episodeUuid), ["incoming-0", "incoming-1", "existing-0", "existing-1"], "bulk insert should shift existing")
@@ -181,15 +181,15 @@ final class UpNextEpisodeFetchTests: DataManagerTestCase {
                 podcastUuid: "manual-podcast"
             )
 
-            let bulkEpisodes = (0..<3).map { index -> PlaylistEpisode in
-                let episode = PlaylistEpisode()
+            let bulkEpisodes = (0..<3).map { index -> UpNextEpisode in
+                var episode = UpNextEpisode()
                 episode.episodeUuid = "upnext-bulk-\(index)"
                 episode.title = "Up Next Bulk \(index)"
                 episode.podcastUuid = "upnext-podcast"
                 episode.episodePosition = Int32(index)
                 return episode
             }
-            dataManager.save(playlistEpisodes: bulkEpisodes)
+            dataManager.save(upNextEpisodes: bulkEpisodes)
 
             XCTAssertEqual(
                 fetchManualPlaylistOrder(queue: dataManager.dbQueue, playlistUuid: manualPlaylistUuid),
@@ -228,12 +228,12 @@ final class UpNextEpisodeFetchTests: DataManagerTestCase {
     // MARK: - Helpers
 
     private func saveUpNextEpisode(dataManager: DataManager, episodeUuid: String, title: String, podcastUuid: String, position: Int32) {
-        let playlistEpisode = PlaylistEpisode()
-        playlistEpisode.episodeUuid = episodeUuid
-        playlistEpisode.title = title
-        playlistEpisode.podcastUuid = podcastUuid
-        playlistEpisode.episodePosition = position
-        dataManager.save(playlistEpisode: playlistEpisode)
+        var upNextEpisode = UpNextEpisode()
+        upNextEpisode.episodeUuid = episodeUuid
+        upNextEpisode.title = title
+        upNextEpisode.podcastUuid = podcastUuid
+        upNextEpisode.episodePosition = position
+        dataManager.save(upNextEpisode: upNextEpisode)
     }
 
     private func addPlaylistEntry(queue: GRDBQueue, episodeUuid: String, playlistId: Int, position: Int, title: String, podcastUuid: String) {

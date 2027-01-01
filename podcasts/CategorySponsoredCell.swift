@@ -108,7 +108,9 @@ class CategorySponsoredCell: ThemeableCell {
 
     override func awakeFromNib() {
         super.awakeFromNib()
-        style = .primaryUi06
+        MainActor.assumeIsolated {
+            style = .primaryUi06
+        }
     }
 
     override func setSelected(_ selected: Bool, animated: Bool) {

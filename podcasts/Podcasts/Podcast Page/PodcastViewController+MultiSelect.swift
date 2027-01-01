@@ -15,7 +15,7 @@ extension PodcastViewController {
         selectedEpisodes.map(\.episode)
     }
 
-    func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+    func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
         nil
     }
 
@@ -89,5 +89,16 @@ extension PodcastViewController {
             let episodesInTable = episodeInfo[PodcastViewController.allEpisodesSection].elements.compactMap { $0 as? ListEpisode }.count
             multiSelectAllBarButton.title = MultiSelectHelper.shouldSelectAll(onCount: selectedEpisodes.count, totalCount: episodesInTable) ? L10n.selectAll : L10n.deselectAll
         }
+    }
+}
+
+extension PodcastViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        guard currentViewMode == .episodes, indexPath.section == PodcastViewController.allEpisodesSection else { return nil }
+        return episodeAtIndexPath(indexPath)?.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
     }
 }

@@ -10,7 +10,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
         if selected {
             // Checks for existing AutoAddToUpNextSetting value before assigning a default value
             let podcasts = allPodcasts.filter {
-                $0.isSubscribed() && $0.autoAddToUpNextSetting() == AutoAddToUpNextSetting.off
+                $0.isSubscribed && $0.autoAddToUpNextSetting == AutoAddToUpNextSetting.off
             }
 
             DataManager.shared.updateAutoAddToUpNext(to: .addLast, for: podcasts)
@@ -19,7 +19,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
             DataManager.shared.saveAutoAddToUpNextForAllPodcasts(autoAddToUpNext: setting)
         }
 
-        allPodcasts.forEach { NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: $0.uuid) }
+        allPodcasts.forEach { NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: $0.uuid) }
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()
@@ -27,7 +27,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
 
     func podcastSelected(podcast: String) {
         DataManager.shared.saveAutoAddToUpNext(podcastUuid: podcast, autoAddToUpNext: AutoAddToUpNextSetting.addLast.rawValue)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()
@@ -35,7 +35,7 @@ extension AutoAddToUpNextViewController: PodcastSelectionDelegate {
 
     func podcastUnselected(podcast: String) {
         DataManager.shared.saveAutoAddToUpNext(podcastUuid: podcast, autoAddToUpNext: AutoAddToUpNextSetting.off.rawValue)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast)
 
         reloadDownloadedPodcasts()
         mainTable.reloadData()

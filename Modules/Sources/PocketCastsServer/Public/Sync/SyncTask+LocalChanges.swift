@@ -5,7 +5,7 @@ import SwiftProtobuf
 
 extension SyncTask {
     func changedPodcasts() -> [Api_Record]? {
-        let podcastsToSync = DataManager.shared.allUnsyncedPodcasts()
+        let podcastsToSync = dataManager.allUnsyncedPodcasts()
 
         if podcastsToSync.isEmpty { return nil }
 
@@ -15,8 +15,8 @@ extension SyncTask {
             podcastRecord.autoStartFrom.value = podcast.startFrom
             podcastRecord.autoSkipLast.value = podcast.skipLast
             podcastRecord.uuid = podcast.uuid
-            podcastRecord.isDeleted.value = !podcast.isSubscribed()
-            podcastRecord.subscribed.value = podcast.isSubscribed()
+            podcastRecord.isDeleted.value = !podcast.isSubscribed
+            podcastRecord.subscribed.value = podcast.isSubscribed
             podcastRecord.sortPosition.value = podcast.sortOrder
 
             // There's a bug on the watch app that resets all users folders
@@ -80,7 +80,7 @@ extension SyncTask {
     }
 
     func changedFolders() -> [Api_Record]? {
-        let foldersToSync = DataManager.shared.allUnsyncedFolders()
+        let foldersToSync = dataManager.allUnsyncedFolders()
 
         if foldersToSync.isEmpty { return nil }
 
@@ -106,7 +106,7 @@ extension SyncTask {
     }
 
     func changedPlaylists() -> [Api_Record]? {
-        let playlistsToSync = DataManager.shared.allUnsyncedPlaylists()
+        let playlistsToSync = dataManager.allUnsyncedPlaylists()
 
         if playlistsToSync.isEmpty { return nil }
 
@@ -148,7 +148,7 @@ extension SyncTask {
         playlistRecord.manual.value = filter.manual
 
         if filter.manual {
-            let episodes = DataManager.shared.playlistEpisodes(for: filter, sortType: .dragAndDrop)
+            let episodes = dataManager.playlistEpisodes(for: filter, sortType: .dragAndDrop)
             playlistRecord.episodes = episodes.map { episode in
                 createSyncEpisode(from: episode)
             }
@@ -160,7 +160,7 @@ extension SyncTask {
     private func createSyncEpisode(from episode: Episode) -> Api_SyncPlaylistEpisode {
         var playlistEpisode = Api_SyncPlaylistEpisode()
         playlistEpisode.episode = episode.uuid
-        playlistEpisode.podcast = episode.parentIdentifier()
+        playlistEpisode.podcast = episode.parentIdentifier
 
         if let addedDate = episode.addedDate {
             playlistEpisode.added = Google_Protobuf_Int64Value(date: addedDate)

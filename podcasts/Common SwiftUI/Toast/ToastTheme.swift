@@ -19,7 +19,7 @@ class ToastPlayerTheme: ThemeObserver, ToastTheme {
     var iconColor: Color? { nil }
     var button: Color {
         if LiquidGlass.isEnabled {
-            // The glass is tinted with the player background, so fall back to the title color when the podcast tint is too dark to read on it
+            // The glass sits on the player background, so fall back to the title color when the podcast tint is too dark to read on it
             return theme.playerHighlight01.contrast(with: background) > 2 ? theme.playerHighlight01 : theme.playerContrast01
         }
 

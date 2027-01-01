@@ -58,15 +58,11 @@ class EpisodeDataManager {
 
         var episodes = [String]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: [PlayingStatus.completed.rawValue])
+            let resultSet = try db.executeQuery(query, values: [PlayingStatus.completed.rawValue])
 
-                while resultSet.next() {
-                    let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
-                    episodes.append(uuid)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
+            while resultSet.next() {
+                let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
+                episodes.append(uuid)
             }
         }
         return episodes
@@ -83,15 +79,11 @@ class EpisodeDataManager {
 
         var episodes = [String]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                while resultSet.next() {
-                    let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
-                    episodes.append(uuid)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.findMissingEpisodes error: \(error)")
+            while resultSet.next() {
+                let uuid = DBUtils.nonNilStringFromColumn(resultSet: resultSet, columnName: "uuid")
+                episodes.append(uuid)
             }
         }
 
@@ -100,35 +92,18 @@ class EpisodeDataManager {
 
     func findPlayedEpisodesCount(podcastId: Int64, dbQueue: GRDBQueue) async -> Int {
         return await withCheckedContinuation { continuation in
-            var count = 0
-            let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE podcast_id = ? AND playedUpTo > (duration / 2)"
-            dbQueue.read { db in
-                do {
-                    let resultSet = try db.executeQuery(query, values: [podcastId])
-
-                    if resultSet.next() {
-                        count = Int(resultSet.int(forColumn: "Count"))
-                    }
-                    continuation.resume(returning: count)
-                } catch {
-                    FileLog.shared.addMessage("EpisodeDataManager.findPlayedEpisodesCount error: \(error)")
-                    continuation.resume(returning: 0)
-                }
-            }
+            let query = "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE podcast_id = ? AND playedUpTo > (duration / 2)"
+            continuation.resume(returning: dbQueue.loadInt(query: query, values: [podcastId]))
         }
     }
 
     func downloadedEpisodeExists(uuid: String, dbQueue: GRDBQueue) -> Bool {
         var found = false
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT id from \(DataManager.episodeTableName) WHERE episodeStatus = ? AND uuid = ?", values: [DownloadStatus.downloaded.rawValue, uuid])
+            let resultSet = try db.executeQuery("SELECT id from \(DataManager.episodeTableName) WHERE episodeStatus = ? AND uuid = ?", values: [DownloadStatus.downloaded.rawValue, uuid])
 
-                if resultSet.next() {
-                    found = true
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeExists error: \(error)")
+            if resultSet.next() {
+                found = true
             }
         }
 
@@ -203,25 +178,21 @@ class EpisodeDataManager {
         var result: [String: Double] = [:]
 
         dbQueue.read { db in
-            do {
-                let query = """
-                    SELECT date(lastPlaybackInteractionDate, 'unixepoch', 'localtime') as listenDate,
-                           SUM(playedUpTo) as totalTime
-                    FROM \(DataManager.episodeTableName)
-                    WHERE lastPlaybackInteractionDate IS NOT NULL
-                      AND lastPlaybackInteractionDate >= strftime('%s', 'now', '-\(days) days')
-                    GROUP BY listenDate
-                    ORDER BY listenDate ASC
-                    """
-                let resultSet = try db.executeQuery(query, values: nil)
+            let query = """
+                SELECT date(lastPlaybackInteractionDate, 'unixepoch', 'localtime') as listenDate,
+                       SUM(playedUpTo) as totalTime
+                FROM \(DataManager.episodeTableName)
+                WHERE lastPlaybackInteractionDate IS NOT NULL
+                  AND lastPlaybackInteractionDate >= strftime('%s', 'now', '-\(days) days')
+                GROUP BY listenDate
+                ORDER BY listenDate ASC
+                """
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                while resultSet.next() {
-                    if let day = resultSet.string(forColumn: "listenDate") {
-                        result[day] = resultSet.double(forColumn: "totalTime")
-                    }
+            while resultSet.next() {
+                if let day = resultSet.string(forColumn: "listenDate") {
+                    result[day] = resultSet.double(forColumn: "totalTime")
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.dailyListeningTime error: \(error)")
             }
         }
 
@@ -310,14 +281,10 @@ class EpisodeDataManager {
     private func loadSingle(query: String, values: [Any]?, dbQueue: GRDBQueue) -> Episode? {
         var episode: Episode?
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                if resultSet.next() {
-                    episode = self.createEpisodeFrom(resultSet: resultSet)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadSingle error: \(error)")
+            if resultSet.next() {
+                episode = self.createEpisodeFrom(resultSet: resultSet)
             }
         }
 
@@ -327,16 +294,12 @@ class EpisodeDataManager {
     private func loadMultiple(query: String, values: [Any]?, dbQueue: GRDBQueue) -> [Episode] {
         var episodes = [Episode]()
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: values)
+            let resultSet = try db.executeQuery(query, values: values)
 
-                while resultSet.next() {
-                    if let episode = self.createEpisodeFrom(resultSet: resultSet) {
-                        episodes.append(episode)
-                    }
+            while resultSet.next() {
+                if let episode = self.createEpisodeFrom(resultSet: resultSet) {
+                    episodes.append(episode)
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.loadMultiple Episode error: \(error)")
             }
         }
 
@@ -344,39 +307,11 @@ class EpisodeDataManager {
     }
 
     func downloadedEpisodeCount(dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)"
-        dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
-
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeCount error: \(error)")
-            }
-        }
-
-        return count
+        dbQueue.loadInt(query: "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloaded.rawValue)")
     }
 
     func failedDownloadEpisodeCount(dbQueue: GRDBQueue) -> Int {
-        var count = 0
-        let query = "SELECT COUNT(*) as Count from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue)"
-        dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
-
-                if resultSet.next() {
-                    count = Int(resultSet.int(forColumn: "Count"))
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.downloadedEpisodeCount error: \(error)")
-            }
-        }
-
-        return count
+        dbQueue.loadInt(query: "SELECT COUNT(*) from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue)")
     }
 
     func failedDownloadFirstDate(dbQueue: GRDBQueue, sortOrder: SortOrder) -> Date? {
@@ -384,22 +319,14 @@ class EpisodeDataManager {
         var date: Date?
         let query = "SELECT * from \(DataManager.episodeTableName) WHERE episodeStatus = \(DownloadStatus.downloadFailed.rawValue) AND lastDownloadAttemptDate IS NOT NULL ORDER BY lastDownloadAttemptDate \(orderDirection) LIMIT 1"
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery(query, values: nil)
+            let resultSet = try db.executeQuery(query, values: nil)
 
-                if resultSet.next() {
-                    date = resultSet.date(forColumn: "lastDownloadAttemptDate")
-                }
-            } catch {
-                logError(error: error)
+            if resultSet.next() {
+                date = resultSet.date(forColumn: "lastDownloadAttemptDate")
             }
         }
 
         return date
-    }
-
-    func logError(error: Error, callingFile: String = #file, callingFunction: String = #function) {
-        FileLog.shared.addMessage("\((callingFile.components(separatedBy: "/").last ?? "").components(separatedBy: ".").first ?? "").\(callingFunction) error: \(error)")
     }
 
     // MARK: - Updates
@@ -500,32 +427,28 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                let firstModified = DBUtils.currentUTCTimeInMillis() + Int64(episodes.count) - 1
-                for (index, episode) in episodes.enumerated() {
-                    if episode.keepEpisode == starred { continue }
+            let firstModified = DBUtils.currentUTCTimeInMillis() + Int64(episodes.count) - 1
+            for (index, episode) in episodes.enumerated() {
+                if episode.keepEpisode == starred { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("keepEpisode")
-                    values.append(starred)
-                    if updateSyncFlag {
-                        fields.append("keepEpisodeModified")
-                        values.append(firstModified - Int64(index))
-                    }
-
-                    let starredModifiedValue = starred ? (firstModified - Int64(index)) : 0
-                    fields.append("starredModified")
-                    values.append(starredModifiedValue)
-
-                    values.append(episode.uuid)
-
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                fields.append("keepEpisode")
+                values.append(starred)
+                if updateSyncFlag {
+                    fields.append("keepEpisodeModified")
+                    values.append(firstModified - Int64(index))
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkSetStarred error: \(error)")
+
+                let starredModifiedValue = starred ? (firstModified - Int64(index)) : 0
+                fields.append("starredModified")
+                values.append(starredModifiedValue)
+
+                values.append(episode.uuid)
+
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -534,24 +457,20 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    var fields = [String]()
-                    var values = [Any]()
+            for episode in episodes {
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("episodeStatus")
-                    values.append(DownloadStatus.notDownloaded.rawValue)
-                    fields.append("autoDownloadStatus")
-                    values.append(AutoDownloadStatus.userDeletedFile.rawValue)
-                    fields.append("cachedFrameCount")
-                    values.append(0)
-                    values.append(episode.uuid)
+                fields.append("episodeStatus")
+                values.append(DownloadStatus.notDownloaded.rawValue)
+                fields.append("autoDownloadStatus")
+                values.append(AutoDownloadStatus.userDeletedFile.rawValue)
+                fields.append("cachedFrameCount")
+                values.append(0)
+                values.append(episode.uuid)
 
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkUserFileDelete error: \(error)")
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -575,49 +494,46 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    guard let uuid = episode.uuid else { continue }
+            for episode in episodes {
+                guard let uuid = episode.uuid else { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
-                    if let duration = episode.duration, duration > 0 {
-                        fields.append("duration")
-                        values.append(duration)
-                    }
-
-                    if let playingStatus = episode.playingStatus {
-                        let actualStatus = PlayingStatus(rawValue: Int32(playingStatus))?.rawValue ?? PlayingStatus.notPlayed.rawValue
-                        fields.append("playingStatus")
-                        values.append(actualStatus)
-                    }
-
-                    if let playedUpTo = episode.playedUpTo, playedUpTo > 0 {
-                        fields.append("playedUpTo")
-                        values.append(playedUpTo)
-                    }
-                    if let isArchived = episode.isArchived {
-                        fields.append("archived")
-                        values.append(isArchived)
-
-                        fields.append("lastArchiveInteractionDate")
-                        values.append(Date())
-                    }
-                    if let starred = episode.starred {
-                        fields.append("keepEpisode")
-                        values.append(starred)
-                    }
-                    if let deselectedChapters = episode.deselectedChapters {
-                        fields.append("deselectedChapters")
-                        values.append(deselectedChapters)
-                    }
-                    values.append(uuid)
-
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                var fields = [String]()
+                var values = [Any]()
+                if let duration = episode.duration, duration > 0 {
+                    fields.append("duration")
+                    values.append(duration)
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.saveBulkEpisodeSyncInfo error: \(error)")
+
+                // Only save a recognized status, so an unknown or zero value never overwrites the one stored locally
+                if let playingStatus = episode.playingStatus, let status = PlayingStatus(rawValue: Int32(playingStatus)) {
+                    fields.append("playingStatus")
+                    values.append(status.rawValue)
+                }
+
+                if let playedUpTo = episode.playedUpTo, playedUpTo > 0 {
+                    fields.append("playedUpTo")
+                    values.append(playedUpTo)
+                }
+                if let isArchived = episode.isArchived {
+                    fields.append("archived")
+                    values.append(isArchived)
+
+                    fields.append("lastArchiveInteractionDate")
+                    values.append(Date())
+                }
+                if let starred = episode.starred {
+                    fields.append("keepEpisode")
+                    values.append(starred)
+                }
+                if let deselectedChapters = episode.deselectedChapters {
+                    fields.append("deselectedChapters")
+                    values.append(deselectedChapters)
+                }
+                guard !fields.isEmpty else { continue }
+                values.append(uuid)
+
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -630,14 +546,10 @@ class EpisodeDataManager {
         var frameCount = 0 as Int64
 
         dbQueue.read { db in
-            do {
-                let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.episodeTableName) WHERE id = ?", values: [episodeId])
+            let resultSet = try db.executeQuery("SELECT cachedFrameCount from \(DataManager.episodeTableName) WHERE id = ?", values: [episodeId])
 
-                if resultSet.next() {
-                    frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.findFrameCount error: \(error)")
+            if resultSet.next() {
+                frameCount = resultSet.longLongInt(forColumn: "cachedFrameCount")
             }
         }
 
@@ -685,31 +597,19 @@ class EpisodeDataManager {
 
     func markAllEpisodePlaybackHistorySynced(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionSyncStatus = ? WHERE lastPlaybackInteractionSyncStatus IS NOT ?", values: [SyncStatus.synced.rawValue, SyncStatus.synced.rawValue])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.markAllEpisodePlaybackHistorySynced error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionSyncStatus = ? WHERE lastPlaybackInteractionSyncStatus IS NOT ?", values: [SyncStatus.synced.rawValue, SyncStatus.synced.rawValue])
         }
     }
 
     func clearEpisodePlaybackInteractionDatesBefore(date: Date, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionDate = NULL WHERE lastPlaybackInteractionDate <= ?", values: [date])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.clearEpisodePlaybackInteractionDatesBefore error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionDate = NULL WHERE lastPlaybackInteractionDate <= ?", values: [date])
         }
     }
 
     func clearAllEpisodePlaybackInteractions(dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionDate = NULL WHERE lastPlaybackInteractionDate > 0", values: [])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.clearAllEpisodePlaybackInteractions error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET lastPlaybackInteractionDate = NULL WHERE lastPlaybackInteractionDate > 0", values: [])
         }
     }
 
@@ -859,21 +759,13 @@ class EpisodeDataManager {
 
     func delete(episodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.episodeTableName) WHERE uuid = ?", values: [episodeUuid])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.delete error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.episodeTableName) WHERE uuid = ?", values: [episodeUuid])
         }
     }
 
     func deleteAllEpisodesInPodcast(podcastId: Int64, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("DELETE FROM \(DataManager.episodeTableName) WHERE podcast_id = ?", values: [podcastId])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.deleteAllEpisodesInPodcast error: \(error)")
-            }
+            try db.executeUpdate("DELETE FROM \(DataManager.episodeTableName) WHERE podcast_id = ?", values: [podcastId])
         }
     }
 
@@ -883,11 +775,7 @@ class EpisodeDataManager {
         }
 
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET playingStatusModified = 0, playedUpToModified = 0, durationModified = 0, keepEpisodeModified = 0, archivedModified = 0 WHERE uuid IN (\(ids.map { "'\($0)'"}.joined(separator: ",")))", values: nil)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.markAllSynced error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET playingStatusModified = 0, playedUpToModified = 0, durationModified = 0, keepEpisodeModified = 0, archivedModified = 0 WHERE uuid IN (\(ids.map { "'\($0)'"}.joined(separator: ",")))", values: nil)
         }
     }
 
@@ -899,27 +787,23 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.completed.rawValue { continue }
+            for episode in episodes {
+                if episode.playingStatus == PlayingStatus.completed.rawValue { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.completed.rawValue)
+                fields.append("playingStatus")
+                values.append(PlayingStatus.completed.rawValue)
 
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                if updateSyncFlag {
+                    fields.append("playingStatusModified")
+                    values.append(DBUtils.currentUTCTimeInMillis())
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkMarkAsPlayed error: \(error)")
+
+                values.append(episode.uuid)
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -928,28 +812,24 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if episode.playingStatus == PlayingStatus.notPlayed.rawValue { continue }
+            for episode in episodes {
+                if episode.playingStatus == PlayingStatus.notPlayed.rawValue { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("playingStatus")
-                    values.append(PlayingStatus.notPlayed.rawValue)
-                    fields.append("playedUpTo")
-                    values.append(0)
-                    if updateSyncFlag {
-                        fields.append("playingStatusModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                fields.append("playingStatus")
+                values.append(PlayingStatus.notPlayed.rawValue)
+                fields.append("playedUpTo")
+                values.append(0)
+                if updateSyncFlag {
+                    fields.append("playingStatusModified")
+                    values.append(DBUtils.currentUTCTimeInMillis())
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkMarkAsUnPlayed error: \(error)")
+
+                values.append(episode.uuid)
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -958,45 +838,41 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    var fields = [String]()
-                    var values = [Any]()
-                    if !episode.archived {
-                        fields.append("archived")
-                        values.append(true)
+            for episode in episodes {
+                var fields = [String]()
+                var values = [Any]()
+                if !episode.archived {
+                    fields.append("archived")
+                    values.append(true)
 
-                        if updateSyncFlag {
-                            fields.append("archivedModified")
-                            values.append(DBUtils.currentUTCTimeInMillis())
-                        }
+                    if updateSyncFlag {
+                        fields.append("archivedModified")
+                        values.append(DBUtils.currentUTCTimeInMillis())
                     }
-                    if markAsNotDownloaded, episode.episodeStatus != DownloadStatus.notDownloaded.rawValue {
-                        fields.append("episodeStatus")
-                        values.append(DownloadStatus.notDownloaded.rawValue)
-                        fields.append("autoDownloadStatus")
-                        values.append(AutoDownloadStatus.userDeletedFile.rawValue)
-                        fields.append("cachedFrameCount")
-                        values.append(0)
-                    }
-                    if markAsPlayed, episode.playingStatus != PlayingStatus.completed.rawValue {
-                        fields.append("playingStatus")
-                        values.append(PlayingStatus.completed.rawValue)
-
-                        if updateSyncFlag {
-                            fields.append("playingStatusModified")
-                            values.append(DBUtils.currentUTCTimeInMillis())
-                        }
-                    }
-                    if fields.isEmpty { continue }
-
-                    values.append(episode.uuid)
-
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkArchive error: \(error)")
+                if markAsNotDownloaded, episode.episodeStatus != DownloadStatus.notDownloaded.rawValue {
+                    fields.append("episodeStatus")
+                    values.append(DownloadStatus.notDownloaded.rawValue)
+                    fields.append("autoDownloadStatus")
+                    values.append(AutoDownloadStatus.userDeletedFile.rawValue)
+                    fields.append("cachedFrameCount")
+                    values.append(0)
+                }
+                if markAsPlayed, episode.playingStatus != PlayingStatus.completed.rawValue {
+                    fields.append("playingStatus")
+                    values.append(PlayingStatus.completed.rawValue)
+
+                    if updateSyncFlag {
+                        fields.append("playingStatusModified")
+                        values.append(DBUtils.currentUTCTimeInMillis())
+                    }
+                }
+                if fields.isEmpty { continue }
+
+                values.append(episode.uuid)
+
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
@@ -1005,77 +881,57 @@ class EpisodeDataManager {
         if episodes.isEmpty { return }
 
         dbQueue.write { db in
-            do {
-                for episode in episodes {
-                    if !episode.archived { continue }
+            for episode in episodes {
+                if !episode.archived { continue }
 
-                    var fields = [String]()
-                    var values = [Any]()
+                var fields = [String]()
+                var values = [Any]()
 
-                    fields.append("archived")
-                    values.append(false)
+                fields.append("archived")
+                values.append(false)
 
-                    if updateSyncFlag {
-                        fields.append("archivedModified")
-                        values.append(DBUtils.currentUTCTimeInMillis())
-                    }
-
-                    if let podcastAutoArchiveLimit = episode.parentPodcast()?.autoArchiveEpisodeLimit, podcastAutoArchiveLimit > 0 {
-                        fields.append("excludeFromEpisodeLimit")
-                        values.append(true)
-                    }
-                    values.append(episode.uuid)
-                    let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                    try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
+                if updateSyncFlag {
+                    fields.append("archivedModified")
+                    values.append(DBUtils.currentUTCTimeInMillis())
                 }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.bulkUnarchive error: \(error)")
+
+                if let podcastAutoArchiveLimit = episode.parentPodcast()?.autoArchiveEpisodeLimit, podcastAutoArchiveLimit > 0 {
+                    fields.append("excludeFromEpisodeLimit")
+                    values.append(true)
+                }
+                values.append(episode.uuid)
+                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE uuid = ?", values: values)
             }
         }
     }
 
     private func save(fields: [String], values: [Any], useId: Bool = true, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
-                let idColumn = useId ? "id" : "uuid"
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE \(idColumn) = ?", values: values)
-                FileLog.shared.console("[Episode Save] \(idColumn) - \(setStatement) with values: \(values)")
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.save fields error: \(error)")
-            }
+            let setStatement = "SET \(fields.joined(separator: " = ?, ")) = ?"
+            let idColumn = useId ? "id" : "uuid"
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) \(setStatement) WHERE \(idColumn) = ?", values: values)
+            FileLog.shared.console("[Episode Save] \(idColumn) - \(setStatement) with values: \(values)")
         }
     }
 
     private func save(fieldName: String, value: Any, episodeId: Int64, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.save field by id error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE id = ?", values: [value, episodeId])
         }
     }
 
     private func save(fieldName: String, value: Any, episodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE uuid = ?", values: [value, episodeUuid])
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.save field by uuid error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE uuid = ?", values: [value, episodeUuid])
         }
     }
 
     private func saveFieldIfNotModified(fieldName: String, modifiedFieldName: String, value: Any, episodeUuid: String, dbQueue: GRDBQueue) -> Bool {
         var saved = false
         dbQueue.write { db in
-            do {
-                try db.executeUpdate(Self.saveFieldIfNotModifiedQuery(fieldName: fieldName, modifiedFieldName: modifiedFieldName), values: [value, episodeUuid])
-                saved = (db.changes > 0)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.saveFieldIfNotModified error: \(error)")
-            }
+            try db.executeUpdate(Self.saveFieldIfNotModifiedQuery(fieldName: fieldName, modifiedFieldName: modifiedFieldName), values: [value, episodeUuid])
+            saved = (db.changes > 0)
         }
 
         return saved
@@ -1088,12 +944,8 @@ class EpisodeDataManager {
     private func saveFieldIfNotModified(fieldName: String, modifiedFieldName: String, value: Any, remoteModified: Int64, episodeUuid: String, dbQueue: GRDBQueue) -> Bool {
         var saved = false
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE uuid = ? AND \(modifiedFieldName) < ?", values: [value, episodeUuid, remoteModified])
-                saved = (db.changes > 0)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.saveFieldIfNotModified error: \(error)")
-            }
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET \(fieldName) = ? WHERE uuid = ? AND \(modifiedFieldName) < ?", values: [value, episodeUuid, remoteModified])
+            saved = (db.changes > 0)
         }
 
         return saved
@@ -1101,15 +953,11 @@ class EpisodeDataManager {
 
     private func updateAll(fields: [String], values: [Any], whereClause: String?, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                var query = "UPDATE \(DataManager.episodeTableName) SET \(fields.joined(separator: " = ?, ")) = ?"
-                if let whereClause {
-                    query += " WHERE \(whereClause)"
-                }
-                try db.executeUpdate(query, values: values)
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.updateAll error: \(error)")
+            var query = "UPDATE \(DataManager.episodeTableName) SET \(fields.joined(separator: " = ?, ")) = ?"
+            if let whereClause {
+                query += " WHERE \(whereClause)"
             }
+            try db.executeUpdate(query, values: values)
         }
     }
 
@@ -1177,15 +1025,11 @@ extension EpisodeDataManager {
     /// (which would otherwise become permanently invisible to `findOrphanedEpisodes`).
     func reconcileOrphanedEpisode(survivorId: Int64, realPodcastId: Int64, idsToDelete: [Int64], dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            do {
-                try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET podcast_id = ? WHERE id = ?", values: [realPodcastId, survivorId])
+            try db.executeUpdate("UPDATE \(DataManager.episodeTableName) SET podcast_id = ? WHERE id = ?", values: [realPodcastId, survivorId])
 
-                if !idsToDelete.isEmpty {
-                    let query = "DELETE FROM \(DataManager.episodeTableName) WHERE id IN (\(idsToDelete.map(String.init).joined(separator: ",")))"
-                    try db.executeUpdate(query, values: nil)
-                }
-            } catch {
-                FileLog.shared.addMessage("EpisodeDataManager.reconcileOrphanedEpisode error: \(error)")
+            if !idsToDelete.isEmpty {
+                let query = "DELETE FROM \(DataManager.episodeTableName) WHERE id IN (\(idsToDelete.map(String.init).joined(separator: ",")))"
+                try db.executeUpdate(query, values: nil)
             }
         }
     }

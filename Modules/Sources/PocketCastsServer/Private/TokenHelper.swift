@@ -6,7 +6,7 @@ import UIKit
 import WatchKit
 #endif
 
-class TokenHelper {
+class TokenHelper: @unchecked Sendable {
 
     static let shared = TokenHelper(urlConnection: URLConnection(handler: URLSession.shared))
 

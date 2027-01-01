@@ -36,8 +36,8 @@ struct InterfaceView: View {
             }
         }
     }
-    private static var watchRows: [Row] = [.nowPlaying, .upNext, .podcasts, .filters, .downloads, .files]
-    private static var phoneRows: [Row] = [.nowPlaying, .upNext, .filters, .downloads, .files]
+    private static let watchRows: [Row] = [.nowPlaying, .upNext, .podcasts, .filters, .downloads, .files]
+    private static let phoneRows: [Row] = [.nowPlaying, .upNext, .filters, .downloads, .files]
     private let rowList: [Row]
 
     var title: String {

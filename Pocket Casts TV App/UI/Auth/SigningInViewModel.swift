@@ -4,6 +4,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import PocketCastsDataModel
 
+@MainActor
 protocol SigningInViewModelProtocol: AnyObject, Observation.Observable {
 
     var state: SigningInState { get }
@@ -24,7 +25,7 @@ enum SigningInState: Equatable, Hashable {
     case finished
 }
 
-@Observable
+@MainActor @Observable
 class SigningInViewModel: SigningInViewModelProtocol {
     private var cancellables: Set<AnyCancellable> = []
 
@@ -58,12 +59,13 @@ class SigningInViewModel: SigningInViewModelProtocol {
     }
 
     private func fetchPodcasts() {
-        Task {
-            let podcasts = dataManager.allPodcasts(includeUnsubscribed: false)
-            await MainActor.run {
-                self.podcasts = podcasts
-            }
+        Task { [dataManager] in
+            podcasts = await Self.loadPodcasts(using: dataManager)
         }
+    }
+
+    @concurrent private static func loadPodcasts(using dataManager: DataManager) async -> [Podcast] {
+        dataManager.allPodcasts(includeUnsubscribed: false)
     }
 
     private func observeSyncProgressPodcastsCount() {
@@ -156,7 +158,7 @@ class SigningInViewModel: SigningInViewModelProtocol {
     }
 }
 
-@Observable
+@MainActor @Observable
 class SigningInViewModelMock: SigningInViewModelProtocol {
 
     private var cancellable: AnyCancellable?

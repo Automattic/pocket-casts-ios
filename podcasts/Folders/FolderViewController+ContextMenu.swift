@@ -85,13 +85,13 @@ extension FolderViewController {
 
         DataManager.shared.updateFolderSyncModified(folderUuid: folder.uuid, syncModified: TimeFormatter.currentUTCTimeInMillis())
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
 
         Analytics.track(.folderPodcastModalOptionTapped, properties: ["option": "remove"])
     }
 
     private func confirmUnsubscribe(podcast: Podcast) {
-        let alert = UIAlertController(title: L10n.areYouSure, message: nil, preferredStyle: .alert)
+        let alert = UIAlertController(title: L10n.podcastUnfollowConfirmationTitle(podcast.title ?? ""), message: nil, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: L10n.cancel, style: .cancel))
         alert.addAction(UIAlertAction(title: L10n.unfollow, style: .destructive) { _ in
             PodcastManager.shared.unsubscribe(podcast: podcast)

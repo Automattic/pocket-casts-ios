@@ -60,7 +60,7 @@ class NotificationsHelper: NSObject, UNUserNotificationCenterDelegate {
                 return
             }
             PodcastManager.shared.setNotificationsEnabled(podcast: podcast, enabled: enabled)
-            NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+            NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
             var message = enabled ? L10n.notificationsOn : L10n.notificationsOff
             if let title = podcast.title, enabled {
                 message = L10n.notificationsOnForPodcast(title)
@@ -231,7 +231,9 @@ class NotificationsHelper: NSObject, UNUserNotificationCenterDelegate {
             return
         }
         FileLog.shared.addMessage("[Notifications] push notification received with deep link to:\(destinationURLString)")
-        let _ = UIApplication.shared.delegate?.application?(UIApplication.shared, open: url)
+        MainActor.runOrDispatch {
+            let _ = UIApplication.shared.delegate?.application?(UIApplication.shared, open: url)
+        }
         completionHandler()
     }
 }

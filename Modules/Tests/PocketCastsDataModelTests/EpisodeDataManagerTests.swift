@@ -143,7 +143,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.notDownloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertEqual(count, 2, "Should count only downloaded episodes")
         }
@@ -151,7 +151,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
 
     func testDownloadedEpisodeCountReturnsZeroWhenNone() throws {
         try runWithDataManager { dataManager in
-            let count = dataManager.downloadedEpisodeCount()
+            let count = dataManager.downloadedEpisodeCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no downloaded episodes")
         }
@@ -347,7 +347,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloadFailed.rawValue, dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.failedDownloadedEpisodesCount()
+            let count = dataManager.failedDownloadedEpisodesCount
 
             XCTAssertEqual(count, 2, "Should count only failed download episodes")
         }
@@ -358,7 +358,7 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
             let podcast = self.createTestPodcast(dataManager: dataManager)
             _ = self.createTestEpisode(podcast: podcast, episodeStatus: DownloadStatus.downloaded.rawValue, dataManager: dataManager)
 
-            let count = dataManager.failedDownloadedEpisodesCount()
+            let count = dataManager.failedDownloadedEpisodesCount
 
             XCTAssertEqual(count, 0, "Should return 0 when no failed downloads")
         }
@@ -454,6 +454,66 @@ final class EpisodeDataManagerTests: DataManagerTestCase {
                 XCTAssertNotNil(found, "Should find bulk saved episode \(i)")
                 XCTAssertEqual(found?.title, "Bulk Episode \(i)", "Title should match for episode \(i)")
             }
+        }
+    }
+
+    // MARK: - saveBulkEpisodeSyncInfo Tests
+
+    func testSaveBulkEpisodeSyncInfoSavesValidPlayingStatus() throws {
+        try runWithDataManager { dataManager in
+            let podcast = self.createTestPodcast(dataManager: dataManager)
+            let episode = self.createTestEpisode(uuid: "sync-valid", podcast: podcast, playingStatus: PlayingStatus.notPlayed.rawValue, dataManager: dataManager)
+
+            var syncInfo = EpisodeBasicData()
+            syncInfo.uuid = episode.uuid
+            syncInfo.playingStatus = Int(PlayingStatus.completed.rawValue)
+            dataManager.saveBulkEpisodeSyncInfo(episodes: [syncInfo])
+
+            XCTAssertEqual(dataManager.findEpisode(uuid: episode.uuid)?.playingStatus, PlayingStatus.completed.rawValue)
+        }
+    }
+
+    func testSaveBulkEpisodeSyncInfoKeepsStatusWhenZeroOrUnknown() throws {
+        try runWithDataManager { dataManager in
+            let podcast = self.createTestPodcast(dataManager: dataManager)
+            let zeroEpisode = self.createTestEpisode(uuid: "sync-zero", podcast: podcast, playingStatus: PlayingStatus.completed.rawValue, dataManager: dataManager)
+            let unknownEpisode = self.createTestEpisode(uuid: "sync-unknown", podcast: podcast, playingStatus: PlayingStatus.inProgress.rawValue, dataManager: dataManager)
+
+            var zeroInfo = EpisodeBasicData()
+            zeroInfo.uuid = zeroEpisode.uuid
+            zeroInfo.playingStatus = 0
+            zeroInfo.starred = true
+            var unknownInfo = EpisodeBasicData()
+            unknownInfo.uuid = unknownEpisode.uuid
+            unknownInfo.playingStatus = 99
+            unknownInfo.starred = true
+            dataManager.saveBulkEpisodeSyncInfo(episodes: [zeroInfo, unknownInfo])
+
+            let foundZero = dataManager.findEpisode(uuid: zeroEpisode.uuid)
+            XCTAssertEqual(foundZero?.playingStatus, PlayingStatus.completed.rawValue, "A zero status should not overwrite the stored one")
+            XCTAssertEqual(foundZero?.keepEpisode, true, "Other fields should still be saved")
+            XCTAssertEqual(dataManager.findEpisode(uuid: unknownEpisode.uuid)?.playingStatus, PlayingStatus.inProgress.rawValue, "An unknown status should not overwrite the stored one")
+        }
+    }
+
+    func testSaveBulkEpisodeSyncInfoSkipsEpisodeWithNothingToSaveAndContinues() throws {
+        try runWithDataManager { dataManager in
+            let podcast = self.createTestPodcast(dataManager: dataManager)
+            let emptyEpisode = self.createTestEpisode(uuid: "sync-empty", podcast: podcast, playingStatus: PlayingStatus.inProgress.rawValue, dataManager: dataManager)
+            let nextEpisode = self.createTestEpisode(uuid: "sync-next", podcast: podcast, playingStatus: PlayingStatus.notPlayed.rawValue, dataManager: dataManager)
+
+            var emptyInfo = EpisodeBasicData()
+            emptyInfo.uuid = emptyEpisode.uuid
+            emptyInfo.playingStatus = 0
+            emptyInfo.duration = 0
+            emptyInfo.playedUpTo = 0
+            var nextInfo = EpisodeBasicData()
+            nextInfo.uuid = nextEpisode.uuid
+            nextInfo.playingStatus = Int(PlayingStatus.completed.rawValue)
+            dataManager.saveBulkEpisodeSyncInfo(episodes: [emptyInfo, nextInfo])
+
+            XCTAssertEqual(dataManager.findEpisode(uuid: emptyEpisode.uuid)?.playingStatus, PlayingStatus.inProgress.rawValue)
+            XCTAssertEqual(dataManager.findEpisode(uuid: nextEpisode.uuid)?.playingStatus, PlayingStatus.completed.rawValue, "Episodes after one with nothing to save should still be updated")
         }
     }
 

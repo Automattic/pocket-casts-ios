@@ -3,6 +3,7 @@ import PocketCastsServer
 import PocketCastsUtils
 
 /// A parent model that allows a view to present pricing information
+@MainActor
 class PlusPricingInfoModel: ObservableObject {
     // Allow injection of the IapHelper
     let purchaseHandler: IAPHelper
@@ -98,24 +99,6 @@ class PlusPricingInfoModel: ObservableObject {
         let offerEndDateLocalized: String
         let discountPercent: String
 
-        var title: String {
-            switch type {
-            case .freeTrial:
-                return L10n.plusStartMyFreeTrial
-            case .discount:
-                return L10n.discountOfferDescription(discountPercent, duration)
-            }
-        }
-
-        var description: String {
-            switch type {
-            case .freeTrial:
-                return L10n.plusFreeMembershipFormat(duration)
-            case .discount:
-                return L10n.discountOfferDescription(discountPercent, duration)
-            }
-        }
-
         var terms: String {
             switch type {
             case .freeTrial:
@@ -149,15 +132,11 @@ class PlusPricingInfoModel: ObservableObject {
     func product(for plan: Plan, frequency: PlanFrequency) -> PlusProductPricingInfo? {
         pricingInfo.products.first(where: { $0.identifier == (frequency == .yearly ? plan.yearly : plan.monthly) })
     }
-
-    func product(for productID: IAPProductID) -> PlusProductPricingInfo? {
-        pricingInfo.products.first(where: { $0.identifier == productID })
-    }
 }
 
 // MARK: - Price Loading
 extension PlusPricingInfoModel {
-    func loadPrices(_ completion: (() -> Void)? = nil) {
+    func loadPrices(_ completion: (@MainActor @Sendable () -> Void)? = nil) {
         if purchaseHandler.hasLoadedProducts {
             priceAvailability = .available
             if FeatureFlag.newOfferEligibilityCheck.enabled {
@@ -179,23 +158,27 @@ extension PlusPricingInfoModel {
 
         notificationCenter.addObserver(forName: ServerNotifications.iapProductsUpdated, object: nil, queue: .main) { [weak self] _ in
             guard let self else { return }
-            if FeatureFlag.newOfferEligibilityCheck.enabled {
-                purchaseHandler.updateTrialEligibility() { [weak self] in
-                    guard let self else { return }
-                    priceAvailability = .available
-                    pricingInfo = Self.getPricingInfo(from: purchaseHandler)
+            MainActor.assumeIsolated {
+                if FeatureFlag.newOfferEligibilityCheck.enabled {
+                    self.purchaseHandler.updateTrialEligibility() { [weak self] in
+                        guard let self else { return }
+                        self.priceAvailability = .available
+                        self.pricingInfo = Self.getPricingInfo(from: self.purchaseHandler)
+                        completion?()
+                    }
+                } else {
+                    self.priceAvailability = .available
+                    self.pricingInfo = Self.getPricingInfo(from: self.purchaseHandler)
                     completion?()
                 }
-            } else {
-                priceAvailability = .available
-                pricingInfo = Self.getPricingInfo(from: purchaseHandler)
-                completion?()
             }
         }
 
         notificationCenter.addObserver(forName: ServerNotifications.iapProductsFailed, object: nil, queue: .main) { _ in
-            self.priceAvailability = .failed
-            completion?()
+            MainActor.assumeIsolated {
+                self.priceAvailability = .failed
+                completion?()
+            }
         }
 
         purchaseHandler.requestProductInfo()

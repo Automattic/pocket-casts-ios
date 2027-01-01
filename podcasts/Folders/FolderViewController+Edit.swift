@@ -74,7 +74,7 @@ extension FolderViewController {
         folder.syncModified = TimeFormatter.currentUTCTimeInMillis()
         folder.sortType = Int32(LibrarySort.Old.custom.rawValue)
         DataManager.shared.save(folder: folder)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
     }
 
     // MARK: Reorder handle (list)

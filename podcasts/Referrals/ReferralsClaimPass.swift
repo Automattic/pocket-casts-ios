@@ -26,9 +26,9 @@ class ReferralClaimPassModel: ObservableObject {
 
     @Published var state: State
 
-    init(referralURL: URL? = nil, coordinator: ReferralsCoordinator = ReferralsCoordinator.shared, canClaimPass: Bool = true, presentationController: UIViewController? = nil, onComplete: (() -> ())? = nil, onCloseTap: (() -> (()))? = nil) {
+    init(referralURL: URL? = nil, coordinator: ReferralsCoordinator? = nil, canClaimPass: Bool = true, presentationController: UIViewController? = nil, onComplete: (() -> ())? = nil, onCloseTap: (() -> (()))? = nil) {
         self.referralURL = referralURL
-        self.coordinator = coordinator
+        self.coordinator = coordinator ?? .shared
         self.canClaimPass = canClaimPass
         self.presentationController = presentationController
         self.onComplete = onComplete

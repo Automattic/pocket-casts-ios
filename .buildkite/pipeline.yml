@@ -11,10 +11,13 @@ env:
 
 steps:
   - label: Build and Test
+    key: build_and_test
     command: .buildkite/commands/build.sh
     skip: "$SKIP_IOS_TESTS"
     agents:
       queue: mac
+    artifact_paths:
+      - artifacts/pocket-casts-debug-apps.zip
     plugins:
       - $CI_TOOLKIT
       - ${TEST_COLLECTOR}:
@@ -73,6 +76,14 @@ steps:
         agents:
           queue: "linter"
 
+      - label: ":closed_lock_with_key: Gitleaks"
+        command: gitleaks
+        notify:
+          - github_commit_status:
+              context: "Gitleaks"
+        agents:
+          queue: "linter"
+
       # Guards that the theme generator keeps working in Xcode build phases,
       # which run with an empty environment and possibly only system Ruby.
       - label: ":ruby: Theme Generator under System Ruby"
@@ -98,6 +109,22 @@ steps:
         agents:
           queue: mac
         plugins: [$CI_TOOLKIT]
+
+  - label: ":lock: Secret Scan"
+    depends_on: build_and_test
+    command: .buildkite/commands/debug-secret-scan.sh
+    skip: "$SKIP_IOS_TESTS"
+    agents:
+      queue: default
+    plugins:
+      - $CI_TOOLKIT
+      - docker#v5.13.0:
+          image: "$DOCKER_RUBY_IMAGE"
+          propagate-environment: true
+          mount-buildkite-agent: true
+          expand-volume-vars: true
+          volumes:
+            - "$$A8C_CI_TOOLKIT_PLUGIN_DIR:/a8c-ci-toolkit:ro"
 
   - input: Deploy Prototype Build
     if: "'$SKIP_BUILD' == 'false'"

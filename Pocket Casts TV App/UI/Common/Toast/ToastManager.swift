@@ -1,14 +1,15 @@
 import UIKit
 import SwiftUI
 
+@MainActor
 class ToastManager {
-    static let shared = ToastManager()
-    private init() {}
+    nonisolated static let shared = ToastManager()
+    nonisolated private init() {}
 
     private var currentToast: UIHostingController<ToastView>?
     private var dismissTask: Task<Void, Never>?
 
-    func show(_ message: String, duration: TimeInterval = 3.0) {
+    nonisolated func show(_ message: String, duration: TimeInterval = 3.0) {
         Task { @MainActor in
             dismissTask?.cancel()
             currentToast?.view.removeFromSuperview()
@@ -38,7 +39,7 @@ class ToastManager {
                 toast.transform = .identity
             }
 
-            dismissTask = Task { [weak self] in
+            dismissTask = Task {
                 try? await Task.sleep(for: .seconds(duration))
                 guard !Task.isCancelled else { return }
                 UIView.animate(withDuration: 0.3, animations: {
@@ -46,8 +47,8 @@ class ToastManager {
                     toast.transform = CGAffineTransform(translationX: 0, y: 20)
                 }) { _ in
                     toast.removeFromSuperview()
-                    if self?.currentToast?.view === toast {
-                        self?.currentToast = nil
+                    if self.currentToast?.view === toast {
+                        self.currentToast = nil
                     }
                 }
             }

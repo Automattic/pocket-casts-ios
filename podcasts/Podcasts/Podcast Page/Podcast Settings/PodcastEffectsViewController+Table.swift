@@ -208,10 +208,10 @@ extension PodcastEffectsViewController: UITableViewDataSource, UITableViewDelega
     private func saveUpdates() {
         effectsTable.reloadData()
         DataManager.shared.save(podcast: podcast)
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.podcastUpdated, object: podcast.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.podcastUpdated, object: podcast.uuid)
 
         // if we're actively playing this episode, let the player know
-        if let episode = PlaybackManager.shared.currentEpisode as? Episode, podcast.uuid == episode.parentIdentifier() {
+        if let episode = PlaybackManager.shared.currentEpisode as? Episode, podcast.uuid == episode.parentIdentifier {
             PlaybackManager.shared.effectsChangedExternally()
         }
     }

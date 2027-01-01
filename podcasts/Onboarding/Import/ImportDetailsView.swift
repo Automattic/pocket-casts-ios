@@ -111,11 +111,11 @@ struct ImportDetailsView: View {
                 return
             }
             opmlURLImportResult = .none
-            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportCompleted"), object: nil, queue: nil) { _ in
+            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportCompleted"), object: nil, queue: .main) { _ in
                 opmlURLImportResult = .success
                 opmlImportInProgress = false
             }
-            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportFailed"), object: nil, queue: nil) { _ in
+            NotificationCenter.default.addObserver(forName: Notification.Name("SJOpmlImportFailed"), object: nil, queue: .main) { _ in
                 opmlURLImportResult = .failure
                 opmlImportInProgress = false
             }
@@ -127,8 +127,8 @@ struct ImportDetailsView: View {
             }
 
             opmlImportInProgress = true
-            viewModel.importFromURL(url) { success in
-                if !success {
+            Task {
+                if await !viewModel.importFromURL(url) {
                     opmlURLImportResult = .failure
                     opmlImportInProgress = false
                 }

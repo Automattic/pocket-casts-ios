@@ -39,7 +39,7 @@ class OpmlImporter: Operation, @unchecked Sendable {
 
                         SJUIUtils.showAlert(title: L10n.opmlImportFailedTitle, message: L10n.opmlImportFailedMessage, from: controller)
                     } else {
-                        NotificationCenter.postOnMainThread(notification: Constants.Notifications.opmlImportFailed)
+                        NotificationCenter.default.post(name: Constants.Notifications.opmlImportFailed, object: nil)
                     }
 
                     Analytics.track(.opmlImportFailed)
@@ -68,7 +68,7 @@ class OpmlImporter: Operation, @unchecked Sendable {
                     progressWindow.hideAlert(true)
                 }
 
-                NotificationCenter.postOnMainThread(notification: Constants.Notifications.opmlImportCompleted)
+                NotificationCenter.default.post(name: Constants.Notifications.opmlImportCompleted, object: nil)
 
                 Analytics.track(.opmlImportFinished, properties: ["count": self.initialPodcastCount, "number_parsed": self.initialPodcastCount])
             }
@@ -126,7 +126,7 @@ class OpmlImporter: Operation, @unchecked Sendable {
                 // check to see if we already have this podcast
                 let existingPodcast = DataManager.shared.findPodcast(uuid: uuid, includeUnsubscribed: true)
                 if let podcast = existingPodcast {
-                    if !podcast.isSubscribed() {
+                    if !podcast.isSubscribed {
                         podcast.subscribed = 1
                         podcast.syncStatus = SyncStatus.notSynced.rawValue
                         DataManager.shared.save(podcast: podcast)

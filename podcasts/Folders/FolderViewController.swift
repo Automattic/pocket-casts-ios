@@ -236,7 +236,7 @@ class FolderViewController: PCViewController {
         folder.syncModified = TimeFormatter.currentUTCTimeInMillis()
         DataManager.shared.save(folder: folder)
 
-        NotificationCenter.postOnMainThread(notification: Constants.Notifications.folderChanged, object: folder.uuid)
+        NotificationCenter.default.post(name: Constants.Notifications.folderChanged, object: folder.uuid)
 
         Analytics.track(.folderSortByChanged, properties: ["sort_order": order])
     }

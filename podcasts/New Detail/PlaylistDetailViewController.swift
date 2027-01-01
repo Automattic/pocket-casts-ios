@@ -40,6 +40,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
             tableView.isHidden = true
             tableView.allowsMultipleSelection = true
             tableView.allowsMultipleSelectionDuringEditing = true
+            tableView.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerCells()
             registerLongPress()
         }
@@ -67,7 +68,13 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
     @MainActor
     var isMultiSelectEnabled = false {
         didSet {
-            setHidesEnclosingTabBar(isMultiSelectEnabled, animated: false)
+            if isMultiSelectEnabled {
+                updateTableBottomInset()
+                setHidesEnclosingTabBar(true, animated: false)
+            } else {
+                setHidesEnclosingTabBar(false, animated: false)
+                updateTableBottomInset()
+            }
             tableView.beginUpdates()
             tableView.setEditing(isMultiSelectEnabled, animated: true)
             insetAdjuster.isMultiSelectEnabled = isMultiSelectEnabled
@@ -107,6 +114,7 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
     var longPressMultiSelectIndexPath: IndexPath?
     var multiSelectActionInProgress = false
     var preSearchContentOffset: CGPoint?
+    var measuredHeaderHeight: CGFloat?
 
     var multiSelectFooter: MultiSelectFooterView! {
         didSet {
@@ -204,7 +212,10 @@ class PlaylistDetailViewController: PCViewController, UIScrollViewDelegate {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        updateTableBottomInset()
+    }
 
+    private func updateTableBottomInset() {
         let multiSelectFooterOffset: CGFloat = isMultiSelectEnabled ? 80 : 0
         let keyboardHeight = max(0, view.bounds.maxY - view.keyboardLayoutGuide.layoutFrame.minY)
         let keyBoardHeight = viewModel.isSearching ? keyboardHeight : 0

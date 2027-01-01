@@ -5,7 +5,7 @@ import PocketCastsUtils
 import SafariServices
 import WebKit
 
-extension EpisodeDetailViewController: WKNavigationDelegate, SFSafariViewControllerDelegate {
+extension EpisodeDetailViewController: WKNavigationDelegate, @MainActor SFSafariViewControllerDelegate {
     func setupWebView() {
         showNotesWebView = WKWebView()
 
@@ -42,7 +42,7 @@ extension EpisodeDetailViewController: WKNavigationDelegate, SFSafariViewControl
         Task { [weak self] in
             guard let self else { return }
 
-            let parentIdentifier = episode.parentIdentifier()
+            let parentIdentifier = episode.parentIdentifier
             let episodeUUID = episode.uuid
             let showNotes = try? await ShowInfoCoordinator.shared.loadShowNotes(podcastUuid: parentIdentifier, episodeUuid: episodeUUID)
 

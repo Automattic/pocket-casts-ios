@@ -1,6 +1,7 @@
 import Foundation
 import UIKit
 
+@MainActor
 protocol MultiSelectList: UIScrollView {
     var numberOfSections: Int { get }
     var indexPathsForSelectedRows: [IndexPath]? { get }

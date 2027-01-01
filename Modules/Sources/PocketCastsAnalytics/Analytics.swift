@@ -101,10 +101,10 @@ public protocol AnalyticsAppThemeProviding {
     var appThemeProperties: [String: Sendable] { get }
 }
 
-// MARK: - Dynamic Event Name
+// MARK: - Event Name
 
 extension AnalyticsEvent {
     public var eventName: String {
-        return rawValue.toSnakeCaseFromCamelCase()
+        rawValue
     }
 }

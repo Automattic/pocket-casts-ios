@@ -1,6 +1,6 @@
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 class WelcomeViewModel {
     var images: [String] = {
         var results = [String]()

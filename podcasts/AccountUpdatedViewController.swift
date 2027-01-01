@@ -1,6 +1,7 @@
 import PocketCastsServer
 import UIKit
 
+@MainActor
 protocol AccountUpdatedDelegate: AnyObject {
     func accountUpdatedAcknowledged()
 }

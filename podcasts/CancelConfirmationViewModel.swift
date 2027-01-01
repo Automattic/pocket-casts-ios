@@ -2,6 +2,7 @@ import SwiftUI
 import PocketCastsServer
 import PocketCastsUtils
 
+@MainActor
 class CancelConfirmationViewModel: OnboardingModel {
     let navigationController: UINavigationController
     let expirationDate: String?

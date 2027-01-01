@@ -7,7 +7,7 @@ import Foundation
 
 public enum DeviceUtil {
     // Gets the identifier from the system, such as "iPhone7,1"
-    public static var identifier: String = {
+    public static let identifier: String = {
         var systemInfo = utsname()
         uname(&systemInfo)
         let mirror = Mirror(reflecting: systemInfo.machine)

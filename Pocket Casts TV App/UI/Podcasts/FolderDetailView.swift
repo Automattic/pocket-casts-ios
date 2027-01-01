@@ -14,7 +14,7 @@ struct FolderDetailView: View {
     }
 
     enum Layout {
-        static var gridSize = CGFloat(250)
+        static let gridSize = CGFloat(250)
     }
     private static let gridColumns: [GridItem] = (0..<6).map { _ in
         GridItem(.fixed(Layout.gridSize), spacing: 48)

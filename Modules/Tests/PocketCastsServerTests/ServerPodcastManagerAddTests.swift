@@ -4,22 +4,17 @@ import XCTest
 import GRDB
 
 final class ServerPodcastManagerAddTests: XCTestCase {
-    private var originalDataManager: DataManager!
     private var dataManager: DataManager!
 
     override func setUpWithError() throws {
         try super.setUpWithError()
 
-        originalDataManager = DataManager.shared
         let dbPath = NSTemporaryDirectory().appending("\(UUID().uuidString).sqlite")
         dataManager = DataManager(dbQueue: GRDBQueue(dbPool: try DatabasePool(path: dbPath)))
-        DataManager.shared = dataManager
     }
 
     override func tearDownWithError() throws {
-        DataManager.shared = originalDataManager
         dataManager = nil
-        originalDataManager = nil
 
         try super.tearDownWithError()
     }
@@ -37,9 +32,10 @@ final class ServerPodcastManagerAddTests: XCTestCase {
             ]
         ]
 
+        let podcastManager = ServerPodcastManager(dataManager: dataManager)
         let added = expectation(description: "added")
         var result = false
-        ServerPodcastManager.shared.addFromJson(podcastUuid: "podcast-1", lastModified: nil, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0, fromSync: true) {
+        podcastManager.addFromJson(podcastUuid: "podcast-1", lastModified: nil, podcastInfo: podcastInfo, subscribe: true, autoDownloads: 0, fromSync: true) {
             result = $0
             added.fulfill()
         }

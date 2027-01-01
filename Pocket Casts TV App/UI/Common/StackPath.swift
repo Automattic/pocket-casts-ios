@@ -1,6 +1,6 @@
 import SwiftUI
 
-@Observable
+@MainActor @Observable
 class StackPath {
     var navigationPath = NavigationPath()
 }

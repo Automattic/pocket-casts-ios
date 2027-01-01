@@ -48,6 +48,7 @@ class ListeningHistoryViewController: PCViewController {
             listeningHistoryTable.rowHeight = UITableView.automaticDimension
             listeningHistoryTable.allowsMultipleSelection = true
             listeningHistoryTable.allowsMultipleSelectionDuringEditing = true
+            listeningHistoryTable.addGestureRecognizer(MultiSelectSwipeGestureRecognizer(owner: self))
             registerLongPress()
         }
     }

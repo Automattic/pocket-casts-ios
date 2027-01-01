@@ -12,7 +12,6 @@ final class FullSyncPodcastImportTests: XCTestCase {
     private let lastSyncAt = "2026-11-05T10:00:00Z"
     private let featureFlagMock = FeatureFlagMock()
     private var originalSyncToken: String?
-    private var originalDataManager: DataManager!
     private var directory: URL!
     private var databasePath: String!
     private var dataManager: DataManager!
@@ -27,9 +26,7 @@ final class FullSyncPodcastImportTests: XCTestCase {
         directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         databasePath = directory.appendingPathComponent("podcasts.sqlite").path
-        originalDataManager = DataManager.shared
         dataManager = DataManager(dbQueue: GRDBQueue(dbPool: try DatabasePool(path: databasePath)))
-        DataManager.shared = dataManager
 
         podcastUuid = UUID().uuidString.lowercased()
         FullSyncURLProtocol.reset(podcastUuid: podcastUuid)
@@ -40,7 +37,6 @@ final class FullSyncPodcastImportTests: XCTestCase {
         URLProtocol.unregisterClass(FullSyncURLProtocol.self)
         featureFlagMock.reset()
         ServerSettings.syncingV2Token = originalSyncToken
-        DataManager.shared = originalDataManager
         dataManager = nil
         try FileManager.default.removeItem(at: directory)
         try super.tearDownWithError()
@@ -171,7 +167,7 @@ final class FullSyncPodcastImportTests: XCTestCase {
         podcast.sortPosition = 7
 
         let processed = expectation(description: "The podcast is processed")
-        let syncTask = SyncTask(dataManager: dataManager)
+        let syncTask = SyncTask(dataManager: dataManager, serverPodcastManager: ServerPodcastManager(dataManager: dataManager))
         let lastSyncAt = lastSyncAt
         DispatchQueue.global().async {
             syncTask.processPodcast(podcast, lastSyncAt: lastSyncAt)

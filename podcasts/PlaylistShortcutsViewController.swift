@@ -3,12 +3,11 @@ import PocketCastsDataModel
 import PocketCastsUtils
 import UIKit
 
-class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, INUIAddVoiceShortcutViewControllerDelegate, INUIEditVoiceShortcutViewControllerDelegate {
+class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UITableViewDataSource, @MainActor INUIAddVoiceShortcutViewControllerDelegate, @MainActor INUIEditVoiceShortcutViewControllerDelegate {
     @IBOutlet var tableView: ThemeableTable!
     @IBOutlet var errorView: UIStackView!
 
     var playlist: EpisodeFilter!
-    weak var delegate: SiriSettingsViewController?
 
     let enabledCellId = "siriEnabledCellId"
     let suggestedCellId = "siriSuggestedCellId"
@@ -146,46 +145,51 @@ class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UI
         activityIndicator.isHidden = false
         activityIndicator.startAnimating()
         INVoiceShortcutCenter.shared.getAllVoiceShortcuts { allVoiceShortcuts, error in
-            self.enabledShortcuts = []
-            self.availableRows = [.playTopEpisode, .playAll, .openPlaylist]
+            nonisolated(unsafe) let allVoiceShortcuts = allVoiceShortcuts
+            MainActor.runOrDispatch {
+                self.updateShortcuts(allVoiceShortcuts, error: error)
+            }
+        }
+    }
 
-            if let allVoiceShortcuts {
-                for voiceShortcut in allVoiceShortcuts {
-                    if let playIntent = voiceShortcut.shortcut.intent as? INPlayMediaIntent {
-                        if playIntent.mediaContainer?.identifier == self.playlist.uuid {
-                            self.enabledShortcuts.append(voiceShortcut)
-                            if let mediaItem = playIntent.mediaItems?.first {
-                                if mediaItem.identifier == Constants.SiriActions.playFilterId {
-                                    if let removeIndex = self.availableRows.firstIndex(of: .playTopEpisode) {
-                                        self.availableRows.remove(at: removeIndex)
-                                    }
-                                } else if mediaItem.identifier == Constants.SiriActions.playAllFilterId {
-                                    if let removeIndex = self.availableRows.firstIndex(of: .playAll) {
-                                        self.availableRows.remove(at: removeIndex)
-                                    }
+    private func updateShortcuts(_ allVoiceShortcuts: [INVoiceShortcut]?, error: Error?) {
+        enabledShortcuts = []
+        availableRows = [.playTopEpisode, .playAll, .openPlaylist]
+
+        if let allVoiceShortcuts {
+            for voiceShortcut in allVoiceShortcuts {
+                if let playIntent = voiceShortcut.shortcut.intent as? INPlayMediaIntent {
+                    if playIntent.mediaContainer?.identifier == playlist.uuid {
+                        enabledShortcuts.append(voiceShortcut)
+                        if let mediaItem = playIntent.mediaItems?.first {
+                            if mediaItem.identifier == Constants.SiriActions.playFilterId {
+                                if let removeIndex = availableRows.firstIndex(of: .playTopEpisode) {
+                                    availableRows.remove(at: removeIndex)
+                                }
+                            } else if mediaItem.identifier == Constants.SiriActions.playAllFilterId {
+                                if let removeIndex = availableRows.firstIndex(of: .playAll) {
+                                    availableRows.remove(at: removeIndex)
                                 }
                             }
                         }
-                    } else if let openFilterIntent = voiceShortcut.shortcut.intent as? SJOpenFilterIntent {
-                        if openFilterIntent.filterUuid == self.playlist.uuid {
-                            self.enabledShortcuts.append(voiceShortcut)
-                            if let removeIndex = self.availableRows.firstIndex(of: .openPlaylist) {
-                                self.availableRows.remove(at: removeIndex)
-                            }
+                    }
+                } else if let openFilterIntent = voiceShortcut.shortcut.intent as? SJOpenFilterIntent {
+                    if openFilterIntent.filterUuid == playlist.uuid {
+                        enabledShortcuts.append(voiceShortcut)
+                        if let removeIndex = availableRows.firstIndex(of: .openPlaylist) {
+                            availableRows.remove(at: removeIndex)
                         }
                     }
                 }
             }
+        }
 
-            DispatchQueue.main.async {
-                self.activityIndicator.stopAnimating()
-                if let error {
-                    FileLog.shared.addMessage("Failed INVoiceShortcutCenter.getAllVoiceShortcuts with error \(error.localizedDescription)")
-                    self.errorView.isHidden = false
-                } else {
-                    self.reloadData()
-                }
-            }
+        activityIndicator.stopAnimating()
+        if let error {
+            FileLog.shared.addMessage("Failed INVoiceShortcutCenter.getAllVoiceShortcuts with error \(error.localizedDescription)")
+            errorView.isHidden = false
+        } else {
+            reloadData()
         }
     }
 
@@ -197,9 +201,7 @@ class PlaylistShortcutsViewController: PCViewController, UITableViewDelegate, UI
         if !availableRows.isEmpty {
             tableData.append(.availableSection)
         }
-        DispatchQueue.main.async {
-            self.tableView.reloadData()
-        }
+        tableView.reloadData()
     }
 
     // MARK: INUIAddVoiceShortcutViewController

@@ -14,7 +14,7 @@ extension PlaylistDetailViewController: MultiSelectActionDelegate {
             selectedEpisodes.map(\.episode)
         }
 
-        func multiSelectedPlayListEpisodes() -> [PlaylistEpisode]? {
+        func multiSelectedUpNextEpisodes() -> [UpNextEpisode]? {
             nil
         }
 
@@ -82,4 +82,15 @@ extension PlaylistDetailViewController: MultiSelectActionDelegate {
             selectedEpisodes.append(contentsOf: selectedEpisodesInUpdatedEpisodes)
             multiSelectFooter.setSelectedCount(count: selectedEpisodes.count)
         }
+}
+
+extension PlaylistDetailViewController: MultiSelectGestureTracking {
+    func multiSelectItemID(at indexPath: IndexPath) -> String? {
+        guard viewModel.dataSource[safe: indexPath.section]?.model == .episodes else { return nil }
+        return viewModel.episodes[safe: indexPath.row]?.episode.uuid
+    }
+
+    func isMultiSelectItemSelected(_ uuid: String) -> Bool {
+        selectedEpisodesContains(uuid: uuid)
+    }
 }

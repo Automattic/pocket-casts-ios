@@ -52,7 +52,7 @@ private struct NowPlayingRowLabel: View {
                 Text(model.displayDate)
                     .font(.body)
                     .foregroundColor(isFocused ? .pcTextSecondaryActive : .pcTextSecondary)
-                Text(model.episode.displayableTitle())
+                Text(model.episode.displayableTitle)
                     .font(.title3)
                     .foregroundColor(isFocused ? .pcTextPrimaryActive : .pcTextPrimary)
                     .lineLimit(2)
