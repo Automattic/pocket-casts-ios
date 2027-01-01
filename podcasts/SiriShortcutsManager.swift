@@ -5,7 +5,7 @@ import PocketCastsDataModel
 import PocketCastsServer
 import PocketCastsUtils
 
-class SiriShortcutsManager: CustomObserver {
+class SiriShortcutsManager: NSObject {
     static let shared = SiriShortcutsManager()
 
     private var podcastChangesCancellable: AnyCancellable?
