@@ -2,7 +2,7 @@ import Foundation
 import PocketCastsServer
 
 /// Abstraction to return information about the subscriptions
-public protocol TracksSubscriptionData {
+public protocol TracksSubscriptionData: Sendable {
     func hasActiveSubscription() -> Bool
     func subscriptionPlatform() -> SubscriptionPlatform
     func subscriptionType() -> SubscriptionType

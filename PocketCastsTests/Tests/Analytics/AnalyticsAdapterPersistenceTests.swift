@@ -122,7 +122,7 @@ class AnalyticsAdapterPersistenceTests: XCTestCase {
 // MARK: - Test Helper Classes
 
 /// Simple test adapter to verify registration behavior
-private class TestAnalyticsAdapter: AnalyticsAdapter {
+private actor TestAnalyticsAdapter: AnalyticsAdapter {
     var trackCallCount = 0
     var lastTrackedEvent: String?
     var lastTrackedProperties: [String: Sendable]?

@@ -1,44 +1,47 @@
 @testable import PocketCastsAnalytics
+@testable import PocketCastsUtils
 import XCTest
 
 class AnalyticsAppThemeProviderTests: XCTestCase {
-    private var analytics = MockAnalytics()
+    private let featureFlagMock = FeatureFlagMock()
 
     override func setUp() {
-        analytics.analyticsAppThemeProvider = MockAnalyticsAppThemeProvider()
+        super.setUp()
+        featureFlagMock.set(.appThemePropertiesLogging, value: true)
+        Analytics.add(analyticsAppThemeProvider: MockAnalyticsAppThemeProvider())
     }
 
-    func testThemeProviderProperties() throws {
-        let expectation = expectation(description: "track method should be triggered")
-        analytics.didTrack = { _, properties in
-            expectation.fulfill()
+    override func tearDown() {
+        Analytics.unregister()
+        Analytics.shared.analyticsAppThemeProvider = nil
+        featureFlagMock.reset()
+        super.tearDown()
+    }
 
-            guard let properties else {
-                XCTFail("Properties must not be nil")
-                return
-            }
+    func testThemeProviderProperties() {
+        let didTrack = expectation(description: "adapter receives tracked event")
+        Analytics.register(adapters: [ClosureAdapter { properties in
             XCTAssertEqual(properties["theme"] as? String, "dark")
             XCTAssertEqual(properties["source"] as? String, "test")
-        }
-        analytics.track(.settingsAppearanceThemeChanged, properties: ["source": "test"])
-        waitForExpectations(timeout: 1)
+            didTrack.fulfill()
+        }])
+
+        Analytics.track(.settingsAppearanceThemeChanged, properties: ["source": "test"])
+
+        waitForExpectations(timeout: 5)
     }
 }
 
-private class MockAnalytics: Analytics {
-    var didTrack: ((_ event: AnalyticsEvent, _ properties: [String: Sendable]?) -> Void)?
+private struct ClosureAdapter: AnalyticsAdapter {
+    let onTrack: @Sendable ([String: Sendable]) -> Void
 
-    override func track(_ event: AnalyticsEvent, properties: [String: Sendable]? = nil) {
-        var newProperties: [String: Sendable] = properties ?? [:]
-        analyticsAppThemeProvider?.appThemeProperties.forEach { key, value in
-            newProperties[key] = value
-        }
-        didTrack?(event, newProperties)
+    func track(name: String, properties: [String: Sendable]) async {
+        onTrack(properties)
     }
 }
 
 private struct MockAnalyticsAppThemeProvider: AnalyticsAppThemeProviding {
     var appThemeProperties: [String: Sendable] {
-        return ["theme": "dark"]
+        ["theme": "dark"]
     }
 }

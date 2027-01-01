@@ -314,17 +314,20 @@ enum NotificationsGroup: CaseIterable {
     }
 }
 
-class NotificationsCoordinator {
+final class NotificationsCoordinator: Sendable {
 
     static let shared = NotificationsCoordinator()
 
-    var debugMode: Bool = false
+    private let isDebugModeEnabled = Mutex(false)
 
-    private let notificationCenter: UNUserNotificationCenter
-
-    private init(notificationCenter: UNUserNotificationCenter = .current()) {
-        self.notificationCenter = notificationCenter
+    var debugMode: Bool {
+        get { isDebugModeEnabled.value }
+        set { isDebugModeEnabled.value = newValue }
     }
+
+    private var notificationCenter: UNUserNotificationCenter { .current() }
+
+    private init() {}
 
     @discardableResult
     func requestAndSetupInitialPermissions() async -> Bool {
@@ -433,12 +436,8 @@ class NotificationsCoordinator {
         notificationCenter.removePendingNotificationRequests(withIdentifiers: [type.identifier])
     }
 
-    private lazy var episodesDataManager: EpisodesDataManager = {
-        return EpisodesDataManager()
-    }()
-
     func numberOfDownloadsAvailable() -> Int {
-        episodesDataManager.downloadedEpisodes().reduce(0) { partialResult, list in
+        EpisodesDataManager().downloadedEpisodes().reduce(0) { partialResult, list in
             return partialResult + list.elements.count
         }
     }

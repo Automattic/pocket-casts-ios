@@ -8,9 +8,7 @@ import PocketCastsServer
 import PocketCastsUtils
 import UIKit
 
-public class TracksAdapter: AnalyticsAdapter {
-    private let userDefaults: UserDefaults
-
+public final class TracksAdapter: AnalyticsAdapter {
     private let trackerTask: Task<TracksTracker, Never>
 
     public init(
@@ -19,7 +17,7 @@ public class TracksAdapter: AnalyticsAdapter {
         notificationCenter: NotificationCenter = .default,
         abTestProvider: ABTestProviding = ABTestProvider.shared
     ) {
-        self.userDefaults = userDefaults
+        nonisolated(unsafe) let userDefaults = userDefaults
 
         trackerTask = Task {
             await TracksTracker(
@@ -117,7 +115,7 @@ private actor TracksTracker {
     }
 
     @MainActor
-    private func getDefaultProperties(with subscriptionData: TracksSubscriptionData) -> [String: AnyHashable] {
+    private func getDefaultProperties(with subscriptionData: TracksSubscriptionData) -> [String: Sendable] {
         let hasSubscription = subscriptionData.hasActiveSubscription()
         let platform = subscriptionData.subscriptionPlatform()
         let type = hasSubscription ? subscriptionData.subscriptionType() : .none
@@ -236,7 +234,7 @@ private extension TracksTracker {
 
 // MARK: - TracksLoggingDelegate
 
-private class TracksAdapterLoggingDelegate: NSObject, TracksLoggingDelegate {
+private final class TracksAdapterLoggingDelegate: NSObject, TracksLoggingDelegate, Sendable {
     static let shared = TracksAdapterLoggingDelegate()
     private static let logger = Logger()
 

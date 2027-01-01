@@ -1,4 +1,5 @@
 @testable import PocketCastsAnalytics
+import PocketCastsUtils
 import XCTest
 
 /// Tests that `Analytics` normalizes event properties before handing them to adapters.
@@ -30,9 +31,8 @@ class AnalyticsTrackPropertiesTests: XCTestCase {
     }
 
     func testTrackNormalizesDescribableAndPlainProperties() {
-        let adapter = CapturingAnalyticsAdapter()
         let didTrack = expectation(description: "adapter receives tracked event")
-        adapter.onTrack = { didTrack.fulfill() }
+        let adapter = CapturingAnalyticsAdapter { didTrack.fulfill() }
         Analytics.register(adapters: [adapter])
 
         analytics.track(.applicationOpened, properties: [
@@ -43,7 +43,7 @@ class AnalyticsTrackPropertiesTests: XCTestCase {
 
         wait(for: [didTrack], timeout: 1)
 
-        let properties = try? XCTUnwrap(adapter.lastTrackedProperties)
+        let properties = try? XCTUnwrap(adapter.lastTrackedProperties.value)
 
         // Describable values are replaced by their description...
         XCTAssertEqual(properties?["describable"] as? String, DescribableValue.description)
@@ -71,11 +71,15 @@ private struct DescribableValue: AnalyticsDescribable {
 }
 
 private final class CapturingAnalyticsAdapter: AnalyticsAdapter {
-    var lastTrackedProperties: [String: Sendable]?
-    var onTrack: (() -> Void)?
+    let lastTrackedProperties = Mutex([String: Sendable]?.none)
+    private let onTrack: @Sendable () -> Void
+
+    init(onTrack: @escaping @Sendable () -> Void) {
+        self.onTrack = onTrack
+    }
 
     func track(name: String, properties: [String: Sendable]) async {
-        lastTrackedProperties = properties
-        onTrack?()
+        lastTrackedProperties.value = properties
+        onTrack()
     }
 }

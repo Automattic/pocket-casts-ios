@@ -1,5 +1,6 @@
 import XCTest
 import AutomatticTracks
+import PocketCastsUtils
 
 @testable import podcasts
 
@@ -29,13 +30,14 @@ final class ABTestProviderTests: XCTestCase {
     }
 }
 
-fileprivate class ABTestProviderMock: ABTestProviding {
-    var experiments: [String] = []
+fileprivate final class ABTestProviderMock: ABTestProviding {
+    private let experiments = Mutex([String]())
+    private let currentPlatform = Mutex("default")
 
-    private(set) var platform: String = "default"
+    var platform: String { currentPlatform.value }
 
     func variation(for abTest: ABTest) -> Variation {
-        guard experiments.contains(abTest.rawValue) else {
+        guard experiments.value.contains(abTest.rawValue) else {
             return .control
         }
         switch abTest {
@@ -49,10 +51,10 @@ fileprivate class ABTestProviderMock: ABTestProviding {
     }
 
     func start() async {
-        experiments = ABTest.allCases.map { $0.rawValue }
+        experiments.value = ABTest.allCases.map { $0.rawValue }
     }
 
     func reloadExPlat(platform: String, oAuthToken: String? = nil, userAgent: String? = nil, anonId: String? = nil) {
-        self.platform = platform
+        currentPlatform.value = platform
     }
 }
