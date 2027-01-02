@@ -216,6 +216,24 @@ final class UpNextDataManagerTests: DataManagerTestCase {
         }
     }
 
+    func testBulkRemovalSyncsOnlyDeletedEpisodesAndKeepsOtherEdits() throws {
+        try runWithDataManager { dataManager in
+            addToUpNextBottom(episodeUuid: "keep", dataManager: dataManager)
+            addToUpNextBottom(episodeUuid: "remove", dataManager: dataManager)
+            dataManager.saveUpNextAddToBottom(episodeUuid: "keep")
+            dataManager.saveUpNextAddToBottom(episodeUuid: "remove")
+
+            XCTAssertTrue(dataManager.deleteAllUpNextEpisodesIn(uuids: ["remove", "unrelated"], syncChanges: true))
+
+            XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().map(\.episodeUuid), ["keep"])
+            XCTAssertNil(dataManager.findReplaceAction())
+            let changes = dataManager.findUpdateActions()
+            XCTAssertEqual(changes.count, 2)
+            XCTAssertEqual(changes.first { $0.uuid == "keep" }?.type, UpNextChanges.Actions.playLast.rawValue)
+            XCTAssertEqual(changes.first { $0.uuid == "remove" }?.type, UpNextChanges.Actions.remove.rawValue)
+        }
+    }
+
     func testDeleteAllUpNextEpisodesInWithNonExistentDoesNothing() throws {
         try runWithDataManager { dataManager in
             let podcast = self.createTestPodcast(dataManager: dataManager)
@@ -225,7 +243,9 @@ final class UpNextDataManagerTests: DataManagerTestCase {
             self.addToUpNextBottom(episodeUuid: episode1.uuid, title: episode1.title ?? "", podcastUuid: podcast.uuid, dataManager: dataManager)
             self.addToUpNextBottom(episodeUuid: episode2.uuid, title: episode2.title ?? "", podcastUuid: podcast.uuid, dataManager: dataManager)
 
-            dataManager.deleteAllUpNextEpisodesIn(uuids: ["non-existent-1", "non-existent-2"])
+            XCTAssertFalse(dataManager.deleteAllUpNextEpisodesIn(uuids: ["non-existent-1", "non-existent-2"], syncChanges: true))
+            XCTAssertNil(dataManager.findReplaceAction())
+            XCTAssertTrue(dataManager.findUpdateActions().isEmpty)
 
             XCTAssertEqual(dataManager.allUpNextPlaylistEpisodes().count, 2, "Should keep all when UUIDs don't exist")
         }

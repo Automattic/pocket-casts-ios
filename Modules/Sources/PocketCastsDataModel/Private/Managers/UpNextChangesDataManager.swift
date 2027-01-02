@@ -74,10 +74,14 @@ class UpNextChangesDataManager {
 
     private func saveUpdate(action: UpNextChanges.Actions, episodeUuid: String, dbQueue: GRDBQueue) {
         dbQueue.write { db in
-            // an update replaces any other update that is for the same episode, so delete any that might exist
-            try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) WHERE uuid = ?", values: [episodeUuid])
-            try insert(action: action, uuid: episodeUuid, in: db)
+            try saveUpdate(action: action, episodeUuid: episodeUuid, in: db)
         }
+    }
+
+    func saveUpdate(action: UpNextChanges.Actions, episodeUuid: String, in db: PCDatabase) throws {
+        // An update supersedes any earlier update for the same episode.
+        try db.executeUpdate("DELETE FROM \(DataManager.upNextChangesTableName) WHERE uuid = ?", values: [episodeUuid])
+        try insert(action: action, uuid: episodeUuid, in: db)
     }
 
     private func insert(action: UpNextChanges.Actions, uuid: String? = nil, uuids: String? = nil, in db: PCDatabase) throws {

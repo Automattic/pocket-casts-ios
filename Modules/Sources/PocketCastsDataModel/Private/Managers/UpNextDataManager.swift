@@ -1,5 +1,6 @@
 import PocketCastsUtils
 import Foundation
+import GRDB
 
 class UpNextDataManager {
     static let upNextPlaylistId = 1
@@ -114,9 +115,38 @@ class UpNextDataManager {
         deleteEpisodes(where: "episodeUuid NOT IN (\(DBUtils.convertArrayToInString(uuids)))", dbQueue: dbQueue)
     }
 
-    func deleteAllUpNextEpisodesIn(uuids: [String], dbQueue: GRDBQueue) {
-        guard !uuids.isEmpty else { return }
-        deleteEpisodes(where: "episodeUuid IN (\(DBUtils.convertArrayToInString(uuids)))", dbQueue: dbQueue)
+    func deleteAllUpNextEpisodesIn(uuids: [String], changes: UpNextChangesDataManager?, dbQueue: GRDBQueue) -> Bool {
+        guard !uuids.isEmpty else { return false }
+
+        var removed = false
+        let committed = dbQueue.write { (db: Database) in
+            let database = GRDBDatabase(database: db)
+            // Record only the rows this transaction removed, even if sync just changed the queue.
+            for batch in uuids.chunked(into: db.maximumStatementArgumentCount) {
+                let sql = """
+                DELETE FROM \(DataManager.playlistEpisodeTableName)
+                WHERE playlist_id = \(Self.upNextPlaylistId) AND episodeUuid IN \(DBUtils.valuesQuestionMarks(amount: batch.count))
+                RETURNING episodeUuid
+                """
+                for uuid in try String.fetchAll(db, sql: sql, arguments: StatementArguments(batch)) {
+                    try changes?.saveUpdate(action: .remove, episodeUuid: uuid, in: database)
+                    removed = true
+                }
+            }
+            guard removed else { return }
+
+            // A failed ordering read must roll back the deletion and its sync records.
+            let sql = "SELECT id, episodePosition FROM \(DataManager.playlistEpisodeTableName) WHERE playlist_id = ? ORDER BY episodePosition"
+            let rows = try Row.fetchAll(db, sql: sql, arguments: [Self.upNextPlaylistId])
+            let changedOnly = FeatureFlag.efficientUpNextSaves.enabled
+            for (index, row) in rows.enumerated() where !changedOnly || row["episodePosition"] != index {
+                let id: Int64 = row["id"]
+                try db.execute(sql: "UPDATE \(DataManager.playlistEpisodeTableName) SET episodePosition = ? WHERE id = ?", arguments: [index, id])
+            }
+        }
+        guard committed, removed else { return false }
+        cacheEpisodes(dbQueue: dbQueue)
+        return true
     }
 
     private func deleteEpisodes(where condition: String, values: [Any] = [], dbQueue: GRDBQueue, function: String = #function) {

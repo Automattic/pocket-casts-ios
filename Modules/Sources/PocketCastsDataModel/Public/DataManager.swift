@@ -218,8 +218,9 @@ public class DataManager {
         upNextManager.deleteAllUpNextEpisodesNotIn(uuids: uuids, dbQueue: dbQueue)
     }
 
-    public func deleteAllUpNextEpisodesIn(uuids: [String]) {
-        upNextManager.deleteAllUpNextEpisodesIn(uuids: uuids, dbQueue: dbQueue)
+    @discardableResult
+    public func deleteAllUpNextEpisodesIn(uuids: [String], syncChanges: Bool = false) -> Bool {
+        upNextManager.deleteAllUpNextEpisodesIn(uuids: uuids, changes: syncChanges ? upNextChangesManager : nil, dbQueue: dbQueue)
     }
 
     public func save(upNextEpisode: UpNextEpisode) {

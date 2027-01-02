@@ -97,8 +97,10 @@ final class PlaybackQueue {
     }
 
     func bulkDelete(uuids: [String]) {
-        dataManager.deleteAllUpNextEpisodesIn(uuids: uuids)
-        saveReplaceIfRequired()
+        let syncChanges = SyncManager.isUserLoggedIn()
+        guard dataManager.deleteAllUpNextEpisodesIn(uuids: uuids, syncChanges: syncChanges) else { return }
+
+        if syncChanges { SyncManager.syncReason = .remove }
         refreshAppFiring(notificationName: Constants.Notifications.upNextQueueChanged)
     }
 
