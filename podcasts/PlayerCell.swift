@@ -104,6 +104,19 @@ class PlayerCell: ThemeableListCell {
 
     private var episode: BaseEpisode?
 
+    /// Added to the actions the list provides, such as the swipe actions.
+    var playNowAccessibilityAction: UIAccessibilityCustomAction?
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get {
+            guard let playNowAccessibilityAction else { return super.accessibilityCustomActions }
+            return [playNowAccessibilityAction] + (super.accessibilityCustomActions ?? [])
+        }
+        set {
+            super.accessibilityCustomActions = newValue
+        }
+    }
+
     private var isBeingReordered = false {
         didSet {
             guard oldValue != isBeingReordered else { return }
@@ -140,6 +153,15 @@ class PlayerCell: ThemeableListCell {
             dividerView.bottomAnchor.constraint(equalTo: bottomAnchor),
             heightConstraint
         ])
+    }
+
+    /// Hides the whole cell, including its shadow. This uses a mask because the list controls the cell's alpha while it's being dragged.
+    var isMaskedOut = false {
+        didSet {
+            guard oldValue != isMaskedOut else { return }
+            // An empty mask hides everything.
+            layer.mask = isMaskedOut ? CALayer() : nil
+        }
     }
 
     override func updateConfiguration(using state: UICellConfigurationState) {
@@ -272,6 +294,7 @@ class PlayerCell: ThemeableListCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
+        isMaskedOut = false
 
         showTick = false
     }

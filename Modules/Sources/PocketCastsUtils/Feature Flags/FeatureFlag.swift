@@ -293,6 +293,9 @@ public enum FeatureFlag: String, CaseIterable {
     /// network path can't use cellular, and observe network paths on a background queue instead of the main queue
     case nonCellularWifiCheck
 
+    /// Play an Up Next episode by dragging it onto the now playing row
+    case upNextDragToPlay
+
     public var enabled: Bool {
         if let overriddenValue = FeatureFlagOverrideStore().overriddenValue(for: self) {
             return overriddenValue
@@ -495,6 +498,8 @@ public enum FeatureFlag: String, CaseIterable {
             true
         case .nonCellularWifiCheck:
             true
+        case .upNextDragToPlay:
+            BuildEnvironment.current == .debug
         }
     }
 

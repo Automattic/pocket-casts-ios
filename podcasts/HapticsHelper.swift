@@ -26,6 +26,10 @@ enum HapticsHelper {
         triggerImpactOccurredHaptic(style: .light)
     }
 
+    static func triggerDragToPlayHaptic() {
+        triggerImpactOccurredHaptic(style: .medium)
+    }
+
     #if os(tvOS)
     enum FeedbackStyle {
         case heavy
