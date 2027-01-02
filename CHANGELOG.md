@@ -30,6 +30,7 @@
 - Fix the time left next to the player's scrubber showing -00:00 while you drag it in an episode with chapters [#5967](https://github.com/Automattic/pocket-casts-ios/pull/5967)
 - Fix generated transcripts sometimes not highlighting along with playback when the episode finishes downloading right after you open the transcript [#5921](https://github.com/Automattic/pocket-casts-ios/pull/5921)
 - Name the podcast in the alert that confirms unfollowing it, and the folder in the alert that confirms deleting it [#5911](https://github.com/Automattic/pocket-casts-ios/pull/5911)
+- Speed up refreshes for podcasts with large back catalogs and an episode limit [#6101](https://github.com/Automattic/pocket-casts-ios/pull/6101)
 - Fix pocketcasts.com podcast links with a trailing slash showing "Unable to load podcast details" instead of the podcast page [#5489](https://github.com/Automattic/pocket-casts-ios/pull/5489)
 - Read Clip start instead of Clip end for the start handle when trimming a clip in VoiceOver [#5918](https://github.com/Automattic/pocket-casts-ios/pull/5918)
 - Show a toast and an In Up Next state on the Add button after adding an episode to Up Next from its details [#5902](https://github.com/Automattic/pocket-casts-ios/pull/5902)
