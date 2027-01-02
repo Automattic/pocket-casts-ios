@@ -16,6 +16,7 @@
 - Fix the episode list jumping on podcast pages and playlists when you start multi-select with a two-finger swipe, and slide the selection circles in instead of showing them all at once [#5989](https://github.com/Automattic/pocket-casts-ios/pull/5989)
 - Select or deselect several episodes at once in multi-select by dragging one finger down the selection circles, with the list scrolling when you reach the top or bottom [#5984](https://github.com/Automattic/pocket-casts-ios/pull/5984)
 - Removing the download of an episode no longer removes it from UpNext [#5988](https://github.com/Automattic/pocket-casts-ios/pull/5988))
+- Fix a bug where reordering Up Next could remove files stored on another device [#6099](https://github.com/Automattic/pocket-casts-ios/pull/6099)
 - Highlight generated transcripts word by word as the episode plays [#5888](https://github.com/Automattic/pocket-casts-ios/pull/5888)
 - Hide the navigation bar on Discover when you scroll down, and show it again when you scroll up [#5969](https://github.com/Automattic/pocket-casts-ios/pull/5969)
 - Fix a crash that could happen after adding a Siri shortcut for a playlist [#6040](https://github.com/Automattic/pocket-casts-ios/pull/6040)

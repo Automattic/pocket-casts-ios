@@ -45,6 +45,27 @@ final class UpNextSyncTaskTests: XCTestCase {
         }
     }
 
+    func testReplaceKeepsFilesThatAreOnlyAvailableOnAnotherDevice() throws {
+        let local = saveEpisode("local")
+        saveQueue([local])
+        var file = UpNextEpisode()
+        file.episodeUuid = "remote-file"
+        file.title = "Interview"
+        file.podcastUuid = DataConstants.userEpisodeFakePodcastId
+        file.episodePosition = 1
+        dataManager.save(upNextEpisode: file)
+
+        dataManager.saveReplace(episodeList: [file.episodeUuid, local])
+
+        let task = UpNextSyncTask(dataManager: dataManager, serverPodcastManager: ServerPodcastManager(dataManager: dataManager))
+        let body = try XCTUnwrap(task.createUpNextUrlRequest(token: "test")?.urlRequest.httpBody)
+        let request = try Api_UpNextSyncRequest(serializedBytes: body)
+        let change = try XCTUnwrap(request.upNext.changes.first)
+        XCTAssertEqual(change.episodes.map(\.uuid), [file.episodeUuid, local])
+        XCTAssertEqual(change.episodes.first?.title, file.title)
+        XCTAssertEqual(change.episodes.first?.podcast, file.podcastUuid)
+    }
+
     func testMovesAreSavedBeforeFetchingAMissingEpisode() throws {
         for isEnabled in [true, false] {
             setEfficientSaves(isEnabled)
