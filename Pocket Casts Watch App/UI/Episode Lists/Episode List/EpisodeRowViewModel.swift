@@ -1,38 +1,26 @@
-import Combine
 import Foundation
+import Observation
 import PocketCastsDataModel
 import PocketCastsUtils
 
-class EpisodeRowViewModel: EpisodeViewModel, Identifiable {
+@Observable
+final class EpisodeRowViewModel: EpisodeViewModel, Identifiable {
     let id: String
 
-    @Published var displayInfo: String = ""
-    @Published var accessibilityInfo: String = ""
-    @Published var downloadStatusIconName: String?
-    @Published var isDownloading = false
+    private(set) var displayInfo = ""
+    private(set) var accessibilityInfo = ""
+    private(set) var downloadStatusIconName: String?
 
-    init(episode: BaseEpisode) {
+    var isDownloading: Bool {
+        episode.downloading() || downloadProgress != nil
+    }
+
+    override init(episode: BaseEpisode) {
         id = episode.uuid
-        super.init(episode: episode, skipHydration: true)
+        super.init(episode: episode)
     }
 
-    override func hydrate() {
-        if alreadyHydrated {
-            return
-        }
-        super.hydrate()
-
-        updateProperties(episode: episode, downloadProgress: downloadProgress)
-        Publishers.CombineLatest($episode, $downloadProgress)
-            .receive(on: RunLoop.main)
-            .dropFirst()
-            .sink(receiveValue: { [unowned self] episode, downloadProgress in
-                updateProperties(episode: episode, downloadProgress: downloadProgress)
-            })
-            .store(in: &cancellables)
-    }
-
-    private func updateProperties(episode: BaseEpisode, downloadProgress: DownloadProgress?) {
+    override func updateDerivedState() {
         var informationLabel = [String]()
         var accessibilityLabel = [episode.title ?? ""]
 
@@ -41,8 +29,6 @@ class EpisodeRowViewModel: EpisodeViewModel, Identifiable {
             informationLabel.append(info)
             accessibilityLabel.append(info)
         }
-
-        isDownloading = episode.downloading() || downloadProgress != nil
 
         let info: String
         let statusText: String?
